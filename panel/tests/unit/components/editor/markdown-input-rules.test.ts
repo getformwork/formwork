@@ -40,11 +40,82 @@ describe("Markdown Input Rules", () => {
             assert.equal(view.state.doc.lastChild?.attrs.order, 5);
         });
 
-        test("converts three backticks to a code block", () => {
+        test("converts a number followed by a parenthesis to a numbered list", () => {
+            const view = makeView("|");
+            type(view, "2) foo");
+            assert.equal(view.state.doc.firstChild?.type.name, "ordered_list");
+            assert.equal(view.state.doc.firstChild?.attrs.order, 2);
+        });
+
+        test("converts the shortcuts of all the lists after spaces", () => {
+            for (const shortcut of [" 1. ", "  - ", " > "]) {
+                const view = makeView("|");
+                type(view, `${shortcut}foo`);
+                assert.notEqual(view.state.doc.firstChild?.type.name, "paragraph", shortcut);
+            }
+        });
+
+        test("converts three backticks to a code block with a space", () => {
             const view = makeView("|");
             type(view, "```");
-            assert.equal(view.state.doc.firstChild?.type.name, "code_block");
-            assert.equal(view.state.doc.textContent, "");
+            assert.equal(view.state.doc.firstChild?.type.name, "paragraph");
+            type(view, " foo");
+            assert.equal(markdown(view), "```\nfoo\n```");
+        });
+
+        test("converts three backticks and a language to a code block with a space", () => {
+            const view = makeView("|");
+            type(view, "```js foo");
+            assert.equal(markdown(view), "```js\nfoo\n```");
+        });
+
+        test("converts three backticks and a language to a code block with Enter", () => {
+            const view = makeView("|");
+            type(view, "```js");
+            assert.equal(press(view, "Enter"), true);
+            type(view, "foo");
+            assert.equal(markdown(view), "```js\nfoo\n```");
+        });
+
+        test("does not convert three backticks with Enter before other text", () => {
+            const view = makeView("\\`\\`\\`|js");
+            press(view, "Enter");
+            assert.equal(view.state.doc.firstChild?.type.name, "paragraph");
+        });
+
+        test("converts ---, *** and ___ to a horizontal rule", () => {
+            for (const rule of ["---", "***", "___"]) {
+                const view = makeView("|");
+                type(view, `${rule}foo`);
+                assert.equal(view.state.doc.child(0).type.name, "horizontal_rule", rule);
+                assert.equal(view.state.doc.child(1).textContent, "foo", rule);
+            }
+        });
+
+        test("converts a horizontal rule in place of the paragraph, moving to the next block", () => {
+            const view = makeView("foo\n\n|\n\nbar");
+            type(view, "---");
+            type(view, "baz ");
+            assert.equal(markdown(view), "foo\n\n---\n\nbaz bar");
+        });
+
+        test("undoes the horizontal rule leaving the text as typed", () => {
+            const view = makeView("foo\n\n|\n\nbar");
+            type(view, "---");
+            press(view, "z", { ctrlKey: true });
+            assert.equal(markdown(view), "foo\n\n\\---\n\nbar");
+        });
+
+        test("does not convert a horizontal rule before other text", () => {
+            const view = makeView("|foo");
+            type(view, "---");
+            assert.equal(view.state.doc.firstChild?.type.name, "paragraph");
+        });
+
+        test("does not convert a horizontal rule where it cannot be", () => {
+            const view = makeView("| foo |\n| --- |\n| ^ |", undefined, "^");
+            type(view, "---");
+            assert.equal(markdown(view), "| foo  |\n| ---- |\n| \\--- |");
         });
 
         test("converts # to headings up to the sixth level", () => {
@@ -68,12 +139,91 @@ describe("Markdown Input Rules", () => {
             assert.equal(view.state.doc.textContent, "foo - bar # baz > qux");
         });
 
+        test("undoes the conversion leaving the text as typed", () => {
+            const view = makeView("|");
+            type(view, "# ");
+            assert.equal(press(view, "z", { ctrlKey: true }), true);
+            assert.equal(view.state.doc.firstChild?.type.name, "paragraph");
+            assert.equal(view.state.doc.textContent, "# ");
+        });
+
         test("undoes the conversion with Backspace", () => {
             const view = makeView("|");
             type(view, "# ");
             assert.equal(press(view, "Backspace"), true);
             assert.equal(view.state.doc.firstChild?.type.name, "paragraph");
             assert.equal(view.state.doc.textContent, "# ");
+        });
+    });
+
+    describe("marks", () => {
+        test("converts ** and __ to bold", () => {
+            for (const delimiter of ["**", "__"]) {
+                const view = makeView("|");
+                type(view, `foo ${delimiter}bar baz${delimiter} qux`);
+                assert.equal(markdown(view), "foo **bar baz** qux", delimiter);
+            }
+        });
+
+        test("converts * and _ to italic", () => {
+            for (const delimiter of ["*", "_"]) {
+                const view = makeView("|");
+                type(view, `foo ${delimiter}bar${delimiter} baz`);
+                assert.equal(markdown(view), "foo *bar* baz", delimiter);
+            }
+        });
+
+        test("converts backticks to inline code", () => {
+            const view = makeView("|");
+            type(view, "foo `bar` baz");
+            assert.equal(markdown(view), "foo `bar` baz");
+        });
+
+        test("keeps the other marks of the text", () => {
+            const view = makeView("|");
+            type(view, "**foo *bar* baz**");
+            assert.equal(markdown(view), "**foo *bar* baz**");
+        });
+
+        test("does not mark text next to spaces", () => {
+            const view = makeView("|");
+            type(view, "2 * 3 * 4");
+            assert.equal(view.state.doc.textContent, "2 * 3 * 4");
+        });
+
+        test("does not convert underscores inside words", () => {
+            const view = makeView("|");
+            type(view, "snake_case_name");
+            assert.equal(view.state.doc.textContent, "snake_case_name");
+        });
+
+        test("does not mark inline code", () => {
+            const view = makeView("`foo|`");
+            type(view, " **bar**");
+            assert.equal(markdown(view), "`foo **bar**`");
+        });
+
+        test("undoes the mark leaving the text as typed", () => {
+            const view = makeView("|");
+            type(view, "_foo_");
+            assert.equal(press(view, "z", { ctrlKey: true }), true);
+            assert.equal(view.state.doc.textContent, "_foo_");
+            assert.equal(markdown(view), "\\_foo\\_");
+        });
+
+        test("undoes the text typed before the mark after it", () => {
+            const view = makeView("|");
+            type(view, "_foo_");
+            press(view, "z", { ctrlKey: true });
+            press(view, "z", { ctrlKey: true });
+            assert.equal(view.state.doc.textContent, "");
+        });
+
+        test("undoes the mark with Backspace", () => {
+            const view = makeView("|");
+            type(view, "*foo*");
+            assert.equal(press(view, "Backspace"), true);
+            assert.equal(view.state.doc.textContent, "*foo*");
         });
     });
 
@@ -88,6 +238,19 @@ describe("Markdown Input Rules", () => {
             const view = makeView("|");
             type(view, "foo... bar -- baz");
             assert.equal(view.state.doc.textContent, "foo… bar — baz");
+        });
+
+        test("undoes the conversion leaving the characters as typed", () => {
+            const view = makeView("|");
+            type(view, "foo...");
+            press(view, "z", { ctrlKey: true });
+            assert.equal(view.state.doc.textContent, "foo...");
+        });
+
+        test("does not convert two hyphens at the beginning of a paragraph", () => {
+            const view = makeView("|");
+            type(view, "-- foo");
+            assert.equal(view.state.doc.textContent, "-- foo");
         });
 
         test("does not convert the text of code blocks", () => {

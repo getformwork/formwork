@@ -2,20 +2,25 @@ import { chainCommands, lift } from "prosemirror-commands";
 import type { Node, NodeType } from "prosemirror-model";
 import { liftListItem, wrapInList } from "prosemirror-schema-list";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
-import { Selection } from "prosemirror-state";
+import { Selection, TextSelection } from "prosemirror-state";
 import { isInTable } from "prosemirror-tables";
 import { schema } from "./markdown-schema";
 import { atTableGap, liftTable, wrapTableInList } from "./markdown-tables";
 
 /**
- * Get the nearest list around the start of the selection, with its position
+ * Return whether a node is a list
+ */
+const isList = (node: Node) => node.type === schema.nodes.bullet_list || node.type === schema.nodes.ordered_list;
+
+/**
+ * Get the nearest list around the whole selection, with its position
  */
 export function findList(state: EditorState): { node: Node; pos: number } | null {
-    const { $from } = state.selection;
+    const { $from, $to } = state.selection;
 
-    for (let depth = $from.depth; depth > 0; depth--) {
+    for (let depth = $from.sharedDepth($to.pos); depth > 0; depth--) {
         const node = $from.node(depth);
-        if (node.type === schema.nodes.bullet_list || node.type === schema.nodes.ordered_list) {
+        if (isList(node)) {
             return { node, pos: $from.before(depth) };
         }
     }
@@ -24,7 +29,43 @@ export function findList(state: EditorState): { node: Node; pos: number } | null
 }
 
 /**
- * Return whether the selection is in a list of a type, the nearest one around it
+ * Turn the blocks of a selection only partly in lists into a single list of a type: the items of
+ * the lists stay items, with their nested lists, and the other blocks become items
+ */
+function joinInList(listType: NodeType): Command {
+    return (state, dispatch) => {
+        const { $from, $to } = state.selection;
+        const range = $from.blockRange($to);
+
+        if (!range) {
+            return false;
+        }
+
+        const blocks: Node[] = [];
+        for (let index = range.startIndex; index < range.endIndex; index++) {
+            blocks.push(range.parent.child(index));
+        }
+
+        if (!blocks.some(isList)) {
+            return false;
+        }
+
+        if (dispatch) {
+            const items = blocks.flatMap((block) => (isList(block) ? Array.from({ length: block.childCount }, (_, index) => block.child(index)) : [schema.nodes.list_item.create(null, block)]));
+            const list = listType.create(null, items);
+            const tr = state.tr.replaceWith(range.start, range.end, list);
+            const $start = tr.doc.resolve(range.start);
+            const $end = tr.doc.resolve(range.start + list.nodeSize);
+            const selection = TextSelection.between(Selection.findFrom($start, 1, true)?.$from ?? $start, Selection.findFrom($end, -1, true)?.$to ?? $end);
+            dispatch(tr.setSelection(selection).scrollIntoView());
+        }
+
+        return true;
+    };
+}
+
+/**
+ * Return whether the whole selection is in a list of a type, the nearest one around it
  */
 export function isInList(state: EditorState, listType: NodeType) {
     return findList(state)?.node.type === listType;
@@ -80,13 +121,14 @@ function outOfCells(command: Command): Command {
  * - Out of a list, the selection is wrapped in a list of the type
  * - In a list of the type, the list is removed: its items become blocks out of all the lists
  * - In a list of another type, the whole list changes to the type
+ * - Partly in lists, the blocks of the selection become a single list of the type
  *
  * A table with the cursor before or after it is wrapped and lifted whole
  *
  * @param listType Type of the list
  */
 export function toggleList(listType: NodeType): Command {
-    const wrap = atTableGap(wrapTableInList(listType), wrapInList(listType));
+    const wrap = atTableGap(wrapTableInList(listType), chainCommands(joinInList(listType), wrapInList(listType)));
     const remove = liftOutOfLists(atTableGap(liftTable, liftListItem(schema.nodes.list_item)));
 
     return outOfCells((state, dispatch, view) => {

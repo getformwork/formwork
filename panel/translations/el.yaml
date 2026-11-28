@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Περισσότερες επιλογές
 panel.editor.bold: Έντονα
 panel.editor.bulletList: Λίστα κουκκίδων
 panel.editor.code: Κώδικας
+panel.editor.code.language: Γλώσσα
+panel.editor.code.language.none: Καμία
+panel.editor.codeBlock: Μπλοκ κώδικα
 panel.editor.decreaseIndent: Μείωση εσοχής
 panel.editor.heading1: Επικεφαλίδα 1
 panel.editor.heading2: Επικεφαλίδα 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Επικεφαλίδα 3
 panel.editor.heading4: Επικεφαλίδα 4
 panel.editor.heading5: Επικεφαλίδα 5
 panel.editor.heading6: Επικεφαλίδα 6
+panel.editor.horizontalRule: Οριζόντια γραμμή
 panel.editor.image: Εικόνα
+panel.editor.image.delete: Διαγραφή εικόνας
+panel.editor.image.replace: Αντικατάσταση εικόνας
 panel.editor.increaseIndent: Αύξηση εσοχής
 panel.editor.italic: Πλάγια
 panel.editor.link: Σύνδεσμος

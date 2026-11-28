@@ -1,4 +1,4 @@
-import { getNextIndex } from "../../utils/keyboard";
+import { formatShortcut, getNextIndex } from "../../utils/keyboard";
 import * as icons from "../ui/icons";
 
 /**
@@ -71,15 +71,22 @@ export class Toolbar {
     /**
      * Create a button with an icon, to add to the toolbar
      *
-     * @param icon  Name of the icon
-     * @param title Title and label of the button
+     * @param icon     Name of the icon
+     * @param title    Title and label of the button
+     * @param shortcut Keyboard shortcut of the button, written as in the keymaps, shown in its tooltip
      */
-    createButton(icon: keyof typeof icons, title: string) {
+    createButton(icon: keyof typeof icons, title: string, shortcut?: string) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "button toolbar-button";
         button.dataset.tooltip = title;
         button.ariaLabel = title;
+
+        if (shortcut) {
+            const { label, aria } = formatShortcut(shortcut);
+            button.dataset.tooltip = `${title} (${label})`;
+            button.setAttribute("aria-keyshortcuts", aria);
+        }
 
         // biome-ignore lint/performance/noDynamicNamespaceImportAccess: Accessing the icon dynamically from the imported icons object is necessary for flexibility
         button.innerHTML = icons[icon] || "";

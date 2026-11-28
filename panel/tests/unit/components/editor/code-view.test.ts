@@ -4,6 +4,7 @@ import { beforeEach, describe, mock, test } from "node:test";
 import { CodeView } from "../../../../src/ts/components/editor/code-view";
 import { Toolbar } from "../../../../src/ts/components/editor/toolbar";
 import { setTranslation } from "../../../helpers/panel";
+import { toolbarButton as button } from "../../../helpers/prosemirror";
 
 beforeEach(() => {
     setTranslation();
@@ -24,9 +25,6 @@ function makeEditor(content = "foo", options = {}) {
  * Insert a text at the end of the content of an editor
  */
 const append = (editor: CodeView, text: string) => editor.view.dispatch({ changes: { from: editor.view.state.doc.length, insert: text } });
-
-// happy-dom does not reflect `ariaLabel` to the attribute, unlike browsers
-const button = (label: string) => document.querySelector(`.editor-toolbar [data-tooltip="${label}"]`) as HTMLButtonElement;
 
 describe("CodeView", () => {
     describe("content", () => {
@@ -92,7 +90,7 @@ describe("CodeView", () => {
     describe("toolbar", () => {
         test("adds undo and redo before the other buttons of the toolbar", () => {
             makeEditor();
-            const buttons = Array.from(document.querySelectorAll<HTMLElement>(".editor-toolbar button"), (element) => element.dataset.tooltip ?? element.dataset.command);
+            const buttons = Array.from(document.querySelectorAll<HTMLElement>(".editor-toolbar button"), (element) => element.ariaLabel ?? element.dataset.command);
             assert.deepEqual(buttons, ["Undo", "Redo", "toggle-markdown"]);
         });
 
@@ -133,7 +131,7 @@ describe("CodeView", () => {
         test("removes the buttons with the editor", () => {
             const { editor } = makeEditor();
             editor.destroy();
-            assert.equal(button("Undo"), null);
+            assert.equal(button("Undo"), undefined);
         });
 
         test("undoes the changes with the button activated with the keyboard", () => {

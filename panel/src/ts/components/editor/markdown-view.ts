@@ -7,6 +7,10 @@ import { tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
 import { app } from "../../services/app";
 import { resolveUri } from "../../utils/uri";
+import { codeHandle } from "./markdown-code-handle";
+import { codeHighlight } from "./markdown-code-highlight";
+import { getMarkdownOffset, getSelectionAtOffset } from "./markdown-cursor";
+import { imageHandle } from "./markdown-image-handle";
 import { buildInputRules } from "./markdown-input-rules";
 import { buildKeymap } from "./markdown-keymap";
 import { linkTooltip } from "./markdown-link-tooltip";
@@ -66,9 +70,10 @@ export class MarkdownView {
                     ...(options.toolbar ? [menuPlugin(id, options.toolbar)] : []),
                     placeholderPlugin(options.placeholder ?? ""),
                     linkTooltip(baseUri),
+                    codeHighlight(),
                     normalizeTables(),
                     tableGap(),
-                    ...(options.toolbar ? [tableHandles(id)] : []),
+                    ...(options.toolbar ? [tableHandles(id), codeHandle(id), imageHandle(id)] : []),
                     new Plugin({
                         props: {
                             handleDOMEvents: {
@@ -84,15 +89,19 @@ export class MarkdownView {
             attributes: options.attributes,
             editable: () => options.editable ?? true,
             nodeViews: {
-                // Images are shown resolving their source as the site does, without changing the content
+                // Images are shown resolving their source as the site does, without changing the
+                // content, in a wrapper that can show their selection over them, like for the cells
                 image(node) {
+                    const wrapper = document.createElement("span");
+                    wrapper.className = "editor-image";
                     const image = document.createElement("img");
                     image.src = resolveUri(node.attrs.src, app.config.siteUri, baseUri);
                     image.alt = node.attrs.alt ?? "";
                     if (node.attrs.title) {
                         image.title = node.attrs.title;
                     }
-                    return { dom: image };
+                    wrapper.append(image);
+                    return { dom: wrapper };
                 },
             },
             dispatchTransaction(this: EditorView, tr: Transaction) {
@@ -121,6 +130,30 @@ export class MarkdownView {
                 plugins: this.view.state.plugins,
             }),
         );
+    }
+
+    /**
+     * Get the offset of the cursor in the Markdown of the content
+     */
+    getCursorOffset(markdown: string) {
+        return getMarkdownOffset(this.view.state, markdown);
+    }
+
+    /**
+     * Place the cursor at an offset of the Markdown of the content, scrolling the editor to show it
+     * in its middle
+     */
+    setCursorOffset(markdown: string, offset: number) {
+        const { state } = this.view;
+        const selection = getSelectionAtOffset(state.doc, markdown, offset);
+        this.view.dispatch(state.tr.setSelection(selection));
+
+        // The editor scrolls to the selection only when it has the focus, which it has not yet
+        const cursor = this.view.coordsAtPos(selection.head);
+        const editor = this.view.dom.getBoundingClientRect();
+        if (cursor.top < editor.top || cursor.bottom > editor.bottom) {
+            this.view.dom.scrollTop += cursor.top - editor.top - (editor.height - (cursor.bottom - cursor.top)) / 2;
+        }
     }
 
     /**

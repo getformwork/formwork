@@ -1,10 +1,10 @@
-import type { MarkType, NodeType } from "prosemirror-model";
+import type { Attrs, MarkType, NodeType } from "prosemirror-model";
 import type { Command, EditorState } from "prosemirror-state";
 import { NodeSelection, Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { app } from "../../services/app";
 import { $$ } from "../../utils/selectors";
-import { insertImage, insertLink, isMarkActive, redo, setBlockType, sinkListItem, toggleMark, undo, wrapIn } from "./markdown-commands";
+import { insertCodeBlock, insertHorizontalRule, insertImage, insertLink, isInCodeBlock, isMarkActive, redo, setBlockType, sinkListItem, toggleFormat, undo, wrapIn } from "./markdown-commands";
 import { decreaseIndent, isInList, toggleList } from "./markdown-lists";
 import { schema } from "./markdown-schema";
 import { insertTable } from "./markdown-tables";
@@ -48,16 +48,26 @@ class MenuView {
 
         let currentGroup: string | undefined;
 
-        items.forEach(({ dom, dropdown, group }, index) => {
-            let target = this.dom;
+        // Each group is wrapped on the next line as a whole, with the separator after it, and split
+        // only if it does not fit
+        let groupElement = this.dom;
 
-            if (index > 0 && group !== currentGroup) {
-                const separator = document.createElement("div");
-                separator.className = "separator";
-                target.appendChild(separator);
+        items.forEach(({ dom, dropdown, group }, index) => {
+            if (index === 0 || group !== currentGroup) {
+                if (index > 0) {
+                    const separator = document.createElement("div");
+                    separator.className = "separator";
+                    groupElement.appendChild(separator);
+                }
+
+                groupElement = document.createElement("div");
+                groupElement.className = "toolbar-group";
+                this.dom.appendChild(groupElement);
             }
 
             currentGroup = group;
+
+            let target = groupElement;
 
             if (dropdown) {
                 if (!(dropdown in this.dropdowns)) {
@@ -167,6 +177,8 @@ export function menuPlugin(id: string, toolbar: Toolbar) {
 /**
  * Create the items of the toolbar: the block type menu, the formatting and block buttons, the
  * media buttons, undo and redo
+ *
+ * The shortcuts shown by the buttons are those of the keymap of the editor (`buildKeymap()`)
  */
 function createMenuItems(toolbar: Toolbar): MenuItem[] {
     const t = (key: string, defaultValue: string) => app.translation.get(key, defaultValue);
@@ -176,13 +188,19 @@ function createMenuItems(toolbar: Toolbar): MenuItem[] {
     // Items of the menu to choose the type of the block
     const blockType = { dropdown: "editor-level", group: "style" };
 
+    // Code blocks have their own button, so their type is not changed with the menu, as in tables
+    const setType =
+        (nodeType: NodeType, attrs?: Attrs): Command =>
+        (state, dispatch) =>
+            !isInCodeBlock(state) && setBlockType(nodeType, attrs)(state, dispatch);
+
     const headings = [1, 2, 3, 4, 5, 6].map((level): MenuItem => {
         const name = t(`panel.editor.heading${level}`, `Heading ${level}`);
 
         return {
             ...blockType,
             name,
-            command: setBlockType(nodes.heading, { level }),
+            command: setType(nodes.heading, { level }),
             dom: createMenuItem(`<span class="h${level}">${name}</span>`),
         };
     });
@@ -191,33 +209,26 @@ function createMenuItems(toolbar: Toolbar): MenuItem[] {
         {
             ...blockType,
             name: t("panel.editor.paragraph", "Paragraph"),
-            command: setBlockType(nodes.paragraph),
+            command: setType(nodes.paragraph),
             dom: createMenuItem(t("panel.editor.paragraph", "Paragraph")),
-        },
-        {
-            ...blockType,
-            name: t("panel.editor.code", "Code"),
-            node: nodes.code_block,
-            command: setBlockType(nodes.code_block),
-            dom: createMenuItem(`<span class="text-monospace">${t("panel.editor.code", "Code")}</span>`),
         },
         ...headings,
         {
             mark: marks.strong,
-            command: toggleMark(marks.strong),
-            dom: toolbar.createButton("bold", t("panel.editor.bold", "Bold")),
+            command: toggleFormat(marks.strong),
+            dom: toolbar.createButton("bold", t("panel.editor.bold", "Bold"), "Mod-b"),
             group: "style",
         },
         {
             mark: marks.em,
-            command: toggleMark(marks.em),
-            dom: toolbar.createButton("italic", t("panel.editor.italic", "Italic")),
+            command: toggleFormat(marks.em),
+            dom: toolbar.createButton("italic", t("panel.editor.italic", "Italic"), "Mod-i"),
             group: "style",
         },
         {
             mark: marks.code,
-            command: toggleMark(marks.code),
-            dom: toolbar.createButton("code", t("panel.editor.code", "Code")),
+            command: toggleFormat(marks.code),
+            dom: toolbar.createButton("code", t("panel.editor.code", "Code"), "Mod-e"),
             group: "style",
         },
         {
@@ -239,13 +250,13 @@ function createMenuItems(toolbar: Toolbar): MenuItem[] {
             group: "blocks",
         },
         {
-            command: sinkListItem(nodes.list_item),
-            dom: toolbar.createButton("indentIncrease", t("panel.editor.increaseIndent", "Increase indent")),
+            command: decreaseIndent,
+            dom: toolbar.createButton("indentDecrease", t("panel.editor.decreaseIndent", "Decrease indent")),
             group: "blocks",
         },
         {
-            command: decreaseIndent,
-            dom: toolbar.createButton("indentDecrease", t("panel.editor.decreaseIndent", "Decrease indent")),
+            command: sinkListItem(nodes.list_item),
+            dom: toolbar.createButton("indentIncrease", t("panel.editor.increaseIndent", "Increase indent")),
             group: "blocks",
         },
         {
@@ -257,7 +268,12 @@ function createMenuItems(toolbar: Toolbar): MenuItem[] {
         {
             mark: marks.link,
             command: insertLink,
-            dom: toolbar.createButton("link", t("panel.editor.link", "Link")),
+            dom: toolbar.createButton("link", t("panel.editor.link", "Link"), "Mod-k"),
+            group: "media",
+        },
+        {
+            command: insertCodeBlock,
+            dom: toolbar.createButton("codeBlock", t("panel.editor.codeBlock", "Code block")),
             group: "media",
         },
         {
@@ -266,12 +282,17 @@ function createMenuItems(toolbar: Toolbar): MenuItem[] {
             group: "media",
         },
         {
+            command: insertHorizontalRule,
+            dom: toolbar.createButton("horizontalLine", t("panel.editor.horizontalRule", "Horizontal line")),
+            group: "media",
+        },
+        {
             command: undo,
-            dom: toolbar.createButton("rotateLeft", t("panel.editor.undo", "Undo")),
+            dom: toolbar.createButton("undo", t("panel.editor.undo", "Undo"), "Mod-z"),
         },
         {
             command: redo,
-            dom: toolbar.createButton("rotateRight", t("panel.editor.redo", "Redo")),
+            dom: toolbar.createButton("redo", t("panel.editor.redo", "Redo"), "Shift-Mod-z"),
         },
     ];
 }

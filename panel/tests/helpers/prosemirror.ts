@@ -20,7 +20,7 @@ import { Toolbar } from "../../src/ts/components/editor/toolbar";
  * happy-dom fires it while the selection is being set, so the editor would read the selection of the
  * DOM before knowing that it set it, replacing the selection of its state (e.g. a table gap)
  */
-function deferSelectionChange() {
+export function deferSelectionChange() {
     const dispatchEvent = document.dispatchEvent.bind(document);
     document.dispatchEvent = (event) => {
         if (event.type === "selectionchange") {
@@ -86,7 +86,7 @@ export function makeTableView(markdown: string) {
 }
 
 /**
- * Make a Markdown editor with its toolbar and the handles of the tables, as the editor input does,
+ * Make a Markdown editor with its toolbar and its handles, as the editor input does,
  * placing the cursor at `^` and focusing it
  */
 export function makeTableEditor(content: string) {
@@ -98,6 +98,12 @@ export function makeTableEditor(content: string) {
     placeCursor(editor.view, "^");
     return editor;
 }
+
+/**
+ * Get a button of the toolbar of an editor by its label
+ */
+// happy-dom does not reflect `ariaLabel` to the attribute, unlike browsers
+export const toolbarButton = (label: string) => Array.from(document.querySelectorAll<HTMLButtonElement>(".editor-toolbar button")).find((element) => element.ariaLabel === label) as HTMLButtonElement;
 
 /**
  * Get the positions of the cells of the first table of an editor

@@ -1,11 +1,14 @@
 import type { Mark, MarkType, Node, NodeType } from "prosemirror-model";
-import type { Command, EditorState } from "prosemirror-state";
+import type { Command, EditorState, Transaction } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 
 export { lift, setBlockType, toggleMark, wrapIn } from "prosemirror-commands";
 export { sinkListItem, wrapInList } from "prosemirror-schema-list";
 
+import { toggleMark as baseToggleMark } from "prosemirror-commands";
 import { redo as historyRedo, undo as historyUndo, redoDepth, undoDepth } from "prosemirror-history";
+import { CellSelection, isInTable } from "prosemirror-tables";
 import { app } from "../../services/app";
 import { $ } from "../../utils/selectors";
 import type { ImagePicker } from "../inputs/image-picker";
@@ -15,6 +18,11 @@ import { schema } from "./markdown-schema";
  * Open the modal to insert or edit a link
  */
 export const insertLink: Command = (state, dispatch, view) => {
+    // Code blocks do not allow links
+    if (!state.selection.$from.parent.type.allowsMarkType(schema.marks.link)) {
+        return false;
+    }
+
     if (!dispatch) {
         return true;
     }
@@ -116,11 +124,106 @@ export const removeLink: Command = (state, dispatch, view) => {
 };
 
 /**
+ * Return whether the selection is in a code block
+ */
+export function isInCodeBlock(state: EditorState) {
+    return state.selection.$from.parent.type === schema.nodes.code_block;
+}
+
+/**
+ * Return whether the selection is in a code block or a table, or is an image or a horizontal rule:
+ * the blocks inside or in place of which the other blocks are not inserted
+ */
+export function isInBlock(state: EditorState) {
+    const { selection } = state;
+    const { image, horizontal_rule } = schema.nodes;
+
+    if (selection instanceof NodeSelection && (selection.node.type === image || selection.node.type === horizontal_rule)) {
+        return true;
+    }
+
+    return isInCodeBlock(state) || isInTable(state);
+}
+
+/**
+ * Insert a block in place of the selection, adding a paragraph after it when nothing follows it so
+ * that the cursor can leave it, and return the position of the block, or `-1` if it is not found
+ */
+export function insertBlock(tr: Transaction, node: Node) {
+    tr.replaceSelectionWith(node);
+
+    let position = -1;
+
+    tr.doc.descendants((child, pos) => {
+        if (child === node) {
+            position = pos;
+        }
+        return position < 0 && !child.isTextblock;
+    });
+
+    if (position >= 0) {
+        const after = position + node.nodeSize;
+        if (!tr.doc.resolve(after).nodeAfter) {
+            tr.insert(after, schema.nodes.paragraph.create());
+        }
+    }
+
+    return position;
+}
+
+/**
+ * Insert an empty code block in place of the selection, with the cursor in it, except in or in
+ * place of other blocks
+ */
+export const insertCodeBlock: Command = (state, dispatch) => {
+    const { code_block } = schema.nodes;
+
+    if (isInBlock(state) || !canInsert(state, code_block)) {
+        return false;
+    }
+
+    if (dispatch) {
+        const tr = state.tr;
+        const position = insertBlock(tr, code_block.create());
+        if (position >= 0) {
+            tr.setSelection(TextSelection.create(tr.doc, position + 1));
+        }
+        dispatch(tr.scrollIntoView());
+    }
+
+    return true;
+};
+
+/**
+ * Insert a horizontal rule in place of the selection, except in or in place of other blocks
+ */
+export const insertHorizontalRule: Command = (state, dispatch) => {
+    const { horizontal_rule } = schema.nodes;
+
+    if (isInBlock(state) || !canInsert(state, horizontal_rule)) {
+        return false;
+    }
+
+    dispatch?.(state.tr.replaceSelectionWith(horizontal_rule.create()).scrollIntoView());
+    return true;
+};
+
+/**
  * Open the modal to insert an image
  */
 export const insertImage: Command = (state, dispatch, view) => {
+    const { selection } = state;
+    // A selected image is replaced with the chosen one, and images are allowed in the cells of the
+    // tables, though not in place of selected cells
+    const imageSelected = selection instanceof NodeSelection && selection.node.type === schema.nodes.image;
+    const inCell = isInTable(state) && !(selection instanceof CellSelection);
+
+    if ((isInBlock(state) && !imageSelected && !inCell) || !canInsert(state, schema.nodes.image)) {
+        return false;
+    }
+
     if (!dispatch) {
-        return canInsert(state, schema.nodes.image);
+        return true;
     }
     if (view) {
         const { imagesModal } = app.modals;
@@ -199,14 +302,36 @@ export function canInsert(state: EditorState, nodeType: NodeType) {
 }
 
 /**
- * Return whether a mark is active at the selection
+ * Get the command toggling a mark of the formatting, adding it to all the selection when a part of
+ * it does not have it, and removing it only when all the selection has it, consistently with
+ * `isMarkActive()`
+ */
+export function toggleFormat(type: MarkType): Command {
+    return baseToggleMark(type, null, { removeWhenPresent: false });
+}
+
+/**
+ * Return whether a mark is active at the selection: at the cursor, or in all the text selected
  */
 export function isMarkActive(state: EditorState, type: MarkType) {
     const { from, $from, to, empty } = state.selection;
+
     if (empty) {
         return !!type.isInSet(state.storedMarks || $from.marks());
     }
-    return state.doc.rangeHasMark(from, to, type);
+
+    let hasText = false;
+    let allMarked = true;
+
+    state.doc.nodesBetween(from, to, (node) => {
+        if (node.isText) {
+            hasText = true;
+            allMarked &&= !!type.isInSet(node.marks);
+        }
+        return allMarked;
+    });
+
+    return hasText && allMarked;
 }
 
 /**

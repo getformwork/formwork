@@ -4,6 +4,7 @@ import { CellSelection, isInTable, moveTableColumn, moveTableRow, TableMap } fro
 import type { EditorView } from "prosemirror-view";
 import { app } from "../../services/app";
 import * as icons from "../ui/icons";
+import { HANDLE_CLASS, hasFocus, keepFocused, place } from "./markdown-handles";
 import { type Axis, addColumnLeft, addColumnRight, addRowAbove, addRowBelow, alignColumn, clearCells, deleteColumns, deleteRows, deleteSelectedCells, deletesAll, deleteWholeTable, getHeadCell, isColumnAligned, selectAxis } from "./markdown-tables";
 
 /**
@@ -139,12 +140,12 @@ function getMenuItems(): Record<Axis, HandleMenuItemOptions[]> {
  */
 function createHandle(id: string, axis: Axis, label: string, items: HandleMenuItemOptions[]): Handle {
     const dom = document.createElement("div");
-    dom.className = `dropdown table-handle table-handle-${axis}`;
+    dom.className = `dropdown ${HANDLE_CLASS} table-handle table-handle-${axis}`;
     dom.hidden = true;
 
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "table-handle-button dropdown-button";
+    button.className = "editor-handle-button table-handle-button dropdown-button";
     button.dataset.dropdown = `dropdown-${id}`;
     button.ariaLabel = label;
     button.innerHTML = icons.ellipsisH;
@@ -250,7 +251,7 @@ class TableHandlesView {
      * Keep the handles and the editor focused while the focus is on the handles or on their menus
      */
     private readonly focusChanged = (event: FocusEvent) => {
-        this.keepFocused(event);
+        keepFocused(this.view, this.container, event);
         this.scheduleUpdate();
     };
 
@@ -286,31 +287,10 @@ class TableHandlesView {
     }
 
     /**
-     * Return whether a target of an event is in the handles or in their menus
-     */
-    private inHandles(target: EventTarget | null) {
-        return target instanceof globalThis.Node && (this.handles.row.dom.contains(target) || this.handles.column.dom.contains(target));
-    }
-
-    /**
-     * Make the editor look focused also while the focus is on the handles or on their menus, as the
-     * editor does for itself with the `focused` class of its container
-     */
-    private keepFocused(event: FocusEvent) {
-        if (event.type === "focusin" && this.inHandles(event.target)) {
-            this.container.classList.add("focused");
-        } else if (event.type === "focusout" && this.inHandles(event.target) && !this.inHandles(event.relatedTarget) && event.relatedTarget !== this.view.dom) {
-            this.container.classList.remove("focused");
-        }
-    }
-
-    /**
      * Place an element of the handles at a point of the screen, inside their container
      */
     private place(element: HTMLElement, x: number, y: number) {
-        const containerRect = this.container.getBoundingClientRect();
-        element.style.left = `${x - containerRect.left}px`;
-        element.style.top = `${y - containerRect.top}px`;
+        place(this.container, element, x, y);
     }
 
     /**
@@ -519,7 +499,7 @@ class TableHandlesView {
         const { state } = this.view;
         const { row: rowHandle, column: columnHandle } = this.handles;
         const editable = this.view.props.editable ? this.view.props.editable(state) : true;
-        const focused = this.view.hasFocus() || this.inHandles(document.activeElement);
+        const focused = hasFocus(this.view, this.container);
 
         const cell = editable && focused && isInTable(state) ? (this.view.nodeDOM(getHeadCell(state).pos) as HTMLElement | null) : null;
         const row = cell?.parentElement;

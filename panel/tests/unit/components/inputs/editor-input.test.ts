@@ -2,11 +2,12 @@ import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
 import type { EditorView as CodeMirrorView } from "@codemirror/view";
+import { TextSelection } from "prosemirror-state";
 import type { EditorView as ProseMirrorView } from "prosemirror-view";
 import { EditorInput } from "../../../../src/ts/components/inputs/editor-input";
 import { app } from "../../../../src/ts/services/app";
 import { setTranslation } from "../../../helpers/panel";
-import { placeCursor, type } from "../../../helpers/prosemirror";
+import { deferSelectionChange, placeCursor, type } from "../../../helpers/prosemirror";
 
 beforeEach(() => {
     app.config.siteUri = "/site/";
@@ -134,6 +135,71 @@ describe("EditorInput", () => {
             assert.equal(document.querySelector(".cm-editor"), null);
             assert.equal(document.querySelector(".ProseMirror li")?.textContent, "foo");
             assert.equal(toggle().classList.contains("is-active"), false);
+        });
+
+        test("keeps the cursor at the same point of the Markdown in both editors", async () => {
+            // The selection of the code editor is changed while it is updated
+            deferSelectionChange();
+            const { input } = await makeEditor("# Title\n\nfoo **bar** baz");
+            const { state } = proseMirror(input);
+            // Inside the paragraph, after "foo ba"
+            const head = state.doc.child(0).nodeSize + 1 + "foo ba".length;
+            proseMirror(input).dispatch(state.tr.setSelection(TextSelection.create(state.doc, head)));
+
+            await switchMode(input);
+            assert.equal(codeMirror(input).state.selection.main.head, "# Title\n\nfoo **ba".length);
+
+            codeMirror(input).dispatch({ selection: { anchor: "# Ti".length } });
+            await switchMode(input);
+            const { $head } = proseMirror(input).state.selection;
+            assert.equal($head.parent.textBetween(0, $head.parentOffset), "Ti");
+        });
+
+        test("places the cursor of the focused editor where it was when the page is reloaded, focusing it", async () => {
+            const { input } = await makeEditor("# Title\n\nfoo **bar** baz");
+            const { state } = proseMirror(input);
+            const head = state.doc.child(0).nodeSize + 1 + "foo ba".length;
+            proseMirror(input).dispatch(state.tr.setSelection(TextSelection.create(state.doc, head)));
+            proseMirror(input).focus();
+            window.dispatchEvent(new Event("pagehide"));
+
+            const { input: reloaded } = await makeEditor("# Title\n\nfoo **bar** baz");
+            assert.equal(proseMirror(reloaded).state.selection.head, head);
+            assert.equal(proseMirror(reloaded).hasFocus(), true);
+        });
+
+        test("does not remember the cursor of an editor without the focus", async () => {
+            const { input } = await makeEditor("foo bar");
+            const { state } = proseMirror(input);
+            proseMirror(input).dispatch(state.tr.setSelection(TextSelection.create(state.doc, 5)));
+            window.dispatchEvent(new Event("pagehide"));
+
+            const { input: reloaded } = await makeEditor("foo bar");
+            assert.equal(proseMirror(reloaded).state.selection.head, 1);
+            assert.equal(proseMirror(reloaded).hasFocus(), false);
+        });
+
+        test("does not place the cursor again when the content changed", async () => {
+            const { input } = await makeEditor("foo bar");
+            const { state } = proseMirror(input);
+            proseMirror(input).dispatch(state.tr.setSelection(TextSelection.create(state.doc, 5)));
+            proseMirror(input).focus();
+            window.dispatchEvent(new Event("pagehide"));
+
+            const { input: reloaded } = await makeEditor("foo baz");
+            assert.equal(proseMirror(reloaded).state.selection.head, 1);
+        });
+
+        test("does not place the cursor again in another page", async () => {
+            const { input } = await makeEditor("foo bar");
+            const { state } = proseMirror(input);
+            proseMirror(input).dispatch(state.tr.setSelection(TextSelection.create(state.doc, 5)));
+            proseMirror(input).focus();
+            window.dispatchEvent(new Event("pagehide"));
+            history.replaceState(null, "", "/other/");
+
+            const { input: other } = await makeEditor("foo bar");
+            assert.equal(proseMirror(other).state.selection.head, 1);
         });
 
         test("keeps the changes made in the code editor", async () => {

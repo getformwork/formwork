@@ -13,7 +13,44 @@ interface EditorView {
     view: { dom: HTMLElement; focus(): void };
     content: string;
     editable: boolean;
+    /**
+     * Get the offset of the cursor in the Markdown of the content
+     */
+    getCursorOffset(markdown: string): number;
+    /**
+     * Place the cursor at an offset of the Markdown of the content
+     */
+    setCursorOffset(markdown: string, offset: number): void;
     destroy(): void;
+}
+
+/**
+ * Get a short fingerprint of a text, to tell whether it changed
+ */
+function fingerprint(text: string) {
+    let hash = 0;
+    for (let index = 0; index < text.length; index++) {
+        hash = (Math.imul(31, hash) + text.charCodeAt(index)) | 0;
+    }
+    return `${text.length}:${hash}`;
+}
+
+/**
+ * Describes the cursor of an editor saved when the page is left
+ */
+interface SavedCursor {
+    /**
+     * Route of the page
+     */
+    route: string;
+    /**
+     * Offset of the cursor in the Markdown
+     */
+    offset: number;
+    /**
+     * Fingerprint of the Markdown, which must be the same to place the cursor again
+     */
+    content: string;
 }
 
 /**
@@ -107,6 +144,59 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
 
         this.bindModeToggle();
         this.bindLabel();
+
+        // The cursor is placed again when the page is reloaded
+        window.addEventListener("pagehide", () => this.saveCursor());
+    }
+
+    /**
+     * Get the key of the cursor of the editor in the storage of the session, for the field of the form
+     */
+    private get cursorKey() {
+        const formName = this.element.form?.dataset.form;
+        return `formwork.editorCursor[${formName ? `${formName}.${this.name}` : this.name}]`;
+    }
+
+    /**
+     * Save the cursor of the editor in the storage of the session
+     */
+    private saveCursor() {
+        // Only the cursor of the focused editor is kept, the one of the others is forgotten
+        if (!this.editor?.view.dom.contains(document.activeElement)) {
+            writeStorage(this.cursorKey, null, "session");
+            return;
+        }
+
+        const cursor: SavedCursor = {
+            route: location.pathname,
+            offset: this.editor.getCursorOffset(this.element.value),
+            content: fingerprint(this.element.value),
+        };
+
+        writeStorage(this.cursorKey, JSON.stringify(cursor), "session");
+    }
+
+    /**
+     * Place the cursor of the editor where it was when the page was left, focusing it, if it had the
+     * focus in the same page with the same content
+     */
+    private restoreCursor() {
+        const saved = readStorage(this.cursorKey, "session");
+
+        if (!this.editor || !saved) {
+            return;
+        }
+
+        try {
+            const cursor = JSON.parse(saved) as SavedCursor;
+
+            if (cursor.route === location.pathname && cursor.content === fingerprint(this.element.value)) {
+                this.editor.setCursorOffset(this.element.value, cursor.offset);
+                this.editor.view.focus();
+            }
+        } catch {
+            // A value that cannot be read is left out
+        }
     }
 
     /**
@@ -243,6 +333,9 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
      * @param createEditor Function creating the new editor, which loads its code on demand
      */
     private async switchEditor(createEditor: () => Promise<EditorView>) {
+        // The cursor stays at the same point of the Markdown in the new editor
+        const offset = this.editor?.getCursorOffset(this.element.value);
+
         this.editor?.destroy();
         this.element.classList.add("is-loading");
         this.element.style.display = "";
@@ -252,6 +345,12 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
         this.element.style.display = "none";
         this.element.classList.remove("is-loading");
         this.editor.view.dom.style.height = `${this.options.height}px`;
+
+        if (offset !== undefined) {
+            this.editor.setCursorOffset(this.element.value, offset);
+        } else {
+            this.restoreCursor();
+        }
     }
 
     /**

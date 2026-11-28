@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Другие параметры
 panel.editor.bold: Жирный
 panel.editor.bulletList: Маркированный список
 panel.editor.code: Код
+panel.editor.code.language: Язык
+panel.editor.code.language.none: Нет
+panel.editor.codeBlock: Блок кода
 panel.editor.decreaseIndent: Уменьшить отступ
 panel.editor.heading1: Заголовок 1
 panel.editor.heading2: Заголовок 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Заголовок 3
 panel.editor.heading4: Заголовок 4
 panel.editor.heading5: Заголовок 5
 panel.editor.heading6: Заголовок 6
+panel.editor.horizontalRule: Горизонтальная линия
 panel.editor.image: Изображение
+panel.editor.image.delete: Удалить изображение
+panel.editor.image.replace: Заменить изображение
 panel.editor.increaseIndent: Увеличить отступ
 panel.editor.italic: Курсивный
 panel.editor.link: Ссылка

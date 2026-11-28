@@ -1,6 +1,7 @@
 import { redo, redoDepth, undo, undoDepth } from "@codemirror/commands";
 import { EditorView, ViewPlugin } from "@codemirror/view";
 import { app } from "../../services/app";
+import { isMac } from "../../utils/keyboard";
 import type { Toolbar } from "./toolbar";
 
 /**
@@ -88,8 +89,8 @@ export function menuPlugin(toolbar: Toolbar) {
         (view) =>
             new Menu(
                 [
-                    { dom: toolbar.createButton("rotateLeft", app.translation.get("panel.editor.undo", "Undo")), command: (view) => undo(view), enabler: (view) => undoDepth(view.state) > 0 },
-                    { dom: toolbar.createButton("rotateRight", app.translation.get("panel.editor.redo", "Redo")), command: (view) => redo(view), enabler: (view) => redoDepth(view.state) > 0 },
+                    { dom: toolbar.createButton("undo", app.translation.get("panel.editor.undo", "Undo"), "Mod-z"), command: (view) => undo(view), enabler: (view) => undoDepth(view.state) > 0 },
+                    { dom: toolbar.createButton("redo", app.translation.get("panel.editor.redo", "Redo"), isMac ? "Shift-Mod-z" : "Mod-y"), command: (view) => redo(view), enabler: (view) => redoDepth(view.state) > 0 },
                 ],
                 view,
                 toolbar,

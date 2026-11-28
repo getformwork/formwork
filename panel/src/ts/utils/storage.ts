@@ -1,9 +1,21 @@
 /**
- * Read a value of the local storage, or `null` if it is missing or the storage is not available
+ * Storage of the values: the local one, kept until it is cleared, or the one of the session, kept
+ * while the tab is open, also when the page is reloaded
  */
-export function readStorage(key: string) {
+type StorageArea = "local" | "session";
+
+/**
+ * Get a storage of the window
+ */
+const getStorage = (area: StorageArea) => (area === "session" ? window.sessionStorage : window.localStorage);
+
+/**
+ * Read a value of a storage, the local one by default, or `null` if it is missing or the storage
+ * is not available
+ */
+export function readStorage(key: string, area: StorageArea = "local") {
     try {
-        return window.localStorage.getItem(key);
+        return getStorage(area).getItem(key);
     } catch {
         // The access to the storage may be denied, e.g. by the privacy settings
         return null;
@@ -11,14 +23,15 @@ export function readStorage(key: string) {
 }
 
 /**
- * Write a value to the local storage, or remove it if `null`, if the storage is available
+ * Write a value to a storage, the local one by default, or remove it if `null`, if the storage is
+ * available
  */
-export function writeStorage(key: string, value: string | null) {
+export function writeStorage(key: string, value: string | null, area: StorageArea = "local") {
     try {
         if (value === null) {
-            window.localStorage.removeItem(key);
+            getStorage(area).removeItem(key);
         } else {
-            window.localStorage.setItem(key, value);
+            getStorage(area).setItem(key, value);
         }
     } catch {
         // The access to the storage may be denied, e.g. by the privacy settings

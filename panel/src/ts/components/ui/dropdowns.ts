@@ -331,8 +331,11 @@ function focusByText(items: HTMLElement[], index: number, key: string) {
  * Position a menu inside the viewport
  */
 function setDropdownPosition(dropdown: HTMLElement) {
-    dropdown.style.left = "0";
-    dropdown.style.right = "";
+    // Menus with `dropdown-menu-end` are aligned to the right of their button
+    const alignEnd = dropdown.classList.contains("dropdown-menu-end");
+
+    dropdown.style.left = alignEnd ? "auto" : "0";
+    dropdown.style.right = alignEnd ? "0" : "";
 
     const dropdownRect = dropdown.getBoundingClientRect();
     const dropdownTop = dropdownRect.top + window.scrollY;
@@ -343,7 +346,7 @@ function setDropdownPosition(dropdown: HTMLElement) {
     const windowWidth = document.documentElement.clientWidth;
     const windowHeight = document.documentElement.clientHeight;
 
-    if (dropdownLeft + dropdownWidth > windowWidth) {
+    if (!alignEnd && dropdownLeft + dropdownWidth > windowWidth) {
         dropdown.style.left = "auto";
         dropdown.style.right = "0";
     }

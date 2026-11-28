@@ -1,15 +1,20 @@
-import { chainCommands, exitCode, joinDown, joinUp, lift, selectParentNode, setBlockType, toggleMark, wrapIn } from "prosemirror-commands";
+import { chainCommands, exitCode } from "prosemirror-commands";
 import { redo, undo } from "prosemirror-history";
 import { undoInputRule } from "prosemirror-inputrules";
 import type { Schema } from "prosemirror-model";
-import { sinkListItem, splitListItem } from "prosemirror-schema-list";
+import { splitListItem } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
-import { decreaseIndent, toggleList } from "./markdown-lists";
-
-const mac = typeof navigator !== "undefined" ? /Mac|iP(hone|[oa]d)/.test(navigator.platform) : false;
+import { isMac } from "../../utils/keyboard";
+import { insertLink, toggleFormat } from "./markdown-commands";
+import { codeFenceCommand } from "./markdown-input-rules";
 
 /**
  * Build the keymap of the editor
+ *
+ * The shortcuts are only Cmd (Ctrl) with letters, which work the same on every keyboard layout,
+ * besides the keys editing the text (Enter, Shift+Enter, Backspace). Letters are bound lowercase
+ * only: prosemirror-keymap falls back to the key code when a modifier is held, so the shortcuts
+ * work also with Caps Lock
  *
  * @param mapKeys Keys to rename, or to disable with `false`
  */
@@ -35,36 +40,23 @@ export function buildKeymap(schema: Schema, mapKeys?: { [key: string]: false | s
     bind("Mod-z", undo);
     bind("Shift-Mod-z", redo);
     bind("Backspace", undoInputRule);
-    if (!mac) {
+    if (!isMac) {
         bind("Mod-y", redo);
     }
 
-    bind("Alt-ArrowUp", joinUp);
-    bind("Alt-ArrowDown", joinDown);
-    bind("Mod-[", lift);
-    bind("Escape", selectParentNode);
-
     if (schema.marks.strong) {
-        bind("Mod-b", toggleMark(schema.marks.strong));
-        bind("Mod-B", toggleMark(schema.marks.strong));
+        bind("Mod-b", toggleFormat(schema.marks.strong));
     }
     if (schema.marks.em) {
-        bind("Mod-i", toggleMark(schema.marks.em));
-        bind("Mod-I", toggleMark(schema.marks.em));
+        bind("Mod-i", toggleFormat(schema.marks.em));
     }
     if (schema.marks.code) {
-        bind("Mod-`", toggleMark(schema.marks.code));
+        bind("Mod-e", toggleFormat(schema.marks.code));
+    }
+    if (schema.marks.link) {
+        bind("Mod-k", insertLink);
     }
 
-    if (schema.nodes.bullet_list) {
-        bind("Shift-Ctrl-8", toggleList(schema.nodes.bullet_list));
-    }
-    if (schema.nodes.ordered_list) {
-        bind("Shift-Ctrl-9", toggleList(schema.nodes.ordered_list));
-    }
-    if (schema.nodes.blockquote) {
-        bind("Ctrl->", wrapIn(schema.nodes.blockquote));
-    }
     if (schema.nodes.hard_break) {
         const br = schema.nodes.hard_break;
         const cmd = chainCommands(exitCode, (state, dispatch) => {
@@ -75,35 +67,19 @@ export function buildKeymap(schema: Schema, mapKeys?: { [key: string]: false | s
         });
         bind("Mod-Enter", cmd);
         bind("Shift-Enter", cmd);
-        if (mac) {
+        if (isMac) {
             bind("Ctrl-Enter", cmd);
         }
     }
-    if (schema.nodes.list_item) {
-        bind("Enter", splitListItem(schema.nodes.list_item));
-        // Outside lists the key lifts the block out of its parent, e.g. a quote
-        bind("Mod-[", decreaseIndent);
-        bind("Mod-]", sinkListItem(schema.nodes.list_item));
-    }
-    if (schema.nodes.paragraph) {
-        bind("Shift-Ctrl-0", setBlockType(schema.nodes.paragraph));
-    }
+    const enter: Command[] = [];
     if (schema.nodes.code_block) {
-        bind("Shift-Ctrl-\\", setBlockType(schema.nodes.code_block));
+        enter.push(codeFenceCommand(schema.nodes.code_block));
     }
-    if (schema.nodes.heading) {
-        for (let i = 1; i <= 6; i++) {
-            bind(`Shift-Ctrl-${i}`, setBlockType(schema.nodes.heading, { level: i }));
-        }
+    if (schema.nodes.list_item) {
+        enter.push(splitListItem(schema.nodes.list_item));
     }
-    if (schema.nodes.horizontal_rule) {
-        const hr = schema.nodes.horizontal_rule;
-        bind("Mod-_", (state, dispatch) => {
-            if (dispatch) {
-                dispatch(state.tr.replaceSelectionWith(hr.create()).scrollIntoView());
-            }
-            return true;
-        });
+    if (enter.length > 0) {
+        bind("Enter", chainCommands(...enter));
     }
 
     return keys;

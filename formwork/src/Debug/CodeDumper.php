@@ -56,7 +56,7 @@ final class CodeDumper
             }
 
             .__formwork-code .__type-number {
-                color: #75438a;
+                color: #9253ac;
             }
 
             .color-scheme-dark .__formwork-code .__type-number {
@@ -72,7 +72,7 @@ final class CodeDumper
             }
 
             .__formwork-code .__type-null {
-                color: #75438a;
+                color: #9253ac;
             }
 
             .color-scheme-dark .__formwork-code .__type-null {
@@ -84,7 +84,7 @@ final class CodeDumper
             }
 
             .color-scheme-dark .__formwork-code .__type-comment {
-                color: #888;
+                color: #a0a0a0;
             }
 
             .__formwork-code .__type-name {
@@ -108,7 +108,7 @@ final class CodeDumper
             }
 
             .color-scheme-dark .__formwork-code .__type-keyword {
-                color: #ff5c7c;
+                color: #ff7a93;
             }
 
             .__formwork-trace-call {

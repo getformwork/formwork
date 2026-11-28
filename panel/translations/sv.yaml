@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Fler alternativ
 panel.editor.bold: Fetstil
 panel.editor.bulletList: Punktlista
 panel.editor.code: Kod
+panel.editor.code.language: Språk
+panel.editor.code.language.none: Inget
+panel.editor.codeBlock: Kodblock
 panel.editor.decreaseIndent: Minska indrag
 panel.editor.heading1: Rubrik 1
 panel.editor.heading2: Rubrik 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Rubrik 3
 panel.editor.heading4: Rubrik 4
 panel.editor.heading5: Rubrik 5
 panel.editor.heading6: Rubrik 6
+panel.editor.horizontalRule: Horisontell linje
 panel.editor.image: Bild
+panel.editor.image.delete: Ta bort bild
+panel.editor.image.replace: Ersätt bild
 panel.editor.increaseIndent: Öka indrag
 panel.editor.italic: Kursiv
 panel.editor.link: Länk

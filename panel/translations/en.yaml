@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: More options
 panel.editor.bold: Bold
 panel.editor.bulletList: Bullet list
 panel.editor.code: Code
+panel.editor.code.language: Language
+panel.editor.code.language.none: None
+panel.editor.codeBlock: Code block
 panel.editor.decreaseIndent: Decrease indent
 panel.editor.heading1: Heading 1
 panel.editor.heading2: Heading 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Heading 3
 panel.editor.heading4: Heading 4
 panel.editor.heading5: Heading 5
 panel.editor.heading6: Heading 6
+panel.editor.horizontalRule: Horizontal line
 panel.editor.image: Image
+panel.editor.image.delete: Delete image
+panel.editor.image.replace: Replace image
 panel.editor.increaseIndent: Increase indent
 panel.editor.italic: Italic
 panel.editor.link: Link
