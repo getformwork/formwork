@@ -143,7 +143,7 @@
     height: 1.5rem;
     margin: -0.75rem 0.5rem -0.5rem 0;
     vertical-align: middle;
-    object-fit: contain;
+    object-fit: scale-down;
     background-color: var(--color-base-700);
     border-radius: var(--border-radius);
 }

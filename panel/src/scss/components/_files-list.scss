@@ -122,7 +122,7 @@
     width: 1.5rem;
     height: 1.5rem;
     pointer-events: none;
-    object-fit: contain;
+    object-fit: scale-down;
     background-color: var(--color-base-700);
     border-radius: var(--border-radius);
 }
