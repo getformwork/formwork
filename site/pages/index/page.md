@@ -33,7 +33,7 @@ For example, an *About* page, using the `page` template and accessibile from the
 
 Each page is structured like this:
 
-```
+```markdown
 ---
 title: Page Title
 # Optional fields like `publishDate`, `tags`, etc.
