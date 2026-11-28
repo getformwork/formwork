@@ -122,7 +122,7 @@ class Session implements Arrayable
             session_id($id);
         }
 
-        session_set_save_handler(new FileSessionHandler($this->path ?? null));
+        session_set_save_handler(new FileSessionHandler($this->path ?? null, $this->duration));
 
         session_start([
             'cache_limiter'   => '',

@@ -23,6 +23,11 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
     protected string $prefix = 'sess_';
 
     /**
+     * Session lifetime in seconds (0 means no server-side expiration)
+     */
+    protected int $lifetime;
+
+    /**
      * Open file handles
      *
      * @var array<string, resource>
@@ -30,10 +35,12 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
     protected array $handles = [];
 
     /**
-     * @param string|null $path Session files path. If null, the default path will be used (as per "session.save_path" ini setting or system temp directory)
+     * @param string|null $path     Session files path. If null, the default path will be used (as per "session.save_path" ini setting or system temp directory)
+     * @param int         $lifetime Session lifetime in seconds since last activity. If 0, sessions are never considered expired on read
      */
-    public function __construct(?string $path = null)
+    public function __construct(?string $path = null, int $lifetime = 0)
     {
+        $this->lifetime = max(0, $lifetime);
         $this->path = FileSystem::normalizePath($path ?? $this->getDefaultPath());
     }
 
@@ -79,6 +86,10 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
     public function read(string $sessionId): string|false
     {
         $file = $this->filePath($sessionId);
+
+        if ($this->isExpired($file)) {
+            $this->destroy($sessionId);
+        }
 
         $handle = $this->handles[$sessionId] ?? null;
 
@@ -133,6 +144,14 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
     {
         $file = $this->filePath($sessionId);
 
+        if (isset($this->handles[$sessionId])) {
+            if (is_resource($this->handles[$sessionId])) {
+                @flock($this->handles[$sessionId], LOCK_UN);
+                @fclose($this->handles[$sessionId]);
+            }
+            unset($this->handles[$sessionId]);
+        }
+
         if (!FileSystem::isFile($file, false)) {
             return true;
         }
@@ -168,13 +187,14 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
                 continue;
             }
 
-            if (FileSystem::lastModifiedTime($file) + $maxLifetime < $now) {
-                try {
+            try {
+                if (FileSystem::lastModifiedTime($file) + $maxLifetime < $now) {
                     FileSystem::deleteFile($file);
-                } catch (FileSystemException) {
-                    continue;
+                    $deleted++;
                 }
-                $deleted++;
+            } catch (FileSystemException) {
+                // The file may have been removed or changed by another process
+                continue;
             }
         }
 
@@ -186,7 +206,14 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
      */
     public function validateId(string $sessionId): bool
     {
-        return FileSystem::isFile($this->filePath($sessionId), false);
+        $file = $this->filePath($sessionId);
+
+        if ($this->isExpired($file)) {
+            $this->destroy($sessionId);
+            return false;
+        }
+
+        return FileSystem::isFile($file, false);
     }
 
     /**
@@ -206,6 +233,22 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
 
         // If file does not exist, create it with provided data
         return $this->write($sessionId, $data);
+    }
+
+    /**
+     * Return whether a session file exists and its last activity is older than the lifetime
+     */
+    protected function isExpired(string $file): bool
+    {
+        if ($this->lifetime === 0 || !FileSystem::isFile($file, false)) {
+            return false;
+        }
+
+        try {
+            return FileSystem::lastModifiedTime($file) + $this->lifetime < time();
+        } catch (FileSystemException) {
+            return false;
+        }
     }
 
     /**

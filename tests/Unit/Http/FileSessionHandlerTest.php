@@ -173,4 +173,58 @@ final class FileSessionHandlerTest extends TestCase
             chmod(TESTS_TMP_PATH . '/sessions', 0o700);
         }
     }
+
+    public function testExpiredSessionsAreDeletedAndReadAsEmpty(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, 1800);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        touch(TESTS_TMP_PATH . '/sess_id', time() - 3600);
+
+        $this->assertFalse($fileSessionHandler->validateId('id'));
+        $this->assertFileDoesNotExist(TESTS_TMP_PATH . '/sess_id');
+        $this->assertSame('', $fileSessionHandler->read('id'));
+    }
+
+    public function testExpiredSessionsAreReplacedWhenRead(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, 1800);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        touch(TESTS_TMP_PATH . '/sess_id', time() - 3600);
+
+        // A new empty session replaces the expired one
+        $this->assertSame('', $fileSessionHandler->read('id'));
+        $this->assertSame('', FileSystem::read(TESTS_TMP_PATH . '/sess_id'));
+    }
+
+    public function testActiveSessionsAreNotExpired(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, 1800);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        touch(TESTS_TMP_PATH . '/sess_id', time() - 900);
+
+        $this->assertTrue($fileSessionHandler->validateId('id'));
+        $this->assertSame('data', $fileSessionHandler->read('id'));
+    }
+
+    public function testSessionsNeverExpireWithoutLifetime(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        touch(TESTS_TMP_PATH . '/sess_id', time() - 999999);
+
+        $this->assertTrue($fileSessionHandler->validateId('id'));
+        $this->assertSame('data', $fileSessionHandler->read('id'));
+    }
+
+    public function testDestroyingSessionsReleasesTheirLock(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        $fileSessionHandler->read('id');
+
+        $this->assertTrue($fileSessionHandler->destroy('id'));
+
+        // Another handler can lock a new file with the same ID right away
+        $this->assertTrue((new FileSessionHandler(TESTS_TMP_PATH))->write('id', 'data'));
+    }
 }
