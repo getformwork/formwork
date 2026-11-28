@@ -147,6 +147,17 @@
     position: relative;
 }
 
+// The line is drawn in the content of the rule, whose padding makes it easier to click and select
+.ProseMirror hr {
+    box-sizing: content-box;
+    height: 2px;
+    padding: 0.75rem 0;
+    margin: 0.25rem 0;
+    background-color: var(--color-base-500);
+    background-clip: content-box;
+    border: 0;
+}
+
 .ProseMirror-hideselection *::selection {
     background: transparent;
 }
@@ -182,6 +193,20 @@ img.ProseMirror-separator {
 .ProseMirror img {
     max-width: 100%;
     height: auto;
+}
+
+// Wrapper of the images, which shows their selection over them
+.ProseMirror .editor-image {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+
+    // Without the space below the baseline, the wrapper is as tall as the image. The clicks reach
+    // the wrapper, which is the node of the image, so that the editor selects it
+    & > img {
+        vertical-align: top;
+        pointer-events: none;
+    }
 }
 
 .ProseMirror a,
@@ -283,47 +308,27 @@ img.ProseMirror-separator {
     background-color: var(--color-selection);
 }
 
-.table-handle .dropdown-item[hidden] {
-    display: none;
-}
-
-.table-handle {
+// The handles over the editor, of the tables and of the code blocks, look the same
+.editor-handle {
     position: absolute;
     z-index: 2;
     margin-bottom: 0;
-    transform: translate(-50%, -50%);
 
     &[hidden] {
         display: none;
     }
 }
 
-.table-handle-button {
+.editor-handle-button {
     display: flex;
     align-items: center;
     justify-content: center;
+    height: 1rem;
     padding: 0;
     color: var(--color-base-300);
-    // The handles are dragged to move rows and columns
-    touch-action: none;
-    cursor: grab;
     background-color: var(--color-base-900);
     border: 1px solid var(--color-base-500);
     border-radius: 1rem;
-
-    // The same icon is used for both handles, turned for the rows
-    & .icon {
-        flex-shrink: 0;
-        width: 1rem;
-        min-width: 0;
-        height: 1rem;
-        min-height: 0;
-        margin-right: 0;
-    }
-
-    .table-handle-row & .icon {
-        transform: rotate(90deg);
-    }
 
     // Before the states, so that they apply also to the dark color scheme
     .color-scheme-dark & {
@@ -341,6 +346,34 @@ img.ProseMirror-separator {
     &:focus-visible {
         @include focusring;
     }
+}
+
+// The same icon is used for the handles, turned for the vertical ones
+.editor-handle-button .icon {
+    flex-shrink: 0;
+    width: 1rem;
+    min-width: 0;
+    height: 1rem;
+    min-height: 0;
+    margin-right: 0;
+
+    :is(.table-handle-row, .image-handle) & {
+        transform: rotate(90deg);
+    }
+}
+
+.table-handle .dropdown-item[hidden] {
+    display: none;
+}
+
+.table-handle {
+    transform: translate(-50%, -50%);
+}
+
+.table-handle-button {
+    // The handles are dragged to move rows and columns
+    touch-action: none;
+    cursor: grab;
 
     &.is-dragging {
         cursor: grabbing;
@@ -348,13 +381,38 @@ img.ProseMirror-separator {
 
     .table-handle-column & {
         width: 2rem;
-        height: 1rem;
     }
 
     .table-handle-row & {
         width: 1rem;
         height: 2rem;
     }
+}
+
+// The handle is on the left of the selected image, like the handles of the rows of the tables
+.image-handle {
+    transform: translate(-50%, -50%);
+}
+
+.image-handle-button {
+    width: 1rem;
+    height: 2rem;
+}
+
+// The handle is at the top right corner of the code block, with the language and the caret
+.code-handle {
+    transform: translateX(-100%);
+}
+
+// A little taller than the handles of the tables, to leave room around the text
+.code-handle-button {
+    height: 1.25rem;
+    padding: 0 0.5rem;
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-xs);
+    line-height: 1;
+    // The name of the language is text, which needs more contrast than the icons of the handles
+    color: var(--color-base-100);
 }
 
 .table-drop-indicator {
@@ -414,6 +472,15 @@ img.ProseMirror-separator {
     gap: 0.25rem;
 }
 
+// The groups of buttons go to the next line as a whole, and their buttons only when a group does
+// not fit in a line by itself
+.editor-toolbar .toolbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
 .editor-toolbar .separator {
     align-self: center;
     height: 1.25rem;
@@ -421,7 +488,8 @@ img.ProseMirror-separator {
 }
 
 .editor-toolbar .dropdown-item.is-active,
-.table-handle .dropdown-item.is-active {
+.table-handle .dropdown-item.is-active,
+.code-handle .dropdown-item.is-active {
     color: var(--color-link);
 }
 
@@ -457,6 +525,29 @@ img.ProseMirror-separator {
     outline: 2px solid var(--color-focusring);
 }
 
+// A selected image looks like a selected cell of a table, with its border drawn as an outline so
+// that the image does not move
+.ProseMirror .editor-image.ProseMirror-selectednode {
+    outline: 1px solid var(--color-base-500);
+
+    &::after {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        content: "";
+        background-color: var(--color-selection);
+    }
+}
+
+// The rule is wrapped in a block, which is the node that gets selected
+.ProseMirror .ProseMirror-selectednode:has(> hr) {
+    outline: none;
+
+    & > hr {
+        background-color: var(--color-accent-500);
+    }
+}
+
 .editor-wrap {
     position: relative;
     display: flex;
@@ -480,8 +571,8 @@ img.ProseMirror-separator {
     margin-top: 0;
 }
 
-// The menus of the table handles are apart from them like the other menus of the panel
-.editor-wrap .table-handle .dropdown-menu {
+// The menus of the handles are apart from them like the other menus of the panel
+.editor-wrap .editor-handle .dropdown-menu {
     margin-top: 3px;
 }
 

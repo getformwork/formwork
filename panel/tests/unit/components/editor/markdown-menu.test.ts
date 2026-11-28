@@ -1,12 +1,12 @@
 import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
-import { TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import { MarkdownView } from "../../../../src/ts/components/editor/markdown-view";
 import { Toolbar } from "../../../../src/ts/components/editor/toolbar";
 import { app } from "../../../../src/ts/services/app";
 import { setTranslation } from "../../../helpers/panel";
-import { markdown, placeCursor, type } from "../../../helpers/prosemirror";
+import { toolbarButton as button, makeTableEditor, markdown, placeCursor, type } from "../../../helpers/prosemirror";
 
 beforeEach(() => {
     app.config.siteUri = "/site/";
@@ -27,12 +27,6 @@ function makeEditor(content: string, editable = true) {
 }
 
 /**
- * Get a button of the toolbar by its label, which is also its tooltip
- */
-// happy-dom does not reflect `ariaLabel` to the attribute, unlike browsers
-const button = (label: string) => document.querySelector(`.editor-toolbar [data-tooltip="${label}"]`) as HTMLButtonElement;
-
-/**
  * Get an item of the menu of the block types by its text
  */
 const blockItem = (text: string) => Array.from(document.querySelectorAll<HTMLButtonElement>(".editor-toolbar .dropdown-item")).find((item) => item.textContent === text) as HTMLButtonElement;
@@ -45,11 +39,28 @@ const isActive = (element: HTMLElement) => element.classList.contains("is-active
 
 describe("Markdown Menu", () => {
     describe("toolbar", () => {
-        test("adds the buttons to the toolbar, separating their groups", () => {
+        test("adds the buttons to the toolbar in groups, each followed by a separator", () => {
             makeEditor("foo|");
             const toolbar = document.querySelector(".editor-toolbar > div") as HTMLElement;
-            const children = Array.from(toolbar.children, (child) => (child as HTMLElement).ariaLabel ?? child.className);
-            assert.deepEqual(children, ["dropdown", "Bold", "Italic", "Code", "separator", "Bullet list", "Numbered list", "Quote", "Increase indent", "Decrease indent", "separator", "Image", "Link", "Table", "separator", "Undo", "Redo"]);
+            const children = Array.from(toolbar.children, (child) => (child.className === "toolbar-group" ? Array.from(child.children, (button) => (button as HTMLElement).ariaLabel ?? button.className) : child.className));
+            assert.deepEqual(children, [
+                ["dropdown", "Bold", "Italic", "Code", "separator"],
+                ["Bullet list", "Numbered list", "Quote", "Decrease indent", "Increase indent", "separator"],
+                ["Image", "Link", "Code block", "Table", "Horizontal line", "separator"],
+                ["Undo", "Redo"],
+            ]);
+        });
+
+        test("shows the shortcuts of the buttons in their tooltips", () => {
+            makeEditor("foo|");
+            // happy-dom is not a Mac, so Mod is Ctrl
+            assert.equal(button("Bold").dataset.tooltip, "Bold (Ctrl+B)");
+            assert.equal(button("Bold").getAttribute("aria-keyshortcuts"), "Control+B");
+            assert.equal(button("Increase indent").dataset.tooltip, "Increase indent");
+            assert.equal(button("Link").dataset.tooltip, "Link (Ctrl+K)");
+            assert.equal(button("Code").dataset.tooltip, "Code (Ctrl+E)");
+            assert.equal(button("Redo").dataset.tooltip, "Redo (Ctrl+Shift+Z)");
+            assert.equal(button("Bullet list").dataset.tooltip, "Bullet list");
         });
 
         test("removes its buttons from the toolbar when the editor is destroyed", () => {
@@ -60,7 +71,7 @@ describe("Markdown Menu", () => {
         test("lists the types of the blocks in a menu", () => {
             makeEditor("foo|");
             const items = Array.from(document.querySelectorAll(".editor-toolbar .dropdown-item"), (item) => item.textContent);
-            assert.deepEqual(items, ["Paragraph", "Code", "Heading 1", "Heading 2", "Heading 3", "Heading 4", "Heading 5", "Heading 6"]);
+            assert.deepEqual(items, ["Paragraph", "Heading 1", "Heading 2", "Heading 3", "Heading 4", "Heading 5", "Heading 6"]);
             assert.equal(blockMenuButton().dataset.dropdown, "dropdown-content-editor-level");
             assert.equal(document.getElementById("dropdown-content-editor-level")?.classList.contains("dropdown-menu"), true);
         });
@@ -90,15 +101,38 @@ describe("Markdown Menu", () => {
             assert.deepEqual(activeBlockItems(), ["Paragraph"]);
         });
 
-        test("shows the type of a code block", () => {
+        test("disables the types of the blocks in a code block, as in tables", () => {
             makeEditor("```\nfoo|\n```");
-            assert.equal(blockMenuButton().textContent, "Code");
+            assert.equal(blockMenuButton().textContent, "Paragraph");
+            assert.equal(blockItem("Paragraph").disabled, true);
+            assert.equal(blockItem("Heading 1").disabled, true);
         });
 
         test("marks the formatting at the cursor", () => {
             makeEditor("**foo|** bar");
             assert.equal(isActive(button("Bold")), true);
             assert.equal(isActive(button("Italic")), false);
+        });
+
+        test("enables the link in inline code", () => {
+            makeEditor("`fo|o`");
+            assert.equal(button("Link").disabled, false);
+        });
+
+        test("does not mark the formatting of a selection only partly formatted, adding it to all", () => {
+            const editor = makeEditor("f|oo **b|ar**");
+            assert.equal(isActive(button("Bold")), false);
+            button("Bold").click();
+            assert.equal(markdown(editor.view), "f**oo bar**");
+            assert.equal(isActive(button("Bold")), true);
+            // Only the text selected loses the formatting
+            button("Bold").click();
+            assert.equal(markdown(editor.view), "foo b**ar**");
+        });
+
+        test("does not mark the list of a selection only partly in it", () => {
+            makeEditor("* foo\n* b|ar\n\nba|z");
+            assert.equal(isActive(button("Bullet list")), false);
         });
 
         test("marks the link at the cursor", () => {
@@ -109,9 +143,77 @@ describe("Markdown Menu", () => {
         test("disables the buttons that cannot be used at the cursor", () => {
             makeEditor("```\nfoo|\n```");
             assert.equal(button("Bold").disabled, true);
-            assert.equal(button("Link").disabled, false);
+            assert.equal(button("Link").disabled, true);
             assert.equal(button("Image").disabled, true);
             assert.equal(button("Increase indent").disabled, true);
+        });
+
+        test("inserts a code block below the paragraph, with the cursor in it", () => {
+            const editor = makeEditor("foo|");
+            button("Code block").click();
+            type(editor.view, "bar");
+            assert.equal(markdown(editor.view), "foo\n\n```\nbar\n```");
+        });
+
+        test("inserts a code block in place of an empty paragraph", () => {
+            const editor = makeEditor("foo\n\n|");
+            button("Code block").click();
+            type(editor.view, "bar");
+            assert.equal(markdown(editor.view), "foo\n\n```\nbar\n```");
+        });
+
+        test("disables the code block in code blocks and tables", () => {
+            makeEditor("```\nfoo|\n```");
+            assert.equal(button("Code block").disabled, true);
+            makeTableEditor("| foo |\n| --- |\n| bar^ |");
+            assert.equal(button("Code block").disabled, true);
+        });
+
+        test("inserts a horizontal rule", () => {
+            const editor = makeEditor("foo|");
+            button("Horizontal line").click();
+            assert.equal(editor.view.state.doc.child(1).type.name, "horizontal_rule");
+        });
+
+        test("disables the blocks in a table, leaving the images", () => {
+            makeTableEditor("| foo |\n| --- |\n| bar^ |");
+            assert.equal(button("Image").disabled, false);
+            for (const label of ["Code block", "Table", "Horizontal line"]) {
+                assert.equal(button(label).disabled, true, label);
+            }
+        });
+
+        test("disables the blocks when a horizontal rule is selected", () => {
+            const editor = makeEditor("foo|\n\n---");
+            const { state } = editor.view;
+            editor.view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, state.doc.child(0).nodeSize)));
+            for (const label of ["Image", "Code block", "Table", "Horizontal line"]) {
+                assert.equal(button(label).disabled, true, label);
+            }
+        });
+
+        test("disables the other blocks when an image is selected, leaving the image to replace it", () => {
+            const editor = makeEditor("![foo](bar.png)|");
+            const { state } = editor.view;
+            editor.view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, 1)));
+            assert.equal(button("Image").disabled, false);
+            for (const label of ["Code block", "Table", "Horizontal line"]) {
+                assert.equal(button(label).disabled, true, label);
+            }
+        });
+
+        test("disables the table in code blocks", () => {
+            const editor = makeEditor("```\nfoo|\n```");
+            assert.equal(button("Table").disabled, true);
+            button("Table").click();
+            assert.equal(markdown(editor.view), "```\nfoo\n```");
+        });
+
+        test("disables the horizontal rule in code blocks and tables", () => {
+            makeEditor("```\nfoo|\n```");
+            assert.equal(button("Horizontal line").disabled, true);
+            makeTableEditor("| foo |\n| --- |\n| bar^ |");
+            assert.equal(button("Horizontal line").disabled, true);
         });
 
         test("enables the indentation in lists", () => {

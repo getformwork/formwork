@@ -4,7 +4,7 @@ import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { addColumnAfter, addColumnBefore, addRowAfter, addRowBefore, CellSelection, deleteCellSelection, deleteColumn, deleteRow, goToNextCell, isInTable, selectedRect, selectionCell, TableMap, type TableRect } from "prosemirror-tables";
 import { findWrapping, liftTarget } from "prosemirror-transform";
-import { canInsert } from "./markdown-commands";
+import { canInsert, insertBlock, isInBlock } from "./markdown-commands";
 import { type Alignment, schema } from "./markdown-schema";
 import { removeTable, TableGap } from "./markdown-table-gap";
 
@@ -51,10 +51,11 @@ function enterCell(tr: Transaction, tableStart: number, row: number, column: num
 }
 
 /**
- * Insert a table with a header row and a body row of two columns, with the cursor in the first cell
+ * Insert a table with a header row and a body row of two columns, with the cursor in the first cell,
+ * except in or in place of other blocks
  */
 export const insertTable: Command = (state, dispatch) => {
-    if (isInTable(state) || !canInsert(state, schema.nodes.table)) {
+    if (isInBlock(state) || !canInsert(state, schema.nodes.table)) {
         return false;
     }
 
@@ -63,23 +64,10 @@ export const insertTable: Command = (state, dispatch) => {
         const row = (cellType: NodeType) => table_row.create(null, [cellType.createAndFill() as Node, cellType.createAndFill() as Node]);
         const node = table.create(null, [row(table_header), row(table_cell)]);
 
-        const tr = state.tr.replaceSelectionWith(node);
-
-        let position = -1;
-
-        tr.doc.descendants((child, pos) => {
-            if (child === node) {
-                position = pos;
-            }
-            return position < 0 && !child.isTextblock;
-        });
+        const tr = state.tr;
+        const position = insertBlock(tr, node);
 
         if (position >= 0) {
-            // A paragraph after the table lets the cursor leave it
-            const after = position + node.nodeSize;
-            if (!tr.doc.resolve(after).nodeAfter) {
-                tr.insert(after, schema.nodes.paragraph.create());
-            }
             // Positions of table, row, cell and paragraph are entered to reach the text
             tr.setSelection(TextSelection.create(tr.doc, position + 4));
         }
@@ -445,9 +433,6 @@ export function buildTableKeymap(): Record<string, Command> {
         // Line breaks cannot be added to the cells, so the keys adding them leave the table
         "Mod-Enter": exitTable,
         "Ctrl-Enter": exitTable,
-        // In the gap of a table the key is handled even when it cannot lift the table, so that the
-        // other commands do not change the blocks around it
-        "Mod-[": atTableGap(chainCommands(liftTable, () => true)),
         Backspace: deleteSelectedCells,
         Delete: deleteSelectedCells,
     };

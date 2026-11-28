@@ -54,7 +54,7 @@ final class Debug
         }
 
         .__formwork-dump .__type-bool {
-            color: #75438a;
+            color: #9253ac;
         }
 
         .color-scheme-dark .__formwork-dump .__type-bool {
@@ -62,7 +62,7 @@ final class Debug
         }
 
         .__formwork-dump .__type-number {
-            color: #75438a;
+            color: #9253ac;
         }
 
         .color-scheme-dark .__formwork-dump .__type-number {
@@ -78,7 +78,7 @@ final class Debug
         }
 
         .__formwork-dump .__type-null {
-            color: #75438a;
+            color: #9253ac;
         }
 
         .color-scheme-dark .__formwork-dump .__type-null {
@@ -142,7 +142,7 @@ final class Debug
         }
 
         .color-scheme-dark .__formwork-dump .__type-keyword {
-            color: #ff5c7c;
+            color: #ff7a93;
         }
 
         .__formwork-dump .__ref:target {

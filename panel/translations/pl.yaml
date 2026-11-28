@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Więcej opcji
 panel.editor.bold: Pogrubienie
 panel.editor.bulletList: Lista punktowana
 panel.editor.code: Kod
+panel.editor.code.language: Język
+panel.editor.code.language.none: Brak
+panel.editor.codeBlock: Blok kodu
 panel.editor.decreaseIndent: Zmniejsz wcięcie
 panel.editor.heading1: Nagłówek 1
 panel.editor.heading2: Nagłówek 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Nagłówek 3
 panel.editor.heading4: Nagłówek 4
 panel.editor.heading5: Nagłówek 5
 panel.editor.heading6: Nagłówek 6
+panel.editor.horizontalRule: Linia pozioma
 panel.editor.image: Obraz
+panel.editor.image.delete: Usuń obraz
+panel.editor.image.replace: Zastąp obraz
 panel.editor.increaseIndent: Zwiększ wcięcie
 panel.editor.italic: Kursywa
 panel.editor.link: Link

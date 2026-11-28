@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Mai multe opțiuni
 panel.editor.bold: Aldin
 panel.editor.bulletList: Listă cu marcatori
 panel.editor.code: Cod
+panel.editor.code.language: Limbaj
+panel.editor.code.language.none: Niciunul
+panel.editor.codeBlock: Bloc de cod
 panel.editor.decreaseIndent: Micșorează indentarea
 panel.editor.heading1: Titlu 1
 panel.editor.heading2: Titlu 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Titlu 3
 panel.editor.heading4: Titlu 4
 panel.editor.heading5: Titlu 5
 panel.editor.heading6: Titlu 6
+panel.editor.horizontalRule: Linie orizontală
 panel.editor.image: Imagine
+panel.editor.image.delete: Șterge imaginea
+panel.editor.image.replace: Înlocuiește imaginea
 panel.editor.increaseIndent: Mărește indentarea
 panel.editor.italic: Italic
 panel.editor.link: Link

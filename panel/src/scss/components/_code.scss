@@ -1,0 +1,46 @@
+// Tokens of the highlighted code in the editors, see `code-highlighter.ts`
+
+.token-keyword {
+    color: var(--color-code-keyword);
+}
+
+.token-name {
+    color: var(--color-code-name);
+}
+
+.token-var {
+    color: var(--color-code-var);
+}
+
+.token-number {
+    color: var(--color-code-number);
+}
+
+.token-string {
+    color: var(--color-code-string);
+}
+
+.token-comment {
+    color: var(--color-code-comment);
+}
+
+.token-heading {
+    color: var(--color-code-var);
+}
+
+// After the other tokens, as the marks of Markdown are also in headings and links
+.token-punctuation {
+    color: var(--color-code-comment);
+}
+
+.token-emphasis {
+    font-style: italic;
+}
+
+.token-strong {
+    font-weight: bold;
+}
+
+.token-strikethrough {
+    text-decoration: line-through;
+}

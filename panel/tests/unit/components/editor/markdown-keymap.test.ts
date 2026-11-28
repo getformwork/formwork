@@ -22,6 +22,23 @@ describe("Markdown Keymap", () => {
             assert.equal(typeof keys["Mod-i"], "function");
         });
 
+        // They need other modifiers on some keyboards, e.g. the Italian one
+        test("binds only Mod with letters, besides the keys editing the text", () => {
+            const keys = Object.keys(buildKeymap(schema)).sort();
+            assert.deepEqual(keys, ["Backspace", "Enter", "Mod-Enter", "Mod-b", "Mod-e", "Mod-i", "Mod-k", "Mod-y", "Mod-z", "Shift-Enter", "Shift-Mod-z"]);
+        });
+
+        test("does not bind the keys of lists, quotes, indentation and horizontal rules", () => {
+            const keys = buildKeymap(schema);
+            for (const key of ["Shift-Ctrl-8", "Shift-Ctrl-9", "Ctrl->", "Mod-[", "Mod-]", "Mod-_"]) {
+                assert.equal(key in keys, false, key);
+            }
+        });
+
+        test("binds the link to Mod-k", () => {
+            assert.equal(typeof buildKeymap(schema)["Mod-k"], "function");
+        });
+
         test("binds redo also to Mod-y outside Mac", () => {
             assert.equal(typeof buildKeymap(schema)["Mod-y"], "function");
         });
@@ -36,36 +53,12 @@ describe("Markdown Keymap", () => {
             assert.equal(markdown(view), "***foo***");
             press(view, "b", mod);
             press(view, "i", mod);
-            press(view, "`", mod);
+            press(view, "e", mod);
             assert.equal(markdown(view), "`foo`");
         });
     });
 
     describe("blocks", () => {
-        test("makes headings, paragraphs and code blocks", () => {
-            const view = makeView("foo|");
-            press(view, "2", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(view), "## foo");
-            press(view, "0", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(view), "foo");
-            press(view, "\\", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(view), "```\nfoo\n```");
-        });
-
-        test("wraps in lists and quotes", () => {
-            const view = makeView("foo|");
-            press(view, "8", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(view), "* foo");
-
-            const ordered = makeView("foo|");
-            press(ordered, "9", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(ordered), "1. foo");
-
-            const quote = makeView("foo|");
-            press(quote, ">", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(quote), "> foo");
-        });
-
         test("inserts a line break with Shift+Enter", () => {
             const view = makeView("foo|bar");
             press(view, "Enter", { shiftKey: true });
@@ -78,12 +71,6 @@ describe("Markdown Keymap", () => {
             type(view, "bar");
             assert.equal(markdown(view), "```\nfoo\n```\n\nbar");
         });
-
-        test("inserts a horizontal rule", () => {
-            const view = makeView("foo\n\n|");
-            press(view, "_", mod);
-            assert.equal(view.state.doc.child(1).type.name, "horizontal_rule");
-        });
     });
 
     describe("lists", () => {
@@ -92,20 +79,6 @@ describe("Markdown Keymap", () => {
             press(view, "Enter");
             type(view, "bar");
             assert.equal(markdown(view), "* foo\n* bar");
-        });
-
-        test("indents and outdents list items", () => {
-            const view = makeView("* foo\n* bar|");
-            press(view, "]", mod);
-            assert.equal(markdown(view), "* foo\n  * bar");
-            press(view, "[", mod);
-            assert.equal(markdown(view), "* foo\n* bar");
-        });
-
-        test("lifts a paragraph out of a quote with Mod+[", () => {
-            const view = makeView("> foo|");
-            assert.equal(press(view, "[", mod), true);
-            assert.equal(markdown(view), "foo");
         });
     });
 

@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: További lehetőségek
 panel.editor.bold: Félkövér
 panel.editor.bulletList: Felsorolás
 panel.editor.code: Kód
+panel.editor.code.language: Nyelv
+panel.editor.code.language.none: Nincs
+panel.editor.codeBlock: Kódblokk
 panel.editor.decreaseIndent: Behúzás csökkentése
 panel.editor.heading1: Címsor 1
 panel.editor.heading2: Címsor 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Címsor 3
 panel.editor.heading4: Címsor 4
 panel.editor.heading5: Címsor 5
 panel.editor.heading6: Címsor 6
+panel.editor.horizontalRule: Vízszintes vonal
 panel.editor.image: Kép
+panel.editor.image.delete: Kép törlése
+panel.editor.image.replace: Kép cseréje
 panel.editor.increaseIndent: Behúzás növelése
 panel.editor.italic: Dőlt
 panel.editor.link: Hivatkozás

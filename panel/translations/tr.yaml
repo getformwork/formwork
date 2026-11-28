@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Daha fazla seçenek
 panel.editor.bold: Kalın
 panel.editor.bulletList: Madde işaretli liste
 panel.editor.code: Kod
+panel.editor.code.language: Dil
+panel.editor.code.language.none: Yok
+panel.editor.codeBlock: Kod bloğu
 panel.editor.decreaseIndent: Girintiyi azalt
 panel.editor.heading1: Başlık 1
 panel.editor.heading2: Başlık 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Başlık 3
 panel.editor.heading4: Başlık 4
 panel.editor.heading5: Başlık 5
 panel.editor.heading6: Başlık 6
+panel.editor.horizontalRule: Yatay çizgi
 panel.editor.image: Görsel
+panel.editor.image.delete: Görseli sil
+panel.editor.image.replace: Görseli değiştir
 panel.editor.increaseIndent: Girintiyi artır
 panel.editor.italic: İtalik
 panel.editor.link: Bağlantı

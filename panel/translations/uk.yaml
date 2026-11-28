@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Інші параметри
 panel.editor.bold: Жирний
 panel.editor.bulletList: Список з маркерами
 panel.editor.code: Код
+panel.editor.code.language: Мова
+panel.editor.code.language.none: Немає
+panel.editor.codeBlock: Блок коду
 panel.editor.decreaseIndent: Зменшити відступ
 panel.editor.heading1: Заголовок 1
 panel.editor.heading2: Заголовок 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Заголовок 3
 panel.editor.heading4: Заголовок 4
 panel.editor.heading5: Заголовок 5
 panel.editor.heading6: Заголовок 6
+panel.editor.horizontalRule: Горизонтальна лінія
 panel.editor.image: Зображення
+panel.editor.image.delete: Видалити зображення
+panel.editor.image.replace: Замінити зображення
 panel.editor.increaseIndent: Збільшити відступ
 panel.editor.italic: Курсив
 panel.editor.link: Посилання

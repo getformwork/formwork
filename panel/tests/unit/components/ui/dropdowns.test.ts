@@ -80,6 +80,15 @@ describe("Dropdowns", () => {
         assert.equal(focused(), "first");
     });
 
+    test("aligns the menus to the left of their button, or to the right with dropdown-menu-end", () => {
+        click("button");
+        assert.equal(byId("menu").style.left, "0px");
+        byId("other-menu").classList.add("dropdown-menu-end");
+        click("other-button");
+        assert.equal(byId("other-menu").style.left, "auto");
+        assert.equal(byId("other-menu").style.right, "0px");
+    });
+
     test("closes the menu when the button is clicked again", () => {
         click("button");
         click("button");

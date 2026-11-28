@@ -2,6 +2,7 @@ import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import { undo } from "prosemirror-history";
+import { sinkListItem } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { decreaseIndent, isInList, toggleList } from "../../../../src/ts/components/editor/markdown-lists";
@@ -46,14 +47,32 @@ describe("Markdown Lists", () => {
             undo(view.state, view.dispatch);
             assert.equal(markdown(view), "* foo\n  * bar");
         });
+    });
 
-        test("toggles the lists with Shift+Ctrl+8 and Shift+Ctrl+9", () => {
-            const view = makeView("foo|");
-            press(view, "8", { ctrlKey: true, shiftKey: true });
-            press(view, "9", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(view), "1. foo");
-            press(view, "9", { ctrlKey: true, shiftKey: true });
-            assert.equal(markdown(view), "foo");
+    describe("toggleList with selections partly in lists", () => {
+        test("turns the blocks into a single list of the type", () => {
+            const view = makeView("* foo\n* b|ar\n\nba|z");
+            run(view, toggleList(bullet_list));
+            assert.equal(markdown(view), "* foo\n* bar\n* baz");
+        });
+
+        test("turns the items of a list of another type into items of the type", () => {
+            const view = makeView("1. f|oo\n\nba|r");
+            run(view, toggleList(bullet_list));
+            assert.equal(markdown(view), "* foo\n* bar");
+        });
+
+        test("keeps the nested lists of the items", () => {
+            const view = makeView("* foo\n  * b|ar\n\nba|z");
+            run(view, toggleList(bullet_list));
+            assert.equal(markdown(view), "* foo\n  * bar\n* baz");
+        });
+
+        test("turns the blocks into a list in a single change", () => {
+            const view = makeView("* foo\n* b|ar\n\nba|z");
+            run(view, toggleList(bullet_list));
+            undo(view.state, view.dispatch);
+            assert.equal(markdown(view), "* foo\n* bar\n\nbaz");
         });
     });
 
@@ -63,7 +82,7 @@ describe("Markdown Lists", () => {
             run(view, toggleList(bullet_list));
             press(view, "Enter");
             type(view, "bar");
-            press(view, "]", { ctrlKey: true });
+            run(view, sinkListItem(schema.nodes.list_item));
             press(view, "Enter");
             type(view, "baz");
             assert.equal(markdown(view), "* foo\n  * bar\n  * baz");
@@ -78,6 +97,12 @@ describe("Markdown Lists", () => {
     });
 
     describe("isInList", () => {
+        test("tells whether the whole selection is in a list of the type", () => {
+            assert.equal(isInList(makeView("* f|oo\n* b|ar").state, bullet_list), true);
+            assert.equal(isInList(makeView("* foo\n* b|ar\n\nba|z").state, bullet_list), false);
+            assert.equal(isInList(makeView("fo|o\n\n* b|ar").state, bullet_list), false);
+        });
+
         test("tells the type of the nearest list", () => {
             const view = makeView("1. foo\n   * b|ar");
             assert.equal(isInList(view.state, bullet_list), true);
@@ -103,12 +128,6 @@ describe("Markdown Lists", () => {
             const view = makeView("> fo|o");
             run(view, decreaseIndent);
             assert.equal(markdown(view), "foo");
-        });
-
-        test("is bound to Mod+[", () => {
-            const view = makeView("* foo\n  * b|ar");
-            press(view, "[", { ctrlKey: true });
-            assert.equal(markdown(view), "* foo\n* bar");
         });
     });
 });

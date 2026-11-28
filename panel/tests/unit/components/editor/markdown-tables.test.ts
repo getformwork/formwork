@@ -4,12 +4,13 @@ import { beforeEach, describe, test } from "node:test";
 import type { Command } from "prosemirror-state";
 import { addRowBefore, CellSelection } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
+import { decreaseIndent, toggleList } from "../../../../src/ts/components/editor/markdown-lists";
 import { schema } from "../../../../src/ts/components/editor/markdown-schema";
 import { TableGap } from "../../../../src/ts/components/editor/markdown-table-gap";
 import { insertTable } from "../../../../src/ts/components/editor/markdown-tables";
 import { app } from "../../../../src/ts/services/app";
 import { setTranslation } from "../../../helpers/panel";
-import { cellPositions, makeTableEditor, makeTableView, markdown, press, type } from "../../../helpers/prosemirror";
+import { cellPositions, makeTableEditor, makeTableView, markdown, press, toolbarButton, type } from "../../../helpers/prosemirror";
 
 beforeEach(() => {
     app.config.siteUri = "/site/";
@@ -134,28 +135,28 @@ describe("Markdown Tables", () => {
             assert.equal(markdown(view), `${table}\n\n1foo`);
         });
 
-        test("lifts a table out of a list with Mod+[ and the cursor after it", () => {
+        test("lifts a table out of a list with the cursor after it", () => {
             const view = makeTableView("* foo\n\n  | bar |\n  | --- |\n* baz");
             placeAfterTable(view);
-            press(view, "[", { ctrlKey: true });
+            run(view, decreaseIndent);
             assert.equal(markdown(view), "* foo\n\n| bar |\n| --- |\n\n* baz");
             assert.ok(view.state.selection instanceof TableGap);
         });
 
-        test("wraps a table in a list with Shift+Ctrl+8 and Shift+Ctrl+9 and the cursor after it", () => {
+        test("wraps a table in a list with the cursor after it", () => {
             const view = makeTableView(`foo\n\n${table}`);
             placeAfterTable(view);
-            press(view, "8", { ctrlKey: true, shiftKey: true });
+            run(view, toggleList(schema.nodes.bullet_list));
             assert.equal(markdown(view), "foo\n\n* | foo | bar |\n  | --- | --- |\n  | baz | qux |");
             assert.ok(view.state.selection instanceof TableGap);
 
-            // Pressed again, the keys remove the list
-            press(view, "8", { ctrlKey: true, shiftKey: true });
+            // Toggled again, the list is removed
+            run(view, toggleList(schema.nodes.bullet_list));
             assert.equal(markdown(view), `foo\n\n${table}`);
 
             const ordered = makeTableView(table);
             placeAfterTable(ordered);
-            press(ordered, "9", { ctrlKey: true, shiftKey: true });
+            run(ordered, toggleList(schema.nodes.ordered_list));
             assert.equal(ordered.state.doc.child(0).type, schema.nodes.ordered_list);
         });
 
@@ -242,14 +243,14 @@ describe("Markdown Tables", () => {
     describe("toolbar", () => {
         test("inserts a table with its button", () => {
             const editor = makeTableEditor("foo^");
-            (document.querySelector('.editor-toolbar [data-tooltip="Table"]') as HTMLButtonElement).click();
+            toolbarButton("Table").click();
             type(editor.view, "bar");
             assert.equal(markdown(editor.view), "foo\n\n| bar |     |\n| --- | --- |\n|     |     |");
         });
 
         test("lifts a table out of a list with the button decreasing the indent and the cursor after it", () => {
             const editor = makeTableEditor("* foo\n\n  | bar^ |\n  | --- |");
-            const button = document.querySelector('.editor-toolbar [data-tooltip="Decrease indent"]') as HTMLButtonElement;
+            const button = toolbarButton("Decrease indent");
             // The cells cannot be lifted out of the table
             assert.equal(button.disabled, true);
 
@@ -264,7 +265,7 @@ describe("Markdown Tables", () => {
             const editor = makeTableEditor(`foo^\n\n${table}`);
             const { doc } = editor.view.state;
             editor.view.dispatch(editor.view.state.tr.setSelection(new TableGap(doc.resolve(doc.child(0).nodeSize), "before")));
-            const button = document.querySelector('.editor-toolbar [data-tooltip="Numbered list"]') as HTMLButtonElement;
+            const button = toolbarButton("Numbered list");
             assert.equal(button.disabled, false);
             button.click();
             assert.equal(editor.view.state.doc.child(1).type, schema.nodes.ordered_list);
@@ -275,8 +276,8 @@ describe("Markdown Tables", () => {
             const editor = makeTableEditor(`foo^\n\n${table}`);
             const { doc } = editor.view.state;
             editor.view.dispatch(editor.view.state.tr.setSelection(new TableGap(doc.resolve(doc.child(0).nodeSize), "before")));
-            const bullet = document.querySelector('.editor-toolbar [data-tooltip="Bullet list"]') as HTMLButtonElement;
-            const numbered = document.querySelector('.editor-toolbar [data-tooltip="Numbered list"]') as HTMLButtonElement;
+            const bullet = toolbarButton("Bullet list") as HTMLButtonElement;
+            const numbered = toolbarButton("Numbered list");
 
             bullet.click();
             assert.equal(bullet.classList.contains("is-active"), true);
@@ -291,7 +292,7 @@ describe("Markdown Tables", () => {
         test("leaves the lists around a table unchanged from its cells", () => {
             makeTableEditor("* foo\n\n  | bar^ |\n  | --- |");
             for (const label of ["Bullet list", "Numbered list", "Decrease indent"]) {
-                assert.equal((document.querySelector(`.editor-toolbar [data-tooltip="${label}"]`) as HTMLButtonElement).disabled, true);
+                assert.equal(toolbarButton(label).disabled, true);
             }
         });
 

@@ -1,7 +1,7 @@
 import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
-import { TextSelection } from "prosemirror-state";
+import { NodeSelection, TextSelection } from "prosemirror-state";
 import { schema } from "../../../../src/ts/components/editor/markdown-schema";
 import { MarkdownView, type MarkdownViewOptions } from "../../../../src/ts/components/editor/markdown-view";
 import { app } from "../../../../src/ts/services/app";
@@ -111,6 +111,14 @@ describe("MarkdownView", () => {
         test("shows images without a title", () => {
             const [image] = images(makeEditor("![foo](image.jpg)"));
             assert.equal(image.hasAttribute("title"), false);
+        });
+
+        test("marks the wrapper of the selected image, which shows the selection over it", () => {
+            const editor = makeEditor("![foo](image.jpg)");
+            const { state } = editor.view;
+            editor.view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, 1)));
+            const wrapper = editor.view.dom.querySelector(".editor-image.ProseMirror-selectednode");
+            assert.ok(wrapper?.firstElementChild === images(editor)[0]);
         });
     });
 

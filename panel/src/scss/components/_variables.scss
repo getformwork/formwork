@@ -50,6 +50,14 @@ $color-focusring-danger: rgba($color-red-500, 0.375);
 
     --color-code: #{$color-blue-500};
 
+    // Colors of the highlighted code, the same of the code shown by the error pages
+    --color-code-keyword: #dd4a68;
+    --color-code-name: #047d65;
+    --color-code-var: #1d75b3;
+    --color-code-number: #9253ac;
+    --color-code-string: #b35e14;
+    --color-code-comment: #777;
+
     --color-button-hover: #{$color-blue-500};
 
     --color-base-100: #{$color-base-light-100};
@@ -163,6 +171,13 @@ $color-focusring-danger: rgba($color-red-500, 0.375);
     --color-link-hover: #{tint($color-blue-600, 30%)};
 
     --color-code: #{tint($color-blue-500, 30%)};
+
+    --color-code-keyword: #ff7a93;
+    --color-code-name: #07dfb3;
+    --color-code-var: #40abf7;
+    --color-code-number: #d48cf2;
+    --color-code-string: #ea9143;
+    --color-code-comment: #a0a0a0;
 
     --color-button-hover: #{tint($color-blue-500, 30%)};
 }

@@ -14,6 +14,12 @@ describe("Storage Utils", () => {
             assert.equal(readStorage("foo"), "bar");
         });
 
+        test("reads a value of the session", () => {
+            window.sessionStorage.setItem("foo", "bar");
+            assert.equal(readStorage("foo", "session"), "bar");
+            assert.equal(readStorage("foo"), null);
+        });
+
         test("returns null for missing values", () => {
             assert.equal(readStorage("foo"), null);
         });
@@ -28,6 +34,12 @@ describe("Storage Utils", () => {
         test("writes a value", () => {
             writeStorage("foo", "bar");
             assert.equal(window.localStorage.getItem("foo"), "bar");
+        });
+
+        test("writes a value of the session", () => {
+            writeStorage("foo", "bar", "session");
+            assert.equal(window.sessionStorage.getItem("foo"), "bar");
+            assert.equal(window.localStorage.getItem("foo"), null);
         });
 
         test("removes the value with null", () => {

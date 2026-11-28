@@ -63,9 +63,20 @@ describe("Markdown Commands", () => {
             assert.equal(isMarkActive(makeView("**foo** b|ar").state, schema.marks.strong), false);
         });
 
-        test("returns whether the selection has a mark", () => {
-            assert.equal(isMarkActive(makeView("f|oo **b|ar**").state, schema.marks.strong), true);
+        test("returns whether all the text selected has a mark", () => {
+            assert.equal(isMarkActive(makeView("**f|oo b|ar**").state, schema.marks.strong), true);
+            assert.equal(isMarkActive(makeView("**f|oo** *bar* **b|az**").state, schema.marks.strong), false);
             assert.equal(isMarkActive(makeView("|foo| **bar**").state, schema.marks.strong), false);
+        });
+
+        test("returns false when only a part of the text selected has a mark", () => {
+            assert.equal(isMarkActive(makeView("f|oo **b|ar**").state, schema.marks.strong), false);
+            assert.equal(isMarkActive(makeView("**fo|o** b|ar").state, schema.marks.strong), false);
+        });
+
+        test("returns whether the text selected across blocks has a mark", () => {
+            assert.equal(isMarkActive(makeView("*f|oo*\n\n*ba|r*").state, schema.marks.em), true);
+            assert.equal(isMarkActive(makeView("*f|oo*\n\nba|r").state, schema.marks.em), false);
         });
     });
 

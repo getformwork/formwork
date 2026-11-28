@@ -29,6 +29,9 @@ panel.dropdown.moreOptions: Meer opties
 panel.editor.bold: Vet
 panel.editor.bulletList: Opsommingstekens
 panel.editor.code: Code
+panel.editor.code.language: Taal
+panel.editor.code.language.none: Geen
+panel.editor.codeBlock: Codeblok
 panel.editor.decreaseIndent: Inspringing verkleinen
 panel.editor.heading1: Kop 1
 panel.editor.heading2: Kop 2
@@ -36,7 +39,10 @@ panel.editor.heading3: Kop 3
 panel.editor.heading4: Kop 4
 panel.editor.heading5: Kop 5
 panel.editor.heading6: Kop 6
+panel.editor.horizontalRule: Horizontale lijn
 panel.editor.image: Afbeelding
+panel.editor.image.delete: Afbeelding verwijderen
+panel.editor.image.replace: Afbeelding vervangen
 panel.editor.increaseIndent: Inspringing vergroten
 panel.editor.italic: Cursief
 panel.editor.link: Link
