@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Cms;
 use BadMethodCallException;
 use ErrorException;
 use Formwork\Assets\Assets;
+use Formwork\Authentication\Authenticator;
 use Formwork\Backup\Backupper;
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
@@ -321,6 +322,7 @@ final class AppTest extends TestCase
         $this->assertSame($app->getService('templates'), $app->templates());
         $this->assertSame($app->getService('users'), $app->users());
         $this->assertSame($app->getService('csrfToken'), $app->csrfToken());
+        $this->assertSame($app->getService(Authenticator::class), $app->auth());
     }
 
     public function testUnknownMagicCallsAreRejected(): void
