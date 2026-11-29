@@ -1,5 +1,38 @@
 # Changelog
 
+# [2.3.19](https://github.com/getformwork/formwork/releases/tag/2.3.19)
+
+**Bug fixes**
+
+- Fix changing the parent of a page to itself or one of its descendants
+- Fix directories being copied or moved into themselves
+- Fix pages with the same route being created when changing both parent and slug
+- Fix pages failing when their response status is removed
+- Fix unchanged pages not being saved in another language
+- Fix `Constraint::matchesRegex()` failing with regexes containing slashes or literal dollars
+- Fix processing images without URI generator and saving non-transformable images causing an error
+- Fix resize transforms changing when applied
+- Fix smooth blur being the same as gaussian blur and `Smoothen` transform failing with an error
+- Fix EXIF dates being lost when padded or with long subseconds, and invalid EXIF dates failing instead of being missing
+- Fix invalid binary EXIF tags preventing the other tags from being read
+- Fix camera models losing their first word when the make is missing and missing exposure programs being reported as automatic
+- Fix ICC profiles in the YCbCr color space not being recognized
+- Fix the minimum and maximum lengths of fields being counted in bytes
+- Fix togglegroup, template and tags fields accepting any value
+- Fix slugs of texts with whitespace, backslashes or other Latin letters
+- Fix views not being renderable again after errors or with layouts
+- Fix collections returned by `keyBy()` on lists not being associative
+- Fix `Arr::sort()` ignoring the direction with callbacks
+- Fix users being created with usernames differing only in case
+- Fix passwords with null bytes causing an uncaught error with bcrypt
+- Fix encoded request paths not matching files and routes
+- Fix page paths not being escaped in Panel statistics
+- Fix `IpAnonymizer` anonymizing addresses of the other IP version
+- Fix pagination route error reporting the page length instead of the number of pages
+- Fix log files that cannot be opened raising a warning
+- Fix Panel backup errors without translation not being reported
+- Fix translation strings
+
 # [2.3.18](https://github.com/getformwork/formwork/releases/tag/2.3.18)
 
 **Security**

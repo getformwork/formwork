@@ -64,7 +64,7 @@ final class App
     /**
      * Current Formwork version
      */
-    public const string VERSION = '2.3.18';
+    public const string VERSION = '2.3.19';
 
     /**
      * App services container
