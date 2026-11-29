@@ -25,7 +25,7 @@ final class MimeType
     /**
      * Extension to MIME type mapping
      *
-     * Last updated: 2025-11-27
+     * Last updated: 2026-11-29
      *
      * @see scripts/update-mime-types.php To update this list
      *
@@ -270,6 +270,7 @@ final class MimeType
         'cii'                      => 'application/vnd.anser-web-certificate-issue-initiation',
         'fti'                      => 'application/vnd.anser-web-funds-transfer-initiation',
         'atx'                      => 'application/vnd.antix.game-component',
+        'parquet'                  => 'application/vnd.apache.parquet',
         'mpkg'                     => 'application/vnd.apple.installer+xml',
         'key'                      => 'application/x-iwork-keynote-sffkey',
         'm3u8'                     => 'application/vnd.apple.mpegurl',
@@ -624,6 +625,8 @@ final class MimeType
         'sdkd'                     => 'application/vnd.solent.sdkm+xml',
         'dxp'                      => 'application/vnd.spotfire.dxp',
         'sfs'                      => 'application/vnd.spotfire.sfs',
+        'sqlite'                   => 'application/vnd.sqlite3',
+        'sqlite3'                  => 'application/vnd.sqlite3',
         'sdc'                      => 'application/vnd.stardivision.calc',
         'sda'                      => 'application/vnd.stardivision.draw',
         'sdd'                      => 'application/vnd.stardivision.impress',
@@ -772,7 +775,7 @@ final class MimeType
         'gramps'                   => 'application/x-gramps-xml',
         'gtar'                     => 'application/x-gtar',
         'hdf'                      => 'application/x-hdf',
-        'php'                      => 'application/x-httpd-php',
+        'php'                      => 'text/x-php',
         'install'                  => 'application/x-install-instructions',
         'ipynb'                    => 'application/x-ipynb+json',
         'jardiff'                  => 'application/x-java-archive-diff',
@@ -900,6 +903,7 @@ final class MimeType
         'amr'                      => 'audio/amr',
         'au'                       => 'audio/basic',
         'snd'                      => 'audio/basic',
+        'mka'                      => 'audio/x-matroska',
         'mid'                      => 'audio/midi',
         'midi'                     => 'audio/midi',
         'kar'                      => 'audio/midi',
@@ -939,7 +943,6 @@ final class MimeType
         'aifc'                     => 'audio/x-aiff',
         'caf'                      => 'audio/x-caf',
         'flac'                     => 'audio/x-flac',
-        'mka'                      => 'audio/x-matroska',
         'm3u'                      => 'audio/x-mpegurl',
         'wax'                      => 'audio/x-ms-wax',
         'wma'                      => 'audio/x-ms-wma',
@@ -1223,6 +1226,8 @@ final class MimeType
         'h264'                     => 'video/h264',
         'm4s'                      => 'video/iso.segment',
         'jpgv'                     => 'video/jpeg',
+        'mkv'                      => 'video/x-matroska',
+        'mk3d'                     => 'video/x-matroska',
         'mj2'                      => 'video/mj2',
         'mjp2'                     => 'video/mj2',
         'ts'                       => 'video/mp2t',
@@ -1260,8 +1265,6 @@ final class MimeType
         'fli'                      => 'video/x-fli',
         'flv'                      => 'video/x-flv',
         'm4v'                      => 'video/x-m4v',
-        'mkv'                      => 'video/x-matroska',
-        'mk3d'                     => 'video/x-matroska',
         'mks'                      => 'video/x-matroska',
         'mng'                      => 'video/x-mng',
         'asf'                      => 'video/x-ms-asf',
