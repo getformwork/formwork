@@ -7,6 +7,7 @@ use Formwork\Config\Config;
 use Formwork\Schemes\Schemes;
 use Formwork\Security\CsrfToken;
 use Formwork\Services\Container;
+use Formwork\Users\Users;
 
 final class TemplateFactory
 {
@@ -33,6 +34,7 @@ final class TemplateFactory
                 'router'    => $this->app->router(),
                 'site'      => $this->app->site(),
                 'csrfToken' => $this->app->getService(CsrfToken::class),
+                'user'      => $this->app->getService(Users::class)->loggedIn(),
             ],
             'scheme' => $this->schemes->get("pages.{$name}"),
         ]);
