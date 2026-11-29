@@ -33,7 +33,7 @@ final class App
     /**
      * Current Formwork version
      */
-    public const string VERSION = '2.3.12';
+    public const string VERSION = '2.4.0';
 
     /**
      * Installation root path
@@ -117,6 +117,8 @@ final class App
 
     /**
      * Get UriGenerator instance
+     *
+     * @since 2.4.0
      */
     public function uri(): UriGenerator
     {
@@ -242,6 +244,8 @@ final class App
      * Unload Formwork, so that the next load starts from a clean state
      *
      * @since 2.4.0
+     *
+     * @internal
      */
     public function unload(): void
     {

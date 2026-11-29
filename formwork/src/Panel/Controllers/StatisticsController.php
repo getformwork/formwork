@@ -45,6 +45,8 @@ final class StatisticsController extends AbstractController
 
     /**
      * Statistics@download action
+     *
+     * @since 2.4.0
      */
     #[Permission('panel.statistics.download')]
     public function download(Statistics $statistics, RouteParams $routeParams): FileResponse

@@ -391,6 +391,8 @@ class Request
 
     /**
      * Return whether a request has been forwarded by a proxy
+     *
+     * @since 2.4.0
      */
     public function isForwarded(): bool
     {

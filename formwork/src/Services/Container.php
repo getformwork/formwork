@@ -262,6 +262,10 @@ class Container implements ContainerInterface
 
     /**
      * Resolve all eager (non-lazy) services in the container
+     *
+     * @since 2.4.0
+     *
+     * @internal
      */
     public function resolveEagerServices(): void
     {

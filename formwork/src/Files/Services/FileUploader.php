@@ -71,6 +71,8 @@ class FileUploader
 
     /**
      * Replace the given file with an uploaded one of the same MIME type, keeping its name
+     *
+     * @since 2.4.0
      */
     public function replace(UploadedFile $uploadedFile, File $file): File
     {
@@ -85,6 +87,8 @@ class FileUploader
      * @param array<string> $allowedMimeTypes
      *
      * @throws TranslatedException If the file was not uploaded or its MIME type is not allowed
+     *
+     * @since 2.4.0
      */
     protected function validateUploadedFile(UploadedFile $uploadedFile, array $allowedMimeTypes): string
     {
@@ -105,6 +109,8 @@ class FileUploader
      * Move an uploaded file to the destination with the given filename and return the corresponding File instance
      *
      * @throws TranslatedException If the destination is not allowed
+     *
+     * @since 2.4.0
      */
     protected function store(UploadedFile $uploadedFile, string $destinationPath, string $filename, string $mimeType, bool $overwrite): File
     {

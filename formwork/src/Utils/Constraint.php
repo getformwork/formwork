@@ -221,6 +221,8 @@ final class Constraint
 
     /**
      * Return whether a value is an URI
+     *
+     * @since 2.4.0
      */
     public static function isUri(string $value): bool
     {
@@ -229,6 +231,8 @@ final class Constraint
 
     /**
      * Return whether a value is an email address
+     *
+     * @since 2.4.0
      */
     public static function isEmail(string $value): bool
     {
@@ -237,6 +241,8 @@ final class Constraint
 
     /**
      * Return whether a value is an IP address
+     *
+     * @since 2.4.0
      */
     public static function isIp(string $value): bool
     {
@@ -245,6 +251,8 @@ final class Constraint
 
     /**
      * Return whether a value is an IPv4 address
+     *
+     * @since 2.4.0
      */
     public static function isIpv4(string $value): bool
     {
@@ -253,6 +261,8 @@ final class Constraint
 
     /**
      * Return whether a value is an IPv6 address
+     *
+     * @since 2.4.0
      */
     public static function isIpv6(string $value): bool
     {
@@ -261,6 +271,8 @@ final class Constraint
 
     /**
      * Return whether a value is a valid hostname
+     *
+     * @since 2.4.0
      */
     public static function isHostname(string $value): bool
     {

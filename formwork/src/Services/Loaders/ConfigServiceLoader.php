@@ -60,6 +60,8 @@ final class ConfigServiceLoader implements ServiceLoaderInterface
     /**
      * Clear config cache
      *
+     * @since 2.4.0
+     *
      * @internal
      */
     public static function clearCache(string $rootPath): void

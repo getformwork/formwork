@@ -13,6 +13,8 @@ abstract class AbstractCache implements CacheInterface
 
     /**
      * Get the default time-to-live of cached items
+     *
+     * @since 2.4.0
      */
     abstract public function defaultTtl(): int|DateInterval|null;
 
@@ -197,6 +199,8 @@ abstract class AbstractCache implements CacheInterface
      *
      * @param non-empty-string $key
      *
+     * @since 2.4.0
+     *
      * @internal
      *
      * @throws InvalidKeyException If the key is not valid
@@ -205,6 +209,8 @@ abstract class AbstractCache implements CacheInterface
 
     /**
      * Return whether a cache key is valid
+     *
+     * @since 2.4.0
      */
     protected function isValidKey(string $key): bool
     {
@@ -213,6 +219,8 @@ abstract class AbstractCache implements CacheInterface
 
     /**
      * Parse ttl value and return it as an integer
+     *
+     * @since 2.4.0
      */
     protected function parseTtl(int|DateInterval|null $ttl): ?int
     {

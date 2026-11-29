@@ -25,6 +25,8 @@ interface CacheItemInterface extends ArraySerializable
 
     /**
      * Return whether the cache item is expired
+     *
+     * @since 2.4.0
      */
     public function isExpired(): bool;
 }

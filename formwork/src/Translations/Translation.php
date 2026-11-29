@@ -90,6 +90,8 @@ class Translation
      * Return all language strings
      *
      * @return array<string, list<string>|string>
+     *
+     * @since 2.4.0
      */
     public function getAllStrings(): array
     {

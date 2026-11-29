@@ -205,6 +205,8 @@ class Client
      * @param array<string, mixed> $options
      *
      * @return array<string, array<string, mixed>>
+     *
+     * @since 2.4.0
      */
     protected function createContextOptions(array $options): array
     {

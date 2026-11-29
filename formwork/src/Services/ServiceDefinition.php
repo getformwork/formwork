@@ -110,6 +110,8 @@ class ServiceDefinition
 
     /**
      * Get service laziness
+     *
+     * @since 2.4.0
      */
     public function isLazy(): bool
     {

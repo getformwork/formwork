@@ -853,6 +853,8 @@ final class Arr
      * @throws UnexpectedValueException
      *
      * @return list<list<mixed>>
+     *
+     * @since 2.4.0
      */
     public static function zip(array $arrays, mixed $default = null): array
     {

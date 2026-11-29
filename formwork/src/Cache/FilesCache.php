@@ -22,6 +22,8 @@ class FilesCache extends AbstractCache implements CountableCache
 
     /**
      * Return the cache path
+     *
+     * @since 2.4.0
      */
     public function path(): string
     {

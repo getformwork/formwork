@@ -36,6 +36,8 @@ class Logger extends AbstractLogger implements LoggerInterface
 
     /**
      * @param non-empty-string $channel
+     *
+     * @since 2.4.0
      */
     public function __construct(
         private string $channel = self::DEFAULT_CHANNEL,
@@ -43,6 +45,8 @@ class Logger extends AbstractLogger implements LoggerInterface
 
     /**
      * Get the channel name of the logger
+     *
+     * @since 2.4.0
      */
     public function channel(): string
     {

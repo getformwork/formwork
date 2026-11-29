@@ -165,6 +165,8 @@ class Response implements ResponseInterface
 
     /**
      * Process conditional request headers (If-None-Match and If-Modified-Since)
+     *
+     * @since 2.4.0
      */
     protected function processConditionalRequest(Request $request): void
     {

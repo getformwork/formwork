@@ -231,6 +231,8 @@ class Scheme implements Arrayable
      * Check if the scheme extends another scheme
      *
      * @throws RecursionException If there is recursion in scheme extension
+     *
+     * @since 2.4.0
      */
     public function extendsScheme(Scheme|string $scheme): bool
     {

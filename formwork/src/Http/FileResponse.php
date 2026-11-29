@@ -170,6 +170,8 @@ class FileResponse extends Response
      * Set filename for download
      *
      * @throws LogicException If the response is not a download response
+     *
+     * @since 2.4.0
      */
     public function setFilename(string $filename): static
     {

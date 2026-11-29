@@ -1,5 +1,271 @@
 # Changelog
 
+# [2.4.0](https://github.com/getformwork/formwork/releases/tag/2.4.0)
+
+**Enhancements**
+
+- **Add log viewer to the panel tools**
+- **Add channels to loggers, log handlers and formatters** with `LoggerManager` to share handlers between channels (panel, cache and deprecations events are logged on their own channels)
+- **Add the possibility to download statistics data as TSV or CSV**
+- **Add the possibility to select and delete multiple files**
+- **Add tables to the Markdown editor** and improve its highlighting, block handles and input rules
+- **Improve panel accessibility** (focus trap in modals, accessible notifications, dropdown menus, tabs, editor toolbar, tags and select inputs, ARIA descriptions for fields)
+- **Refactor and improve the cache system with PSR-16 support**
+- **Add the possibility to clear all cache types, including config cache, from the dashboard**
+- **Improve backup and update handling:** `Backupper` and `Updater` are now services, `backup` command accepts a name, backup names are validated, and updates integrity checks are enforced
+- **Improve the `serve` command** with the possibility to bind to all interfaces
+- **Add the logged in user to template variables**, skip the page cache for logged in users and add `Session::hasPrevious()` to avoid starting sessions for anonymous visitors
+- **Add the possibility to pass view blocks to layouts**
+- **Add the possibility to specify services with `#[Service]` attributes** and the `Permission` attribute to require permissions for route actions
+- **Add attribute-based model data accessors**
+- **Rewrite image handlers** for AVIF, PNG, JPEG, GIF and WebP to be more robust, read SVG dimensions with units and view box and drop non-matching color profiles
+- Use Biome instead of Prettier, ESLint and Stylelint in the panel
+- Restructure the panel scripts and derive their state with signals
+- Add Chartist hover line and tooltip plugins for the statistics chart
+- Add `data-auto-submit` attribute to forms and `gap` CSS utilities
+- Add typed getters to `Config`
+- Add support for escaping and recursive config values interpolation
+- Use generics for data classes
+- Expand and reorganize system options
+- Add environment variables to the info tool
+- Display the entire exception chain in error templates
+- Add context information to `Debug::dump()` and display closure file and line
+- Add the possibility to delete file responses after send and set the download filename
+- Add `isSafe()`, `isIdempotent()` and `isCacheable()` to `RequestMethod`
+- Add `Arr::zip()`
+- Add CSV parser
+- Add `File::save()` to save metadata
+- Add `Plugin::scheme()`, validate plugin fields before enabling and improve plugin initialization checks
+- Add `Scheme::defaults()` to improve performance with cached defaults
+- Add defaults to `Field`
+- Add `App::handle()` to handle a request without sending the response
+- Add `App::rootPath()` and `App::systemPath()` to replace the path constants
+- Add `App::unload()`
+- Return the exit code from commands instead of exiting
+- Add `DefinitionAwareServiceLoaderInterface`
+- Add an HTTP transport seam to `Client`
+- Refactor service initialization and request lifecycle, moving service definitions to `config/services`
+- Add the `auth` alias for the authenticator
+- Do not log out users without dashboard access
+- Handle deprecated cache-related options
+- Use the MIME type of the file for images
+
+**Deprecations**
+
+- Deprecate `ReadonlyModelProperty` in favor of the `Getter` attribute
+- Deprecate implicit `Model` accessors (properties and methods used by `has()`, `get()`, `set()` and `toArray()`) in favor of the `Getter` and `Setter` attributes
+- Deprecate `AbstractCache::fetch()`, `save()`, `fetchMultiple()` and `saveMultiple()` in favor of the PSR-16 compatible `get()`, `set()`, `getMultiple()` and `setMultiple()`
+- Deprecate the `system.cache.enabled`, `system.cache.path` and `system.cache.time` options in favor of `system.cache.stores.pages.enabled`, `system.cache.stores.pages.path` and `system.cache.stores.pages.ttl`
+- Deprecate the `cache.time` page option in favor of `cache.ttl`
+- Deprecate `Arr::isAssociative()` in favor of `array_is_list()`
+- Deprecate `Str::startsWith()`, `Str::endsWith()` and `Str::contains()` in favor of `str_starts_with()`, `str_ends_with()` and `str_contains()`
+
+**Bug fixes**
+
+- Fix `Container` silently redefining resolved services, accepting aliases of defined services and not resolving nested eager services
+- Fix `Plugin::autoload()` possibly prepending the plugin autoloader to the stack
+- Fix `Scheme::extendsScheme()` recursion
+- Fix conditional request handling by parsing ETags correctly and prioritizing them over `Last-Modified`
+- Fix `UriGenerator` generating URIs that traverse above the request root
+- Fix `User` not enforcing username, email and role constraints
+- Fix `FileSystem::listRecursive()` and `FileSystem::listContents()` flags handling
+- Fix `PageCollection::search()` mutating page data
+- Fix `Model::toArray()` failing with uninitialized properties
+- Fix `FileResponse` deleting files on HEAD requests
+- Fix cookies encoding and parsing (values containing `=`, unencoded values)
+- Fix expired sessions remaining valid until garbage collection
+- Fix `Session::hasPrevious()` starting sessions for stale cookies
+- Fix missing panel assets failing for unlogged users
+- Fix scheme titles without the current language failing
+- Fix images larger than thumbnails being scaled up
+- Fix available Panel translations being shared by every Panel instance
+- Fix failed backups, updates and page reordering notified with the icon of success
+- Fix modals focus, backdrop and Escape handling when stacked
+- Fix tabs, tooltips and notifications behavior in the panel
+- Fix upload, tags, slug, select, duration, range, date, toggle group and array inputs edge cases in the panel
+- Fix file lists searches, selection and views in the panel
+- Fix Markdown and code editor issues (change notifications, read-only state, link handling, undo and redo)
+- Fix panel scripts failing when the local storage is not accessible
+- Fix requests ignoring responses with code 400 or 403 and sending `undefined` values as strings
+
+# [2.3.19](https://github.com/getformwork/formwork/releases/tag/2.3.19)
+
+**Bug fixes**
+
+- Fix changing the parent of a page to itself or one of its descendants
+- Fix directories being copied or moved into themselves
+- Fix pages with the same route being created when changing both parent and slug
+- Fix pages failing when their response status is removed
+- Fix unchanged pages not being saved in another language
+- Fix `Constraint::matchesRegex()` failing with regexes containing slashes or literal dollars
+- Fix processing images without URI generator and saving non-transformable images causing an error
+- Fix resize transforms changing when applied
+- Fix smooth blur being the same as gaussian blur and `Smoothen` transform failing with an error
+- Fix EXIF dates being lost when padded or with long subseconds, and invalid EXIF dates failing instead of being missing
+- Fix invalid binary EXIF tags preventing the other tags from being read
+- Fix camera models losing their first word when the make is missing and missing exposure programs being reported as automatic
+- Fix ICC profiles in the YCbCr color space not being recognized
+- Fix the minimum and maximum lengths of fields being counted in bytes
+- Fix togglegroup, template and tags fields accepting any value
+- Fix slugs of texts with whitespace, backslashes or other Latin letters
+- Fix views not being renderable again after errors or with layouts
+- Fix collections returned by `keyBy()` on lists not being associative
+- Fix `Arr::sort()` ignoring the direction with callbacks
+- Fix users being created with usernames differing only in case
+- Fix passwords with null bytes causing an uncaught error with bcrypt
+- Fix encoded request paths not matching files and routes
+- Fix page paths not being escaped in Panel statistics
+- Fix `IpAnonymizer` anonymizing addresses of the other IP version
+- Fix pagination route error reporting the page length instead of the number of pages
+- Fix log files that cannot be opened raising a warning
+- Fix Panel backup errors without translation not being reported
+- Fix translation strings
+
+# [2.3.18](https://github.com/getformwork/formwork/releases/tag/2.3.18)
+
+**Security**
+
+- Sanitize markup hidden in SVG comments, CDATA and style elements
+- Fix `UsersController::images()` serving files outside the images path
+- Add permission to `UsersController@images` action
+- Do not serve files of unpublished or non-routable pages
+- Propagate `allowExternalUris` to embedded element sanitizers in `DomSanitizer`
+- Fix `srcset` and meta refresh URL detection in `HtmlSanitizer`
+- Normalize request path in `Router::setRequest()`
+
+**Enhancements**
+
+- Add `Registry::isModified()`
+- Quote `ETag` header values
+- Write files through a hidden temporary file and remove it on failure in `FileSystem::write()`
+
+**Bug fixes**
+
+- Remove the document prolog before parsing markup in `PhpDomParser`
+- Fix `UpdatesCommand` ignoring options of the given arguments
+- Fix `UpdatesCommand` suggesting a wrong command to update
+- Fix backup failures not being reported when the archive cannot be created
+- Fix `CacheCommand` failing when the images cache directory is missing
+- Fix `PagesController` throwing on invalid reorder and upload requests
+- Fix `ServeCommand` output and time formatting issues
+- Fix `ContentHistory` keeping all items when the limit is zero
+- Fix `Panel` replacing notifications and failing on invalid color scheme cookie
+- Fix metadata and invalid names in `FilesController` delete and rename
+- Fix `FileUploader` reporting every failed upload as a missing file
+- Fix redundant registry writes when tracking visits
+- Fix validation checks for minLength and maxLength in textarea field
+- Fix route generation for already encoded parameter values
+- Fix regex in `FileSystem::shorthandToBytes()` to correctly match byte units
+- Fix PHP 8.5 `NAN` to string coercion warnings
+- Fix PHP 8.5 cast warning in `Constraint::isInIntegerRange()`
+- Fix missing panel translation strings
+- Invalidate OPcache after writing the file in `Php::encodeToFile()`
+
+# [2.3.17](https://github.com/getformwork/formwork/releases/tag/2.3.17)
+
+**Security**
+
+- Fix `AssetsController`, plugins `AssetsController` and `FilesController` potentially serving files outside their base path
+- Fix log formatters failing to escape newlines, preventing log injection
+- Fix `Renderer` not preventing filename and variables hijacking from extracted variables
+- Fix `InitialsImageGenerator` not properly escaping initials
+- Enforce escaping in `Debug`
+- Fix `Page::uri()` generating URIs that traverse above the page route
+- Fix `User::setImage()` to correctly ensure user images are located in the configured directory
+- Fix `Authenticator::isLoggedIn()` only checking session data presence
+- Wrap unexpected throwables in `AuthenticationFailedException` in `Authenticator::login()`
+- Fix `Password::hash()` not rejecting passwords longer than bcrypt maximum supported length and add error handling for password hashing
+- Fix false route matches caused by unquoted route literals
+- Handle `http-equiv="refresh"` case-insensitively and strip quotes from its URL
+- Prevent provided `Location` headers from overwriting specified URI in `RedirectResponse`
+- Fix plugin namespace validation for values containing line endings
+- Fix `SemVer` validation for values containing new lines
+- Fix IPv6 hostnames resulting in invalid characters for backup names
+- Throw an exception when the sanitized name is empty during upload
+- Ensure select field values are valid keys in the options array
+
+**Enhancements**
+
+- Throw `UnexpectedValueException` for invalid plugin manifest values
+- Throw a `ContainerException` if a class does not exist or cannot be instantiated in `Container::build()`
+- Avoid failing when logging JSON data if partial output is possible
+- Handle `gzdecode()` built-in warnings with proper exception
+- Consider pages empty if both frontmatter and content are
+- Always initialize services arrays
+
+**Bug fixes**
+
+- Fix `OptionsController` and `PluginsController` merging instead of replacing form data
+- Fix `Debug::dump()` failing to detect recursion when dumping arrays
+- Fix `Debug::dump()` throwing instead of dumping a placeholder for closed resources
+- Fix `UsersServiceLoader` attempting to load non-YAML files
+- Fix `Plugin::initialize()` reinitializing already initialized plugins
+- Fix `Plugin::getEventListeners()` incorrectly determining event listener methods
+- Fix `Plugin::loadConfig()` using plugin IDs instead of names
+- Fix `PluginsServiceLoader` failing to ignore invalid plugins that throw non-`RuntimeException` throwables
+- Fix Formwork's CommonMark extension failing when no `Site` is available
+- Fix metadata prefixes treated case-sensitively
+- Fix edge cases when manipulating relative paths in `FileUriGenerator`
+- Fix language fallback logic in `LanguagesFactory` and regex escaping of available languages
+- Fix `Str::slug()` preserving leading and trailing dashes and mishandling multibyte characters
+- Fix `Date` silently rolling over invalid dates instead of throwing `InvalidArgumentException`
+- Fix `Markdown` parser generating empty or duplicate heading IDs
+- Fix `PageTraversal::isSiblingOf()` returning negated results
+- Fix `AbstractCollection::filterBy()` trying to execute callable strings
+- Fix pagination logic in `PageCollection` to ensure valid length and current page values
+- Fix `FileSystem::listContents()` not recursing without the `LIST_DIRECTORIES` flag
+- Fix `Updater` support for ETags and ensure API returns all needed keys
+- Restore `NodeInterpolator` precedence logic
+- Fix `NodeInterpolator` not properly handling errors when accessing class methods, properties, or constants
+- Fix interpolator `parseStringToken()` to consistently unwrap quoted strings
+- Fix regex in the interpolator `Tokenizer` for number tokens to correctly escape the decimal point
+- Fix constructor in `ImplicitArrayKeyNode` to initialize value as `null`
+- Fix `Registry` saving empty registries on destruction
+- Fix `Registry::has()` returning `false` for existing `null` values
+- Ensure `Logger::log()` accepts only strings as log level
+- Fix `Request::baseUri()` returning double slashes for empty roots
+- Fix `DynamicFieldValue::compute()` to ensure computing status is reset in case of exceptions
+- Fix `FieldFactory` not detecting recursion in field extension
+- Fix `CodeDumper` trying to dump frames of evaluated code
+- Fix `Backupper` not properly collecting backups with the same timestamp
+- Fix `Assets` constructor throwing `FileSystemNotFound` instead of `AssetsNotFoundException`
+- Fix `Container::resolve()` processing an already resolved service
+- Fix `Uri::make()` dropping non-default ports if not given in the `$parts` array
+- Fix `MimeType` handling extensions case-sensitively
+- Fix implicit float-to-int deprecation warnings in `Constraint::isInIntegerRange()`
+- Fix `Constraint::isInRange()` minimum default value
+- Fix `Router::dispatch()` mutating instance state before validating route constraints
+- Retrieve a fresh collection of sibling pages to ensure the new slug is unique
+- Fix tablet devices detected as mobile
+- Fix empty cookie names considered valid
+- Correctly support sending multiple cookies
+- Fix `Config::loadFile()` throwing `FileNotFoundException` instead of `ConfigLoadingException` with non-existent files
+
+# [2.3.16](https://github.com/getformwork/formwork/releases/tag/2.3.16)
+
+**Security**
+
+- Sanitize URIs in `<meta http-equiv="refresh" ...>` and image candidate string attributes
+
+# [2.3.15](https://github.com/getformwork/formwork/releases/tag/2.3.15)
+
+**Bug fixes**
+
+- Fix bootstrap error views requiring unavailable view methods
+
+# [2.3.14](https://github.com/getformwork/formwork/releases/tag/2.3.14)
+
+**Security**
+
+- Avoid request-controlled values in authentication rate limiter hashes
+
+# [2.3.13](https://github.com/getformwork/formwork/releases/tag/2.3.13)
+
+**Security**
+
+- Correctly sanitize requested backup files
+- Add missing URI attributes to `HtmlSanitizer`
+
 # [2.3.12](https://github.com/getformwork/formwork/releases/tag/2.3.12)
 
 **Enhancements**

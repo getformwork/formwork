@@ -69,6 +69,8 @@ class Config implements ArraySerializable
      * Get a string value from the config
      *
      * @throws UnexpectedValueException If the config value is not a string
+     *
+     * @since 2.4.0
      */
     public function getString(string $key, ?string $default = null): string
     {
@@ -83,6 +85,8 @@ class Config implements ArraySerializable
      * Get a boolean value from the config
      *
      * @throws UnexpectedValueException If the config value is not a boolean
+     *
+     * @since 2.4.0
      */
     public function getBool(string $key, ?bool $default = null): bool
     {
@@ -97,6 +101,8 @@ class Config implements ArraySerializable
      * Get an integer value from the config
      *
      * @throws UnexpectedValueException If the config value is not an integer
+     *
+     * @since 2.4.0
      */
     public function getInt(string $key, ?int $default = null): int
     {
@@ -111,6 +117,8 @@ class Config implements ArraySerializable
      * Get a float value from the config
      *
      * @throws UnexpectedValueException If the config value is not a float
+     *
+     * @since 2.4.0
      */
     public function getFloat(string $key, ?float $default = null): float
     {
@@ -129,6 +137,8 @@ class Config implements ArraySerializable
      * @throws UnexpectedValueException If the config value is not an array
      *
      * @return array<mixed>
+     *
+     * @since 2.4.0
      */
     public function getArray(string $key, ?array $default = null): array
     {

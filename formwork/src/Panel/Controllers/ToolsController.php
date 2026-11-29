@@ -72,6 +72,8 @@ final class ToolsController extends AbstractController
 
     /**
      * Tools@logs action
+     *
+     * @since 2.4.0
      */
     #[Permission('panel.tools.logs')]
     public function logs(RouteParams $routeParams): Response|RedirectResponse
@@ -132,6 +134,8 @@ final class ToolsController extends AbstractController
 
     /**
      * Tools@clearLogs action
+     *
+     * @since 2.4.0
      */
     #[Permission('panel.tools.logs.clear')]
     public function clearLogs(RouteParams $routeParams): RedirectResponse

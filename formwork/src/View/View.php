@@ -198,6 +198,8 @@ class View
      * Return whether the specified block is defined
      *
      * @throws RenderingException If called outside of rendering context
+     *
+     * @since 2.4.0
      */
     public function defined(string $block): bool
     {

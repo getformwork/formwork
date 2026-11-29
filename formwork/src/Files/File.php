@@ -274,6 +274,8 @@ class File extends Model implements Arrayable, Stringable
 
     /**
      * Save file metadata
+     *
+     * @since 2.4.0
      */
     public function save(): void
     {

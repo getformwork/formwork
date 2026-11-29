@@ -92,6 +92,8 @@ class Plugin implements Arrayable
 
     /**
      * Get the plugin scheme
+     *
+     * @since 2.4.0
      */
     final public function scheme(): Scheme
     {

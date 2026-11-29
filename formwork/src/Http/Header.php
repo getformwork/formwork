@@ -81,6 +81,8 @@ final class Header
      * Parse a header string containing ETags
      *
      * @return array<string>
+     *
+     * @since 2.4.0
      */
     public static function parseETags(string $header): array
     {
