@@ -33,6 +33,7 @@ final class PanelRoutesTest extends TestCase
 
         $this->createAccount('user');
         $this->createAccount('another-user', 'editor');
+        $this->createAccount('third-user', 'user');
     }
 
     /**
@@ -62,6 +63,7 @@ final class PanelRoutesTest extends TestCase
         yield 'logged in users are sent away from the login' => ['user', 'GET', '/panel/login/', ['status' => 302, 'to' => '/panel/']];
         yield 'unknown pages' => ['user', 'GET', '/panel/nope/', ['status' => 404]];
         yield 'editors can open the dashboard' => ['another-user', 'GET', '/panel/dashboard/', ['status' => 200]];
+        yield 'users without panel access cannot open the dashboard' => ['third-user', 'GET', '/panel/dashboard/', ['status' => 403]];
         yield 'editors cannot open the site options' => ['another-user', 'GET', '/panel/options/site/', ['status' => 403]];
         yield 'editors cannot open the system options' => ['another-user', 'GET', '/panel/options/system/', ['status' => 403]];
         yield 'editors cannot open the backups' => ['another-user', 'GET', '/panel/tools/backups/', ['status' => 403]];

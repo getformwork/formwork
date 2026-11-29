@@ -33,10 +33,7 @@ final class ErrorsController extends AbstractController implements ErrorsControl
      */
     public function notFound(): Response
     {
-        return $this->makeErrorResponse(ResponseStatus::NotFound, 'notFound', [
-            'href'  => $this->app->uri()->route('panel.dashboard'),
-            'label' => $this->translate('panel.errors.action.returnToDashboard'),
-        ]);
+        return $this->makeErrorResponse(ResponseStatus::NotFound, 'notFound', $this->dashboardAction());
     }
 
     /**
@@ -55,19 +52,33 @@ final class ErrorsController extends AbstractController implements ErrorsControl
      */
     public function forbidden(): Response
     {
-        return $this->makeErrorResponse(ResponseStatus::Forbidden, 'forbidden', [
+        return $this->makeErrorResponse(ResponseStatus::Forbidden, 'forbidden', $this->dashboardAction());
+    }
+
+    /**
+     * Get the action to return to the dashboard, if the user can access it
+     *
+     * @return ?array{href: string, label: string}
+     */
+    private function dashboardAction(): ?array
+    {
+        if (!$this->hasPermission('panel.dashboard')) {
+            return null;
+        }
+
+        return [
             'href'  => $this->app->uri()->route('panel.dashboard'),
             'label' => $this->translate('panel.errors.action.returnToDashboard'),
-        ]);
+        ];
     }
 
     /**
      * Make error response with error description
      *
-     * @param array<mixed>         $action
+     * @param ?array<mixed>        $action
      * @param array<string, mixed> $data
      */
-    private function makeErrorResponse(ResponseStatus $responseStatus, string $name, array $action, ?Throwable $throwable = null, array $data = []): Response
+    private function makeErrorResponse(ResponseStatus $responseStatus, string $name, ?array $action, ?Throwable $throwable = null, array $data = []): Response
     {
         Response::cleanOutputBuffers();
 

@@ -16,8 +16,6 @@ use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsStatistics;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Users\Permissions;
-use Formwork\Users\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(DashboardController::class)]
@@ -32,24 +30,6 @@ final class DashboardControllerTest extends TestCase
     {
         $this->closePanelSession();
         parent::tearDown();
-    }
-
-    public function testDashboardRequiresThePermission(): void
-    {
-        $response = $this->makeController(DashboardController::class, user: $this->stubUser(['panel.dashboard' => false]))->index($this->statistics());
-
-        $this->assertSame(ResponseStatus::Forbidden, $response->status());
-    }
-
-    public function testUsersWithoutDashboardAccessAreLoggedOut(): void
-    {
-        $user = $this->createMock(User::class);
-        $user->method('permissions')->willReturn(new Permissions(['panel.dashboard' => false]));
-        $user->expects($this->once())->method('logout');
-
-        $response = $this->makeController(DashboardController::class, user: $user)->index($this->statistics());
-
-        $this->assertSame(ResponseStatus::Forbidden, $response->status());
     }
 
     public function testDashboardIsDisplayedWithTheLastModifiedPages(): void
