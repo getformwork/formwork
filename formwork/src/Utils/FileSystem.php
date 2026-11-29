@@ -350,12 +350,17 @@ final class FileSystem
     }
 
     /**
-     * Get file or directory size in bytes
+     * Get file, directory or symbolic link size in bytes
+     *
+     * The size of a symbolic link is the size of the link itself, not of its target
      *
      * @throws FileSystemException If unable to get size or unsupported file type
      */
     public static function size(string $path): int
     {
+        if (self::isLink($path)) {
+            return self::linkSize($path);
+        }
         if (self::isFile($path)) {
             return self::fileSize($path);
         }
@@ -383,7 +388,24 @@ final class FileSystem
     }
 
     /**
-     * Get directory size in bytes recursively
+     * Get symbolic link size in bytes, without following the link
+     *
+     * @throws InvalidArgumentException If the path is not a symbolic link
+     * @throws FileSystemException      If unable to get symbolic link size
+     */
+    public static function linkSize(string $link): int
+    {
+        if (!self::isLink($link)) {
+            throw new InvalidArgumentException(sprintf('%s() accepts only links as $link argument', __METHOD__));
+        }
+        if (($stat = @lstat($link)) !== false) {
+            return $stat['size'];
+        }
+        throw new FileSystemException(sprintf('Cannot get symbolic link size for "%s": %s', $link, self::getLastErrorMessage()));
+    }
+
+    /**
+     * Get directory size in bytes recursively, counting symbolic links as links
      *
      * @throws InvalidArgumentException If the path is not a directory
      */

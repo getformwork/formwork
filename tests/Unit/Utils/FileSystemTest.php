@@ -243,6 +243,30 @@ final class FileSystemTest extends TestCase
         $this->assertSame(208, FileSystem::directorySize(TESTS_TMP_PATH . '/dir'));
     }
 
+    public function testLinkSizeReturnsTheSizeOfTheLinkItself(): void
+    {
+        $this->assertSame(strlen('sample.txt'), FileSystem::linkSize(TESTS_TMP_PATH . '/symlink'));
+        $this->assertSame(strlen('sample.txt'), FileSystem::size(TESTS_TMP_PATH . '/symlink'));
+    }
+
+    public function testLinkSizeSupportsBrokenLinks(): void
+    {
+        symlink(TESTS_TMP_PATH . '/missing.txt', TESTS_TMP_PATH . '/broken-link');
+
+        $this->assertSame(strlen(TESTS_TMP_PATH . '/missing.txt'), FileSystem::linkSize(TESTS_TMP_PATH . '/broken-link'));
+    }
+
+    public function testDirectorySizeCountsSymbolicLinksWithoutFollowingThem(): void
+    {
+        symlink(TESTS_TMP_PATH . '/missing.txt', TESTS_TMP_PATH . '/dir/broken-link');
+        symlink(TESTS_TMP_PATH . '/sample.txt', TESTS_TMP_PATH . '/dir/file-link');
+        symlink(TESTS_TMP_PATH . '/dir', TESTS_TMP_PATH . '/dir/subdir/circular-link');
+
+        $linksSize = strlen(TESTS_TMP_PATH . '/missing.txt') + strlen(TESTS_TMP_PATH . '/sample.txt') + strlen(TESTS_TMP_PATH . '/dir');
+
+        $this->assertSame(196 + $linksSize, FileSystem::directorySize(TESTS_TMP_PATH . '/dir'));
+    }
+
     public function testDeleteRemovesAFile(): void
     {
         $this->assertTrue(FileSystem::delete(TESTS_TMP_PATH . '/sample.txt'));
@@ -621,6 +645,8 @@ final class FileSystemTest extends TestCase
         yield 'size rejects unsupported types' => ['size', ['/dev/null'], FileSystemException::class, 'unsupported file type'];
         yield 'file size rejects non files' => ['fileSize', [TESTS_TMP_PATH . '/dir'], InvalidArgumentException::class, 'Formwork\Utils\FileSystem::fileSize() accepts only files as $file argument'];
         yield 'file size rejects missing files' => ['fileSize', [TESTS_TMP_PATH . '/nonexistent.txt'], FileNotFoundException::class, 'File "' . TESTS_TMP_PATH . '/nonexistent.txt" not found'];
+        yield 'link size rejects non links' => ['linkSize', [TESTS_TMP_PATH . '/sample.txt'], InvalidArgumentException::class, 'Formwork\Utils\FileSystem::linkSize() accepts only links as $link argument'];
+        yield 'link size rejects missing links' => ['linkSize', [TESTS_TMP_PATH . '/nonexistentlink'], FileNotFoundException::class, 'File "' . TESTS_TMP_PATH . '/nonexistentlink" not found'];
         yield 'directory size rejects non directories' => ['directorySize', [TESTS_TMP_PATH . '/sample.txt'], InvalidArgumentException::class, 'Formwork\Utils\FileSystem::directorySize() accepts only directories as $directory argument'];
         yield 'directory size rejects missing directories' => ['directorySize', [TESTS_TMP_PATH . '/nonexistentdir'], FileNotFoundException::class, 'File "' . TESTS_TMP_PATH . '/nonexistentdir" not found'];
         yield 'delete file rejects non files' => ['deleteFile', [TESTS_TMP_PATH . '/dir'], InvalidArgumentException::class, 'Formwork\Utils\FileSystem::deleteFile() accepts only files as $file argument'];
@@ -686,6 +712,7 @@ final class FileSystemTest extends TestCase
         yield 'touch' => ['touch', 'touch', [TESTS_TMP_PATH . '/sample.txt'], 'Cannot touch "' . TESTS_TMP_PATH . '/sample.txt": '];
         yield 'mode' => ['fileperms', 'mode', [TESTS_TMP_PATH . '/sample.txt'], 'Cannot get permissions of "' . TESTS_TMP_PATH . '/sample.txt": '];
         yield 'file size' => ['filesize', 'fileSize', [TESTS_TMP_PATH . '/sample.txt'], 'Cannot get file size for "' . TESTS_TMP_PATH . '/sample.txt": '];
+        yield 'link size' => ['lstat', 'linkSize', [TESTS_TMP_PATH . '/symlink'], 'Cannot get symbolic link size for "' . TESTS_TMP_PATH . '/symlink": '];
         yield 'directory size' => ['filesize', 'directorySize', [TESTS_TMP_PATH . '/dir'], 'Cannot get file size for "' . TESTS_TMP_PATH . '/dir/'];
         yield 'delete file' => ['unlink', 'deleteFile', [TESTS_TMP_PATH . '/sample.txt'], 'Cannot delete file "' . TESTS_TMP_PATH . '/sample.txt": '];
         yield 'delete directory' => ['rmdir', 'deleteDirectory', [TESTS_TMP_PATH . '/emptydir'], 'Cannot delete directory "' . TESTS_TMP_PATH . '/emptydir": '];

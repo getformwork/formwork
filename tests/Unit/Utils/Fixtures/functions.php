@@ -45,6 +45,14 @@ function filesize(string $filename): int|false
     return NativeFunctionsFixture::filesize($filename);
 }
 
+/**
+ * @return array<int|string, int>|false
+ */
+function lstat(string $filename): array|false
+{
+    return NativeFunctionsFixture::lstat($filename);
+}
+
 function unlink(string $filename): bool
 {
     return NativeFunctionsFixture::unlink($filename);

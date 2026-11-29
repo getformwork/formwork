@@ -15,6 +15,7 @@ final class NativeFunctionsFixture
         'touch'             => true,
         'fileperms'         => true,
         'filesize'          => true,
+        'lstat'             => true,
         'unlink'            => true,
         'rmdir'             => true,
         'copy'              => true,
@@ -104,6 +105,17 @@ final class NativeFunctionsFixture
     {
         if (self::$enabledFunctions['filesize']) {
             return filesize($filename);
+        }
+        return false;
+    }
+
+    /**
+     * @return array<int|string, int>|false
+     */
+    public static function lstat(string $filename): array|false
+    {
+        if (self::$enabledFunctions['lstat']) {
+            return lstat($filename);
         }
         return false;
     }
