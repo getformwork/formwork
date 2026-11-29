@@ -56,13 +56,13 @@ final class ErrorsController extends AbstractController implements ErrorsControl
     }
 
     /**
-     * Get the action to return to the dashboard, if the user can access it
+     * Get the action to return to the dashboard, if a user who can access it is logged in
      *
      * @return ?array{href: string, label: string}
      */
     private function dashboardAction(): ?array
     {
-        if (!$this->hasPermission('panel.dashboard')) {
+        if (!$this->panel->isLoggedIn() || !$this->hasPermission('panel.dashboard')) {
             return null;
         }
 

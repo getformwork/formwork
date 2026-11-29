@@ -13,6 +13,7 @@ use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\User;
+use Formwork\Users\Users;
 use Formwork\View\View;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -66,6 +67,15 @@ final class ErrorsControllerTest extends TestCase
     public function testErrorsHaveNoLinkForUsersWithoutAccessToTheDashboard(string $method): void
     {
         $this->assertNull($this->errorAction($method, $this->stubUser(['panel.dashboard' => false])));
+    }
+
+    #[DataProvider('dashboardLinkingErrorProvider')]
+    public function testErrorsHaveNoLinkForAnonymousVisitors(string $method): void
+    {
+        $users = $this->createStub(Users::class);
+        $users->method('loggedIn')->willReturn(null);
+
+        $this->assertNull($this->errorAction($method, users: $users));
     }
 
     /**
@@ -185,7 +195,7 @@ final class ErrorsControllerTest extends TestCase
      *
      * @return ?array{href: string, label: string}
      */
-    private function errorAction(string $method, User $user): ?array
+    private function errorAction(string $method, ?User $user = null, ?Users $users = null): ?array
     {
         $action = false;
 
@@ -197,7 +207,7 @@ final class ErrorsControllerTest extends TestCase
 
         $this->restoreOutputBuffers();
 
-        $this->makeController(ErrorsController::class, services: [ViewFactory::class => $viewFactory], user: $user, realErrorsController: true, previousSession: true)->{$method}();
+        $this->makeController(ErrorsController::class, services: [ViewFactory::class => $viewFactory], user: $user, users: $users, realErrorsController: true, previousSession: true)->{$method}();
 
         /** @var ?array{href: string, label: string} $action */
         return $action;
