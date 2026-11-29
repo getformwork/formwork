@@ -233,6 +233,48 @@ final class SessionTest extends TestCase
         $session->save();
     }
 
+    public function testVisitorsWithoutACookieHaveNoPreviousSessionAndNoSessionIsStarted(): void
+    {
+        $session = $this->session();
+
+        $this->assertFalse($session->hasPrevious());
+        $this->assertFalse($session->isStarted());
+    }
+
+    public function testPreviousSessionIsFoundFromTheCookie(): void
+    {
+        $first = $this->session();
+        $first->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+        $first->start();
+        $id = (string) session_id();
+        $name = $first->name();
+        $this->endRequest();
+
+        $session = new Session(new Request(cookies: [$name => $id], server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+        $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+
+        $this->assertTrue($session->hasPrevious());
+        $session->save();
+    }
+
+    public function testStalePreviousSessionsAreNotFoundAndNoSessionIsStarted(): void
+    {
+        $session = new Session(new Request(cookies: ['formwork_session' => 'stale-session-id-0123456789'], server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+        $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+
+        $this->assertFalse($session->hasPrevious());
+        $this->assertFalse($session->isStarted());
+        $this->assertSame(PHP_SESSION_NONE, session_status());
+    }
+
+    public function testInvalidSessionIdsAreRejected(): void
+    {
+        $session = new Session(new Request(cookies: ['formwork_session' => '../etc/passwd'], server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+
+        $this->assertFalse($session->hasPrevious());
+        $this->assertFalse($session->isStarted());
+    }
+
     public function testNewVisitorsGetANewSessionStoredOnDisk(): void
     {
         $id = $this->sessionId($this->sessionRequest('write'));

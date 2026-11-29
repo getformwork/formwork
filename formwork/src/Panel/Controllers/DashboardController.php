@@ -5,23 +5,16 @@ namespace Formwork\Panel\Controllers;
 use Formwork\Http\Response;
 use Formwork\Parsers\Json;
 use Formwork\Statistics\Statistics;
+use Formwork\Users\Attributes\Permission;
 
 final class DashboardController extends AbstractController
 {
     /**
      * Dashboard@index action
      */
+    #[Permission('panel.dashboard')]
     public function index(Statistics $statistics): Response
     {
-        if (!$this->hasPermission('panel.dashboard')) {
-
-            // Prevent session lock: log out user without dashboard access
-            // (forbidden error links directly to the dashboard)
-            $this->panel->user()->logout();
-
-            return $this->forward(ErrorsController::class, 'forbidden');
-        }
-
         $this->modal('newPage')->setFieldsModel($this->site);
 
         return new Response($this->view('@panel.dashboard.index', [

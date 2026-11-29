@@ -65,6 +65,11 @@ class Session implements Arrayable
      */
     protected string $path;
 
+    /**
+     * Handler which stores the session files
+     */
+    protected ?FileSessionHandler $handler = null;
+
     public function __construct(
         protected Request $request,
     ) {
@@ -96,6 +101,27 @@ class Session implements Arrayable
     }
 
     /**
+     * Return whether the request has the ID of an existing session, without starting
+     * a session for visitors who have none or whose session is missing or expired
+     *
+     * @since 2.4.0
+     */
+    public function hasPrevious(): bool
+    {
+        $id = $this->request->cookies()->get($this->name, '');
+
+        if (!preg_match(self::SESSION_ID_REGEX, $id)) {
+            return false;
+        }
+
+        if ($this->started) {
+            return session_id() === $id;
+        }
+
+        return $this->getHandler()->validateId($id, readOnly: true);
+    }
+
+    /**
      * Start the session
      */
     public function start(): void
@@ -122,7 +148,7 @@ class Session implements Arrayable
             session_id($id);
         }
 
-        session_set_save_handler(new FileSessionHandler($this->path ?? null, $this->duration));
+        session_set_save_handler($this->getHandler());
 
         session_start([
             'cache_limiter'   => '',
@@ -233,6 +259,7 @@ class Session implements Arrayable
     public function setDuration(int $duration): void
     {
         $this->duration = $duration;
+        $this->handler = null;
 
         if ($this->started) {
             if (($id = session_id()) === false) {
@@ -254,6 +281,7 @@ class Session implements Arrayable
         }
 
         $this->path = $path;
+        $this->handler = null;
     }
 
     /**
@@ -336,6 +364,14 @@ class Session implements Arrayable
         }
 
         $this->baseSet($key, $value);
+    }
+
+    /**
+     * Get the handler which stores the session files
+     */
+    protected function getHandler(): FileSessionHandler
+    {
+        return $this->handler ??= new FileSessionHandler($this->path ?? null, $this->duration);
     }
 
     /**

@@ -142,7 +142,8 @@ return function (Container $container) {
         ->alias('users');
 
     $container->define(Authenticator::class)
-        ->loader(AuthenticationServiceLoader::class);
+        ->loader(AuthenticationServiceLoader::class)
+        ->alias('auth');
 
     $container->define(Assets::class)
         ->loader(AssetsServiceLoader::class)

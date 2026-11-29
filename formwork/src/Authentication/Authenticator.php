@@ -87,9 +87,15 @@ class Authenticator
 
     /**
      * Get currently logged in user if any
+     *
+     * No session is started for visitors who have none.
      */
     public function getUser(): ?User
     {
+        if (!$this->session->isStarted() && !$this->session->hasPrevious()) {
+            return null;
+        }
+
         $username = $this->session->get(self::SESSION_LOGGED_USER_KEY);
         return $this->users->find(fn(User $user) => $user->username() === $username);
     }

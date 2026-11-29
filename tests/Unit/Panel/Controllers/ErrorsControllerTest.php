@@ -12,6 +12,10 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Users\User;
+use Formwork\Users\Users;
+use Formwork\View\View;
+use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
@@ -47,6 +51,40 @@ final class ErrorsControllerTest extends TestCase
         $response = $this->controller()->forbidden();
 
         $this->assertSame(ResponseStatus::Forbidden, $response->status());
+    }
+
+    #[DataProvider('dashboardLinkingErrorProvider')]
+    public function testErrorsLinkToTheDashboardForUsersWithAccessToIt(string $method): void
+    {
+        $action = $this->errorAction($method, $this->stubUser(['panel.dashboard' => true]));
+
+        $this->assertNotNull($action);
+        $this->assertSame('Return to dashboard', $action['label']);
+        $this->assertStringEndsWith('/panel/dashboard/', $action['href']);
+    }
+
+    #[DataProvider('dashboardLinkingErrorProvider')]
+    public function testErrorsHaveNoLinkForUsersWithoutAccessToTheDashboard(string $method): void
+    {
+        $this->assertNull($this->errorAction($method, $this->stubUser(['panel.dashboard' => false])));
+    }
+
+    #[DataProvider('dashboardLinkingErrorProvider')]
+    public function testErrorsHaveNoLinkForAnonymousVisitors(string $method): void
+    {
+        $users = $this->createStub(Users::class);
+        $users->method('loggedIn')->willReturn(null);
+
+        $this->assertNull($this->errorAction($method, users: $users));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function dashboardLinkingErrorProvider(): iterable
+    {
+        yield 'forbidden' => ['forbidden'];
+        yield 'not found' => ['notFound'];
     }
 
     #[DataProvider('errorStatusProvider')]
@@ -150,6 +188,29 @@ final class ErrorsControllerTest extends TestCase
         // The frame of the error handler is removed, so the trace begins with the function that raised the error, which is not repeated
         $this->assertSame(array_slice($errorException->getTrace(), 1), $trace);
         $this->assertSame([$errorException->getFile(), $errorException->getLine()], [$trace[0]['file'] ?? null, $trace[0]['line'] ?? null]);
+    }
+
+    /**
+     * Get the action offered by an error to a logged in user
+     *
+     * @return ?array{href: string, label: string}
+     */
+    private function errorAction(string $method, ?User $user = null, ?Users $users = null): ?array
+    {
+        $action = false;
+
+        $viewFactory = $this->createMock(ViewFactory::class);
+        $viewFactory->expects($this->once())->method('make')->with('@panel.errors.error', $this->callback(function (array $data) use (&$action): bool {
+            $action = $data['action'];
+            return true;
+        }))->willReturn($this->createStub(View::class));
+
+        $this->restoreOutputBuffers();
+
+        $this->makeController(ErrorsController::class, services: [ViewFactory::class => $viewFactory], user: $user, users: $users, realErrorsController: true, previousSession: true)->{$method}();
+
+        /** @var ?array{href: string, label: string} $action */
+        return $action;
     }
 
     /**

@@ -23,6 +23,8 @@ use Formwork\Tests\Unit\Pages\BuildsPageSites;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translation;
+use Formwork\Users\User;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,6 +46,8 @@ final class PageControllerTest extends TestCase
     private array $siteSettings = [];
 
     private ArrayCache $cache;
+
+    private ?User $loggedInUser = null;
 
     private Statistics $statistics;
 
@@ -354,6 +358,35 @@ final class PageControllerTest extends TestCase
         $this->assertSame(2, $this->renderedPages);
     }
 
+    public function testPagesAreNotCachedForLoggedInUsers(): void
+    {
+        $this->loggedInUser = $this->createStub(User::class);
+
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+
+        $this->assertSame(2, $this->renderedPages);
+        $this->assertCount(0, $this->cache);
+    }
+
+    public function testCachedPagesAreNotServedToLoggedInUsers(): void
+    {
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+        $this->assertCount(1, $this->cache);
+
+        $this->loggedInUser = $this->createStub(User::class);
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+
+        $this->assertSame(2, $this->renderedPages);
+    }
+
+    public function testPagesAreCachedWhenNoUserIsLoggedIn(): void
+    {
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+
+        $this->assertCount(1, $this->cache);
+    }
+
     public function testErrorPagesAreNotCached(): void
     {
         $this->load('/does-not-exist/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
@@ -465,6 +498,10 @@ final class PageControllerTest extends TestCase
             $freshSite->set($key, $value);
         }
 
+        // `Users::loggedIn()` returns the user (if any) of the test
+        $users = $this->createStub(Users::class);
+        $users->method('loggedIn')->willReturn($this->loggedInUser);
+
         $router = $this->createStub(Router::class);
         $router->method('request')->willReturn($requested);
         $router->method('rewrite')->willReturnCallback(static fn(array $params): string => (string) ($params['page'] ?? '/'));
@@ -477,6 +514,7 @@ final class PageControllerTest extends TestCase
             $server,
             [
                 Site::class            => $freshSite,
+                Users::class           => $users,
                 'cache.pages'          => $this->cache,
                 AbstractCache::class   => $this->cache,
                 EventDispatcher::class => $this->dispatcher,

@@ -38,6 +38,8 @@ final class TemplateFactoryTest extends TestCase
                 $this->assertSame(App::instance()->router(), $parameters['vars']['router']);
                 $this->assertSame(App::instance()->site(), $parameters['vars']['site']);
                 $this->assertInstanceOf(CsrfToken::class, $parameters['vars']['csrfToken']);
+                $this->assertArrayHasKey('user', $parameters['vars']);
+                $this->assertSame(App::instance()->users()->loggedIn(), $parameters['vars']['user']);
                 return true;
             }))
             ->willReturn($template);

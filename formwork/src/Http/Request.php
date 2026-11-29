@@ -518,8 +518,7 @@ class Request
      */
     public function hasPreviousSession(): bool
     {
-        $sessionName = $this->session()->name();
-        return ($id = $this->cookies->get($sessionName)) !== null && $this->session()->exists($id);
+        return $this->session()->hasPrevious();
     }
 
     /**

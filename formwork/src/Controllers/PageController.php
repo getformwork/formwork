@@ -14,6 +14,7 @@ use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
 use Formwork\Statistics\Statistics;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 
@@ -24,6 +25,7 @@ final class PageController extends AbstractController
         private Site $site,
         #[Service('cache.pages')]
         private AbstractCache $cache,
+        private Users $users,
     ) {
         $this->container->call(parent::__construct(...));
     }
@@ -164,6 +166,7 @@ final class PageController extends AbstractController
         }
 
         $output = $page->render();
+
         $headers = [];
 
         if ($cacheable) {
@@ -224,6 +227,11 @@ final class PageController extends AbstractController
         }
 
         if ($this->isMaintenanceEnabled()) {
+            return false;
+        }
+
+        // The output may depend on the logged in user, so it must neither be served from nor saved to the cache
+        if ($this->users->loggedIn() !== null) {
             return false;
         }
 
