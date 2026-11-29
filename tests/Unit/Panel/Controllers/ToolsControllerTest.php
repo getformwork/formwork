@@ -13,6 +13,8 @@ use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
+use Formwork\View\View;
+use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
@@ -148,6 +150,34 @@ final class ToolsControllerTest extends TestCase
         foreach ($responses as $response) {
             $this->assertOutcome(['status' => 200], $response);
         }
+    }
+
+    public function testInfoRemovesArgumentVariablesFromEnvironmentVariables(): void
+    {
+        $info = [];
+
+        $viewFactory = $this->createStub(ViewFactory::class);
+        $viewFactory->method('make')->willReturnCallback(function (string $name, array $data = []) use (&$info): View {
+            $info = $data['info'];
+
+            return $this->createStub(View::class);
+        });
+
+        /** @var ToolsController $controller */
+        $controller = $this->makeController(
+            ToolsController::class,
+            services: [ViewFactory::class => $viewFactory],
+            // `argv` is an array in the real `$_SERVER` when `register_argc_argv` is enabled
+            // @phpstan-ignore argument.type
+            server: ['argv' => ['foo'], 'argc' => '1', 'FOO' => 'bar', 'HTTP_FOO' => 'bar'],
+        );
+
+        $controller->info();
+
+        $this->assertArrayHasKey('FOO', $info['Environment Variables']);
+        $this->assertArrayNotHasKey('argv', $info['Environment Variables']);
+        $this->assertArrayNotHasKey('argc', $info['Environment Variables']);
+        $this->assertArrayNotHasKey('HTTP_FOO', $info['Environment Variables']);
     }
 
     /**

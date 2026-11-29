@@ -218,7 +218,7 @@ final class ToolsController extends AbstractController
             ],
             'HTTP Request Headers'  => $this->request->headers()->toArray(),
             'HTTP Response Headers' => $this->getHeaders(),
-            'Environment Variables' => Arr::reject([...getenv(), ...$this->request->server()->toArray()], fn($value, $key) => str_starts_with($key, 'HTTP_')),
+            'Environment Variables' => Arr::reject([...getenv(), ...$this->request->server()->toArray()], fn($value, $key) => str_starts_with($key, 'HTTP_') || in_array($key, ['argv', 'argc'], true)),
             'Server'                => [
                 'Apache Modules' => implode(', ', function_exists('apache_get_modules') ? apache_get_modules() : []),
                 'HTTPS'          => $this->request->isSecure() ? 'on' : 'off',
