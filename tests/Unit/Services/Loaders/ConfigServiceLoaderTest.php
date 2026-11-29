@@ -141,7 +141,7 @@ final class ConfigServiceLoaderTest extends TestCase
 
     public function testFreshCacheFileIsUsed(): void
     {
-        $this->plantCache('cached.test', 'Pacific/Auckland', time() + 10);
+        $this->writeCacheFile('cached.test', 'Pacific/Auckland', time() + 10);
 
         $config = $this->load('cached.test');
 
@@ -149,10 +149,37 @@ final class ConfigServiceLoaderTest extends TestCase
         $this->assertSame('Pacific/Auckland', date_default_timezone_get());
     }
 
-    public function testStaleCacheFileIsIgnored(): void
+    public function testCacheFileOfAnotherRootPathIsNotUsed(): void
+    {
+        $this->writeCacheFile('moved.test', 'Pacific/Auckland', time() + 10, rootPath: '/moved/root');
+
+        $config = $this->load('moved.test');
+
+        $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
+    }
+
+    public function testCacheFileOfAnotherSystemPathIsNotUsed(): void
+    {
+        $this->writeCacheFile('moved.test', 'Pacific/Auckland', time() + 10, systemPath: '/moved/formwork');
+
+        $config = $this->load('moved.test');
+
+        $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
+    }
+
+    public function testCacheFileWithoutInstallationPathsIsNotUsed(): void
+    {
+        $this->writeCacheFile('legacy.test', 'Pacific/Auckland', time() + 10, withPaths: false);
+
+        $config = $this->load('legacy.test');
+
+        $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
+    }
+
+    public function testStaleCacheFileIsNotUsed(): void
     {
         /** @todo use something like `time() - 100000` instead of `1` after the cache paths are not hardcoded anymore in the loader */
-        $this->plantCache('stale.test', 'Pacific/Auckland', 1);
+        $this->writeCacheFile('stale.test', 'Pacific/Auckland', 1);
 
         $config = $this->load('stale.test');
 
@@ -161,7 +188,7 @@ final class ConfigServiceLoaderTest extends TestCase
 
     public function testCacheOfAnotherHostIsNotUsed(): void
     {
-        $this->plantCache('one.test', 'Pacific/Auckland', time() + 10);
+        $this->writeCacheFile('one.test', 'Pacific/Auckland', time() + 10);
 
         $config = $this->load('two.test');
 
@@ -226,7 +253,7 @@ final class ConfigServiceLoaderTest extends TestCase
         }
     }
 
-    private function plantCache(string $host, string $timezone, int $modifiedTime): void
+    private function writeCacheFile(string $host, string $timezone, int $modifiedTime, ?string $rootPath = null, ?string $systemPath = null, bool $withPaths = true): void
     {
         $this->ensureCacheDirectory();
 
@@ -241,6 +268,14 @@ final class ConfigServiceLoaderTest extends TestCase
         ]);
         $data = $config->toArray();
         $data['system']['date']['timezone'] = $timezone;
+
+        if ($withPaths) {
+            $data = [
+                'rootPath'   => $rootPath ?? App::instance()->rootPath(),
+                'systemPath' => $systemPath ?? App::instance()->systemPath(),
+                'config'     => $data,
+            ];
+        }
 
         FileSystem::write($file, '<?php return ' . var_export($data, true) . ';');
         touch($file, $modifiedTime);

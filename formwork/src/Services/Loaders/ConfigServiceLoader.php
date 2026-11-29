@@ -27,8 +27,10 @@ final class ConfigServiceLoader implements ServiceLoaderInterface
     {
         $cacheFile = $this->getConfigCacheFile();
 
-        if ($this->validateConfigCacheFile($cacheFile)) {
-            $config = new Config(require $cacheFile, resolved: true);
+        $cache = $cacheFile !== null && $this->validateConfigCacheFile($cacheFile) ? $this->readConfigCache($cacheFile) : null;
+
+        if ($cache !== null) {
+            $config = new Config($cache, resolved: true);
         } else {
             $config = new Config();
 
@@ -45,7 +47,11 @@ final class ConfigServiceLoader implements ServiceLoaderInterface
             ]);
 
             if (PHP_SAPI !== 'cli' && $cacheFile !== null) {
-                Php::encodeToFile($config->toArray(), $cacheFile);
+                Php::encodeToFile([
+                    'rootPath'   => $this->app->rootPath(),
+                    'systemPath' => $this->app->systemPath(),
+                    'config'     => $config->toArray(),
+                ], $cacheFile);
             }
         }
 
@@ -91,10 +97,32 @@ final class ConfigServiceLoader implements ServiceLoaderInterface
         return $cacheFile;
     }
 
-    private function validateConfigCacheFile(?string $cacheFile): bool
+    /**
+     * Read the cached config, or return `null` if it was generated for another installation path
+     *
+     * The cached config contains resolved absolute paths, so it must not be reused after the installation is moved
+     *
+     * @return ?array<string, mixed>
+     */
+    private function readConfigCache(string $cacheFile): ?array
     {
-        return $cacheFile !== null
-            && FileSystem::exists($cacheFile)
+        $cache = require $cacheFile;
+
+        if (
+            !is_array($cache)
+            || ($cache['rootPath'] ?? null) !== $this->app->rootPath()
+            || ($cache['systemPath'] ?? null) !== $this->app->systemPath()
+            || !is_array($cache['config'] ?? null)
+        ) {
+            return null;
+        }
+
+        return $cache['config'];
+    }
+
+    private function validateConfigCacheFile(string $cacheFile): bool
+    {
+        return FileSystem::exists($cacheFile)
             && !FileSystem::directoryModifiedSince($this->app->rootPath() . '/site/config/', FileSystem::lastModifiedTime($cacheFile))
             && !FileSystem::directoryModifiedSince($this->app->systemPath() . '/config/', FileSystem::lastModifiedTime($cacheFile));
     }
