@@ -257,6 +257,24 @@ final class SessionTest extends TestCase
         $session->save();
     }
 
+    public function testStalePreviousSessionsAreNotFoundAndNoSessionIsStarted(): void
+    {
+        $session = new Session(new Request(cookies: ['formwork_session' => 'stale-session-id-0123456789'], server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+        $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+
+        $this->assertFalse($session->hasPrevious());
+        $this->assertFalse($session->isStarted());
+        $this->assertSame(PHP_SESSION_NONE, session_status());
+    }
+
+    public function testInvalidSessionIdsAreRejected(): void
+    {
+        $session = new Session(new Request(cookies: ['formwork_session' => '../etc/passwd'], server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+
+        $this->assertFalse($session->hasPrevious());
+        $this->assertFalse($session->isStarted());
+    }
+
     public function testNewVisitorsGetANewSessionStoredOnDisk(): void
     {
         $id = $this->sessionId($this->sessionRequest('write'));

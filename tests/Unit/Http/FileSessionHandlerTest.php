@@ -185,6 +185,16 @@ final class FileSessionHandlerTest extends TestCase
         $this->assertSame('', $fileSessionHandler->read('id'));
     }
 
+    public function testReadOnlyValidationPreservesExpiredSessionFiles(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, 1800);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        touch(TESTS_TMP_PATH . '/sess_id', time() - 3600);
+
+        $this->assertFalse($fileSessionHandler->validateId('id', readOnly: true));
+        $this->assertFileExists(TESTS_TMP_PATH . '/sess_id');
+    }
+
     public function testExpiredSessionsAreReplacedWhenRead(): void
     {
         $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, 1800);

@@ -187,7 +187,7 @@ final class AuthenticatorTest extends TestCase
         $this->assertNull($authenticator->getUser());
     }
 
-    public function testVisitorsWithoutAPreviousSessionAreNotLoggedInAndDoNotStartOne(): void
+    public function testVisitorsWithoutAPreviousSessionAreNotLoggedIn(): void
     {
         $this->session->previous = false;
         $this->session->set(Authenticator::SESSION_LOGGED_USER_KEY, 'bob');

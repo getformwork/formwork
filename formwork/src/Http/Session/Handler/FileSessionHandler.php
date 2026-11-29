@@ -203,13 +203,18 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
 
     /**
      * Validate a session ID
+     *
+     * @param bool $readOnly Whether to leave an expired session file in place instead of deleting it
      */
-    public function validateId(string $sessionId): bool
+    public function validateId(string $sessionId, bool $readOnly = false): bool
     {
         $file = $this->filePath($sessionId);
 
         if ($this->isExpired($file)) {
-            $this->destroy($sessionId);
+            if (!$readOnly) {
+                $this->destroy($sessionId);
+            }
+
             return false;
         }
 
