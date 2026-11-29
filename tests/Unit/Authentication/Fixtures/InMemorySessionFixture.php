@@ -16,7 +16,14 @@ final class InMemorySessionFixture extends Session
 
     public int $regenerations = 0;
 
+    public bool $previous = true;
+
     public function __construct() {}
+
+    public function hasPrevious(): bool
+    {
+        return $this->previous;
+    }
 
     public function has(string $key): bool
     {

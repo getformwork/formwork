@@ -233,6 +233,30 @@ final class SessionTest extends TestCase
         $session->save();
     }
 
+    public function testVisitorsWithoutACookieHaveNoPreviousSessionAndNoSessionIsStarted(): void
+    {
+        $session = $this->session();
+
+        $this->assertFalse($session->hasPrevious());
+        $this->assertFalse($session->isStarted());
+    }
+
+    public function testPreviousSessionIsFoundFromTheCookie(): void
+    {
+        $first = $this->session();
+        $first->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+        $first->start();
+        $id = (string) session_id();
+        $name = $first->name();
+        $this->endRequest();
+
+        $session = new Session(new Request(cookies: [$name => $id], server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+        $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+
+        $this->assertTrue($session->hasPrevious());
+        $session->save();
+    }
+
     public function testNewVisitorsGetANewSessionStoredOnDisk(): void
     {
         $id = $this->sessionId($this->sessionRequest('write'));

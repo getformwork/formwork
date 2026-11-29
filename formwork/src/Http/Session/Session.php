@@ -96,6 +96,17 @@ class Session implements Arrayable
     }
 
     /**
+     * Return whether the request has the ID of an existing session, without starting
+     * a session for visitors who have none
+     *
+     * @since 2.4.0
+     */
+    public function hasPrevious(): bool
+    {
+        return ($id = $this->request->cookies()->get($this->name)) !== null && $this->exists($id);
+    }
+
+    /**
      * Start the session
      */
     public function start(): void
