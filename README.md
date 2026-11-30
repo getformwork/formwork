@@ -96,7 +96,7 @@ Guides and API reference are available on [getformwork.org](https://getformwork.
 
 ## Community and support
 
-- 💬 Ask questions and share ideas in [GitHub Discussions](https://github.com/getformwork/formwork/discussions) or on the [Discord chat](https://discord.gg/5Q3BmNY)
+- 💬 Ask questions and share ideas in [GitHub Discussions](https://github.com/getformwork/formwork/discussions) or on the [Discord chat](https://discord.gg/f7CnnaVdvH)
 - 🐛 Report bugs and request features in the [issue tracker](https://github.com/getformwork/formwork/issues)
 - 🔒 Report vulnerabilities privately, following the [security policy](SECURITY.md)
 
