@@ -4,7 +4,7 @@ import type { MarkType, NodeType, Schema } from "prosemirror-model";
 import type { Command, EditorState, TextSelection, Transaction } from "prosemirror-state";
 import { Plugin, Selection } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
-import { isHtmlTag } from "./markdown-schema";
+import { isHtmlTag, markdownParser } from "./markdown-schema";
 
 /**
  * Describes the properties of the input rules that their type leaves out
@@ -261,6 +261,32 @@ export function markRule(regexp: RegExp, markType: MarkType) {
 }
 
 /**
+ * Convert the Markdown of a link, like `[foo](https://example.test "Title")`, or of an image, like
+ * `![foo](image.jpg)`, when its closing parenthesis is typed, as the parser reads it
+ */
+export const markdownLinkRule = new InputRule(
+    /!?\[[^[\]]*\]\([^()]*\)$/,
+    (state, match, start, end) => {
+        const content = markdownParser.parse(match[0]).firstChild?.content;
+        const { link } = state.schema.marks;
+        const { image } = state.schema.nodes;
+        let isLink = !!content && content.childCount > 0;
+
+        // The whole Markdown is read as a link or an image
+        content?.forEach((node) => {
+            isLink &&= node.type === image || link?.isInSet(node.marks) !== undefined;
+        });
+
+        if (!content || !isLink) {
+            return null;
+        }
+
+        return state.tr.replaceWith(start, end, content).removeStoredMark(link);
+    },
+    { inCodeMark: false },
+);
+
+/**
  * Build the input rules of the editor
  */
 export function buildInputRules(schema: Schema) {
@@ -299,6 +325,9 @@ export function buildInputRules(schema: Schema) {
     }
     if (marks.code) {
         rules.push(markRule(/(?<=^|[^`])()(`)([^`]+)`$/, marks.code));
+    }
+    if (marks.link) {
+        rules.push(markdownLinkRule);
     }
 
     return inputRulesPlugin(rules);

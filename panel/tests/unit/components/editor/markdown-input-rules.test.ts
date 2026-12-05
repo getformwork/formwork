@@ -1,6 +1,8 @@
 import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import type { Attrs } from "prosemirror-model";
+import type { EditorView } from "prosemirror-view";
 import { makeView, markdown, press, type } from "../../../helpers/prosemirror";
 
 describe("Markdown Input Rules", () => {
@@ -266,6 +268,51 @@ describe("Markdown Input Rules", () => {
             const view = makeView("`foo|`");
             type(view, `"bar" --`);
             assert.equal(view.state.doc.textContent, `foo"bar" --`);
+        });
+    });
+
+    describe("links", () => {
+        /**
+         * Get the link of the first text with one in an editor
+         */
+        function firstLink(view: EditorView) {
+            const links: Attrs[] = [];
+            view.state.doc.descendants((node) => {
+                const link = node.marks.find((mark) => mark.type.name === "link");
+                if (link) {
+                    links.push(link.attrs);
+                }
+            });
+            return links[0] ?? null;
+        }
+
+        test("converts the Markdown of a link", () => {
+            const view = makeView("|");
+            type(view, "foo [bar](https://example.test) baz");
+            assert.equal(firstLink(view)?.href, "https://example.test");
+            assert.equal(markdown(view), "foo [bar](https://example.test) baz");
+        });
+
+        test("converts the Markdown of a link with a title, keeping its quotes", () => {
+            const view = makeView("|");
+            type(view, `[foo](https://example.test "Hello world")`);
+            assert.equal(firstLink(view)?.title, "Hello world");
+            assert.equal(markdown(view), `[foo](https://example.test "Hello world")`);
+        });
+
+        test("converts the Markdown of an image", () => {
+            const view = makeView("|");
+            type(view, "foo ![bar](image.jpg)");
+            const image = view.state.doc.child(0).lastChild;
+            assert.equal(image?.type.name, "image");
+            assert.equal(image?.attrs.src, "image.jpg");
+            assert.equal(image?.attrs.alt, "bar");
+        });
+
+        test("does not convert text that is not read as a link", () => {
+            const view = makeView("|");
+            type(view, "[foo] (bar) [baz](qux quux)");
+            assert.equal(firstLink(view), null);
         });
     });
 });
