@@ -1,7 +1,7 @@
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, isolateHistory } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { syntaxHighlighting } from "@codemirror/language";
-import { Compartment } from "@codemirror/state";
+import { Annotation, Compartment } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
 import { codeHighlighter } from "./code-highlighter";
 import { menuPlugin } from "./code-menu";
@@ -47,6 +47,28 @@ const theme = EditorView.theme({
 const editable = new Compartment();
 
 /**
+ * Marks the changes that bring in the content changed while the editor was removed
+ */
+const syncAnnotation = Annotation.define<boolean>();
+
+/**
+ * Get the change turning a text into another, leaving out their common start and end
+ */
+function getTextChange(from: string, to: string) {
+    let start = 0;
+    while (start < from.length && start < to.length && from[start] === to[start]) {
+        start++;
+    }
+
+    let end = 0;
+    while (end < from.length - start && end < to.length - start && from[from.length - 1 - end] === to[to.length - 1 - end]) {
+        end++;
+    }
+
+    return { from: start, to: from.length - end, insert: to.slice(start, to.length - end) };
+}
+
+/**
  * Wraps the code editor (CodeMirror)
  *
  * The handler is called with the content every time it changes
@@ -57,7 +79,13 @@ export class CodeView {
      */
     view: EditorView;
 
+    /**
+     * Element the editor is added to
+     */
+    private readonly target: Element;
+
     constructor(target: Element, content: string, inputEventHandler: (content: string) => void, options: CodeViewOptions = {}) {
+        this.target = target;
         this.view = new EditorView({
             doc: content,
             extensions: [
@@ -73,7 +101,8 @@ export class CodeView {
                     blur: () => target.classList.remove("focused"),
                 }),
                 EditorView.updateListener.of((update) => {
-                    if (update.docChanged) {
+                    // The content brought in from the other editor is already the one of the input
+                    if (update.docChanged && !update.transactions.some((tr) => tr.annotation(syncAnnotation))) {
                         inputEventHandler(this.content);
                     }
                 }),
@@ -136,6 +165,21 @@ export class CodeView {
      */
     focus() {
         this.view.focus();
+    }
+
+    /**
+     * Show again the removed editor, with its state and its history, and a content, which, if changed
+     * meanwhile, comes in as a single change that can be undone
+     */
+    show(content: string) {
+        this.view = new EditorView({ state: this.view.state, parent: this.target });
+
+        if (content !== this.content) {
+            this.view.dispatch({
+                changes: getTextChange(this.content, content),
+                annotations: [isolateHistory.of("full"), syncAnnotation.of(true)],
+            });
+        }
     }
 
     /**

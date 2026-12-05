@@ -21,6 +21,14 @@ interface EditorView {
      * Place the cursor at an offset of the Markdown of the content
      */
     setCursorOffset(markdown: string, offset: number): void;
+    /**
+     * Show again the removed editor, with its state and its history, and a content, which, if
+     * changed meanwhile, comes in as a single change that can be undone
+     */
+    show(content: string): void;
+    /**
+     * Remove the editor, keeping its state
+     */
     destroy(): void;
 }
 
@@ -110,6 +118,11 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
      * Current editor
      */
     private editor: EditorView | undefined;
+
+    /**
+     * Editors created for each mode, kept with their history while the other one is shown
+     */
+    private editors: { markdown?: EditorView; code?: EditorView } = {};
 
     /**
      * Promise resolved when the current editor is loaded
@@ -296,7 +309,7 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
      * Switch to the Markdown editor
      */
     async switchToMarkdown() {
-        await this.switchEditor(async () => {
+        await this.switchEditor("markdown", async () => {
             const { MarkdownView } = await import("../editor/markdown-view");
 
             return new MarkdownView(this.name, this.container, this.element.value, this.options.inputEventHandler, {
@@ -316,7 +329,7 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
      * Switch to the code editor
      */
     async switchToCode() {
-        await this.switchEditor(async () => {
+        await this.switchEditor("code", async () => {
             const { CodeView } = await import("../editor/code-view");
 
             return new CodeView(this.container, this.element.value, this.options.inputEventHandler, {
@@ -328,19 +341,31 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
     }
 
     /**
-     * Replace the current editor with a new one, hiding the textarea
+     * Replace the current editor with the one of a mode, hiding the textarea. The editor replaced is
+     * removed, keeping its history, and the one of the mode is shown again if it was already created
      *
-     * @param createEditor Function creating the new editor, which loads its code on demand
+     * @param mode         Mode of the editor
+     * @param createEditor Function creating the editor, which loads its code on demand
      */
-    private async switchEditor(createEditor: () => Promise<EditorView>) {
-        // The cursor stays at the same point of the Markdown in the new editor
+    private async switchEditor(mode: "markdown" | "code", createEditor: () => Promise<EditorView>) {
+        // The cursor stays at the same point of the Markdown in the editor shown
         const offset = this.editor?.getCursorOffset(this.element.value);
 
         this.editor?.destroy();
-        this.element.classList.add("is-loading");
-        this.element.style.display = "";
 
-        this.editor = await createEditor();
+        const existing = this.editors[mode];
+
+        if (existing) {
+            existing.show(this.element.value);
+            // The editor shown follows the input made read-only or editable while it was removed
+            existing.editable = !(this.element.disabled || this.element.readOnly);
+            this.editor = existing;
+        } else {
+            this.element.classList.add("is-loading");
+            this.element.style.display = "";
+            this.editor = await createEditor();
+            this.editors[mode] = this.editor;
+        }
 
         this.element.style.display = "none";
         this.element.classList.remove("is-loading");

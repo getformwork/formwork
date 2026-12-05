@@ -1,10 +1,11 @@
 import { baseKeymap } from "prosemirror-commands";
-import { history } from "prosemirror-history";
+import { closeHistory, history } from "prosemirror-history";
 import { keymap } from "prosemirror-keymap";
+import type { Node as ProseMirrorNode } from "prosemirror-model";
 import type { Transaction } from "prosemirror-state";
 import { EditorState, Plugin } from "prosemirror-state";
 import { tableEditing } from "prosemirror-tables";
-import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
+import { Decoration, DecorationSet, type DirectEditorProps, EditorView } from "prosemirror-view";
 import { app } from "../../services/app";
 import { resolveUri } from "../../utils/uri";
 import { blockGap, buildBlockGapKeymap } from "./markdown-block-gap";
@@ -24,6 +25,11 @@ import { tableHandles } from "./markdown-table-handles";
 import { tableSelection } from "./markdown-table-selection";
 import { buildTableKeymap, normalizeTables } from "./markdown-tables";
 import type { Toolbar } from "./toolbar";
+
+/**
+ * Marks the transactions that bring in the content changed while the editor was removed
+ */
+const SYNC_META = "markdownViewSync";
 
 /**
  * Holds the options of the Markdown editor
@@ -53,10 +59,60 @@ export class MarkdownView {
      */
     view: EditorView;
 
+    /**
+     * Element the editor is added to
+     */
+    private readonly target: Element;
+
+    /**
+     * Properties of the editor, kept to show it again once removed
+     */
+    private readonly props: Omit<DirectEditorProps, "state">;
+
+    /**
+     * Markdown the input last had from the editor or gave to it, which tells whether the content
+     * changed while the editor was removed, unlike the Markdown of the document, which can be written
+     * in another way
+     */
+    private lastContent: string;
+
     constructor(id: string, target: Element, content: string, inputEventHandler: (content: string) => void, options: MarkdownViewOptions = {}) {
         const baseUri = options.baseUri ?? app.config.siteUri;
 
+        this.target = target;
+        this.lastContent = content;
+
+        this.props = {
+            attributes: options.attributes,
+            editable: () => options.editable ?? true,
+            nodeViews: {
+                // Images are shown resolving their source as the site does, without changing the
+                // content, in a wrapper that can show their selection over them, like for the cells
+                image(node) {
+                    const wrapper = document.createElement("span");
+                    wrapper.className = "editor-image";
+                    const image = document.createElement("img");
+                    image.src = resolveUri(node.attrs.src, app.config.siteUri, baseUri);
+                    image.alt = node.attrs.alt ?? "";
+                    if (node.attrs.title) {
+                        image.title = node.attrs.title;
+                    }
+                    wrapper.append(image);
+                    return { dom: wrapper };
+                },
+            },
+            dispatchTransaction: (tr: Transaction) => {
+                this.view.updateState(this.view.state.apply(tr));
+                // The content brought in from the other editor is already the one of the input
+                if (tr.docChanged && !tr.getMeta(SYNC_META)) {
+                    this.lastContent = markdownSerializer.serialize(this.view.state.doc);
+                    inputEventHandler(this.lastContent);
+                }
+            },
+        };
+
         this.view = new EditorView(target, {
+            ...this.props,
             state: EditorState.create({
                 doc: markdownParser.parse(content),
                 plugins: [
@@ -94,30 +150,6 @@ export class MarkdownView {
                     tableEditing(),
                 ],
             }),
-            attributes: options.attributes,
-            editable: () => options.editable ?? true,
-            nodeViews: {
-                // Images are shown resolving their source as the site does, without changing the
-                // content, in a wrapper that can show their selection over them, like for the cells
-                image(node) {
-                    const wrapper = document.createElement("span");
-                    wrapper.className = "editor-image";
-                    const image = document.createElement("img");
-                    image.src = resolveUri(node.attrs.src, app.config.siteUri, baseUri);
-                    image.alt = node.attrs.alt ?? "";
-                    if (node.attrs.title) {
-                        image.title = node.attrs.title;
-                    }
-                    wrapper.append(image);
-                    return { dom: wrapper };
-                },
-            },
-            dispatchTransaction(this: EditorView, tr: Transaction) {
-                this.updateState(this.state.apply(tr));
-                if (tr.docChanged) {
-                    inputEventHandler(markdownSerializer.serialize(this.state.doc));
-                }
-            },
         });
     }
 
@@ -132,6 +164,7 @@ export class MarkdownView {
      * Set the content of the editor from Markdown
      */
     set content(value: string) {
+        this.lastContent = value;
         this.view.updateState(
             EditorState.create({
                 doc: markdownParser.parse(value),
@@ -175,7 +208,8 @@ export class MarkdownView {
      * Make the editor editable or read-only
      */
     set editable(value: boolean) {
-        this.view.setProps({ editable: () => value });
+        this.props.editable = () => value;
+        this.view.setProps({ editable: this.props.editable });
     }
 
     /**
@@ -183,6 +217,47 @@ export class MarkdownView {
      */
     focus() {
         this.view.focus();
+    }
+
+    /**
+     * Show again the removed editor, with its state and its history, and a content, which, if changed
+     * meanwhile, comes in as a single change that can be undone
+     */
+    show(content: string) {
+        this.view = new EditorView(this.target, { ...this.props, state: this.view.state });
+
+        if (content !== this.lastContent) {
+            this.lastContent = content;
+            this.replaceChanged(markdownParser.parse(content));
+        }
+    }
+
+    /**
+     * Replace the part of the document that differs from another, as a single change that can be
+     * undone, keeping the cursor near its place
+     */
+    private replaceChanged(doc: ProseMirrorNode) {
+        const { state } = this.view;
+        const start = state.doc.content.findDiffStart(doc.content);
+        const end = state.doc.content.findDiffEnd(doc.content);
+
+        if (start === null || !end) {
+            return;
+        }
+
+        // The ends of the change do not go back past its start when a part repeats
+        let { a, b } = end;
+        const overlap = start - Math.min(a, b);
+        if (overlap > 0) {
+            a += overlap;
+            b += overlap;
+        }
+
+        const tr = closeHistory(state.tr.replace(start, a, doc.slice(start, b))).setMeta(SYNC_META, true);
+        this.view.dispatch(tr);
+
+        // The changes made next are another one
+        this.view.dispatch(closeHistory(this.view.state.tr));
     }
 
     /**
