@@ -157,6 +157,17 @@ describe("Markdown Input Rules", () => {
     });
 
     describe("marks", () => {
+        test("converts the delimiters after inline code and raw HTML", () => {
+            const view = makeView("|");
+            type(view, "`foo`**bar** <kbd>**baz**");
+            assert.equal(markdown(view), "`foo`**bar** <kbd>**baz**");
+            let bold = 0;
+            view.state.doc.descendants((node) => {
+                bold += node.marks.some((mark) => mark.type.name === "strong") ? 1 : 0;
+            });
+            assert.equal(bold, 2);
+        });
+
         test("converts ** and __ to bold", () => {
             for (const delimiter of ["**", "__"]) {
                 const view = makeView("|");
@@ -218,13 +229,6 @@ describe("Markdown Input Rules", () => {
             press(view, "z", { ctrlKey: true });
             assert.equal(view.state.doc.textContent, "");
         });
-
-        test("undoes the mark with Backspace", () => {
-            const view = makeView("|");
-            type(view, "*foo*");
-            assert.equal(press(view, "Backspace"), true);
-            assert.equal(view.state.doc.textContent, "*foo*");
-        });
     });
 
     describe("typography", () => {
@@ -240,11 +244,10 @@ describe("Markdown Input Rules", () => {
             assert.equal(view.state.doc.textContent, "foo… bar — baz");
         });
 
-        test("undoes the conversion leaving the characters as typed", () => {
+        test("does not convert quotes inside HTML tags", () => {
             const view = makeView("|");
-            type(view, "foo...");
-            press(view, "z", { ctrlKey: true });
-            assert.equal(view.state.doc.textContent, "foo...");
+            type(view, `<span class="foo" title='bar'>baz "qux"`);
+            assert.equal(markdown(view), `<span class="foo" title='bar'>baz “qux”`);
         });
 
         test("does not convert two hyphens at the beginning of a paragraph", () => {

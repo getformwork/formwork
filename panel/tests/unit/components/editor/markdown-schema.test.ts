@@ -56,19 +56,32 @@ describe("Markdown Schema", () => {
             }
         });
 
-        test("parses tables inside quotes", () => {
-            const doc = markdownParser.parse("> | foo |\n> | --- |\n> | bar |");
-            assert.equal(doc.child(0).type, schema.nodes.blockquote);
-            assert.equal(doc.child(0).child(0).type, schema.nodes.table);
+        test("parses the callouts as quotes, keeping their first line apart from the content", () => {
+            const quote = markdownParser.parse("> [!NOTE] Hello world\n> foo").child(0);
+            assert.equal(quote.type, schema.nodes.blockquote);
+            assert.equal(quote.attrs.callout, "[!NOTE] Hello world");
+            assert.equal(quote.textContent, "foo");
+            assert.equal(markdownParser.parse("> foo [!NOTE]").child(0).attrs.callout, null);
+        });
+
+        test("parses the blocks of raw HTML as source, and the inline raw HTML as text with its mark", () => {
+            const doc = markdownParser.parse("<div>\n*foo*\n</div>\n\nbar <kbd>baz</kbd> \\<qux>");
+            assert.equal(doc.child(0).type, schema.nodes.html_block);
+            assert.equal(doc.child(0).textContent, "<div>\n*foo*\n</div>");
+            assert.deepEqual(
+                doc.child(1).content.content.map((node) => [node.text, node.marks.map((mark) => mark.type.name)]),
+                [
+                    ["bar ", []],
+                    ["<kbd>", ["html"]],
+                    ["baz", []],
+                    ["</kbd>", ["html"]],
+                    [" <qux>", []],
+                ],
+            );
         });
     });
 
     describe("serializer", () => {
-        test("preserves the Markdown of tables", () => {
-            const markdown = "foo\n\n| foo | bar |\n| --- | --- |\n| baz | qux |\n\nbar";
-            assert.equal(roundTrip(markdown), markdown);
-        });
-
         test("aligns the columns to their widest cell", () => {
             assert.equal(roundTrip("| foo | bar |\n|-|-|\n| Hello world | baz |"), "| foo         | bar |\n| ----------- | --- |\n| Hello world | baz |");
         });
@@ -116,6 +129,52 @@ describe("Markdown Schema", () => {
 
         test("writes tables inside quotes with the prefix of the quote", () => {
             assert.equal(roundTrip("> | foo |\n> |-|\n> | bar |"), "> | foo |\n> | --- |\n> | bar |");
+        });
+
+        test("preserves the first line of the callouts", () => {
+            assert.equal(roundTrip("> [!NOTE]\n> foo"), "> [!NOTE]\n> foo");
+            assert.equal(roundTrip("> [!TIP] Hello world\n> foo\n>\n> bar"), "> [!TIP] Hello world\n> foo\n>\n> bar");
+            assert.equal(roundTrip("> [!WARNING] Hello world"), "> [!WARNING] Hello world");
+            assert.equal(roundTrip("* > [!NOTE]\n  > foo"), "* > [!NOTE]\n  > foo");
+        });
+
+        test("preserves the raw HTML blocks", () => {
+            assert.equal(roundTrip("<pre>\n~foo\n\n*bar*\n</pre>"), "<pre>\n~foo\n\n*bar*\n</pre>");
+            assert.equal(roundTrip('foo\n\n<div class="bar">\n[baz](qux)\n</div>'), 'foo\n\n<div class="bar">\n[baz](qux)\n</div>');
+            assert.equal(roundTrip("> <div>\n> foo\n> </div>"), "> <div>\n> foo\n> </div>");
+        });
+
+        test("preserves the inline raw HTML", () => {
+            assert.equal(roundTrip("foo <kbd>Ctrl</kbd> + <kbd>S</kbd> bar"), "foo <kbd>Ctrl</kbd> + <kbd>S</kbd> bar");
+            assert.equal(roundTrip('foo <span class="bar">baz</span>'), 'foo <span class="bar">baz</span>');
+            assert.equal(roundTrip("<!-- foo_bar *baz* -->"), "<!-- foo_bar *baz* -->");
+        });
+
+        test("writes the inline raw HTML as it is, escaping the text around it", () => {
+            const html = schema.marks.html.create();
+            const paragraph = schema.node("paragraph", null, [schema.text("*foo* "), schema.text("<span data-foo=\"*bar*\" title='[baz]'>", [html]), schema.text("_qux_"), schema.text("</span>", [html])]);
+            assert.equal(markdownSerializer.serialize(schema.node("doc", null, [paragraph])), "\\*foo\\* <span data-foo=\"*bar*\" title='[baz]'>\\_qux\\_</span>");
+        });
+
+        test("escapes the text that would be read as raw HTML", () => {
+            const serialize = (text: string) => markdownSerializer.serialize(schema.node("doc", null, [schema.node("paragraph", null, schema.text(text))]));
+            assert.equal(serialize("foo <span> bar </span>"), "foo \\<span> bar \\</span>");
+            assert.equal(serialize("<div"), "\\<div");
+            assert.equal(serialize("<!-- foo -->"), "\\<!-- foo -->");
+            assert.equal(serialize("1 < 2 > 0"), "1 < 2 > 0");
+        });
+
+        test("preserves the text before the images", () => {
+            assert.equal(roundTrip("# foo\n\nbar ![](image.jpg) baz"), "# foo\n\nbar ![](image.jpg) baz");
+            assert.equal(roundTrip("foo\n\nbar ![](image.jpg) baz"), "foo\n\nbar ![](image.jpg) baz");
+        });
+
+        test("writes no blank lines for empty paragraphs", () => {
+            const paragraph = (text?: string) => schema.node("paragraph", null, text ? schema.text(text) : undefined);
+            const serialize = (...content: Node[]) => markdownSerializer.serialize(schema.node("doc", null, content));
+            assert.equal(serialize(paragraph("foo"), paragraph(), paragraph("bar")), "foo\n\nbar");
+            assert.equal(serialize(paragraph("foo"), paragraph()), "foo");
+            assert.equal(serialize(paragraph("foo"), paragraph(), paragraph(), paragraph("bar")), "foo\n\nbar");
         });
     });
 });

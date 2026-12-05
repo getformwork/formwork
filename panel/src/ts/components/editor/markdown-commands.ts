@@ -124,10 +124,10 @@ export const removeLink: Command = (state, dispatch, view) => {
 };
 
 /**
- * Return whether the selection is in a code block
+ * Return whether the selection is in a code block or in a block of raw HTML
  */
 export function isInCodeBlock(state: EditorState) {
-    return state.selection.$from.parent.type === schema.nodes.code_block;
+    return state.selection.$from.parent.type.spec.code === true;
 }
 
 /**

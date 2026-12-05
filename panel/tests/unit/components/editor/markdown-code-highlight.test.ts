@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import type { EditorView } from "prosemirror-view";
 import { codeHighlight } from "../../../../src/ts/components/editor/markdown-code-highlight";
-import { makeView } from "../../../helpers/prosemirror";
+import { buildInputRules } from "../../../../src/ts/components/editor/markdown-input-rules";
+import { schema } from "../../../../src/ts/components/editor/markdown-schema";
+import { makeView, type } from "../../../helpers/prosemirror";
 
 /**
  * Get the text of the tokens of a class highlighted in an editor
@@ -45,6 +47,37 @@ describe("Markdown Code Highlight", () => {
                 const view = await makeHighlightedView(`\`\`\`php\n${code}\n\`\`\``);
                 assert.deepEqual(tokens(view, "keyword"), ["echo"], code);
             }
+        });
+
+        test("highlights the blocks of raw HTML as HTML", async () => {
+            const view = await makeHighlightedView('<div class="foo">\nbar\n</div>');
+            assert.deepEqual(tokens(view, "number"), ["div", "div"]);
+            assert.deepEqual(tokens(view, "name"), ["class"]);
+        });
+
+        test("highlights the HTML tags in the text, in a monospaced font", async () => {
+            const view = await makeHighlightedView('foo <span class="bar">baz</span>');
+            assert.deepEqual(tokens(view, "number"), ["span", "span"]);
+            assert.deepEqual(tokens(view, "name"), ["class"]);
+            // The class is given to each highlighted token of the tags
+            assert.equal(Array.from(view.dom.querySelectorAll(".editor-html"), (element) => element.textContent).join(""), '<span class="bar"></span>');
+        });
+
+        test("highlights the HTML tags as they are typed", async () => {
+            await makeHighlightedView("<kbd>");
+            const view = makeView("foo|", [buildInputRules(schema), codeHighlight()]);
+            type(view, " <kbd>");
+            assert.deepEqual(tokens(view, "number"), ["kbd"]);
+        });
+
+        test("does not highlight escaped HTML tags", async () => {
+            const view = await makeHighlightedView("foo \\<kbd>bar");
+            assert.equal(view.dom.querySelector(".editor-html, [class^=token-]"), null);
+        });
+
+        test("does not highlight HTML tags in inline code", async () => {
+            const view = await makeHighlightedView("`<kbd>`");
+            assert.equal(view.dom.querySelector(".editor-html, [class^=token-]"), null);
         });
 
         test("does not highlight code blocks without a known language", async () => {

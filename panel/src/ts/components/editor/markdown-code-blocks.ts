@@ -34,6 +34,11 @@ export const codeLanguages: CodeLanguage[] = [
 ];
 
 /**
+ * Language of the raw HTML
+ */
+export const htmlLanguage = codeLanguages.find(({ name }) => name === "html") as CodeLanguage;
+
+/**
  * Get the first word of the info string of a code block, which names its language
  */
 export function getInfoWord(params: string) {
@@ -50,12 +55,21 @@ export function findCodeLanguage(params: string) {
 }
 
 /**
+ * Get the language of a code block: HTML for the blocks of raw HTML, otherwise the one named by
+ * its info string
+ */
+export function getCodeBlockLanguage(node: Node) {
+    return node.type.name === "html_block" ? htmlLanguage : findCodeLanguage(node.attrs.params ?? "");
+}
+
+/**
  * Get the code block containing the selection, with its position
  */
 export function findCodeBlock(state: EditorState): { node: Node; pos: number } | null {
     const { $from, $to } = state.selection;
 
-    if (!$from.parent.type.spec.code || !$from.sameParent($to)) {
+    // The blocks of raw HTML have no language
+    if ($from.parent.type.name !== "code_block" || !$from.sameParent($to)) {
         return null;
     }
 

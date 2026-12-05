@@ -143,6 +143,16 @@
     white-space: pre-wrap;
 }
 
+// The raw HTML is shown as source, in a monospaced font, in its blocks and in the text
+.ProseMirror .editor-html {
+    font-family: var(--font-family-mono);
+    font-size: 0.875em;
+
+    & .editor-html {
+        font-size: inherit;
+    }
+}
+
 .ProseMirror li {
     position: relative;
 }

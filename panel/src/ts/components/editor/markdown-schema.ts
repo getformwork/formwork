@@ -1,6 +1,6 @@
 import markdownit, { type StateCore, type Token } from "markdown-it";
 import { schema as baseSchema, defaultMarkdownParser, defaultMarkdownSerializer, MarkdownParser, MarkdownSerializer, type MarkdownSerializerState } from "prosemirror-markdown";
-import type { Node, NodeSpec } from "prosemirror-model";
+import type { MarkSpec, Node, NodeSpec } from "prosemirror-model";
 import { Schema } from "prosemirror-model";
 import { tableNodes } from "prosemirror-tables";
 
@@ -17,15 +17,76 @@ function tightByDefault(spec: NodeSpec): NodeSpec {
     return { ...spec, attrs: { ...spec.attrs, tight: { default: true } } };
 }
 
-const nodes = baseSchema.spec.nodes.update("bullet_list", tightByDefault(baseSchema.spec.nodes.get("bullet_list") as NodeSpec)).update("ordered_list", tightByDefault(baseSchema.spec.nodes.get("ordered_list") as NodeSpec));
+/**
+ * Expression matching the HTML tags, comments, processing instructions, declarations and CDATA
+ * sections that markdown-it reads as inline raw HTML
+ */
+const HTML_TAG = (() => {
+    const attribute = "(?:\\s+[a-zA-Z_:][a-zA-Z0-9:._-]*(?:\\s*=\\s*(?:[^\"'=<>`\\x00-\\x20]+|'[^']*'|\"[^\"]*\"))?)";
+    const openTag = `<[A-Za-z][A-Za-z0-9\\-]*${attribute}*\\s*\\/?>`;
+    const closeTag = "<\\/[A-Za-z][A-Za-z0-9\\-]*\\s*>";
+    const comment = "<!---?>|<!--(?:[^-]|-[^-]|--[^>])*-->";
+    const processing = "<[?][\\s\\S]*?[?]>";
+    const declaration = "<![A-Za-z][^>]*>";
+    const cdata = "<!\\[CDATA\\[[\\s\\S]*?\\]\\]>";
+    return new RegExp(`${openTag}|${closeTag}|${comment}|${processing}|${declaration}|${cdata}`, "g");
+})();
 
 /**
- * Schema of the Markdown editor: CommonMark with GFM tables
+ * Find where the HTML tags start in a text
+ */
+function findHtmlTags(text: string) {
+    return Array.from(text.matchAll(HTML_TAG), (match) => match.index);
+}
+
+/**
+ * Quotes keep the first line of the callouts, like `[!NOTE] Title`, to write it back as it is,
+ * while the editor shows them as quotes
+ */
+const blockquote: NodeSpec = {
+    ...baseSchema.spec.nodes.get("blockquote"),
+    attrs: { callout: { default: null } },
+    parseDOM: [{ tag: "blockquote", getAttrs: (dom) => ({ callout: dom.getAttribute("data-callout") }) }],
+    toDOM: (node) => ["blockquote", { "data-callout": node.attrs.callout }, 0],
+};
+
+/**
+ * Block of raw HTML, which the editor shows as source without rendering it and writes back as it
+ * is, as its text is not Markdown
+ */
+const htmlBlock: NodeSpec = {
+    content: "text*",
+    marks: "",
+    group: "block",
+    code: true,
+    defining: true,
+    parseDOM: [{ tag: "div.editor-html", preserveWhitespace: "full" }],
+    toDOM: () => ["div", { class: "editor-html" }, 0],
+};
+
+/**
+ * Inline raw HTML, a tag shown as source and written back as it is, unlike the text without the
+ * mark that looks like HTML, which is escaped
+ */
+const html: MarkSpec = {
+    inclusive: false,
+    code: true,
+    parseDOM: [{ tag: "span.editor-html" }],
+    toDOM: () => ["span", { class: "editor-html" }, 0],
+};
+
+const nodes = baseSchema.spec.nodes
+    .update("blockquote", blockquote)
+    .update("bullet_list", tightByDefault(baseSchema.spec.nodes.get("bullet_list") as NodeSpec))
+    .update("ordered_list", tightByDefault(baseSchema.spec.nodes.get("ordered_list") as NodeSpec));
+
+/**
+ * Schema of the Markdown editor: CommonMark with GFM tables, callouts and raw HTML
  *
  * The cells hold a single paragraph, as GFM tables have only inline content
  */
 export const schema = new Schema({
-    nodes: nodes.append(
+    nodes: nodes.addToEnd("html_block", htmlBlock).append(
         tableNodes({
             tableGroup: "block",
             cellContent: "paragraph",
@@ -42,10 +103,76 @@ export const schema = new Schema({
             },
         }),
     ),
-    marks: baseSchema.spec.marks,
+    // The raw HTML is the innermost mark, as it is not escaped
+    marks: baseSchema.spec.marks.addToEnd("html", html),
 });
 
-const tokenizer = markdownit("commonmark", { html: false }).enable("table");
+// The raw HTML is parsed to keep it as it is
+const tokenizer = markdownit("commonmark", { html: true }).enable("table");
+
+// The inline raw HTML is text with a mark
+tokenizer.core.ruler.after("inline", "html_inline_mark", (state: StateCore) => {
+    for (const token of state.tokens) {
+        token.children &&= token.children.flatMap((child) => {
+            if (child.type !== "html_inline") {
+                return [child];
+            }
+            const text = new state.Token("text", "", 0);
+            text.content = child.content;
+            return [new state.Token("html_open", "", 1), text, new state.Token("html_close", "", -1)];
+        });
+    }
+});
+
+/**
+ * Return whether a text is read as a single inline HTML tag, like `<kbd>` or `</kbd>`
+ */
+export function isHtmlTag(text: string) {
+    // The tag is the text with the mark of the raw HTML
+    const children = tokenizer.parseInline(text, {})[0]?.children ?? [];
+    return children.length === 3 && children[0].type === "html_open" && children[1].content === text;
+}
+
+/**
+ * Return whether a line starting with a text is read as a block of raw HTML, like `<div`
+ */
+function startsHtmlBlock(text: string) {
+    return text.startsWith("<") && tokenizer.parse(text, {})[0]?.type === "html_block";
+}
+
+/**
+ * First line of the quotes that are callouts, with their type and an optional title
+ */
+const CALLOUT_LINE = /^\[![a-zA-Z]*\](?:[ \t]+.*)?$/;
+
+// The first line of the callouts is taken from their content, which would join it to the next line
+// escaping its brackets, and kept by their quote
+tokenizer.core.ruler.after("block", "callout", (state: StateCore) => {
+    const { tokens } = state;
+
+    for (let index = 0; index < tokens.length - 2; index++) {
+        const [quote, paragraph, inline] = tokens.slice(index, index + 3);
+
+        if (quote.type !== "blockquote_open" || paragraph.type !== "paragraph_open" || inline.type !== "inline") {
+            continue;
+        }
+
+        const [line, ...lines] = inline.content.split("\n");
+
+        if (!CALLOUT_LINE.test(line.trimEnd())) {
+            continue;
+        }
+
+        quote.meta = { callout: line.trimEnd() };
+
+        if (lines.length > 0) {
+            inline.content = lines.join("\n");
+        } else {
+            // The paragraph had only the first line
+            tokens.splice(index + 1, 3);
+        }
+    }
+});
 
 // The content of the cells is wrapped in a paragraph, as the schema requires
 tokenizer.core.ruler.push("table_cell_paragraph", (state: StateCore) => {
@@ -76,6 +203,9 @@ function getAlignment(token: Token) {
 
 export const markdownParser = new MarkdownParser(schema, tokenizer, {
     ...defaultMarkdownParser.tokens,
+    blockquote: { block: "blockquote", getAttrs: (token) => ({ callout: token.meta?.callout ?? null }) },
+    html_block: { block: "html_block", noCloseToken: true },
+    html: { mark: "html" },
     table: { block: "table" },
     thead: { ignore: true },
     tbody: { ignore: true },
@@ -166,6 +296,61 @@ function writtenByTable() {
 export const markdownSerializer = new MarkdownSerializer(
     {
         ...defaultMarkdownSerializer.nodes,
+        paragraph(state, node) {
+            // Empty paragraphs write no inline content, which would close the previous block and
+            // leave an additional blank line
+            if (node.content.size > 0) {
+                state.renderInline(node);
+            }
+            state.closeBlock(node);
+        },
+        blockquote(state, node) {
+            state.wrapBlock("> ", null, node, () => {
+                if (node.attrs.callout) {
+                    state.text(node.attrs.callout, false);
+                    // The callouts with only their first line have an empty paragraph, as quotes
+                    // cannot be empty, which writes nothing
+                    const empty = node.childCount === 1 && node.child(0).isTextblock && node.child(0).content.size === 0;
+                    if (!empty) {
+                        state.ensureNewLine();
+                    }
+                }
+                state.renderContent(node);
+            });
+        },
+        html_block(state, node) {
+            state.text(node.textContent, false);
+            state.closeBlock(node);
+        },
+        text(state, node, parent, index) {
+            const text = node.text ?? "";
+
+            // The text of the autolinks is not escaped, as the default serializer does
+            if ((state as unknown as { inAutolink?: boolean }).inAutolink) {
+                state.text(text, false);
+                return;
+            }
+
+            // The text that would be read as HTML is escaped, as the raw HTML has its own mark: the
+            // tags, and the beginning of a block of raw HTML at the beginning of a line
+            const atLineStart = index === 0 || parent.child(index - 1).type === schema.nodes.hard_break;
+            const escaped = new Set(findHtmlTags(text));
+            if (atLineStart && startsHtmlBlock(text)) {
+                escaped.add(0);
+            }
+
+            let last = 0;
+            for (const position of [...escaped].sort((a, b) => a - b)) {
+                if (position > last) {
+                    state.text(text.slice(last, position), true);
+                }
+                state.text("\\<", false);
+                last = position + 1;
+            }
+            if (last < text.length) {
+                state.text(text.slice(last), true);
+            }
+        },
         bullet_list(state, node, parent, index) {
             separateFromSameList(state, node, parent, index);
             const bullet = followsSameList(node, parent, index) ? "-" : "*";
@@ -218,5 +403,5 @@ export const markdownSerializer = new MarkdownSerializer(
         table_header: writtenByTable,
         table_cell: writtenByTable,
     },
-    defaultMarkdownSerializer.marks,
+    { ...defaultMarkdownSerializer.marks, html: { open: "", close: "", escape: false } },
 );

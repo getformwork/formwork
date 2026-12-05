@@ -10,6 +10,7 @@ import { resolveUri } from "../../utils/uri";
 import { codeHandle } from "./markdown-code-handle";
 import { codeHighlight } from "./markdown-code-highlight";
 import { getMarkdownOffset, getSelectionAtOffset } from "./markdown-cursor";
+import { htmlBlocks } from "./markdown-html";
 import { imageHandle } from "./markdown-image-handle";
 import { buildInputRules } from "./markdown-input-rules";
 import { buildKeymap } from "./markdown-keymap";
@@ -71,6 +72,7 @@ export class MarkdownView {
                     placeholderPlugin(options.placeholder ?? ""),
                     linkTooltip(baseUri),
                     codeHighlight(),
+                    htmlBlocks(),
                     normalizeTables(),
                     tableGap(),
                     ...(options.toolbar ? [tableHandles(id), codeHandle(id), imageHandle(id)] : []),
