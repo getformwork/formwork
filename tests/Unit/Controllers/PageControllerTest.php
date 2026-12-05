@@ -18,6 +18,8 @@ use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Statistics\Statistics;
+use Formwork\Templates\Template;
+use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Pages\BuildsPageSites;
 use Formwork\Tests\UsesApplication;
@@ -29,6 +31,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionProperty;
 
 #[CoversClass(PageController::class)]
 #[UsesApplication]
@@ -62,16 +65,18 @@ final class PageControllerTest extends TestCase
         parent::setUp();
 
         $this->site = $this->siteFromFiles([
-            'index/page.md'     => "---\ntitle: Home\n---\nHome content\n",
-            'about/page.md'     => "---\ntitle: About us\n---\nAbout content\n",
-            'about/diagram.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>',
-            'draft/page.md'     => "---\ntitle: Draft\npublished: false\n---\nDraft content\n",
-            'draft/secret.svg'  => '<svg xmlns="http://www.w3.org/2000/svg"/>',
-            'hidden/page.md'    => "---\ntitle: Hidden\nroutable: false\n---\nHidden content\n",
-            'hidden/secret.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>',
-            'canonical/page.md' => "---\ntitle: Canonical\ncanonicalRoute: /about/\n---\nCanonical content\n",
-            'blog/blog.md'      => "---\ntitle: Blog\n---\nBlog content\n",
-            'error/page.md'     => "---\ntitle: Not found\nroutable: false\nresponseStatus: 404\n---\nThis page does not exist\n",
+            'index/page.md'                    => "---\ntitle: Home\n---\nHome content\n",
+            'about/page.md'                    => "---\ntitle: About us\n---\nAbout content\n",
+            'about/diagram.svg'                => '<svg xmlns="http://www.w3.org/2000/svg"/>',
+            'draft/page.md'                    => "---\ntitle: Draft\npublished: false\n---\nDraft content\n",
+            'draft/secret.svg'                 => '<svg xmlns="http://www.w3.org/2000/svg"/>',
+            'hidden/page.md'                   => "---\ntitle: Hidden\nroutable: false\n---\nHidden content\n",
+            'hidden/secret.svg'                => '<svg xmlns="http://www.w3.org/2000/svg"/>',
+            'canonical/page.md'                => "---\ntitle: Canonical\ncanonicalRoute: /about/\n---\nCanonical content\n",
+            'blog/blog.md'                     => "---\ntitle: Blog\n---\nBlog content\n",
+            'blog/20240101-first-post/post.md' => "---\ntitle: First post\n---\nPost content\n",
+            'empty-blog/blog.md'               => "---\ntitle: Empty blog\n---\nEmpty blog content\n",
+            'error/page.md'                    => "---\ntitle: Not found\nroutable: false\nresponseStatus: 404\n---\nThis page does not exist\n",
         ]);
 
         $this->cache = new ArrayCache();
@@ -208,6 +213,14 @@ final class PageControllerTest extends TestCase
         $response = $this->load('/blog/', ['paginationPage' => '1']);
 
         $this->assertSame(ResponseStatus::OK, $response->status());
+    }
+
+    public function testTemplateControllersCanServeTheErrorPage(): void
+    {
+        $response = $this->load('/empty-blog/');
+
+        $this->assertSame(ResponseStatus::NotFound, $response->status());
+        $this->assertStringContainsString('This page does not exist', $response->content());
     }
 
     // Maintenance
@@ -403,6 +416,13 @@ final class PageControllerTest extends TestCase
         $this->assertCount(0, $this->cache);
     }
 
+    public function testErrorPagesServedByTemplateControllersAreNotCached(): void
+    {
+        $this->load('/empty-blog/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+
+        $this->assertCount(0, $this->cache);
+    }
+
     public function testDifferentRoutesUseDifferentCacheEntries(): void
     {
         $response = $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
@@ -505,6 +525,16 @@ final class PageControllerTest extends TestCase
         foreach ($this->siteSettings as $key => $value) {
             $freshSite->set($key, $value);
         }
+
+        // Templates act on the site being requested, as in a real request
+        $templates = [];
+        foreach ($freshSite->templates() as $name => $template) {
+            $templates[$name] = clone $template;
+            (new ReflectionProperty(Template::class, 'site'))->setValue($templates[$name], $freshSite);
+            $vars = new ReflectionProperty(Template::class, 'vars');
+            $vars->setValue($templates[$name], ['site' => $freshSite] + $vars->getValue($template));
+        }
+        (new ReflectionProperty(Site::class, 'templates'))->setValue($freshSite, new Templates($templates));
 
         // `Users::loggedIn()` returns the user (if any) of the test
         $users = $this->createStub(Users::class);

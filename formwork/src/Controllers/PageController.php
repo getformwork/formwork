@@ -164,6 +164,15 @@ final class PageController extends AbstractController
 
         $output = $page->render();
 
+        // The template controller may have changed the current page (e.g. to the error page)
+        if (($currentPage = $this->site->currentPage()) !== null && $currentPage !== $page) {
+            $page = $currentPage;
+
+            if (!$this->isPageCacheable($page)) {
+                $cacheable = false;
+            }
+        }
+
         $headers = [];
 
         if ($cacheable) {
