@@ -3,8 +3,6 @@ title: Blog
 # Extend the `page` scheme
 extend: pages.page
 
-default: false
-
 options:
     # This allows pagination routes for the page
     allowPagination: true

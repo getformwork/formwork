@@ -1,7 +1,6 @@
 title: Site
 
 layout:
-    type: sections
     sections:
         info:
             label: '{{site.info}}'

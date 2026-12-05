@@ -15,7 +15,6 @@ layout:
     sections:
         page:
             label: '{{page.page}}'
-            active: true
             fields: [title, content]
             tab: content
 

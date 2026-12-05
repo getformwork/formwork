@@ -1,7 +1,6 @@
 title: User
 
 layout:
-    type: sections
     sections:
         user:
             label: '{{user.user}}'

@@ -3,7 +3,6 @@ title: Blog Post
 extend: pages.page
 
 options:
-    default: false
     children: false
     num: date
 
