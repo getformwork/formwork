@@ -18,6 +18,8 @@ backup:
         - 'assets/*'
         - 'backup/*'
         - 'cache/*'
+        - 'logs/*'
+        - 'panel/tests/*'
         - 'site/auth/*'
         - 'site/sessions/*'
         - 'tests/*'
@@ -113,7 +115,6 @@ panel:
     colorScheme: auto
     paths:
         assets: '${system.panel.path}/assets'
-        logs: '${system.panel.path}/logs'
         modals: '${system.panel.path}/modals'
     config:
         app: '${system.panel.path}/config/app.php'
@@ -167,7 +168,6 @@ updates:
     ignore:
         - 'backup/*'
         - 'cache/*'
-        - 'panel/logs/*'
         - 'site/*'
 
 uploads:
