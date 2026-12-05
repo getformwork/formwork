@@ -359,10 +359,17 @@ class Image extends File
 
     /**
      * Perform image processing and return a new Image instance
+     *
+     * @param bool $forceCache                  Whether to save the image in the cache even if no processing is needed
+     * @param bool $ignoreUnsupportedTransforms Whether to discard pending transforms if the image type does not support them
      */
-    public function process(?string $mimeType = null, bool $forceCache = false): Image
+    public function process(?string $mimeType = null, bool $forceCache = false, bool $ignoreUnsupportedTransforms = false): Image
     {
         $mimeType ??= $this->mimeType();
+
+        if ($ignoreUnsupportedTransforms && !$this->handler()->supportsTransforms() && !$this->transforms->isEmpty()) {
+            $this->transforms = new TransformCollection();
+        }
 
         if (!$forceCache && $mimeType === $this->mimeType() && (!$this->handler()->supportsTransforms() || $this->transforms->isEmpty())) {
             return $this;

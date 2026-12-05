@@ -248,6 +248,27 @@ final class ImageTest extends TestCase
         $this->assertNotSame(TESTS_TMP_PATH . '/image.svg', $processed->path());
     }
 
+    public function testUnsupportedTransformsCanBeIgnored(): void
+    {
+        $processed = $this->svgImage()->resize(50, 25)->process(forceCache: true, ignoreUnsupportedTransforms: true);
+
+        $this->assertSame(self::SVG, FileSystem::read($processed->path()));
+    }
+
+    public function testUnsupportedTransformsAreReportedByDefault(): void
+    {
+        $this->expectException(UnsupportedTransformsException::class);
+
+        $this->svgImage()->resize(50, 25)->process(forceCache: true);
+    }
+
+    public function testSupportedTransformsAreAppliedWhenUnsupportedOnesAreIgnored(): void
+    {
+        $processed = $this->jpegImage()->resize(50, 25)->process(ignoreUnsupportedTransforms: true);
+
+        $this->assertSame(50, $processed->width());
+    }
+
     public function testProcessedImagesPreserveTheirData(): void
     {
         $image = $this->processableImage();

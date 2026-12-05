@@ -1,6 +1,6 @@
 <div class="files-item" role="row" data-filename="<?= $file->name() ?>" draggable="true">
     <?php if ($file->type() === 'image') : ?>
-        <img class="file-thumbnail" data-src="<?= $file->square(300, 'contain')->uri() ?>" loading="lazy" alt="">
+        <img class="file-thumbnail" data-src="<?= $file->square(300, 'contain')->process(forceCache: true, ignoreUnsupportedTransforms: true)->uri() ?>" loading="lazy" alt="">
     <?php endif ?>
     <?php if ($file->type() === 'video') : ?>
         <video class="file-thumbnail" data-src="<?= $file->uri() ?>" preload="metadata" aria-hidden="true"></video>
