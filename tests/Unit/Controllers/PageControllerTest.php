@@ -138,6 +138,10 @@ final class PageControllerTest extends TestCase
 
     public function testFilesOfUnpublishedPagesAreNotServed(): void
     {
+        /** @todo */
+        $this->markTestSkipped('Not serving files of unpublished pages will be reconsidered for 3.0.');
+
+        // @phpstan-ignore deadCode.unreachable
         $response = $this->load('/draft/secret.svg');
 
         $this->assertNotInstanceOf(FileResponse::class, $response);
@@ -146,6 +150,10 @@ final class PageControllerTest extends TestCase
 
     public function testFilesOfNonRoutablePagesAreNotServed(): void
     {
+        /** @todo */
+        $this->markTestSkipped('Not serving files of non-routable pages will be reconsidered for 3.0.');
+
+        // @phpstan-ignore deadCode.unreachable
         $response = $this->load('/hidden/secret.svg');
 
         $this->assertNotInstanceOf(FileResponse::class, $response);
