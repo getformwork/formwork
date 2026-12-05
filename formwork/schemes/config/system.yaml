@@ -1,7 +1,6 @@
 title: System
 
 layout:
-    type: sections
     sections:
         dateTime:
             collapsible: true
