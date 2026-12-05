@@ -133,10 +133,15 @@ export class UploadInput extends InputBase<HTMLInputElement> {
             this.dropTarget.addEventListener(type, (event) => event.preventDefault());
         }
 
-        for (const type of ["dragover", "dragenter"]) {
+        // Only the files of the device are chosen, not the ones of the files lists or other content
+        const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
+
+        for (const type of ["dragover", "dragenter"] as const) {
             this.dropTarget.addEventListener(type, (event) => {
-                this.dragging.value = true;
-                event.preventDefault();
+                if (hasFiles(event)) {
+                    this.dragging.value = true;
+                    event.preventDefault();
+                }
             });
         }
 
@@ -149,7 +154,7 @@ export class UploadInput extends InputBase<HTMLInputElement> {
             event.preventDefault();
             this.dragging.value = false;
 
-            if (!this.isSubmitted && event.dataTransfer) {
+            if (!this.isSubmitted && event.dataTransfer && hasFiles(event)) {
                 const { files } = event.dataTransfer;
 
                 if (!this.element.multiple && files.length > 1) {

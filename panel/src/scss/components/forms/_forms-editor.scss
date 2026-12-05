@@ -296,8 +296,13 @@ img.ProseMirror-separator {
     }
 }
 
-.ProseMirror:not(.ProseMirror-focused) :is(.editor-cursor, .editor-gap-before, .editor-gap-after)::before {
+.ProseMirror:not(.ProseMirror-focused) :is(.editor-cursor, .editor-gap-before, .editor-gap-after):not(.editor-drop-cursor)::before {
     display: none;
+}
+
+// The cursor where the dragged content would be dropped does not blink, like the one of the code editor
+.ProseMirror .editor-drop-cursor::before {
+    animation: none;
 }
 
 .ProseMirror .editor-cursor::before {

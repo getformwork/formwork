@@ -2,7 +2,7 @@ import { defaultKeymap, history, historyKeymap, isolateHistory } from "@codemirr
 import { markdown } from "@codemirror/lang-markdown";
 import { syntaxHighlighting } from "@codemirror/language";
 import { Annotation, Compartment } from "@codemirror/state";
-import { EditorView, keymap, placeholder } from "@codemirror/view";
+import { dropCursor, EditorView, keymap, placeholder } from "@codemirror/view";
 import { codeHighlighter } from "./code-highlighter";
 import { menuPlugin } from "./code-menu";
 import type { Toolbar } from "./toolbar";
@@ -38,6 +38,9 @@ const theme = EditorView.theme({
     },
     "&.cm-selectionBackground": {
         backgroundColor: "var(--color-selection)",
+    },
+    ".cm-dropCursor": {
+        borderLeft: "1px solid currentColor",
     },
 });
 
@@ -99,7 +102,22 @@ export class CodeView {
                 EditorView.domEventHandlers({
                     focus: () => target.classList.add("focused"),
                     blur: () => target.classList.remove("focused"),
+                    drop: (event, view) => {
+                        // The Markdown dragged in, like the one of the files, in place of their text
+                        const markdown = event.dataTransfer?.getData("text/markdown");
+                        const position = markdown ? view.posAtCoords({ x: event.clientX, y: event.clientY }) : null;
+
+                        if (!markdown || position === null) {
+                            return false;
+                        }
+
+                        event.preventDefault();
+                        view.dispatch({ changes: { from: position, insert: markdown }, selection: { anchor: position + markdown.length }, userEvent: "input.drop" });
+                        view.focus();
+                        return true;
+                    },
                 }),
+                dropCursor(),
                 EditorView.updateListener.of((update) => {
                     // The content brought in from the other editor is already the one of the input
                     if (update.docChanged && !update.transactions.some((tr) => tr.annotation(syncAnnotation))) {

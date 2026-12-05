@@ -79,6 +79,20 @@ function fileList(...files: File[]) {
 }
 
 /**
+ * Dispatch a drag event to the drop target, with files of the device as the browsers give them,
+ * or with other data
+ */
+function dragEvent(type: string, data: DataTransfer = fileList(image())) {
+    const event = new DragEvent(type, { bubbles: true, cancelable: true });
+    // happy-dom does not set the data transfer of drag events from their options, and lists the
+    // types of the files instead of "Files", unlike browsers
+    const types = data.files.length > 0 ? ["Files"] : data.types;
+    Object.defineProperty(event, "dataTransfer", { value: Object.defineProperty(data, "types", { value: types }) });
+    dropTarget().dispatchEvent(event);
+    return event;
+}
+
+/**
  * Choose files in the input as the user does
  */
 function choose(element: HTMLInputElement, ...files: File[]) {
@@ -89,13 +103,7 @@ function choose(element: HTMLInputElement, ...files: File[]) {
 /**
  * Drop files on the drop target as the user does
  */
-function drop(...files: File[]) {
-    const event = new DragEvent("drop", { bubbles: true, cancelable: true });
-    // happy-dom does not set the data transfer of drag events from their options, unlike browsers
-    Object.defineProperty(event, "dataTransfer", { value: fileList(...files) });
-    dropTarget().dispatchEvent(event);
-    return event;
-}
+const drop = (...files: File[]) => dragEvent("drop", fileList(...files));
 
 const image = () => new File(["foo"], "image.jpg", { type: "image/jpeg" });
 
@@ -178,12 +186,30 @@ describe("UploadInput", () => {
 
         test("marks the drop target while files are dragged over it", () => {
             makeUpload();
-            const dragover = new DragEvent("dragover", { bubbles: true, cancelable: true });
-            dropTarget().dispatchEvent(dragover);
-            assert.equal(dragover.defaultPrevented, true);
+            assert.equal(dragEvent("dragover").defaultPrevented, true);
             assert.equal(dropTarget().classList.contains("drag"), true);
-            dropTarget().dispatchEvent(new DragEvent("dragleave", { bubbles: true, cancelable: true }));
+            dragEvent("dragleave");
             assert.equal(dropTarget().classList.contains("drag"), false);
+        });
+
+        test("ignores the drags without files, like the ones of the files lists", () => {
+            const { element } = makeUpload();
+            choose(element, image());
+            const change = mock.fn();
+            element.addEventListener("change", change);
+            const data = () => {
+                const transfer = new DataTransfer();
+                transfer.setData("text/plain", "image.jpg");
+                transfer.setData("text/markdown", "![](image.jpg)");
+                return transfer;
+            };
+            for (const type of ["dragenter", "dragover"]) {
+                assert.equal(dragEvent(type, data()).defaultPrevented, false, type);
+                assert.equal(dropTarget().classList.contains("drag"), false, type);
+            }
+            dragEvent("drop", data());
+            assert.equal(element.files?.[0]?.name, "image.jpg");
+            assert.equal(change.mock.callCount(), 0);
         });
 
         test("chooses the dropped files", () => {

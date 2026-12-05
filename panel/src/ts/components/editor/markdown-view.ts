@@ -12,6 +12,7 @@ import { blockGap, buildBlockGapKeymap } from "./markdown-block-gap";
 import { codeHandle } from "./markdown-code-handle";
 import { codeHighlight } from "./markdown-code-highlight";
 import { getMarkdownOffset, getSelectionAtOffset } from "./markdown-cursor";
+import { markdownDrop } from "./markdown-drop";
 import { htmlBlocks } from "./markdown-html";
 import { imageCursor } from "./markdown-image-cursor";
 import { imageHandle } from "./markdown-image-handle";
@@ -137,6 +138,7 @@ export class MarkdownView {
                     htmlBlocks(),
                     normalizeTables(),
                     blockGap(),
+                    markdownDrop(),
                     ...(options.toolbar ? [tableHandles(id), codeHandle(id), imageHandle(id)] : []),
                     new Plugin({
                         props: {

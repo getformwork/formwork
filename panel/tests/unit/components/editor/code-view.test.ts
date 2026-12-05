@@ -150,4 +150,31 @@ describe("CodeView", () => {
             assert.equal(editor.content, "foobar");
         });
     });
+
+    describe("drop", () => {
+        /**
+         * Drop some data in an editor with the pointer over an offset of its content
+         */
+        function drop(editor: CodeView, data: Record<string, string>, offset: number) {
+            // happy-dom has no layout to find the offset under the pointer
+            editor.view.posAtCoords = (() => offset) as typeof editor.view.posAtCoords;
+            const dataTransfer = new DataTransfer();
+            for (const [format, value] of Object.entries(data)) {
+                dataTransfer.setData(format, value);
+            }
+            // happy-dom leaves out the data given to the event
+            const event = new DragEvent("drop", { bubbles: true, cancelable: true });
+            Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+            editor.view.contentDOM.dispatchEvent(event);
+            return event;
+        }
+
+        test("drops the Markdown in place of the text, with the cursor after it", () => {
+            const { editor } = makeEditor("foo bar");
+            const event = drop(editor, { "text/plain": "image.jpg", "text/markdown": "![](image.jpg)" }, 4);
+            assert.ok(event.defaultPrevented);
+            assert.equal(editor.content, "foo ![](image.jpg)bar");
+            assert.equal(editor.view.state.selection.main.head, 18);
+        });
+    });
 });
