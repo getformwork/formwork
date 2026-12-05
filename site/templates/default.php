@@ -1,7 +1,5 @@
 <?= $this->layout('site') ?>
-<main>
-    <div class="container">
-        <h1><?= $this->escape($page->title()) ?></h1>
-        <?= $page->content() ?>
-    </div>
+<main class="container">
+    <h1><?= $this->escape($page->title()) ?></h1>
+    <?= $page->content() ?>
 </main>

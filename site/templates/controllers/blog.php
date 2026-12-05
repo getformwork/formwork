@@ -2,17 +2,32 @@
 
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\Utils\Header;
+use Formwork\Utils\Str;
 
 // Posts are the published children of the blog page
 $posts = $page->children()->published();
 
+// The taxonomy term the posts are filtered by, if any
+$taxonomyTerm = null;
+
 // If the route has the param `{taxonomy}`
 if ($router->params()->has('taxonomy')) {
+    $taxonomy = $router->params()->get('taxonomy');
+    $taxonomyTermSlug = $router->params()->get('taxonomyTerm');
+
     // Filter posts by the taxonomy term provided in the `{taxonomyTerm}` param
     $posts = $posts->havingTaxonomy(
-        [$router->params()->get('taxonomy') => [$router->params()->get('taxonomyTerm')]],
+        [$taxonomy => [$taxonomyTermSlug]],
         slug: true // Use slugs for matching terms
     );
+
+    // Get the term as written in the posts, to display it instead of its slug
+    foreach ($posts->first()?->taxonomy()[$taxonomy] ?? [] as $term) {
+        if (Str::slug($term) === $taxonomyTermSlug) {
+            $taxonomyTerm = $term;
+            break;
+        }
+    }
 }
 
 // Get the param `{paginationPage}` from the route and cast its value to integer
@@ -34,6 +49,7 @@ if ($posts->isEmpty() || !$posts->pagination()->has($paginationPage)) {
 }
 
 return [
-    'posts'      => $posts,
-    'pagination' => $posts->pagination()
+    'posts'        => $posts,
+    'pagination'   => $posts->pagination(),
+    'taxonomyTerm' => $taxonomyTerm,
 ];
