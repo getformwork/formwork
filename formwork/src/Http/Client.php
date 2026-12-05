@@ -257,7 +257,7 @@ class Client
                 $result[$i]['statusCode'] = (int) $matches[2];
                 $result[$i]['reasonPhrase'] = $matches[3];
                 $result[$i]['headers'] = [];
-            } elseif ($i < 0 || !isset($result[$i])) {
+            } elseif ($i < 0) {
                 throw new UnexpectedValueException('Unexpected header field: headers must come after an HTTP status line');
             } else {
                 $this->splitHeader($line, $result[$i]['headers']);

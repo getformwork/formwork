@@ -21,7 +21,7 @@ return function (App $app) {
                 $allowedExtensions = $app->config()->getArray('system.files.allowedExtensions', []);
 
                 $accept = is_string($field->get('accept'))
-                    ? preg_split('/\s*,\s*/', $field->get('accept'), flags: PREG_SPLIT_NO_EMPTY)
+                    ? (preg_split('/\s*,\s*/', $field->get('accept'), flags: PREG_SPLIT_NO_EMPTY) ?: [])
                     : $field->get('accept', $allowedExtensions);
 
                 return Arr::map($accept, MimeType::fromExtension(...));

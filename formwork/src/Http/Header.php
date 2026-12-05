@@ -27,7 +27,7 @@ final class Header
             throw new RuntimeException(sprintf('Header splitting failed with error: %s', preg_last_error_msg()));
         }
 
-        return array_reduce($tokens, function ($result, string $token) use ($separators) {
+        return array_reduce($tokens, function (array $result, string $token) use ($separators) {
             $token = trim($token, ' "');
             $result[] = strlen($separators) === 1 ? $token : self::split($token, substr($separators, 1));
             return $result;
