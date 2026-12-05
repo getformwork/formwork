@@ -11,7 +11,7 @@ layout:
         content:
             collapsible: true
             label: '{{panel.options.system.content}}'
-            fields: [pages.index, pages.error, pages.content.allowHtml, pages.content.addHeadingIds, metadata.setGenerator, cache.stores.pages.enabled, cache.stores.pages.ttl]
+            fields: [pages.index, pages.error, pages.content.allowHtml, pages.content.addHeadingIds, pages.content.useCachedImages, metadata.setGenerator, cache.stores.pages.enabled, cache.stores.pages.ttl]
 
         files:
             collapsible: true
@@ -102,6 +102,14 @@ fields:
         options:
             1: '{{panel.options.system.content.addHeadingIds.enabled}}'
             0: '{{panel.options.system.content.addHeadingIds.disabled}}'
+
+    pages.content.useCachedImages:
+        type: togglegroup
+        label: '{{panel.options.system.content.useCachedImages}}'
+        description: '{{panel.options.system.content.useCachedImages.description}}'
+        options:
+            1: '{{panel.options.system.content.useCachedImages.enabled}}'
+            0: '{{panel.options.system.content.useCachedImages.disabled}}'
 
     metadata.setGenerator:
         type: togglegroup

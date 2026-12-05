@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Markdown alanlarında HTML’e izin ver
 panel.options.system.content.allowHtml.description: '`<script>` ve `<style>` gibi potansiyel olarak tehlikeli etiketler her zaman metne dönüştürülür'
 panel.options.system.content.allowHtml.disabled: Devre dışı
 panel.options.system.content.allowHtml.enabled: Etkin
+panel.options.system.content.useCachedImages: Markdown alanlarında önbelleğe alınmış görselleri kullan
+panel.options.system.content.useCachedImages.description: Görseller, görsel seçeneklerine göre işlenmiş kopyalarla değiştirilir
+panel.options.system.content.useCachedImages.disabled: Devre dışı
+panel.options.system.content.useCachedImages.enabled: Etkin
 panel.options.system.dateAndTime: Tarih ve saat
 panel.options.system.dateAndTime.dateFormat: Tarih formatı
 panel.options.system.dateAndTime.firstWeekday: Haftanın ilk günü

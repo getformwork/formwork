@@ -3,8 +3,9 @@
 namespace Formwork\Parsers\Extensions\CommonMark;
 
 use Formwork\Cms\Site;
+use Formwork\Images\Image;
 use League\CommonMark\Event\DocumentParsedEvent;
-use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Image as CommonMarkImage;
 use League\Config\ConfigurationInterface;
 
 class ImageAltProcessor
@@ -15,8 +16,24 @@ class ImageAltProcessor
 
     public function __invoke(DocumentParsedEvent $documentParsedEvent): void
     {
+        /** @var ?Site $site */
+        $site = $this->configuration->get('formwork/site');
+
+        if ($site === null) {
+            return;
+        }
+
+        /** @var string $baseRoute */
+        $baseRoute = $this->configuration->get('formwork/baseRoute');
+
+        /** @var bool $useCachedImages */
+        $useCachedImages = $this->configuration->get('formwork/useCachedImages');
+
+        /** @var string $altProperty */
+        $altProperty = $this->configuration->get('formwork/imageAltProperty');
+
         foreach ($documentParsedEvent->getDocument()->iterator() as $node) {
-            if (!$node instanceof Image) {
+            if (!$node instanceof CommonMarkImage) {
                 continue;
             }
 
@@ -26,20 +43,18 @@ class ImageAltProcessor
                 continue;
             }
 
-            /** @var string $baseRoute */
-            $baseRoute = $this->configuration->get('formwork/baseRoute');
+            $file = $site->findPage($baseRoute)?->files()->get($uri);
 
-            /** @var ?Site $site */
-            if (($site = $this->configuration->get('formwork/site')) === null) {
+            if ($file === null) {
                 continue;
             }
 
-            /** @var string $key */
-            $key = $this->configuration->get('formwork/imageAltProperty');
+            if ($useCachedImages && $file instanceof Image) {
+                $node->setUrl($file->process(forceCache: true, ignoreUnsupportedTransforms: true)->uri());
+                $node->data->set('formwork/urlResolved', true);
+            }
 
-            $alt = $site->findPage($baseRoute)?->files()->get($uri)?->get($key);
-
-            if ($alt !== null) {
+            if (($alt = $file->get($altProperty)) !== null) {
                 $node->data->set('attributes/alt', $alt);
             }
         }

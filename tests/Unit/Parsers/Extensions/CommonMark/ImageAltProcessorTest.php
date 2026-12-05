@@ -6,6 +6,7 @@ use DOMDocument;
 use Formwork\Cms\Site;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
+use Formwork\Images\Image;
 use Formwork\Pages\Page;
 use Formwork\Parsers\Extensions\CommonMark\ImageAltProcessor;
 use Formwork\Parsers\Markdown;
@@ -96,6 +97,44 @@ final class ImageAltProcessorTest extends TestCase
         $html = Markdown::parse('[link](photo.jpg)', ['site' => $this->site('/', ['photo.jpg' => 'Metadata alt'])]);
 
         $this->assertStringNotContainsString('Metadata alt', $html);
+    }
+
+    public function testImageUriIsReplacedWithTheCachedOneWhenUsingCachedImages(): void
+    {
+        $html = Markdown::parse('![](photo.jpg)', ['site' => $this->siteWithImage('/cache/photo.jpg'), 'useCachedImages' => true]);
+
+        $this->assertStringContainsString('src="/cache/photo.jpg"', $html);
+        $this->assertStringContainsString('alt="Metadata alt"', $html);
+    }
+
+    public function testImageUriIsResolvedAsALinkWhenNotUsingCachedImages(): void
+    {
+        $html = Markdown::parse('![](photo.jpg)', ['site' => $this->siteWithImage('/cache/photo.jpg'), 'useCachedImages' => false]);
+
+        $this->assertStringContainsString('src="/photo.jpg"', $html);
+        $this->assertStringNotContainsString('/cache/', $html);
+        $this->assertStringContainsString('alt="Metadata alt"', $html);
+    }
+
+    private function siteWithImage(string $cachedUri): Site
+    {
+        $cached = $this->createStub(Image::class);
+        $cached->method('uri')->willReturn($cachedUri);
+
+        $image = $this->createStub(Image::class);
+        $image->method('process')->willReturn($cached);
+        $image->method('get')->willReturn('Metadata alt');
+
+        $files = $this->createStub(FileCollection::class);
+        $files->method('get')->willReturn($image);
+
+        $page = $this->createStub(Page::class);
+        $page->method('files')->willReturn($files);
+
+        $site = $this->createStub(Site::class);
+        $site->method('findPage')->willReturn($page);
+        $site->method('uri')->willReturnCallback(static fn(string $uri): string => $uri);
+        return $site;
     }
 
     /**

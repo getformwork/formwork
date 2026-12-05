@@ -32,6 +32,7 @@ return function (App $app, Site $site) {
                         'baseRoute'            => $currentPage !== null ? $currentPage->route() : '/',
                         'allowHtml'            => $app->config()->getBool('system.pages.content.allowHtml'),
                         'addHeadingIds'        => $app->config()->getBool('system.pages.content.addHeadingIds'),
+                        'useCachedImages'      => $app->config()->getBool('system.pages.content.useCachedImages'),
                         'commonmarkExtensions' => $app->config()->getArray('system.pages.content.commonmarkExtensions', []),
                     ]
                 );

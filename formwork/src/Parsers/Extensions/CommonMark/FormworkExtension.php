@@ -16,6 +16,7 @@ class FormworkExtension implements ConfigurableExtensionInterface
         $configurationBuilder->addSchema('formwork', Expect::structure([
             'site'             => Expect::type(Site::class),
             'imageAltProperty' => Expect::string('alt'),
+            'useCachedImages'  => Expect::bool(false),
             'baseRoute'        => Expect::string('/'),
         ]));
     }

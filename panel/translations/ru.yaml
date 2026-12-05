@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Разрешить HTML в полях Ma
 panel.options.system.content.allowHtml.description: Потенциально опасные теги, такие как `<script>` и `<style>`, всегда преобразуются в текст
 panel.options.system.content.allowHtml.disabled: Отключено
 panel.options.system.content.allowHtml.enabled: Включено
+panel.options.system.content.useCachedImages: Использовать кэшированные изображения в полях Markdown
+panel.options.system.content.useCachedImages.description: Изображения заменяются копиями, обработанными в соответствии с настройками изображений
+panel.options.system.content.useCachedImages.disabled: Отключено
+panel.options.system.content.useCachedImages.enabled: Включено
 panel.options.system.dateAndTime: Дата и время
 panel.options.system.dateAndTime.dateFormat: Формат даты
 panel.options.system.dateAndTime.firstWeekday: Первый день недели

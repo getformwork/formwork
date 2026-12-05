@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: HTML engedélyezése Markdown mezőkben
 panel.options.system.content.allowHtml.description: A potenciálisan veszélyes címkék, mint a `<script>` és `<style>`, mindig szöveggé alakulnak
 panel.options.system.content.allowHtml.disabled: Kikapcsolva
 panel.options.system.content.allowHtml.enabled: Bekapcsolva
+panel.options.system.content.useCachedImages: Gyorsítótárazott képek használata Markdown mezőkben
+panel.options.system.content.useCachedImages.description: A képeket a képbeállítások szerint feldolgozott másolatok helyettesítik
+panel.options.system.content.useCachedImages.disabled: Kikapcsolva
+panel.options.system.content.useCachedImages.enabled: Bekapcsolva
 panel.options.system.dateAndTime: Dátum és idő
 panel.options.system.dateAndTime.dateFormat: Dátumformátum
 panel.options.system.dateAndTime.firstWeekday: A hét első napja

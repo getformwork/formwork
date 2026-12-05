@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Zezwól na HTML w polach Markdown
 panel.options.system.content.allowHtml.description: Potencjalnie niebezpieczne tagi, takie jak `<script>` i `<style>`, są zawsze zamieniane na tekst
 panel.options.system.content.allowHtml.disabled: Wyłączone
 panel.options.system.content.allowHtml.enabled: Włączone
+panel.options.system.content.useCachedImages: Używaj obrazów z pamięci podręcznej w polach Markdown
+panel.options.system.content.useCachedImages.description: Obrazy są zastępowane kopiami przetworzonymi zgodnie z opcjami obrazów
+panel.options.system.content.useCachedImages.disabled: Wyłączone
+panel.options.system.content.useCachedImages.enabled: Włączone
 panel.options.system.dateAndTime: Data i czas
 panel.options.system.dateAndTime.dateFormat: Format daty
 panel.options.system.dateAndTime.firstWeekday: Pierwszy dzień tygodnia
