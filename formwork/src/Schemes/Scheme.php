@@ -114,12 +114,18 @@ class Scheme implements Arrayable
             return $this->title;
         }
 
-        $title = $this->data['title'] ?? $this->id;
+        if (!isset($this->data['title'])) {
+            return $this->title = $this->id;
+        }
 
-        if (isset($this->data['title'])) {
-            try {
-                $title = $this->translate($title, $this->translations->getCurrent());
-            } catch (InvalidArgumentException) {
+        $title = $this->data['title'];
+
+        try {
+            $title = $this->translate($title, $this->translations->getCurrent());
+        } catch (InvalidArgumentException) {
+            // Fall back to the first title available if the translation cannot be resolved
+            if (is_array($title)) {
+                $title = reset($title) ?: $this->id;
             }
         }
 
