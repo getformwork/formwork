@@ -12,7 +12,6 @@ phpunit.xml
 
 /panel/assets/css/*
 /panel/assets/js/*
-/panel/logs/*
 /panel/node_modules/*
 
 /site/auth/*
