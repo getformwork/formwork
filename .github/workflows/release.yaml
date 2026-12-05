@@ -4,12 +4,19 @@ on:
 
 name: Create release assets
 
-permissions:
-  contents: write
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
 
 jobs:
   release:
+    name: Build and upload release archive
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # Needed to upload release assets
 
     env:
       TAG: ${{ github.event.release.tag_name }}
