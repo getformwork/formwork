@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Επιτρέπεται HTML στα πε�
 panel.options.system.content.allowHtml.description: Επικίνδυνες ετικέτες όπως `<script>` και `<style>` μετατρέπονται πάντα σε κείμενο
 panel.options.system.content.allowHtml.disabled: Απενεργοποιημένο
 panel.options.system.content.allowHtml.enabled: Ενεργοποιημένο
+panel.options.system.content.useCachedImages: Χρήση εικόνων από την προσωρινή μνήμη στα πεδία Markdown
+panel.options.system.content.useCachedImages.description: Οι εικόνες αντικαθίστανται από αντίγραφα που έχουν υποστεί επεξεργασία σύμφωνα με τις επιλογές εικόνων
+panel.options.system.content.useCachedImages.disabled: Απενεργοποιημένο
+panel.options.system.content.useCachedImages.enabled: Ενεργοποιημένο
 panel.options.system.dateAndTime: Ημερομηνία και ώρα
 panel.options.system.dateAndTime.dateFormat: Μορφή ημερομηνίας
 panel.options.system.dateAndTime.firstWeekday: Πρώτη ημέρα εβδομάδας

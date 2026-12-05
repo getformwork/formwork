@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Permite HTML în câmpurile Markdown
 panel.options.system.content.allowHtml.description: Etichete potențial periculoase precum `<script>` și `<style>` sunt întotdeauna convertite în text
 panel.options.system.content.allowHtml.disabled: Dezactivat
 panel.options.system.content.allowHtml.enabled: Activat
+panel.options.system.content.useCachedImages: Folosește imaginile din cache în câmpurile Markdown
+panel.options.system.content.useCachedImages.description: Imaginile sunt înlocuite cu copii procesate conform opțiunilor pentru imagini
+panel.options.system.content.useCachedImages.disabled: Dezactivat
+panel.options.system.content.useCachedImages.enabled: Activat
 panel.options.system.dateAndTime: Dată și oră
 panel.options.system.dateAndTime.dateFormat: Format dată
 panel.options.system.dateAndTime.firstWeekday: Prima zi a săptămânii

@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Autoriser le HTML dans les champs Markdo
 panel.options.system.content.allowHtml.description: Les balises potentiellement dangereuses comme `<script>` et `<style>` sont toujours converties en texte
 panel.options.system.content.allowHtml.disabled: Désactivé
 panel.options.system.content.allowHtml.enabled: Activé
+panel.options.system.content.useCachedImages: Utiliser les images en cache dans les champs Markdown
+panel.options.system.content.useCachedImages.description: Les images sont remplacées par des copies traitées selon les options des images
+panel.options.system.content.useCachedImages.disabled: Désactivé
+panel.options.system.content.useCachedImages.enabled: Activé
 panel.options.system.dateAndTime: Date et heure
 panel.options.system.dateAndTime.dateFormat: Format de date
 panel.options.system.dateAndTime.firstWeekday: La semaine débute le

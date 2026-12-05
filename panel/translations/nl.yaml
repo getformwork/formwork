@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: HTML toestaan in Markdown-velden
 panel.options.system.content.allowHtml.description: Potentieel gevaarlijke tags zoals `<script>` en `<style>` worden altijd naar tekst geconverteerd
 panel.options.system.content.allowHtml.disabled: Uitgeschakeld
 panel.options.system.content.allowHtml.enabled: Ingeschakeld
+panel.options.system.content.useCachedImages: Gecachte afbeeldingen gebruiken in Markdown-velden
+panel.options.system.content.useCachedImages.description: Afbeeldingen worden vervangen door kopieën die zijn verwerkt volgens de afbeeldingsopties
+panel.options.system.content.useCachedImages.disabled: Uitgeschakeld
+panel.options.system.content.useCachedImages.enabled: Ingeschakeld
 panel.options.system.dateAndTime: Datum en tijd
 panel.options.system.dateAndTime.dateFormat: Datumformaat
 panel.options.system.dateAndTime.firstWeekday: Eerste weekdag

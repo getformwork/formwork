@@ -103,6 +103,7 @@ pages:
         extension: .md
         allowHtml: false
         addHeadingIds: false
+        useCachedImages: true
         commonmarkExtensions: []
 
 panel:

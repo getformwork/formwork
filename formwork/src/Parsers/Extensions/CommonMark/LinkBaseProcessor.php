@@ -17,24 +17,29 @@ class LinkBaseProcessor
 
     public function __invoke(DocumentParsedEvent $documentParsedEvent): void
     {
+        /** @var ?Site $site */
+        $site = $this->configuration->get('formwork/site');
+
+        if ($site === null) {
+            return;
+        }
+
+        /** @var string $baseRoute */
+        $baseRoute = $this->configuration->get('formwork/baseRoute');
+
         foreach ($documentParsedEvent->getDocument()->iterator() as $node) {
             if (!$node instanceof Link && !$node instanceof Image) {
+                continue;
+            }
+
+            // Skip images whose URL has already been resolved (e.g. by using cached images)
+            if ($node->data->has('formwork/urlResolved')) {
                 continue;
             }
 
             $uri = $node->getUrl();
 
             if ($uri === '') {
-                continue;
-            }
-
-            /** @var string $baseRoute */
-            $baseRoute = $this->configuration->get('formwork/baseRoute');
-
-            /** @var ?Site $site */
-            $site = $this->configuration->get('formwork/site');
-
-            if ($site === null) {
                 continue;
             }
 

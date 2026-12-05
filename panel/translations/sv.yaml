@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Tillåt HTML i Markdown-fält
 panel.options.system.content.allowHtml.description: Potentiellt farliga taggar som `<script>` och `<style>` konverteras alltid till text
 panel.options.system.content.allowHtml.disabled: Inaktiverad
 panel.options.system.content.allowHtml.enabled: Aktiverad
+panel.options.system.content.useCachedImages: Använd cachade bilder i Markdown-fält
+panel.options.system.content.useCachedImages.description: Bilder ersätts med kopior som bearbetats enligt bildalternativen
+panel.options.system.content.useCachedImages.disabled: Inaktiverad
+panel.options.system.content.useCachedImages.enabled: Aktiverad
 panel.options.system.dateAndTime: Datum och tid
 panel.options.system.dateAndTime.dateFormat: Datumformat
 panel.options.system.dateAndTime.firstWeekday: Första veckodagen

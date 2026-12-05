@@ -196,6 +196,10 @@ panel.options.system.content.allowHtml: Дозволити HTML у полях Ma
 panel.options.system.content.allowHtml.description: Потенційно небезпечні теги, такі як `<script>` і `<style>`, завжди перетворюються на текст
 panel.options.system.content.allowHtml.disabled: Вимкнено
 panel.options.system.content.allowHtml.enabled: Увімкнено
+panel.options.system.content.useCachedImages: Використовувати кешовані зображення в полях Markdown
+panel.options.system.content.useCachedImages.description: Зображення замінюються копіями, обробленими відповідно до налаштувань зображень
+panel.options.system.content.useCachedImages.disabled: Вимкнено
+panel.options.system.content.useCachedImages.enabled: Увімкнено
 panel.options.system.dateAndTime: Дата та час
 panel.options.system.dateAndTime.dateFormat: Формат дати
 panel.options.system.dateAndTime.firstWeekday: Перший день тижня
