@@ -1,5 +1,30 @@
 # Changelog
 
+# [2.4.1](https://github.com/getformwork/formwork/releases/tag/2.4.1)
+
+**Enhancements**
+
+- **Modernize the starter site templates** and update the starter site pages
+- Add `system.pages.content.useCachedImages` option to serve images in Markdown fields from the cache
+- Add dragging the files of the files list into the editors
+- Add cursors next to blocks, images and inline code in the Markdown editor
+- Convert the Markdown of links and images typed in the Markdown editor
+- Keep the undo history when switching between the Markdown editors
+- Always cache panel file thumbnails, ignoring transforms unsupported by the image type
+- Add `FileSystem::linkSize()`
+- Exclude logs and panel tests from backups
+- Remove unused `layout.type`, `default` and `sections.*.active` options from default schemes
+
+**Bug fixes**
+
+- Fix files of unpublished and non-routable pages not being served: blocking them since 2.3.18 was a breaking change for sites using non-routable pages as containers of shared files (it will be reconsidered for 3.0)
+- Fix responses not using the page set by a template controller
+- Fix the Markdown editor breaking callouts and raw HTML
+- Fix stale config cache being used after moving the installation
+- Fix `FileSystem::size()` following potentially broken symbolic links
+- Fix scheme title not being a string when its translation cannot be resolved
+- Fix `argv` and `argc` being listed among environment variables in system info
+
 # [2.4.0](https://github.com/getformwork/formwork/releases/tag/2.4.0)
 
 **Enhancements**

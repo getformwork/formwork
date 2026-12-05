@@ -392,6 +392,8 @@ final class FileSystem
      *
      * @throws InvalidArgumentException If the path is not a symbolic link
      * @throws FileSystemException      If unable to get symbolic link size
+     *
+     * @since 2.4.1
      */
     public static function linkSize(string $link): int
     {
