@@ -4,8 +4,8 @@ import { liftListItem, wrapInList } from "prosemirror-schema-list";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { Selection, TextSelection } from "prosemirror-state";
 import { isInTable } from "prosemirror-tables";
+import { atBlockGap, liftBlock, wrapBlockInList } from "./markdown-block-gap";
 import { schema } from "./markdown-schema";
-import { atTableGap, liftTable, wrapTableInList } from "./markdown-tables";
 
 /**
  * Return whether a node is a list
@@ -128,8 +128,8 @@ function outOfCells(command: Command): Command {
  * @param listType Type of the list
  */
 export function toggleList(listType: NodeType): Command {
-    const wrap = atTableGap(wrapTableInList(listType), chainCommands(joinInList(listType), wrapInList(listType)));
-    const remove = liftOutOfLists(atTableGap(liftTable, liftListItem(schema.nodes.list_item)));
+    const wrap = atBlockGap(wrapBlockInList(listType), chainCommands(joinInList(listType), wrapInList(listType)));
+    const remove = liftOutOfLists(atBlockGap(liftBlock, liftListItem(schema.nodes.list_item)));
 
     return outOfCells((state, dispatch, view) => {
         const list = findList(state);
@@ -152,4 +152,4 @@ export function toggleList(listType: NodeType): Command {
  * out of the list, a table with the cursor before or after it is lifted whole, and the other blocks
  * are lifted out of their parent
  */
-export const decreaseIndent: Command = outOfCells(atTableGap(liftTable, chainCommands(liftListItem(schema.nodes.list_item), lift)));
+export const decreaseIndent: Command = outOfCells(atBlockGap(liftBlock, chainCommands(liftListItem(schema.nodes.list_item), lift)));

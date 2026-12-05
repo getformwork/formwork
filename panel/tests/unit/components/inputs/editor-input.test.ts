@@ -1,7 +1,9 @@
 import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
+import { undo as undoCode } from "@codemirror/commands";
 import type { EditorView as CodeMirrorView } from "@codemirror/view";
+import { undo as undoMarkdown } from "prosemirror-history";
 import { TextSelection } from "prosemirror-state";
 import type { EditorView as ProseMirrorView } from "prosemirror-view";
 import { EditorInput } from "../../../../src/ts/components/inputs/editor-input";
@@ -19,7 +21,7 @@ beforeEach(() => {
 /**
  * Get the private state of an input
  */
-const internals = (input: EditorInput) => input as unknown as { editorPromise: Promise<void>; editor?: { view: ProseMirrorView | CodeMirrorView } };
+const internals = (input: EditorInput) => input as unknown as { editorPromise: Promise<void>; editor?: { view: ProseMirrorView | CodeMirrorView }; switchToCode(): Promise<void> };
 
 /**
  * Make an editor input in the document as the panel renders it, waiting for its editor
@@ -202,13 +204,85 @@ describe("EditorInput", () => {
             assert.equal(proseMirror(other).state.selection.head, 1);
         });
 
-        test("keeps the changes made in the code editor", async () => {
+        test("keeps the history of the Markdown editor while the code editor is shown", async () => {
+            const { input, textarea } = await makeEditor("foo|");
+            placeCursor(proseMirror(input));
+            type(proseMirror(input), "bar");
+            await switchMode(input);
+            await switchMode(input);
+            undoMarkdown(proseMirror(input).state, proseMirror(input).dispatch);
+            assert.equal(textarea.value, "foo");
+        });
+
+        test("keeps the history of the code editor while the Markdown editor is shown", async () => {
             const { input, textarea } = await makeEditor("foo");
             await switchMode(input);
-            codeMirror(input).dispatch({ changes: { from: 0, insert: "## " } });
-            assert.equal(textarea.value, "## foo");
+            codeMirror(input).dispatch({ changes: { from: 3, insert: "bar" } });
             await switchMode(input);
-            assert.equal(document.querySelector(".ProseMirror h2")?.textContent, "foo");
+            await switchMode(input);
+            undoCode(codeMirror(input));
+            assert.equal(textarea.value, "foo");
+        });
+
+        test("brings the changes made in the code editor into the Markdown editor as a single change to undo", async () => {
+            // The selection of the code editor is changed while it is updated
+            deferSelectionChange();
+            const { input, textarea } = await makeEditor("foo|");
+            placeCursor(proseMirror(input));
+            type(proseMirror(input), "bar");
+            await switchMode(input);
+            codeMirror(input).dispatch({ changes: { from: 0, insert: "## " } });
+            codeMirror(input).dispatch({ changes: { from: codeMirror(input).state.doc.length, insert: "\n\nbaz" } });
+            await switchMode(input);
+            assert.equal(textarea.value, "## foobar\n\nbaz");
+            assert.equal(document.querySelector(".ProseMirror h2")?.textContent, "foobar");
+            undoMarkdown(proseMirror(input).state, proseMirror(input).dispatch);
+            assert.equal(textarea.value, "foobar");
+            undoMarkdown(proseMirror(input).state, proseMirror(input).dispatch);
+            assert.equal(textarea.value, "foo");
+        });
+
+        test("brings the changes made in the Markdown editor into the code editor as a single change to undo", async () => {
+            // The selection of the code editor is changed while it is updated
+            deferSelectionChange();
+            const { input, textarea } = await makeEditor("foo");
+            await switchMode(input);
+            codeMirror(input).dispatch({ changes: { from: 3, insert: " bar" } });
+            await switchMode(input);
+            const view = proseMirror(input);
+            view.dispatch(view.state.tr.insertText(" baz", view.state.doc.content.size - 1));
+            view.dispatch(view.state.tr.insertText("qux ", 1));
+            await switchMode(input);
+            assert.equal(codeMirror(input).state.doc.toString(), "qux foo bar baz");
+            undoCode(codeMirror(input));
+            assert.equal(textarea.value, "foo bar");
+            undoCode(codeMirror(input));
+            assert.equal(textarea.value, "foo");
+        });
+
+        test("keeps the Markdown written in the code editor when the Markdown editor is shown without changes", async () => {
+            const { input, textarea, change } = await makeEditor("- foo");
+            await switchMode(input);
+            codeMirror(input).dispatch({ changes: { from: 5, insert: "\n- bar" } });
+            await switchMode(input);
+            assert.equal(document.querySelectorAll(".ProseMirror li").length, 2);
+            await switchMode(input);
+            assert.equal(textarea.value, "- foo\n- bar");
+            assert.equal(codeMirror(input).state.doc.toString(), "- foo\n- bar");
+            undoCode(codeMirror(input));
+            assert.equal(textarea.value, "- foo");
+            assert.equal(change.mock.callCount(), 0);
+        });
+
+        test("makes the editor shown again read-only when the input was disabled meanwhile", async () => {
+            const { input } = await makeEditor("foo");
+            await switchMode(input);
+            await switchMode(input);
+            input.disabled = true;
+            await internals(input).editorPromise;
+            await internals(input).switchToCode();
+            assert.equal(input.disabled, true);
+            assert.equal(document.querySelector(".cm-content")?.getAttribute("contenteditable"), "false");
         });
 
         test("replaces the toolbar of the editor", async () => {

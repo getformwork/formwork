@@ -28,6 +28,7 @@ function item(filename: string, parent?: string) {
     return `
         <div class="files-item" role="row" data-filename="${filename}">
             <img class="file-thumbnail" data-src="${base}/thumbnail/" alt="">
+            <div class="files-item-cell file-icon" role="cell"><svg class="icon"></svg></div>
             <div class="files-item-cell file-name" role="cell"><a href="${base}/edit/">${filename}</a></div>
             ${parent ? `<div class="files-item-cell file-parent"><a href="/panel/pages/blog/edit/"><span class="file-parent-title">${parent}</span></a></div>` : ""}
             <div class="files-item-cell file-date" role="cell">2024-01-05</div>
@@ -475,6 +476,58 @@ describe("FilesList", () => {
 
             assert.deepEqual(filenames(), ["first.txt"]);
             assert.deepEqual(shownNotifications(), ["danger: Cannot delete the file"]);
+        });
+    });
+
+    describe("drag", () => {
+        /**
+         * Start dragging an element of a file, getting the data given to the inputs and the image
+         * shown under the pointer, with the elements left in the page when it is taken
+         */
+        function drag(target: Element) {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.setData("text/uri-list", "/panel/pages/blog/files/first.txt/edit/");
+            let dragImage: Element | null = null;
+            let shown = false;
+            dataTransfer.setDragImage = (image: Element) => {
+                dragImage = image;
+                shown = image.isConnected;
+            };
+            // happy-dom leaves out the data given to the event
+            const event = new DragEvent("dragstart", { bubbles: true });
+            Object.defineProperty(event, "dataTransfer", { value: dataTransfer });
+            target.dispatchEvent(event);
+            return {
+                text: dataTransfer.getData("text/plain"),
+                markdown: dataTransfer.getData("text/markdown"),
+                html: dataTransfer.getData("text/html"),
+                uri: dataTransfer.getData("text/uri-list"),
+                image: (dragImage as Element | null)?.innerHTML,
+                shown,
+            };
+        }
+
+        test("gives the name of an image, in Markdown as an image for the editors, showing only its thumbnail", async () => {
+            makeList(["image.jpg"]);
+            fileItem("image.jpg").querySelector("img")?.setAttribute("src", "image.jpg");
+            const data = drag(fileItem("image.jpg"));
+            assert.equal(data.text, "image.jpg");
+            assert.equal(data.markdown, "![](image.jpg)");
+            assert.equal(data.html, "");
+            assert.equal(data.image, fileItem("image.jpg").querySelector("img")?.outerHTML);
+            assert.ok(data.shown);
+            await new Promise((resolve) => setTimeout(resolve));
+            assert.equal(document.querySelector(".files-drag-image"), null);
+        });
+
+        test("gives the other files as links, showing only their icon, in place of the data of the elements dragged in them", () => {
+            makeList(["first.txt"]);
+            fileItem("first.txt").querySelector("img")?.remove();
+            const data = drag(fileItem("first.txt").querySelector(".file-name a") as Element);
+            assert.equal(data.text, "first.txt");
+            assert.equal(data.markdown, "[first.txt](first.txt)");
+            assert.equal(data.uri, "");
+            assert.equal(data.image, fileItem("first.txt").querySelector(".file-icon")?.innerHTML);
         });
     });
 });

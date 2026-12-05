@@ -5,10 +5,10 @@ import { keymap } from "prosemirror-keymap";
 import { EditorState, type Plugin, TextSelection } from "prosemirror-state";
 import { tableEditing } from "prosemirror-tables";
 import { EditorView } from "prosemirror-view";
+import { blockGap, buildBlockGapKeymap } from "../../src/ts/components/editor/markdown-block-gap";
 import { buildInputRules } from "../../src/ts/components/editor/markdown-input-rules";
 import { buildKeymap } from "../../src/ts/components/editor/markdown-keymap";
 import { markdownParser, markdownSerializer, schema } from "../../src/ts/components/editor/markdown-schema";
-import { buildTableGapKeymap, tableGap } from "../../src/ts/components/editor/markdown-table-gap";
 import { tableSelection } from "../../src/ts/components/editor/markdown-table-selection";
 import { buildTableKeymap, normalizeTables } from "../../src/ts/components/editor/markdown-tables";
 import { MarkdownView } from "../../src/ts/components/editor/markdown-view";
@@ -81,7 +81,7 @@ export function makeView(markdown: string, plugins: Plugin[] = [history(), build
  * Make an editor with the plugins of the panel for the tables, placing the cursor at `^`
  */
 export function makeTableView(markdown: string) {
-    const plugins = [history(), tableSelection(), keymap(buildTableGapKeymap()), keymap(buildTableKeymap()), keymap(buildKeymap(schema)), keymap(baseKeymap), normalizeTables(), tableGap(), tableEditing()];
+    const plugins = [history(), tableSelection(), keymap(buildBlockGapKeymap()), keymap(buildTableKeymap()), keymap(buildKeymap(schema)), keymap(baseKeymap), normalizeTables(), blockGap(), tableEditing()];
     return makeView(markdown, plugins, "^");
 }
 

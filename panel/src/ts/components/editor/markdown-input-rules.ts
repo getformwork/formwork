@@ -2,8 +2,10 @@ import { closeHistory } from "prosemirror-history";
 import { ellipsis, InputRule, smartQuotes, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
 import type { MarkType, NodeType, Schema } from "prosemirror-model";
 import type { Command, EditorState, TextSelection, Transaction } from "prosemirror-state";
-import { Plugin, Selection } from "prosemirror-state";
+import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { BlockGap } from "./markdown-block-gap";
+import { isHtmlTag, markdownParser } from "./markdown-schema";
 
 /**
  * Describes the properties of the input rules that their type leaves out
@@ -117,6 +119,15 @@ function inputRulesPlugin(rules: InputRule[]) {
 }
 
 /**
+ * Get an input rule that does not apply inside an HTML tag or the destination of a link being
+ * typed, like `<div class="` or `[foo](https://example.test "`, where it would break them
+ */
+function outsideMarkup(rule: InputRule) {
+    const { match, handler, undoable, inCode, inCodeMark } = rule as unknown as InputRuleProperties;
+    return new InputRule(new RegExp(`(?<!<[A-Za-z][^<>]*|\\]\\([^()]*)(?:${match.source})`, match.flags), handler, { undoable, inCode, inCodeMark });
+}
+
+/**
  * Convert two hyphens to a dash, except at the beginning of a paragraph and after another hyphen,
  * where they may be part of a horizontal rule
  */
@@ -182,6 +193,14 @@ export function codeFenceCommand(nodeType: NodeType): Command {
 }
 
 /**
+ * Mark an HTML tag, like `<kbd>`, as raw HTML when its closing `>` is typed: undoing it leaves the
+ * tag as text, which is escaped
+ */
+export function htmlTagRule(markType: MarkType) {
+    return new InputRule(/<[^<>]+>$/, (state, match, start, end) => (isHtmlTag(match[0]) ? state.tr.addMark(start, end, markType.create()) : null), { inCodeMark: false });
+}
+
+/**
  * Convert the `#` shortcuts to a heading
  *
  * @param maxLevel Maximum level of the heading
@@ -191,8 +210,8 @@ export function headingRule(nodeType: NodeType, maxLevel: number) {
 }
 
 /**
- * Convert `---`, `***` and `___` filling a paragraph to a horizontal rule in place of it, moving
- * the cursor to the next block, or to a new paragraph if the rule is the last block
+ * Convert `---`, `***` and `___` filling a paragraph to a horizontal rule in place of it, with the
+ * cursor in the gap after it, where the text typed starts a new paragraph
  */
 export function horizontalRuleRule(nodeType: NodeType) {
     return new InputRule(/^(?:---|\*\*\*|___)$/, (state, _match, start, end) => {
@@ -205,21 +224,17 @@ export function horizontalRuleRule(nodeType: NodeType) {
         }
 
         const tr = state.tr.replaceWith($start.before(), $start.after(), nodeType.create());
-        const after = $start.before() + 1;
-
-        if (!tr.doc.resolve(after).nodeAfter) {
-            tr.insert(after, paragraph.create());
-        }
-
-        return tr.setSelection(Selection.near(tr.doc.resolve(after), 1));
+        return tr.setSelection(new BlockGap(tr.doc.resolve($start.before() + 1), "after"));
     });
 }
 
 /**
  * Apply a mark to the text between two delimiters, removing them, when the closing one is typed
  *
- * @param regexp Expression matching the character before the opening delimiter, if any, the
- *               opening delimiter and the text, followed by the closing delimiter
+ * @param regexp Expression matching an empty group, the opening delimiter and the text, followed by
+ *               the closing delimiter, with the character allowed before the opening delimiter in
+ *               a lookbehind, which keeps it out of the match: it may be in code, like the end of
+ *               a tag of raw HTML
  */
 export function markRule(regexp: RegExp, markType: MarkType) {
     return new InputRule(
@@ -241,10 +256,36 @@ export function markRule(regexp: RegExp, markType: MarkType) {
 }
 
 /**
+ * Convert the Markdown of a link, like `[foo](https://example.test "Title")`, or of an image, like
+ * `![foo](image.jpg)`, when its closing parenthesis is typed, as the parser reads it
+ */
+export const markdownLinkRule = new InputRule(
+    /!?\[[^[\]]*\]\([^()]*\)$/,
+    (state, match, start, end) => {
+        const content = markdownParser.parse(match[0]).firstChild?.content;
+        const { link } = state.schema.marks;
+        const { image } = state.schema.nodes;
+        let isLink = !!content && content.childCount > 0;
+
+        // The whole Markdown is read as a link or an image
+        content?.forEach((node) => {
+            isLink &&= node.type === image || link?.isInSet(node.marks) !== undefined;
+        });
+
+        if (!content || !isLink) {
+            return null;
+        }
+
+        return state.tr.replaceWith(start, end, content).removeStoredMark(link);
+    },
+    { inCodeMark: false },
+);
+
+/**
  * Build the input rules of the editor
  */
 export function buildInputRules(schema: Schema) {
-    const rules = smartQuotes.concat(ellipsis, emDash);
+    const rules = smartQuotes.map(outsideMarkup).concat(ellipsis, emDash);
     const { nodes, marks } = schema;
 
     if (nodes.blockquote) {
@@ -267,15 +308,21 @@ export function buildInputRules(schema: Schema) {
     }
     // Underscores inside words, as in `snake_case`, do not mark the text
     if (marks.strong) {
-        rules.push(markRule(/(^|[^*])(\*\*)([^*\s](?:[^*]*[^*\s])?)\*\*$/, marks.strong));
-        rules.push(markRule(/(^|[^\p{L}\p{N}_])(__)([^_\s](?:[^_]*[^_\s])?)__$/u, marks.strong));
+        rules.push(markRule(/(?<=^|[^*])()(\*\*)([^*\s](?:[^*]*[^*\s])?)\*\*$/, marks.strong));
+        rules.push(markRule(/(?<=^|[^\p{L}\p{N}_])()(__)([^_\s](?:[^_]*[^_\s])?)__$/u, marks.strong));
     }
     if (marks.em) {
-        rules.push(markRule(/(^|[^*])(\*)([^*\s](?:[^*]*[^*\s])?)\*$/, marks.em));
-        rules.push(markRule(/(^|[^\p{L}\p{N}_])(_)([^_\s](?:[^_]*[^_\s])?)_$/u, marks.em));
+        rules.push(markRule(/(?<=^|[^*])()(\*)([^*\s](?:[^*]*[^*\s])?)\*$/, marks.em));
+        rules.push(markRule(/(?<=^|[^\p{L}\p{N}_])()(_)([^_\s](?:[^_]*[^_\s])?)_$/u, marks.em));
+    }
+    if (marks.html) {
+        rules.push(htmlTagRule(marks.html));
     }
     if (marks.code) {
-        rules.push(markRule(/(^|[^`])(`)([^`]+)`$/, marks.code));
+        rules.push(markRule(/(?<=^|[^`])()(`)([^`]+)`$/, marks.code));
+    }
+    if (marks.link) {
+        rules.push(markdownLinkRule);
     }
 
     return inputRulesPlugin(rules);

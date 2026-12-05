@@ -6,6 +6,7 @@ import { splitListItem } from "prosemirror-schema-list";
 import type { Command } from "prosemirror-state";
 import { isMac } from "../../utils/keyboard";
 import { insertLink, toggleFormat } from "./markdown-commands";
+import { exitHtmlBlock } from "./markdown-html";
 import { codeFenceCommand } from "./markdown-input-rules";
 
 /**
@@ -74,6 +75,9 @@ export function buildKeymap(schema: Schema, mapKeys?: { [key: string]: false | s
     const enter: Command[] = [];
     if (schema.nodes.code_block) {
         enter.push(codeFenceCommand(schema.nodes.code_block));
+    }
+    if (schema.nodes.html_block) {
+        enter.push(exitHtmlBlock);
     }
     if (schema.nodes.list_item) {
         enter.push(splitListItem(schema.nodes.list_item));

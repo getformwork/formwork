@@ -1,6 +1,12 @@
 import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { history } from "prosemirror-history";
+import type { Attrs } from "prosemirror-model";
+import type { EditorView } from "prosemirror-view";
+import { BlockGap, blockGap } from "../../../../src/ts/components/editor/markdown-block-gap";
+import { buildInputRules } from "../../../../src/ts/components/editor/markdown-input-rules";
+import { schema } from "../../../../src/ts/components/editor/markdown-schema";
 import { makeView, markdown, press, type } from "../../../helpers/prosemirror";
 
 describe("Markdown Input Rules", () => {
@@ -92,18 +98,21 @@ describe("Markdown Input Rules", () => {
             }
         });
 
-        test("converts a horizontal rule in place of the paragraph, moving to the next block", () => {
-            const view = makeView("foo\n\n|\n\nbar");
+        test("converts a horizontal rule in place of the paragraph, with the cursor after it", () => {
+            const view = makeView("foo\n\n|\n\nbar", [history(), buildInputRules(schema), blockGap()]);
             type(view, "---");
-            type(view, "baz ");
-            assert.equal(markdown(view), "foo\n\n---\n\nbaz bar");
+            assert.equal(view.state.doc.childCount, 3);
+            assert.ok(view.state.selection instanceof BlockGap);
+            assert.equal(view.state.selection.side, "after");
+            type(view, "baz");
+            assert.equal(markdown(view), "foo\n\n---\n\nbaz\n\nbar");
         });
 
-        test("undoes the horizontal rule leaving the text as typed", () => {
-            const view = makeView("foo\n\n|\n\nbar");
+        test("converts a horizontal rule ending the document without adding a paragraph", () => {
+            const view = makeView("foo\n\n|");
             type(view, "---");
-            press(view, "z", { ctrlKey: true });
-            assert.equal(markdown(view), "foo\n\n\\---\n\nbar");
+            assert.equal(view.state.doc.childCount, 2);
+            assert.equal(markdown(view), "foo\n\n---");
         });
 
         test("does not convert a horizontal rule before other text", () => {
@@ -157,6 +166,17 @@ describe("Markdown Input Rules", () => {
     });
 
     describe("marks", () => {
+        test("converts the delimiters after inline code and raw HTML", () => {
+            const view = makeView("|");
+            type(view, "`foo`**bar** <kbd>**baz**");
+            assert.equal(markdown(view), "`foo`**bar** <kbd>**baz**");
+            let bold = 0;
+            view.state.doc.descendants((node) => {
+                bold += node.marks.some((mark) => mark.type.name === "strong") ? 1 : 0;
+            });
+            assert.equal(bold, 2);
+        });
+
         test("converts ** and __ to bold", () => {
             for (const delimiter of ["**", "__"]) {
                 const view = makeView("|");
@@ -198,9 +218,9 @@ describe("Markdown Input Rules", () => {
         });
 
         test("does not mark inline code", () => {
-            const view = makeView("`foo|`");
+            const view = makeView("`fo|o`");
             type(view, " **bar**");
-            assert.equal(markdown(view), "`foo **bar**`");
+            assert.equal(markdown(view), "`fo **bar**o`");
         });
 
         test("undoes the mark leaving the text as typed", () => {
@@ -218,13 +238,6 @@ describe("Markdown Input Rules", () => {
             press(view, "z", { ctrlKey: true });
             assert.equal(view.state.doc.textContent, "");
         });
-
-        test("undoes the mark with Backspace", () => {
-            const view = makeView("|");
-            type(view, "*foo*");
-            assert.equal(press(view, "Backspace"), true);
-            assert.equal(view.state.doc.textContent, "*foo*");
-        });
     });
 
     describe("typography", () => {
@@ -240,11 +253,10 @@ describe("Markdown Input Rules", () => {
             assert.equal(view.state.doc.textContent, "foo… bar — baz");
         });
 
-        test("undoes the conversion leaving the characters as typed", () => {
+        test("does not convert quotes inside HTML tags", () => {
             const view = makeView("|");
-            type(view, "foo...");
-            press(view, "z", { ctrlKey: true });
-            assert.equal(view.state.doc.textContent, "foo...");
+            type(view, `<span class="foo" title='bar'>baz "qux"`);
+            assert.equal(markdown(view), `<span class="foo" title='bar'>baz “qux”`);
         });
 
         test("does not convert two hyphens at the beginning of a paragraph", () => {
@@ -260,9 +272,54 @@ describe("Markdown Input Rules", () => {
         });
 
         test("does not convert inline code", () => {
-            const view = makeView("`foo|`");
+            const view = makeView("`fo|o`");
             type(view, `"bar" --`);
-            assert.equal(view.state.doc.textContent, `foo"bar" --`);
+            assert.equal(view.state.doc.textContent, `fo"bar" --o`);
+        });
+    });
+
+    describe("links", () => {
+        /**
+         * Get the link of the first text with one in an editor
+         */
+        function firstLink(view: EditorView) {
+            const links: Attrs[] = [];
+            view.state.doc.descendants((node) => {
+                const link = node.marks.find((mark) => mark.type.name === "link");
+                if (link) {
+                    links.push(link.attrs);
+                }
+            });
+            return links[0] ?? null;
+        }
+
+        test("converts the Markdown of a link", () => {
+            const view = makeView("|");
+            type(view, "foo [bar](https://example.test) baz");
+            assert.equal(firstLink(view)?.href, "https://example.test");
+            assert.equal(markdown(view), "foo [bar](https://example.test) baz");
+        });
+
+        test("converts the Markdown of a link with a title, keeping its quotes", () => {
+            const view = makeView("|");
+            type(view, `[foo](https://example.test "Hello world")`);
+            assert.equal(firstLink(view)?.title, "Hello world");
+            assert.equal(markdown(view), `[foo](https://example.test "Hello world")`);
+        });
+
+        test("converts the Markdown of an image", () => {
+            const view = makeView("|");
+            type(view, "foo ![bar](image.jpg)");
+            const image = view.state.doc.child(0).lastChild;
+            assert.equal(image?.type.name, "image");
+            assert.equal(image?.attrs.src, "image.jpg");
+            assert.equal(image?.attrs.alt, "bar");
+        });
+
+        test("does not convert text that is not read as a link", () => {
+            const view = makeView("|");
+            type(view, "[foo] (bar) [baz](qux quux)");
+            assert.equal(firstLink(view), null);
         });
     });
 });

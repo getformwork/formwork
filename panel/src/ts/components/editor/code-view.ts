@@ -1,8 +1,8 @@
-import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap, isolateHistory } from "@codemirror/commands";
 import { markdown } from "@codemirror/lang-markdown";
 import { syntaxHighlighting } from "@codemirror/language";
-import { Compartment } from "@codemirror/state";
-import { EditorView, keymap, placeholder } from "@codemirror/view";
+import { Annotation, Compartment } from "@codemirror/state";
+import { dropCursor, EditorView, keymap, placeholder } from "@codemirror/view";
 import { codeHighlighter } from "./code-highlighter";
 import { menuPlugin } from "./code-menu";
 import type { Toolbar } from "./toolbar";
@@ -39,12 +39,37 @@ const theme = EditorView.theme({
     "&.cm-selectionBackground": {
         backgroundColor: "var(--color-selection)",
     },
+    ".cm-dropCursor": {
+        borderLeft: "1px solid currentColor",
+    },
 });
 
 /**
  * Configuration that makes the editor read-only
  */
 const editable = new Compartment();
+
+/**
+ * Marks the changes that bring in the content changed while the editor was removed
+ */
+const syncAnnotation = Annotation.define<boolean>();
+
+/**
+ * Get the change turning a text into another, leaving out their common start and end
+ */
+function getTextChange(from: string, to: string) {
+    let start = 0;
+    while (start < from.length && start < to.length && from[start] === to[start]) {
+        start++;
+    }
+
+    let end = 0;
+    while (end < from.length - start && end < to.length - start && from[from.length - 1 - end] === to[to.length - 1 - end]) {
+        end++;
+    }
+
+    return { from: start, to: from.length - end, insert: to.slice(start, to.length - end) };
+}
 
 /**
  * Wraps the code editor (CodeMirror)
@@ -57,7 +82,13 @@ export class CodeView {
      */
     view: EditorView;
 
+    /**
+     * Element the editor is added to
+     */
+    private readonly target: Element;
+
     constructor(target: Element, content: string, inputEventHandler: (content: string) => void, options: CodeViewOptions = {}) {
+        this.target = target;
         this.view = new EditorView({
             doc: content,
             extensions: [
@@ -71,9 +102,25 @@ export class CodeView {
                 EditorView.domEventHandlers({
                     focus: () => target.classList.add("focused"),
                     blur: () => target.classList.remove("focused"),
+                    drop: (event, view) => {
+                        // The Markdown dragged in, like the one of the files, in place of their text
+                        const markdown = event.dataTransfer?.getData("text/markdown");
+                        const position = markdown ? view.posAtCoords({ x: event.clientX, y: event.clientY }) : null;
+
+                        if (!markdown || position === null) {
+                            return false;
+                        }
+
+                        event.preventDefault();
+                        view.dispatch({ changes: { from: position, insert: markdown }, selection: { anchor: position + markdown.length }, userEvent: "input.drop" });
+                        view.focus();
+                        return true;
+                    },
                 }),
+                dropCursor(),
                 EditorView.updateListener.of((update) => {
-                    if (update.docChanged) {
+                    // The content brought in from the other editor is already the one of the input
+                    if (update.docChanged && !update.transactions.some((tr) => tr.annotation(syncAnnotation))) {
                         inputEventHandler(this.content);
                     }
                 }),
@@ -136,6 +183,21 @@ export class CodeView {
      */
     focus() {
         this.view.focus();
+    }
+
+    /**
+     * Show again the removed editor, with its state and its history, and a content, which, if changed
+     * meanwhile, comes in as a single change that can be undone
+     */
+    show(content: string) {
+        this.view = new EditorView({ state: this.view.state, parent: this.target });
+
+        if (content !== this.content) {
+            this.view.dispatch({
+                changes: getTextChange(this.content, content),
+                annotations: [isolateHistory.of("full"), syncAnnotation.of(true)],
+            });
+        }
     }
 
     /**

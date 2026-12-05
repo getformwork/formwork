@@ -12,6 +12,7 @@ import { CellSelection, isInTable } from "prosemirror-tables";
 import { app } from "../../services/app";
 import { $ } from "../../utils/selectors";
 import type { ImagePicker } from "../inputs/image-picker";
+import { BlockGap } from "./markdown-block-gap";
 import { schema } from "./markdown-schema";
 
 /**
@@ -124,21 +125,20 @@ export const removeLink: Command = (state, dispatch, view) => {
 };
 
 /**
- * Return whether the selection is in a code block
+ * Return whether the selection is in a code block or in a block of raw HTML
  */
 export function isInCodeBlock(state: EditorState) {
-    return state.selection.$from.parent.type === schema.nodes.code_block;
+    return state.selection.$from.parent.type.spec.code === true;
 }
 
 /**
- * Return whether the selection is in a code block or a table, or is an image or a horizontal rule:
- * the blocks inside or in place of which the other blocks are not inserted
+ * Return whether the selection is in a code block or a table, or is an image: the blocks inside or
+ * in place of which the other blocks are not inserted
  */
 export function isInBlock(state: EditorState) {
     const { selection } = state;
-    const { image, horizontal_rule } = schema.nodes;
 
-    if (selection instanceof NodeSelection && (selection.node.type === image || selection.node.type === horizontal_rule)) {
+    if (selection instanceof NodeSelection && selection.node.type === schema.nodes.image) {
         return true;
     }
 
@@ -146,8 +146,7 @@ export function isInBlock(state: EditorState) {
 }
 
 /**
- * Insert a block in place of the selection, adding a paragraph after it when nothing follows it so
- * that the cursor can leave it, and return the position of the block, or `-1` if it is not found
+ * Insert a block in place of the selection, and return its position, or `-1` if it is not found
  */
 export function insertBlock(tr: Transaction, node: Node) {
     tr.replaceSelectionWith(node);
@@ -160,13 +159,6 @@ export function insertBlock(tr: Transaction, node: Node) {
         }
         return position < 0 && !child.isTextblock;
     });
-
-    if (position >= 0) {
-        const after = position + node.nodeSize;
-        if (!tr.doc.resolve(after).nodeAfter) {
-            tr.insert(after, schema.nodes.paragraph.create());
-        }
-    }
 
     return position;
 }
@@ -195,7 +187,8 @@ export const insertCodeBlock: Command = (state, dispatch) => {
 };
 
 /**
- * Insert a horizontal rule in place of the selection, except in or in place of other blocks
+ * Insert a horizontal rule in place of the selection, except in or in place of other blocks, with
+ * the cursor in the gap after it, where the text typed starts a new paragraph
  */
 export const insertHorizontalRule: Command = (state, dispatch) => {
     const { horizontal_rule } = schema.nodes;
@@ -204,7 +197,15 @@ export const insertHorizontalRule: Command = (state, dispatch) => {
         return false;
     }
 
-    dispatch?.(state.tr.replaceSelectionWith(horizontal_rule.create()).scrollIntoView());
+    if (dispatch) {
+        const tr = state.tr;
+        const position = insertBlock(tr, horizontal_rule.create());
+        if (position >= 0) {
+            tr.setSelection(new BlockGap(tr.doc.resolve(position + 1), "after"));
+        }
+        dispatch(tr.scrollIntoView());
+    }
+
     return true;
 };
 

@@ -50,10 +50,12 @@ describe("Markdown Lists", () => {
     });
 
     describe("toggleList with selections partly in lists", () => {
-        test("turns the blocks into a single list of the type", () => {
+        test("turns the blocks into a single list of the type, in a single change", () => {
             const view = makeView("* foo\n* b|ar\n\nba|z");
             run(view, toggleList(bullet_list));
             assert.equal(markdown(view), "* foo\n* bar\n* baz");
+            undo(view.state, view.dispatch);
+            assert.equal(markdown(view), "* foo\n* bar\n\nbaz");
         });
 
         test("turns the items of a list of another type into items of the type", () => {
@@ -66,13 +68,6 @@ describe("Markdown Lists", () => {
             const view = makeView("* foo\n  * b|ar\n\nba|z");
             run(view, toggleList(bullet_list));
             assert.equal(markdown(view), "* foo\n  * bar\n* baz");
-        });
-
-        test("turns the blocks into a list in a single change", () => {
-            const view = makeView("* foo\n* b|ar\n\nba|z");
-            run(view, toggleList(bullet_list));
-            undo(view.state, view.dispatch);
-            assert.equal(markdown(view), "* foo\n* bar\n\nbaz");
         });
     });
 

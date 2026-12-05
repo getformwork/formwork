@@ -48,10 +48,10 @@ describe("Markdown Cursor", () => {
         });
 
         test("finds a text position for a selected node", () => {
-            const view = makeView("foo|\n\n---");
+            const view = makeView("foo |![bar](bar.png)");
             const { state } = view;
-            view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, state.doc.child(0).nodeSize)));
-            assert.equal(markdownBefore(view, markdown(view)), "foo");
+            view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, state.selection.head)));
+            assert.equal(markdownBefore(view, markdown(view)), "foo ![bar](bar.png)");
         });
     });
 

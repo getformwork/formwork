@@ -1,7 +1,7 @@
 import type { Node } from "prosemirror-model";
 import { Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
-import { type CodeLanguage, findCodeLanguage } from "./markdown-code-blocks";
+import { type CodeLanguage, getCodeBlockLanguage, htmlLanguage } from "./markdown-code-blocks";
 
 /**
  * Module highlighting the languages, loaded with CodeMirror only when a code block has one
@@ -25,40 +25,37 @@ let languages: Languages | null = null;
 let loadingLanguages: Promise<Languages> | null = null;
 
 /**
- * Call a function with each code block of a document in a known language, its language and its
- * position
+ * Call a function with each piece of code of a document in a known language, with the language
+ * and the position where it starts: the code blocks, and the inline raw HTML
  */
-function forEachCodeBlock(doc: Node, callback: (node: Node, language: CodeLanguage, pos: number) => void) {
+function forEachCode(doc: Node, callback: (code: string, language: CodeLanguage, start: number) => void) {
     doc.descendants((node, pos) => {
         if (node.type.spec.code && node.isTextblock) {
-            const language = findCodeLanguage(node.attrs.params ?? "");
+            const language = getCodeBlockLanguage(node);
             if (language) {
-                callback(node, language, pos);
+                // The text of the block starts right inside it
+                callback(node.textContent, language, pos + 1);
             }
             return false;
         }
-        return !node.isTextblock;
+        if (node.isText && node.text && node.marks.some((mark) => mark.type.name === "html")) {
+            callback(node.text, htmlLanguage, pos);
+        }
+        return true;
     });
 }
 
 /**
- * Highlight the code blocks of a document, once the languages are loaded
+ * Highlight the code of a document, once the languages are loaded
  */
 function highlight(doc: Node) {
     const decorations: Decoration[] = [];
 
-    if (languages) {
-        const { highlightCode } = languages;
-
-        forEachCodeBlock(doc, (node, language, pos) => {
-            // The text of the block starts right inside it
-            const start = pos + 1;
-
-            highlightCode(language, node.textContent, (from, to, classes) => {
-                decorations.push(Decoration.inline(start + from, start + to, { class: classes }));
-            });
+    forEachCode(doc, (code, language, start) => {
+        languages?.highlightCode(language, code, (from, to, classes) => {
+            decorations.push(Decoration.inline(start + from, start + to, { class: classes }));
         });
-    }
+    });
 
     return DecorationSet.create(doc, decorations);
 }
@@ -69,7 +66,7 @@ function highlight(doc: Node) {
  */
 async function loadLanguages(view: EditorView) {
     let hasLanguage = false;
-    forEachCodeBlock(view.state.doc, () => {
+    forEachCode(view.state.doc, () => {
         hasLanguage = true;
     });
 

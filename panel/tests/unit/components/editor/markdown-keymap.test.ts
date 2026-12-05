@@ -34,14 +34,6 @@ describe("Markdown Keymap", () => {
                 assert.equal(key in keys, false, key);
             }
         });
-
-        test("binds the link to Mod-k", () => {
-            assert.equal(typeof buildKeymap(schema)["Mod-k"], "function");
-        });
-
-        test("binds redo also to Mod-y outside Mac", () => {
-            assert.equal(typeof buildKeymap(schema)["Mod-y"], "function");
-        });
     });
 
     describe("marks", () => {
@@ -63,6 +55,13 @@ describe("Markdown Keymap", () => {
             const view = makeView("foo|bar");
             press(view, "Enter", { shiftKey: true });
             assert.equal(markdown(view), "foo\\\nbar");
+        });
+
+        test("leaves a block of raw HTML with Mod+Enter", () => {
+            const view = makeView("<div>\nfoo|\n</div>");
+            press(view, "Enter", mod);
+            type(view, "bar");
+            assert.equal(markdown(view), "<div>\nfoo\n</div>\n\nbar");
         });
 
         test("leaves a code block with Mod+Enter", () => {

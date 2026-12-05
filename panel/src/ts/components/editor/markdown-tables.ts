@@ -1,12 +1,11 @@
 import { chainCommands } from "prosemirror-commands";
-import type { Node, NodeRange, NodeType, ResolvedPos } from "prosemirror-model";
+import type { Node, NodeType, ResolvedPos } from "prosemirror-model";
 import type { Command, EditorState, Transaction } from "prosemirror-state";
 import { Plugin, TextSelection } from "prosemirror-state";
 import { addColumnAfter, addColumnBefore, addRowAfter, addRowBefore, CellSelection, deleteCellSelection, deleteColumn, deleteRow, goToNextCell, isInTable, selectedRect, selectionCell, TableMap, type TableRect } from "prosemirror-tables";
-import { findWrapping, liftTarget } from "prosemirror-transform";
+import { removeBlock } from "./markdown-block-gap";
 import { canInsert, insertBlock, isInBlock } from "./markdown-commands";
 import { type Alignment, schema } from "./markdown-schema";
-import { removeTable, TableGap } from "./markdown-table-gap";
 
 /**
  * Rows or columns of a table
@@ -38,7 +37,7 @@ function isEmptyCell(cell: Node) {
  * Remove the table of a cell
  */
 function removeTableOf(tr: Transaction, $cell: ResolvedPos) {
-    return removeTable(tr, $cell.before(-1), $cell.node(-1), 1);
+    return removeBlock(tr, $cell.before(-1), $cell.node(-1), 1);
 }
 
 /**
@@ -149,82 +148,6 @@ const goToNextCellOrAddRow: Command = (state, dispatch, view) => {
     addRowAfter(state, dispatch);
     return goToNextCell(1)(view.state, dispatch, view);
 };
-
-/**
- * Change the structure around the table of the cursor before or after it, keeping the cursor on
- * the same side of the table
- *
- * @param change Function changing the range of the table, returning whether it can
- */
-function changeAroundTable(change: (tr: Transaction, range: NodeRange) => boolean): Command {
-    return (state, dispatch) => {
-        const { selection, doc } = state;
-
-        if (!(selection instanceof TableGap)) {
-            return false;
-        }
-
-        const { node, pos } = selection.table;
-        const range = doc.resolve(pos).blockRange(doc.resolve(pos + node.nodeSize));
-        const tr = state.tr;
-
-        if (!range || !change(tr, range)) {
-            return false;
-        }
-
-        if (dispatch) {
-            const start = tr.mapping.map(pos, 1);
-            const gap = selection.side === "before" ? start : start + node.nodeSize;
-            dispatch(tr.setSelection(new TableGap(tr.doc.resolve(gap), selection.side)).scrollIntoView());
-        }
-
-        return true;
-    };
-}
-
-/**
- * Run a command for the tables with the cursor before or after a table, and another one otherwise
- *
- * The other command does not run in the gap, where it would change the blocks around the table
- *
- * @param tableCommand Command for the tables
- * @param command      Command for the rest, none by default
- */
-export function atTableGap(tableCommand: Command, command?: Command): Command {
-    return (state, dispatch, view) => (state.selection instanceof TableGap ? tableCommand(state, dispatch, view) : (command?.(state, dispatch, view) ?? false));
-}
-
-/**
- * Lift the table next to the cursor before or after it out of its parent, like a list item
- *
- * The cells cannot be lifted out of the table, so only the whole table is
- */
-export const liftTable = changeAroundTable((tr, range) => {
-    const target = liftTarget(range);
-    if (target === null) {
-        return false;
-    }
-    tr.lift(range, target);
-    return true;
-});
-
-/**
- * Wrap the table next to the cursor before or after it in a list
- *
- * A table already in a list item is not wrapped again, like the paragraphs at the start of an item
- *
- * @param listType Type of the list
- */
-export function wrapTableInList(listType: NodeType): Command {
-    return changeAroundTable((tr, range) => {
-        const wrapping = range.parent.type === schema.nodes.list_item ? null : findWrapping(range, listType);
-        if (!wrapping) {
-            return false;
-        }
-        tr.wrap(range, wrapping);
-        return true;
-    });
-}
 
 /**
  * Run a command changing the rows or the columns, then place the cursor in a cell

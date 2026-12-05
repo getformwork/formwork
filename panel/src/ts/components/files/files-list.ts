@@ -55,6 +55,7 @@ export class FilesList {
         this.initSearch();
         this.initRenameModal();
         this.initDeleteModal();
+        this.initDrag();
     }
 
     /**
@@ -121,6 +122,41 @@ export class FilesList {
                 this.element.classList.toggle("is-list", input.value === "list");
                 writeStorage(storageKey, input.value);
             });
+        });
+    }
+
+    /**
+     * Let the files be dragged into the inputs, with their name, relative to the page, which the
+     * editors read in Markdown, the images as images and the other files as links, showing only the
+     * thumbnail or the icon of the file under the pointer
+     */
+    private initDrag() {
+        this.element.addEventListener("dragstart", (event) => {
+            const item = event.target instanceof Element ? event.target.closest<HTMLElement>(".files-item") : null;
+            const filename = item?.dataset.filename;
+
+            if (!item || !filename || !event.dataTransfer) {
+                return;
+            }
+
+            const thumbnail = $("img.file-thumbnail", item);
+
+            // The data of the elements dragged inside the item, like its link, is replaced
+            event.dataTransfer.clearData();
+            event.dataTransfer.setData("text/plain", filename);
+            event.dataTransfer.setData("text/markdown", thumbnail ? `![](${filename})` : `[${filename}](${filename})`);
+            event.dataTransfer.effectAllowed = "copy";
+
+            // The browser takes the image of an element shown in the page, which is removed after it
+            const dragImage = document.createElement("div");
+            dragImage.className = "files-drag-image";
+            const content = thumbnail?.hasAttribute("src") ? thumbnail : $(".file-icon", item)?.firstElementChild;
+            if (content) {
+                dragImage.append(content.cloneNode(true));
+            }
+            document.body.append(dragImage);
+            event.dataTransfer.setDragImage(dragImage, dragImage.offsetWidth / 2, dragImage.offsetHeight / 2);
+            setTimeout(() => dragImage.remove());
         });
     }
 

@@ -1,4 +1,4 @@
-<div class="files-item" role="row" data-filename="<?= $file->name() ?>">
+<div class="files-item" role="row" data-filename="<?= $file->name() ?>" draggable="true">
     <?php if ($file->type() === 'image') : ?>
         <img class="file-thumbnail" data-src="<?= $file->square(300, 'contain')->uri() ?>" loading="lazy" alt="">
     <?php endif ?>

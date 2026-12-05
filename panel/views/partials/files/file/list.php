@@ -43,7 +43,7 @@
 </div>
 
 <template id="files-item">
-    <div class="files-item" role="row" data-filename="">
+    <div class="files-item" role="row" data-filename="" draggable="true">
         <div class="file-thumbnail" aria-hidden="true"></div>
         <div class="files-item-cell file-icon" role="cell"></div>
         <div class="files-item-cell file-name truncate" role="cell"><a></a></div>

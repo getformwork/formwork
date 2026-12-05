@@ -6,7 +6,7 @@ import { MarkdownView } from "../../../../src/ts/components/editor/markdown-view
 import { Toolbar } from "../../../../src/ts/components/editor/toolbar";
 import { app } from "../../../../src/ts/services/app";
 import { setTranslation } from "../../../helpers/panel";
-import { toolbarButton as button, makeTableEditor, markdown, placeCursor, type } from "../../../helpers/prosemirror";
+import { toolbarButton as button, deferSelectionChange, makeTableEditor, markdown, placeCursor, type } from "../../../helpers/prosemirror";
 
 beforeEach(() => {
     app.config.siteUri = "/site/";
@@ -19,6 +19,8 @@ beforeEach(() => {
  * Make a Markdown editor with its toolbar, as the editor input does, placing the cursor at `|`
  */
 function makeEditor(content: string, editable = true) {
+    // The selection set by the editor is not read back from the document before it knows it set it
+    deferSelectionChange();
     document.body.innerHTML = '<div class="editor-toolbar"></div><div class="editor-wrap"></div>';
     const toolbar = new Toolbar(document.querySelector(".editor-toolbar") as HTMLElement);
     const editor = new MarkdownView("content", document.querySelector(".editor-wrap") as HTMLElement, content, mock.fn(), { editable, toolbar });
@@ -140,12 +142,13 @@ describe("Markdown Menu", () => {
             assert.equal(isActive(button("Link")), true);
         });
 
-        test("disables the buttons that cannot be used at the cursor", () => {
-            makeEditor("```\nfoo|\n```");
-            assert.equal(button("Bold").disabled, true);
-            assert.equal(button("Link").disabled, true);
-            assert.equal(button("Image").disabled, true);
-            assert.equal(button("Increase indent").disabled, true);
+        test("disables the buttons that cannot be used at the cursor, which do nothing when clicked", () => {
+            const editor = makeEditor("```\nfoo|\n```");
+            for (const label of ["Bold", "Link", "Image", "Increase indent", "Code block", "Table", "Horizontal line"]) {
+                assert.equal(button(label).disabled, true, label);
+            }
+            button("Table").click();
+            assert.equal(markdown(editor.view), "```\nfoo\n```");
         });
 
         test("inserts a code block below the paragraph, with the cursor in it", () => {
@@ -162,17 +165,28 @@ describe("Markdown Menu", () => {
             assert.equal(markdown(editor.view), "foo\n\n```\nbar\n```");
         });
 
-        test("disables the code block in code blocks and tables", () => {
-            makeEditor("```\nfoo|\n```");
-            assert.equal(button("Code block").disabled, true);
-            makeTableEditor("| foo |\n| --- |\n| bar^ |");
-            assert.equal(button("Code block").disabled, true);
-        });
-
-        test("inserts a horizontal rule", () => {
+        test("inserts a horizontal rule below the paragraph, with the cursor after it", () => {
             const editor = makeEditor("foo|");
             button("Horizontal line").click();
+            assert.equal(editor.view.state.doc.childCount, 2);
             assert.equal(editor.view.state.doc.child(1).type.name, "horizontal_rule");
+            assert.equal(editor.view.dom.querySelector("hr")?.parentElement?.className, "editor-gap-after");
+            type(editor.view, "bar");
+            assert.equal(markdown(editor.view), "foo\n\n---\n\nbar");
+        });
+
+        test("inserts a horizontal rule in place of an empty paragraph, with the cursor after it", () => {
+            const editor = makeEditor("foo\n\n|\n\nbar");
+            button("Horizontal line").click();
+            type(editor.view, "baz");
+            assert.equal(markdown(editor.view), "foo\n\n---\n\nbaz\n\nbar");
+        });
+
+        test("inserts a horizontal rule splitting the paragraph, with the cursor after it", () => {
+            const editor = makeEditor("foo|bar");
+            button("Horizontal line").click();
+            type(editor.view, "baz");
+            assert.equal(markdown(editor.view), "foo\n\n---\n\nbaz\n\nbar");
         });
 
         test("disables the blocks in a table, leaving the images", () => {
@@ -183,12 +197,12 @@ describe("Markdown Menu", () => {
             }
         });
 
-        test("disables the blocks when a horizontal rule is selected", () => {
+        test("enables the blocks with the cursor beside a horizontal rule, in place of selecting it", () => {
             const editor = makeEditor("foo|\n\n---");
             const { state } = editor.view;
             editor.view.dispatch(state.tr.setSelection(NodeSelection.create(state.doc, state.doc.child(0).nodeSize)));
-            for (const label of ["Image", "Code block", "Table", "Horizontal line"]) {
-                assert.equal(button(label).disabled, true, label);
+            for (const label of ["Code block", "Table", "Horizontal line"]) {
+                assert.equal(button(label).disabled, false, label);
             }
         });
 
@@ -200,20 +214,6 @@ describe("Markdown Menu", () => {
             for (const label of ["Code block", "Table", "Horizontal line"]) {
                 assert.equal(button(label).disabled, true, label);
             }
-        });
-
-        test("disables the table in code blocks", () => {
-            const editor = makeEditor("```\nfoo|\n```");
-            assert.equal(button("Table").disabled, true);
-            button("Table").click();
-            assert.equal(markdown(editor.view), "```\nfoo\n```");
-        });
-
-        test("disables the horizontal rule in code blocks and tables", () => {
-            makeEditor("```\nfoo|\n```");
-            assert.equal(button("Horizontal line").disabled, true);
-            makeTableEditor("| foo |\n| --- |\n| bar^ |");
-            assert.equal(button("Horizontal line").disabled, true);
         });
 
         test("enables the indentation in lists", () => {
