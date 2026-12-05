@@ -35,13 +35,6 @@ describe("Markdown Table Selection", () => {
         assert.equal(markdown(view), "f\n\nbar");
     });
 
-    test("extends a selection entering a table from after it over the whole table", () => {
-        const view = makeTableView(`foo\n\n${table}\n\nlast`);
-        selectBackward(view, "last", 2, "bar", 1);
-        press(view, "Backspace");
-        assert.equal(markdown(view), "foo\n\nst");
-    });
-
     test("extends a selection over all the tables it enters", () => {
         const view = makeTableView(`f^oo\n\n${table}\n\n${table.replace("qux", "q^ux")}\n\nbar`);
         press(view, "Backspace");

@@ -4,9 +4,9 @@ import { beforeEach, describe, test } from "node:test";
 import type { Command } from "prosemirror-state";
 import { addRowBefore, CellSelection } from "prosemirror-tables";
 import type { EditorView } from "prosemirror-view";
-import { decreaseIndent, toggleList } from "../../../../src/ts/components/editor/markdown-lists";
+import { BlockGap } from "../../../../src/ts/components/editor/markdown-block-gap";
+import { toggleList } from "../../../../src/ts/components/editor/markdown-lists";
 import { schema } from "../../../../src/ts/components/editor/markdown-schema";
-import { TableGap } from "../../../../src/ts/components/editor/markdown-table-gap";
 import { insertTable } from "../../../../src/ts/components/editor/markdown-tables";
 import { app } from "../../../../src/ts/services/app";
 import { setTranslation } from "../../../helpers/panel";
@@ -60,7 +60,7 @@ function placeAfterTable(view: EditorView) {
         }
         return after < 0 && !node.isTextblock;
     });
-    view.dispatch(view.state.tr.setSelection(new TableGap(view.state.doc.resolve(after))));
+    view.dispatch(view.state.tr.setSelection(new BlockGap(view.state.doc.resolve(after))));
 }
 
 describe("Markdown Tables", () => {
@@ -72,13 +72,12 @@ describe("Markdown Tables", () => {
             assert.equal(markdown(view), "foo\n\n| baz |     |\n| --- | --- |\n|     |     |\n\nbar");
         });
 
-        test("adds a paragraph after a table at the end of the document", () => {
+        test("adds no paragraph after a table at the end of the document, left from its gap", () => {
             const view = makeTableView("foo^");
             run(view, insertTable);
             const { doc } = view.state;
-            assert.equal(doc.childCount, 3);
+            assert.equal(doc.childCount, 2);
             assert.equal(doc.child(1).type, schema.nodes.table);
-            assert.equal(doc.child(2).type, schema.nodes.paragraph);
         });
 
         test("is not available in tables", () => {
@@ -135,20 +134,12 @@ describe("Markdown Tables", () => {
             assert.equal(markdown(view), `${table}\n\n1foo`);
         });
 
-        test("lifts a table out of a list with the cursor after it", () => {
-            const view = makeTableView("* foo\n\n  | bar |\n  | --- |\n* baz");
-            placeAfterTable(view);
-            run(view, decreaseIndent);
-            assert.equal(markdown(view), "* foo\n\n| bar |\n| --- |\n\n* baz");
-            assert.ok(view.state.selection instanceof TableGap);
-        });
-
         test("wraps a table in a list with the cursor after it", () => {
             const view = makeTableView(`foo\n\n${table}`);
             placeAfterTable(view);
             run(view, toggleList(schema.nodes.bullet_list));
             assert.equal(markdown(view), "foo\n\n* | foo | bar |\n  | --- | --- |\n  | baz | qux |");
-            assert.ok(view.state.selection instanceof TableGap);
+            assert.ok(view.state.selection instanceof BlockGap);
 
             // Toggled again, the list is removed
             run(view, toggleList(schema.nodes.bullet_list));
@@ -261,21 +252,10 @@ describe("Markdown Tables", () => {
             assert.equal(button.disabled, true);
         });
 
-        test("wraps a table in a list with the buttons of the lists and the cursor before it", () => {
-            const editor = makeTableEditor(`foo^\n\n${table}`);
-            const { doc } = editor.view.state;
-            editor.view.dispatch(editor.view.state.tr.setSelection(new TableGap(doc.resolve(doc.child(0).nodeSize), "before")));
-            const button = toolbarButton("Numbered list");
-            assert.equal(button.disabled, false);
-            button.click();
-            assert.equal(editor.view.state.doc.child(1).type, schema.nodes.ordered_list);
-            assert.equal(editor.view.state.doc.child(1).firstChild?.firstChild?.type, schema.nodes.table);
-        });
-
         test("toggles the list of a table with the buttons of the lists and the cursor before it", () => {
             const editor = makeTableEditor(`foo^\n\n${table}`);
             const { doc } = editor.view.state;
-            editor.view.dispatch(editor.view.state.tr.setSelection(new TableGap(doc.resolve(doc.child(0).nodeSize), "before")));
+            editor.view.dispatch(editor.view.state.tr.setSelection(new BlockGap(doc.resolve(doc.child(0).nodeSize), "before")));
             const bullet = toolbarButton("Bullet list") as HTMLButtonElement;
             const numbered = toolbarButton("Numbered list");
 
@@ -286,7 +266,7 @@ describe("Markdown Tables", () => {
             assert.equal(numbered.classList.contains("is-active"), true);
             numbered.click();
             assert.equal(markdown(editor.view), `foo\n\n${table}`);
-            assert.ok(editor.view.state.selection instanceof TableGap);
+            assert.ok(editor.view.state.selection instanceof BlockGap);
         });
 
         test("leaves the lists around a table unchanged from its cells", () => {

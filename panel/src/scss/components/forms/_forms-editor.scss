@@ -157,7 +157,7 @@
     position: relative;
 }
 
-// The line is drawn in the content of the rule, whose padding makes it easier to click and select
+// The line is drawn in the content of the rule, whose padding makes it easier to click
 .ProseMirror hr {
     box-sizing: content-box;
     height: 2px;
@@ -211,10 +211,12 @@ img.ProseMirror-separator {
     display: inline-block;
     max-width: 100%;
 
-    // Without the space below the baseline, the wrapper is as tall as the image. The clicks reach
-    // the wrapper, which is the node of the image, so that the editor selects it
+    // As a block, the image leaves the wrapper as tall as it, without the space below the baseline,
+    // and without lines of text, whose baseline is then the bottom of the wrapper, so that the text
+    // is aligned to the bottom of the image like next to an image alone. The clicks reach the
+    // wrapper, which is the node of the image, so that the editor selects it
     & > img {
-        vertical-align: top;
+        display: block;
         pointer-events: none;
     }
 }
@@ -273,34 +275,56 @@ img.ProseMirror-separator {
     }
 }
 
-// The cursor before or after a table is as tall as the table and 1px wide like the one of the
-// browser. A shadow of the color of the editor keeps it 1px apart from the border
-.ProseMirror table.table-gap-before,
-.ProseMirror table.table-gap-after {
-    --table-gap-background: var(--color-base-900);
-    animation: table-gap-blink 1.1s step-end infinite;
+// The editor draws its own cursor where the one of the browser, hidden meanwhile, would be wrong:
+// before and after the tables, the code blocks, the blocks of raw HTML, the horizontal rules and
+// the images, as tall as them and 1px apart, and inside or outside of inline code at its
+// boundaries. It is a straight line 1px wide, blinking like the one of the browser, shown only
+// with the focus
+.ProseMirror.editor-own-cursor {
+    caret-color: transparent;
 }
 
-.ProseMirror table.table-gap-before {
-    box-shadow:
-        -2px 0 0 -1px var(--table-gap-background),
-        -3px 0 0 -1px var(--color-base-100);
+.ProseMirror :is(.editor-cursor, .editor-gap-before, .editor-gap-after) {
+    position: relative;
+
+    &::before {
+        position: absolute;
+        width: 1px;
+        content: "";
+        background-color: currentColor;
+        animation: editor-cursor-blink 1.1s step-end infinite;
+    }
 }
 
-.ProseMirror table.table-gap-after {
-    box-shadow:
-        2px 0 0 -1px var(--table-gap-background),
-        3px 0 0 -1px var(--color-base-100);
+.ProseMirror:not(.ProseMirror-focused) :is(.editor-cursor, .editor-gap-before, .editor-gap-after)::before {
+    display: none;
 }
 
-.color-scheme-dark .ProseMirror table.table-gap-before,
-.color-scheme-dark .ProseMirror table.table-gap-after {
-    --table-gap-background: var(--color-base-800);
+.ProseMirror .editor-cursor::before {
+    inset: 0 auto 0 0;
 }
 
-@keyframes table-gap-blink {
+.ProseMirror .editor-gap-before::before {
+    inset: 1px auto 1px -2px;
+}
+
+.ProseMirror .editor-gap-after::before {
+    inset: 1px -2px 1px auto;
+}
+
+// The line is placed from the inside of the border of the tables, which is half of the collapsed
+// border of their outer cells, so it goes 1px farther to be as far from it as from the other blocks
+.ProseMirror table.editor-gap-before::before {
+    left: -3px;
+}
+
+.ProseMirror table.editor-gap-after::before {
+    right: -3px;
+}
+
+@keyframes editor-cursor-blink {
     50% {
-        box-shadow: none;
+        visibility: hidden;
     }
 }
 
@@ -546,15 +570,6 @@ img.ProseMirror-separator {
         pointer-events: none;
         content: "";
         background-color: var(--color-selection);
-    }
-}
-
-// The rule is wrapped in a block, which is the node that gets selected
-.ProseMirror .ProseMirror-selectednode:has(> hr) {
-    outline: none;
-
-    & > hr {
-        background-color: var(--color-accent-500);
     }
 }
 

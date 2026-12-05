@@ -7,17 +7,19 @@ import { tableEditing } from "prosemirror-tables";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
 import { app } from "../../services/app";
 import { resolveUri } from "../../utils/uri";
+import { blockGap, buildBlockGapKeymap } from "./markdown-block-gap";
 import { codeHandle } from "./markdown-code-handle";
 import { codeHighlight } from "./markdown-code-highlight";
 import { getMarkdownOffset, getSelectionAtOffset } from "./markdown-cursor";
 import { htmlBlocks } from "./markdown-html";
+import { imageCursor } from "./markdown-image-cursor";
 import { imageHandle } from "./markdown-image-handle";
+import { inlineCodeCursor } from "./markdown-inline-code";
 import { buildInputRules } from "./markdown-input-rules";
 import { buildKeymap } from "./markdown-keymap";
 import { linkTooltip } from "./markdown-link-tooltip";
 import { menuPlugin } from "./markdown-menu";
 import { markdownParser, markdownSerializer, schema } from "./markdown-schema";
-import { buildTableGapKeymap, tableGap } from "./markdown-table-gap";
 import { tableHandles } from "./markdown-table-handles";
 import { tableSelection } from "./markdown-table-selection";
 import { buildTableKeymap, normalizeTables } from "./markdown-tables";
@@ -61,9 +63,13 @@ export class MarkdownView {
                     // Comes first, so that no other plugin handles the clicks on the grip
                     resizeGripPlugin(),
                     buildInputRules(schema),
+                    // Handles the arrows at the boundaries of inline code before the other plugins
+                    inlineCodeCursor(),
+                    // Moves over the images with the arrows before the other plugins select them
+                    imageCursor(),
                     // Handles the keys over the tables in a selection before the keymaps
                     tableSelection(),
-                    keymap(buildTableGapKeymap()),
+                    keymap(buildBlockGapKeymap()),
                     keymap(buildTableKeymap()),
                     keymap(buildKeymap(schema)),
                     keymap(baseKeymap),
@@ -74,7 +80,7 @@ export class MarkdownView {
                     codeHighlight(),
                     htmlBlocks(),
                     normalizeTables(),
-                    tableGap(),
+                    blockGap(),
                     ...(options.toolbar ? [tableHandles(id), codeHandle(id), imageHandle(id)] : []),
                     new Plugin({
                         props: {

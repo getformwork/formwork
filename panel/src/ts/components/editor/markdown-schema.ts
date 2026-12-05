@@ -103,8 +103,9 @@ export const schema = new Schema({
             },
         }),
     ),
-    // The raw HTML is the innermost mark, as it is not escaped
-    marks: baseSchema.spec.marks.addToEnd("html", html),
+    // The text typed at the boundaries of inline code is out of it, unless the cursor is moved in
+    // it, and the raw HTML is the innermost mark, as it is not escaped
+    marks: baseSchema.spec.marks.update("code", { ...baseSchema.spec.marks.get("code"), inclusive: false }).addToEnd("html", html),
 });
 
 // The raw HTML is parsed to keep it as it is

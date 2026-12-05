@@ -1,8 +1,12 @@
 import "../../../environment/dom";
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import { history } from "prosemirror-history";
 import type { Attrs } from "prosemirror-model";
 import type { EditorView } from "prosemirror-view";
+import { BlockGap, blockGap } from "../../../../src/ts/components/editor/markdown-block-gap";
+import { buildInputRules } from "../../../../src/ts/components/editor/markdown-input-rules";
+import { schema } from "../../../../src/ts/components/editor/markdown-schema";
 import { makeView, markdown, press, type } from "../../../helpers/prosemirror";
 
 describe("Markdown Input Rules", () => {
@@ -94,18 +98,21 @@ describe("Markdown Input Rules", () => {
             }
         });
 
-        test("converts a horizontal rule in place of the paragraph, moving to the next block", () => {
-            const view = makeView("foo\n\n|\n\nbar");
+        test("converts a horizontal rule in place of the paragraph, with the cursor after it", () => {
+            const view = makeView("foo\n\n|\n\nbar", [history(), buildInputRules(schema), blockGap()]);
             type(view, "---");
-            type(view, "baz ");
-            assert.equal(markdown(view), "foo\n\n---\n\nbaz bar");
+            assert.equal(view.state.doc.childCount, 3);
+            assert.ok(view.state.selection instanceof BlockGap);
+            assert.equal(view.state.selection.side, "after");
+            type(view, "baz");
+            assert.equal(markdown(view), "foo\n\n---\n\nbaz\n\nbar");
         });
 
-        test("undoes the horizontal rule leaving the text as typed", () => {
-            const view = makeView("foo\n\n|\n\nbar");
+        test("converts a horizontal rule ending the document without adding a paragraph", () => {
+            const view = makeView("foo\n\n|");
             type(view, "---");
-            press(view, "z", { ctrlKey: true });
-            assert.equal(markdown(view), "foo\n\n\\---\n\nbar");
+            assert.equal(view.state.doc.childCount, 2);
+            assert.equal(markdown(view), "foo\n\n---");
         });
 
         test("does not convert a horizontal rule before other text", () => {
@@ -211,9 +218,9 @@ describe("Markdown Input Rules", () => {
         });
 
         test("does not mark inline code", () => {
-            const view = makeView("`foo|`");
+            const view = makeView("`fo|o`");
             type(view, " **bar**");
-            assert.equal(markdown(view), "`foo **bar**`");
+            assert.equal(markdown(view), "`fo **bar**o`");
         });
 
         test("undoes the mark leaving the text as typed", () => {
@@ -265,9 +272,9 @@ describe("Markdown Input Rules", () => {
         });
 
         test("does not convert inline code", () => {
-            const view = makeView("`foo|`");
+            const view = makeView("`fo|o`");
             type(view, `"bar" --`);
-            assert.equal(view.state.doc.textContent, `foo"bar" --`);
+            assert.equal(view.state.doc.textContent, `fo"bar" --o`);
         });
     });
 

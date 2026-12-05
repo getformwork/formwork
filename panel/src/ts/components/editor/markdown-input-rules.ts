@@ -2,8 +2,9 @@ import { closeHistory } from "prosemirror-history";
 import { ellipsis, InputRule, smartQuotes, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
 import type { MarkType, NodeType, Schema } from "prosemirror-model";
 import type { Command, EditorState, TextSelection, Transaction } from "prosemirror-state";
-import { Plugin, Selection } from "prosemirror-state";
+import { Plugin } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { BlockGap } from "./markdown-block-gap";
 import { isHtmlTag, markdownParser } from "./markdown-schema";
 
 /**
@@ -209,8 +210,8 @@ export function headingRule(nodeType: NodeType, maxLevel: number) {
 }
 
 /**
- * Convert `---`, `***` and `___` filling a paragraph to a horizontal rule in place of it, moving
- * the cursor to the next block, or to a new paragraph if the rule is the last block
+ * Convert `---`, `***` and `___` filling a paragraph to a horizontal rule in place of it, with the
+ * cursor in the gap after it, where the text typed starts a new paragraph
  */
 export function horizontalRuleRule(nodeType: NodeType) {
     return new InputRule(/^(?:---|\*\*\*|___)$/, (state, _match, start, end) => {
@@ -223,13 +224,7 @@ export function horizontalRuleRule(nodeType: NodeType) {
         }
 
         const tr = state.tr.replaceWith($start.before(), $start.after(), nodeType.create());
-        const after = $start.before() + 1;
-
-        if (!tr.doc.resolve(after).nodeAfter) {
-            tr.insert(after, paragraph.create());
-        }
-
-        return tr.setSelection(Selection.near(tr.doc.resolve(after), 1));
+        return tr.setSelection(new BlockGap(tr.doc.resolve($start.before() + 1), "after"));
     });
 }
 
