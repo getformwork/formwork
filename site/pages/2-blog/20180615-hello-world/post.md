@@ -13,4 +13,4 @@ taxonomy:
 ---
 ## Why "Hello World"?
 
-The origin of the phrase dates back to 1978, when Brian Kernighan used it as an example in the book *The C Programming Language*. Since then, it has become the universal symbol of a fresh start, signaling that everything is working as expected.
+The phrase first appeared in 1972, in Brian Kernighan's *A Tutorial Introduction to the Language B*, and became widely known in 1978 through the book *The C Programming Language*. Since then, it has become the universal symbol of a fresh start, signaling that everything is working as expected.

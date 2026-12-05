@@ -3,7 +3,7 @@ title: About
 ---
 # About
 
-This starter site is built with **Formwork 2.0**, a lightweight and flexible flat-file CMS. There's no database — everything runs off plain files and smart structure.
+This starter site is built with **[Formwork 2](https://getformwork.org)**, a lightweight and flexible flat-file CMS. There's no database — everything runs off plain files and smart structure.
 
 Explore the content, check out the Panel, and see how easy it is to customize and extend your site.
 
@@ -20,6 +20,6 @@ Whether you're building a blog, a documentation hub, or a portfolio site, Formwo
 
 ## Try these next
 
-* Visit the [Blog](/blog) section to see a listing of posts
-* Open the [Panel](/panel) to explore how content is managed
+* Visit the [Blog](/blog/) section to see a listing of posts
+* Open the [Panel](/panel/) to explore how content is managed
 * Dive into the folder structure in `📁 site/` to see how things work under the hood
