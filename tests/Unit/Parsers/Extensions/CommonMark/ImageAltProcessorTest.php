@@ -116,6 +116,19 @@ final class ImageAltProcessorTest extends TestCase
         $this->assertStringContainsString('alt="Metadata alt"', $html);
     }
 
+    public function testImagesUsedMoreThanOnceAreProcessedOnce(): void
+    {
+        $cached = $this->createStub(Image::class);
+        $cached->method('uri')->willReturn('/cache/photo.jpg');
+
+        $image = $this->createMock(Image::class);
+        $image->expects($this->once())->method('process')->willReturn($cached);
+
+        $html = Markdown::parse("![](photo.jpg)\n\n![](photo.jpg)", ['site' => $this->siteWithFile($image), 'useCachedImages' => true]);
+
+        $this->assertSame(2, substr_count($html, 'src="/cache/photo.jpg"'));
+    }
+
     private function siteWithImage(string $cachedUri): Site
     {
         $cached = $this->createStub(Image::class);
@@ -125,8 +138,13 @@ final class ImageAltProcessorTest extends TestCase
         $image->method('process')->willReturn($cached);
         $image->method('get')->willReturn('Metadata alt');
 
+        return $this->siteWithFile($image);
+    }
+
+    private function siteWithFile(File $file): Site
+    {
         $files = $this->createStub(FileCollection::class);
-        $files->method('get')->willReturn($image);
+        $files->method('get')->willReturn($file);
 
         $page = $this->createStub(Page::class);
         $page->method('files')->willReturn($files);

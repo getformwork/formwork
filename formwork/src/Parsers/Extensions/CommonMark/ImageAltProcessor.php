@@ -32,6 +32,15 @@ class ImageAltProcessor
         /** @var string $altProperty */
         $altProperty = $this->configuration->get('formwork/imageAltProperty');
 
+        $files = $site->findPage($baseRoute)?->files();
+
+        if ($files === null) {
+            return;
+        }
+
+        // URIs of the cached images, so that images used more than once are processed only the first time
+        $resolved = [];
+
         foreach ($documentParsedEvent->getDocument()->iterator() as $node) {
             if (!$node instanceof CommonMarkImage) {
                 continue;
@@ -43,14 +52,14 @@ class ImageAltProcessor
                 continue;
             }
 
-            $file = $site->findPage($baseRoute)?->files()->get($uri);
+            $file = $files->get($uri);
 
             if ($file === null) {
                 continue;
             }
 
             if ($useCachedImages && $file instanceof Image) {
-                $node->setUrl($file->process(forceCache: true, ignoreUnsupportedTransforms: true)->uri());
+                $node->setUrl($resolved[$uri] ??= $file->process(forceCache: true, ignoreUnsupportedTransforms: true)->uri());
                 $node->data->set('formwork/urlResolved', true);
             }
 
