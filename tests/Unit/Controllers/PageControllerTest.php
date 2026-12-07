@@ -14,6 +14,7 @@ use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
@@ -51,6 +52,8 @@ final class PageControllerTest extends TestCase
     private ArrayCache $cache;
 
     private ?User $loggedInUser = null;
+
+    private ?Languages $languages = null;
 
     private Statistics $statistics;
 
@@ -340,6 +343,19 @@ final class PageControllerTest extends TestCase
         yield 'unpublication' => ['unpublishDate', false];
     }
 
+    public function testCachedPagesAreKeptApartByLanguage(): void
+    {
+        $this->languages = new Languages(['available' => ['en', 'it'], 'current' => 'it']);
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+
+        // The language prefix is removed from the requested route, so it is the same for both languages
+        $this->languages = new Languages(['available' => ['en', 'it'], 'current' => 'en']);
+        $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
+
+        $this->assertSame(2, $this->renderedPages);
+        $this->assertCount(2, $this->cache);
+    }
+
     public function testPagesAreNotCachedWhenCachingIsDisabled(): void
     {
         $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => false]]]]);
@@ -522,6 +538,9 @@ final class PageControllerTest extends TestCase
     {
         // The current page is fixed once per request, so every controller gets its own site
         $freshSite = $this->siteFromPath((string) $this->site->contentPath());
+        if ($this->languages !== null) {
+            (new ReflectionProperty(Site::class, 'languages'))->setValue($freshSite, $this->languages);
+        }
         foreach ($this->siteSettings as $key => $value) {
             $freshSite->set($key, $value);
         }

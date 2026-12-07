@@ -153,8 +153,10 @@ final class PageController extends AbstractController
          */
         $page = $this->site->currentPage();
 
-        // Use requested route as cache key to include parameters like pagination and tags
-        $cacheKey = rawurlencode($this->router->request());
+        // Use requested route as cache key to include parameters like pagination and tags,
+        // prefixed with the current language when there are multiple ones, since it is removed from the route
+        $languages = $this->site->languages();
+        $cacheKey = rawurlencode(($languages->hasMultiple() ? "/{$languages->current()}" : '') . $this->router->request());
 
         $cacheable = $cacheKey !== '' && $this->isPageCacheable($page);
 
