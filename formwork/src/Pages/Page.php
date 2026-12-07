@@ -819,11 +819,15 @@ class Page extends Model implements Stringable
                         [, $name, $language] = $matches;
                     }
 
-                    if ($site->templates()->has($name)) {
+                    $hasTemplate = $site->templates()->has($name);
+
+                    // Content files with a missing template are rendered with the default one,
+                    // unless there is another content file with an existing template for the same language
+                    if ($hasTemplate || !isset($contentFiles[$language])) {
                         $contentFiles[$language] = [
                             'path'     => FileSystem::joinPaths($this->path, $file),
                             'filename' => $file,
-                            'template' => $name,
+                            'template' => $hasTemplate ? $name : 'default',
                         ];
                         if ($language !== '' && !in_array($language, $languages, true)) {
                             $languages[] = $language;

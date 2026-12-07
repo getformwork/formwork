@@ -184,6 +184,35 @@ final class PageTest extends TestCase
         $this->assertSame('blog-post.en.md', basename((string) $page->contentFile()?->path()));
     }
 
+    public function testContentFilesWithAMissingTemplateUseTheDefaultTemplate(): void
+    {
+        $site = $this->siteFromFixture();
+        $path = FileSystem::joinPaths((string) $site->contentPath(), 'gallery') . '/';
+        FileSystem::createDirectory($path);
+        FileSystem::write($path . 'gallery.md', "---\ntitle: Gallery\n---\nContent\n");
+
+        $page = new Page(['site' => $site, 'path' => $path], $this->app);
+
+        $this->assertSame('default', $page->template()->name());
+        $this->assertSame('gallery.md', basename((string) $page->contentFile()?->path()));
+        $this->assertSame('Gallery', $page->title());
+    }
+
+    public function testContentFilesWithAnExistingTemplateArePreferredToTheOnesWithAMissingTemplate(): void
+    {
+        $site = $this->siteFromFixture();
+        $path = FileSystem::joinPaths((string) $site->contentPath(), 'gallery') . '/';
+        FileSystem::createDirectory($path);
+        FileSystem::write($path . 'gallery.md', "---\ntitle: Gallery\n---\n");
+        FileSystem::write($path . 'page.md', "---\ntitle: Page\n---\n");
+        FileSystem::write($path . 'zebra.md', "---\ntitle: Zebra\n---\n");
+
+        $page = new Page(['site' => $site, 'path' => $path], $this->app);
+
+        $this->assertSame('page', $page->template()->name());
+        $this->assertSame('Page', $page->title());
+    }
+
     public function testRegionalLanguagesAreResolvedFromContentFiles(): void
     {
         $site = $this->siteFromFixture();
