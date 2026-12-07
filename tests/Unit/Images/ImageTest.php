@@ -172,12 +172,15 @@ final class ImageTest extends TestCase
      * @param list<mixed> $arguments
      */
     #[DataProvider('transformMethodProvider')]
-    public function testTransformMethodsAddTheirTransforms(string $method, array $arguments, TransformInterface $expected): void
+    public function testTransformMethodsAddTheirTransformsToACopy(string $method, array $arguments, TransformInterface $expected): void
     {
         $image = new Image(TESTS_TMP_PATH . '/image.jpg', []);
 
-        $this->assertSame($image, $image->{$method}(...$arguments));
-        $this->assertSame($expected->getSpecifier(), $this->transforms($image)->getSpecifier());
+        $transformed = $image->{$method}(...$arguments);
+
+        $this->assertNotSame($image, $transformed);
+        $this->assertSame($expected->getSpecifier(), $this->transforms($transformed)->getSpecifier());
+        $this->assertTrue($this->transforms($image)->isEmpty());
     }
 
     /**
@@ -305,6 +308,27 @@ final class ImageTest extends TestCase
         $this->assertSame(50, $image->resize(50, 25)->width());
         $this->assertSame(25, $image->resize(50, 25)->height());
         $this->assertSame(200, $image->info()->width());
+    }
+
+    public function testDimensionsIncludeTheTransformsAfterProcessing(): void
+    {
+        $image = $this->processableImage()->resize(50, 25);
+
+        // Like `<img src="..." width="..." height="...">`
+        $image->path();
+
+        $this->assertSame(50, $image->width());
+        $this->assertSame(25, $image->height());
+    }
+
+    public function testTransformingImagesDoesNotChangeTheOriginal(): void
+    {
+        $image = $this->processableImage();
+
+        $image->resize(50, 25)->path();
+
+        $this->assertSame(200, $image->width());
+        $this->assertSame(100, $image->height());
     }
 
     #[DataProvider('conversionProvider')]
