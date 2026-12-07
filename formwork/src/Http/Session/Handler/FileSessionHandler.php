@@ -4,13 +4,15 @@ namespace Formwork\Http\Session\Handler;
 
 use Formwork\Utils\Exceptions\FileSystemException;
 use Formwork\Utils\FileSystem;
+use RuntimeException;
 use SessionHandlerInterface;
+use SessionIdInterface;
 use SessionUpdateTimestampHandlerInterface;
 
 /**
  * @since 2.3.0
  */
-class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimestampHandlerInterface
+class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface, SessionUpdateTimestampHandlerInterface
 {
     /**
      * Session files path
@@ -199,6 +201,16 @@ class FileSessionHandler implements SessionHandlerInterface, SessionUpdateTimest
         }
 
         return $deleted;
+    }
+
+    /**
+     * Create a new session ID
+     *
+     * @throws RuntimeException If the session ID cannot be created
+     */
+    public function create_sid(): string
+    {
+        return session_create_id() ?: throw new RuntimeException('Cannot create session ID');
     }
 
     /**

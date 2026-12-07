@@ -174,6 +174,18 @@ final class FileSessionHandlerTest extends TestCase
         }
     }
 
+    public function testCreatedSessionIdsAreUniqueAndNotStoredYet(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH);
+
+        $first = $fileSessionHandler->create_sid();
+        $second = $fileSessionHandler->create_sid();
+
+        $this->assertMatchesRegularExpression('/^[a-zA-Z0-9,-]+$/', $first);
+        $this->assertNotSame($first, $second);
+        $this->assertFalse($fileSessionHandler->validateId($first));
+    }
+
     public function testExpiredSessionsAreDeletedAndReadAsEmpty(): void
     {
         $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, 1800);
