@@ -58,6 +58,20 @@ final class YamlTest extends TestCase
         Yaml::parse('title: [unclosed');
     }
 
+    public function testParseFileReportsTheFileOfInvalidYaml(): void
+    {
+        $path = TESTS_TMP_PATH . '/invalid.yaml';
+        FileSystem::write($path, "title: Test\ntags: [unclosed\n");
+
+        try {
+            Yaml::parseFile($path);
+            $this->fail('Expected a parse exception');
+        } catch (ParseException $e) {
+            $this->assertSame($path, $e->getParsedFile());
+            $this->assertStringContainsString($path, $e->getMessage());
+        }
+    }
+
     public function testArraysAreEncodedAsYaml(): void
     {
         $data = [

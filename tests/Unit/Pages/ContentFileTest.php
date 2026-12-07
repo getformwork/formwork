@@ -7,6 +7,7 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\Yaml\Exception\ParseException;
 use UnexpectedValueException;
 
 #[CoversClass(ContentFile::class)]
@@ -38,7 +39,21 @@ final class ContentFileTest extends TestCase
         FileSystem::write($path, 'not a page');
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid page format');
+        $this->expectExceptionMessage("Invalid page format in \"{$path}\"");
         new ContentFile($path);
+    }
+
+    public function testInvalidFrontmatterReportsTheFileAndTheLineOfTheContentFile(): void
+    {
+        $path = TESTS_TMP_PATH . '/page.md';
+        FileSystem::write($path, "\n---\ntitle: Page\ntags: [unclosed\n---\nContent\n");
+
+        try {
+            new ContentFile($path);
+            $this->fail('Expected a parse exception');
+        } catch (ParseException $e) {
+            $this->assertSame($path, $e->getParsedFile());
+            $this->assertSame(4, $e->getParsedLine());
+        }
     }
 }

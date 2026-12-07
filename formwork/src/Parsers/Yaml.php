@@ -2,6 +2,8 @@
 
 namespace Formwork\Parsers;
 
+use Formwork\Utils\FileSystem;
+use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml as SymfonyYaml;
 
 final class Yaml extends AbstractEncoder
@@ -16,6 +18,21 @@ final class Yaml extends AbstractEncoder
     public static function parse(string $input, array $options = []): array
     {
         return (array) SymfonyYaml::parse($input);
+    }
+
+    /**
+     * Parse a YAML file
+     *
+     * @param array<string, mixed> $options
+     */
+    public static function parseFile(string $file, array $options = []): mixed
+    {
+        try {
+            return self::parse(FileSystem::read($file), $options);
+        } catch (ParseException $e) {
+            $e->setParsedFile($file);
+            throw $e;
+        }
     }
 
     /**

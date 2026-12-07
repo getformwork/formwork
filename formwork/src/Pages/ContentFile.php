@@ -6,6 +6,7 @@ use Formwork\Files\File;
 use Formwork\Parsers\Yaml;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
+use Symfony\Component\Yaml\Exception\ParseException;
 use UnexpectedValueException;
 
 class ContentFile extends File
@@ -62,13 +63,22 @@ class ContentFile extends File
     {
         $contents = FileSystem::read($this->path);
 
-        if (!preg_match('/(?:\s|^)-{3}\s*(.+?)\s*-{3}\s*(.*?)\s*$/s', $contents, $matches)) {
-            throw new UnexpectedValueException('Invalid page format');
+        if (!preg_match('/(?:\s|^)-{3}\s*(.+?)\s*-{3}\s*(.*?)\s*$/s', $contents, $matches, PREG_OFFSET_CAPTURE)) {
+            throw new UnexpectedValueException("Invalid page format in \"{$this->path}\"");
         }
 
-        [, $frontmatter, $content] = $matches;
+        [, [$frontmatter, $frontmatterOffset], [$content]] = $matches;
 
-        $this->frontmatter = Arr::undot(Yaml::parse($frontmatter));
+        try {
+            $this->frontmatter = Arr::undot(Yaml::parse($frontmatter));
+        } catch (ParseException $e) {
+            // Report the line of the content file instead of the one of the frontmatter
+            if ($e->getParsedLine() > 0) {
+                $e->setParsedLine($e->getParsedLine() + substr_count($contents, "\n", 0, $frontmatterOffset));
+            }
+            $e->setParsedFile($this->path);
+            throw $e;
+        }
 
         $this->content = str_replace("\r\n", "\n", $content);
     }
