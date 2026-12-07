@@ -37,6 +37,12 @@ class MenuView {
     dropdowns: { [name: string]: HTMLElement };
     toolbar: Toolbar;
 
+    /**
+     * Update the items when the focus enters or leaves the editor or the toolbar: when it moves
+     * between them, the items are updated again once it is in
+     */
+    private readonly handleFocusChange = () => this.update();
+
     constructor(id: string, items: MenuItem[], editorView: EditorView, toolbar: Toolbar) {
         this.items = items;
         this.editorView = editorView;
@@ -85,6 +91,11 @@ class MenuView {
 
         this.update();
 
+        toolbar.element.addEventListener("focusin", this.handleFocusChange);
+        toolbar.element.addEventListener("focusout", this.handleFocusChange);
+        editorView.dom.addEventListener("focusin", this.handleFocusChange);
+        editorView.dom.addEventListener("focusout", this.handleFocusChange);
+
         // The focus goes back to the editor only for the items, the button of a menu keeps it
         // so that the menu can be used with the keyboard
         this.dom.addEventListener("click", (e) => {
@@ -100,21 +111,25 @@ class MenuView {
 
     /**
      * Update the state of the items
+     *
+     * The items are shown as active only while the editor or the toolbar has the focus
      */
     update() {
+        const state = this.editorView.state;
+        const editable = this.editorView.props.editable ? this.editorView.props.editable(state) : true;
+        const focused = this.editorView.hasFocus() || this.toolbar.element.contains(document.activeElement);
+
         // Menus already showing the type of the block
         const labelled = new Set<string>();
 
         this.items.forEach(({ command, active, dom, mark, dropdown, name, node }) => {
-            const state = this.editorView.state;
-            const editable = this.editorView.props.editable ? this.editorView.props.editable(state) : true;
-
             // The state of the items is shown also when the editor is read-only
             const applicable = command(state, undefined, this.editorView);
 
+            let isActive = false;
+
             if (dom instanceof HTMLButtonElement) {
                 dom.disabled = !(editable && applicable);
-                dom.classList.remove("is-active");
             }
 
             if (dropdown && name) {
@@ -127,20 +142,22 @@ class MenuView {
                     btn.textContent = name;
                     labelled.add(dropdown);
                 }
-                dom.classList.toggle("is-active", current);
+                isActive = current;
             }
 
             if (applicable && node) {
-                dom.classList.toggle("is-active", state.selection instanceof NodeSelection && state.selection.node.type === node);
+                isActive = state.selection instanceof NodeSelection && state.selection.node.type === node;
             }
 
             if (applicable && mark) {
-                dom.classList.toggle("is-active", isMarkActive(state, mark));
+                isActive = isMarkActive(state, mark);
             }
 
             if (active) {
-                dom.classList.toggle("is-active", active(state));
+                isActive = active(state);
             }
+
+            dom.classList.toggle("is-active", focused && isActive);
         });
     }
 
@@ -148,6 +165,10 @@ class MenuView {
      * Remove the buttons from the toolbar
      */
     destroy() {
+        this.toolbar.element.removeEventListener("focusin", this.handleFocusChange);
+        this.toolbar.element.removeEventListener("focusout", this.handleFocusChange);
+        this.editorView.dom.removeEventListener("focusin", this.handleFocusChange);
+        this.editorView.dom.removeEventListener("focusout", this.handleFocusChange);
         this.toolbar.remove(this.dom);
     }
 }
