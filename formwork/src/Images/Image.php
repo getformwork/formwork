@@ -378,7 +378,8 @@ class Image extends File
     /**
      * Save image and its metadata
      *
-     * The image is encoded again only if it has transforms
+     * The image is encoded again only if it has transforms. Other instances of the same file,
+     * like the image a transformed copy comes from, keep the data they have already read
      */
     public function save(): void
     {

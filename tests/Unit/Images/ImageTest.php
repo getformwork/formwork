@@ -145,12 +145,23 @@ final class ImageTest extends TestCase
 
     public function testSavingImagesWithTransformsUpdatesTheirInfo(): void
     {
-        $image = $this->jpegImage();
+        $image = $this->jpegImage()->resize(50, 25);
 
-        $image->resize(50, 25)->save();
+        $image->save();
 
         $this->assertSame(50, $image->info()->width());
         $this->assertSame(25, $image->info()->height());
+    }
+
+    public function testImagesKeepTheirInfoWhenACopyReplacesTheirFile(): void
+    {
+        $image = $this->jpegImage();
+        $image->info();
+
+        $image->resize(50, 25)->save();
+
+        $this->assertSame(200, $image->info()->width());
+        $this->assertSame(100, $image->info()->height());
     }
 
     public function testUnreadableImagesCannotBeRead(): void
