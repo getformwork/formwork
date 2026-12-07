@@ -294,6 +294,8 @@ final class JpegHandler extends AbstractHandler
 
     /**
      * Encode a JPEG segment
+     *
+     * @param int<0, 255> $type Segment marker
      */
     private function encodeSegment(int $type, string $value): string
     {

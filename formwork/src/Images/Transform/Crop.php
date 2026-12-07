@@ -63,7 +63,7 @@ final class Crop extends AbstractTransform
             $this->originY,
             $this->width,
             $this->height
-        ) ?: throw new RuntimeException('Cannot crop image');
+        );
 
         return $destinationImage;
     }

@@ -132,7 +132,7 @@ final class Resize extends AbstractTransform
             (int) $destinationHeight,
             (int) $cropAreaWidth,
             (int) $cropAreaHeight
-        ) ?: throw new RuntimeException('Cannot resize image');
+        );
 
         return $destinationImage;
     }

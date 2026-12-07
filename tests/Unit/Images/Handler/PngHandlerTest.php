@@ -51,6 +51,9 @@ final class PngHandlerTest extends TestCase
         $this->assertSame(3, $info->colorNumber());
     }
 
+    /**
+     * @param int<0, 255> $colorType
+     */
     #[DataProvider('colorTypeProvider')]
     public function testColorTypesDetermineTheColorSpaceAndTheAlphaChannel(int $colorType, ColorSpace $colorSpace, bool $hasAlphaChannel): void
     {
@@ -62,7 +65,7 @@ final class PngHandlerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{int, ColorSpace, bool}>
+     * @return iterable<string, array{int<0, 255>, ColorSpace, bool}>
      */
     public static function colorTypeProvider(): iterable
     {

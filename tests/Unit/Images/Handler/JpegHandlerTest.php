@@ -30,6 +30,9 @@ final class JpegHandlerTest extends TestCase
         $this->assertFalse($info->isAnimation());
     }
 
+    /**
+     * @param int<0, 255> $components
+     */
     #[DataProvider('frameProvider')]
     public function testInfoIsReadFromEveryKindOfFrame(int $marker, int $components, ColorSpace $colorSpace): void
     {
@@ -44,7 +47,7 @@ final class JpegHandlerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{int, int, ColorSpace}>
+     * @return iterable<string, array{int, int<0, 255>, ColorSpace}>
      */
     public static function frameProvider(): iterable
     {
