@@ -20,7 +20,7 @@ final class MimeType
     /**
      * @var list<key-of<MimeType::MIME_TYPES>>
      */
-    private const array SAFE_PLAINTEXT_EXTENSIONS = ['css', 'js', 'html', 'htm', 'md', 'markdown', 'yaml', 'yml', 'json', 'csv', 'tsv'];
+    private const array SAFE_PLAINTEXT_EXTENSIONS = ['css', 'js', 'mjs', 'html', 'htm', 'md', 'markdown', 'yaml', 'yml', 'json', 'csv', 'tsv'];
 
     /**
      * Extension to MIME type mapping
@@ -1323,7 +1323,7 @@ final class MimeType
         }
 
         // Fix type for JS files with text/x-java MIME type
-        if ($mimeType === 'text/x-java' && $extension === 'js') {
+        if ($mimeType === 'text/x-java' && in_array($extension, ['js', 'mjs'], true)) {
             $mimeType = self::fromExtension($extension);
         }
 

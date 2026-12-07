@@ -63,6 +63,8 @@ final class MimeTypeTest extends TestCase
         yield 'stylesheet' => ['style.css', "body {\n  color: red;\n}\n.a { margin: 0 }\n", 'text/css'];
         yield 'uppercase stylesheet extension' => ['STYLE.CSS', "body {\n  color: red;\n}\n", 'text/css'];
         yield 'script' => ['script.js', "function a() {\n  return 1;\n}\nconsole.log(a());\n", 'text/javascript'];
+        yield 'module script' => ['module.mjs', "export const a = 1;\n", 'text/javascript'];
+        yield 'module script with imports' => ['imports.mjs', "import a from './a.js';\nexport default a;\n", 'text/javascript'];
         yield 'Markdown' => ['doc.md', "# Title\n\ntext\n", 'text/markdown'];
         yield 'YAML' => ['conf.yaml', "key: value\n", 'text/yaml'];
         yield 'JSON' => ['data.json', '{"a":1}', 'application/json'];
