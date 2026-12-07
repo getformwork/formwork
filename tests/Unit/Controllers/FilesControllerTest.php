@@ -12,6 +12,7 @@ use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ValueError;
 
 #[CoversClass(FilesController::class)]
 #[UsesApplication]
@@ -66,7 +67,6 @@ final class FilesControllerTest extends TestCase
         yield 'configuration' => ['../config.yaml'];
         yield 'backslashes' => ['..\secret.txt'];
         yield 'many parents' => ['../../../../../../../../../../etc/hostname'];
-        yield 'null byte' => ["document.pdf\0../secret.txt"];
     }
 
     #[DataProvider('traversalsProvider')]
@@ -75,6 +75,18 @@ final class FilesControllerTest extends TestCase
         $response = $this->controller()->file(new RouteParams(['name' => $name]));
 
         $this->assertNotInstanceOf(FileResponse::class, $response, 'Served ' . ($response instanceof FileResponse ? $this->fileOf($response) : ''));
+        $this->assertSame(ResponseStatus::NotFound, $response->status());
+    }
+
+    public function testFileNamesWithNullBytesAreNeverServed(): void
+    {
+        // PHP 8.6+ rejects paths with null bytes in filesystem checks, which earlier versions report as missing files
+        if (PHP_VERSION_ID >= 80600) {
+            $this->expectException(ValueError::class);
+        }
+
+        $response = $this->controller()->file(new RouteParams(['name' => "document.pdf\0../secret.txt"]));
+
         $this->assertSame(ResponseStatus::NotFound, $response->status());
     }
 
