@@ -92,22 +92,10 @@ final class PageStatusTest extends TestCase
         $this->assertSame(Page::PAGE_STATUS_PUBLISHED, $this->pageWith('publishDate: 946684800')->status());
     }
 
-    public function testUnparsableDatesDoNotBreakThePage(): void
+    public function testUnparsableDatesMakeThePageNotPublished(): void
     {
-        /** @todo */
-        $this->markTestSkipped('Unparsable dates throw an InvalidArgumentException.');
-
-        // @phpstan-ignore deadCode.unreachable
-        $page = $this->pageWith('publishDate: "next tuesday-ish maybe"');
-
-        try {
-            $status = $page->status();
-        } catch (UnexpectedValueException) {
-            $this->addToAssertionCount(1);
-            return;
-        }
-
-        $this->assertContains($status, [Page::PAGE_STATUS_PUBLISHED, Page::PAGE_STATUS_NOT_PUBLISHED]);
+        $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $this->pageWith('publishDate: "next tuesday-ish maybe"')->status());
+        $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $this->pageWith('unpublishDate: "next tuesday-ish maybe"')->status());
     }
 
     public function testDateArraysAreRejectedExplicitly(): void

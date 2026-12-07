@@ -7,6 +7,7 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
 use Formwork\Utils\Constraint;
 use Formwork\Utils\Date;
+use InvalidArgumentException;
 use UnexpectedValueException;
 
 trait PageStatus
@@ -41,7 +42,12 @@ trait PageStatus
                 throw new UnexpectedValueException('Invalid publish date');
             }
 
-            $published = $published && (is_int($publishDate) ? $publishDate : Date::toTimestamp($publishDate, $formats)) < $now;
+            try {
+                $published = $published && (is_int($publishDate) ? $publishDate : Date::toTimestamp($publishDate, $formats)) < $now;
+            } catch (InvalidArgumentException) {
+                // Pages with unparsable dates are not published to avoid exposing them unintentionally
+                $published = false;
+            }
         }
 
         if ($unpublishDate = ($this->data['unpublishDate'] ?? null)) {
@@ -49,7 +55,11 @@ trait PageStatus
                 throw new UnexpectedValueException('Invalid unpublish date');
             }
 
-            $published = $published && (is_int($unpublishDate) ? $unpublishDate : Date::toTimestamp($unpublishDate, $formats)) > $now;
+            try {
+                $published = $published && (is_int($unpublishDate) ? $unpublishDate : Date::toTimestamp($unpublishDate, $formats)) > $now;
+            } catch (InvalidArgumentException) {
+                $published = false;
+            }
         }
 
         $this->status = match (true) {
