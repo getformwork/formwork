@@ -17,16 +17,23 @@ beforeEach(() => {
 
 /**
  * Make a Markdown editor with its toolbar, as the editor input does, placing the cursor at `|`
+ * and focusing it
  */
 function makeEditor(content: string, editable = true) {
     // The selection set by the editor is not read back from the document before it knows it set it
     deferSelectionChange();
-    document.body.innerHTML = '<div class="editor-toolbar"></div><div class="editor-wrap"></div>';
+    document.body.innerHTML = '<div class="editor-toolbar"></div><div class="editor-wrap"></div><input>';
     const toolbar = new Toolbar(document.querySelector(".editor-toolbar") as HTMLElement);
     const editor = new MarkdownView("content", document.querySelector(".editor-wrap") as HTMLElement, content, mock.fn(), { editable, toolbar });
+    editor.view.focus();
     placeCursor(editor.view);
     return editor;
 }
+
+/**
+ * Move the focus out of the editor and its toolbar
+ */
+const focusOutside = () => (document.querySelector("input") as HTMLInputElement).focus();
 
 /**
  * Get an item of the menu of the block types by its text
@@ -135,6 +142,29 @@ describe("Markdown Menu", () => {
         test("does not mark the list of a selection only partly in it", () => {
             makeEditor("* foo\n* b|ar\n\nba|z");
             assert.equal(isActive(button("Bullet list")), false);
+        });
+
+        test("marks nothing while the focus is outside the editor and its toolbar", () => {
+            makeEditor("* **foo|**");
+            focusOutside();
+            assert.equal(isActive(button("Bold")), false);
+            assert.equal(isActive(button("Bullet list")), false);
+            assert.deepEqual(activeBlockItems(), []);
+            // The type of the block is still shown by the menu
+            assert.equal(blockMenuButton().textContent, "Paragraph");
+        });
+
+        test("marks the formatting again when the editor gets the focus back", () => {
+            const editor = makeEditor("**foo|**");
+            focusOutside();
+            editor.focus();
+            assert.equal(isActive(button("Bold")), true);
+        });
+
+        test("keeps the formatting marked while the focus is in the toolbar", () => {
+            makeEditor("**foo|**");
+            button("Italic").focus();
+            assert.equal(isActive(button("Bold")), true);
         });
 
         test("marks the link at the cursor", () => {
@@ -247,10 +277,11 @@ describe("Markdown Menu", () => {
             assert.equal(button("Bold").disabled, false);
         });
 
-        test("shows the type of the block of a read-only editor", () => {
-            makeEditor("foo|", false);
+        test("shows the type of the block of a read-only editor, which cannot have the focus, marking nothing", () => {
+            makeEditor("**foo|**", false);
             assert.equal(blockMenuButton().textContent, "Paragraph");
-            assert.deepEqual(activeBlockItems(), ["Paragraph"]);
+            assert.deepEqual(activeBlockItems(), []);
+            assert.equal(isActive(button("Bold")), false);
         });
 
         test("shows the type of the block in a list", () => {

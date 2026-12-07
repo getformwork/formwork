@@ -123,7 +123,7 @@ class MenuView {
         const labelled = new Set<string>();
 
         this.items.forEach(({ command, active, dom, mark, dropdown, name, node }) => {
-            // The state of the items is shown also when the editor is read-only
+            // The type of the block is shown also when the editor is read-only
             const applicable = command(state, undefined, this.editorView);
 
             let isActive = false;
