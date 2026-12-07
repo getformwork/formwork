@@ -1,1 +1,1 @@
-<svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6.793 2H2.5a.5.5 0 0 0-.5.5v4.293a.5.5 0 0 0 .854.353l4.292-4.292A.5.5 0 0 0 6.793 2"/><path d="M4.47 4.47a.75.75 0 0 1 1.06 0l6 6a.75.75 0 1 1-1.06 1.06l-6-6a.75.75 0 0 1 0-1.06" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+<svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6.793 2a.5.5 0 0 1 .353.854L5.53 4.47l6 6a.75.75 0 1 1-1.06 1.06l-6-6-1.616 1.616A.5.5 0 0 1 2 6.793V2.5a.5.5 0 0 1 .5-.5z"/></svg>
