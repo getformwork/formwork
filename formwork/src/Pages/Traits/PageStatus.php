@@ -5,6 +5,7 @@ namespace Formwork\Pages\Traits;
 use Formwork\Cms\App;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
+use Formwork\Utils\Constraint;
 use Formwork\Utils\Date;
 use UnexpectedValueException;
 
@@ -25,10 +26,7 @@ trait PageStatus
             return $this->status;
         }
 
-        /**
-         * @var bool
-         */
-        $published = $this->data['published'] ?? true;
+        $published = Constraint::isTruthy($this->data['published'] ?? true);
 
         $now = time();
 

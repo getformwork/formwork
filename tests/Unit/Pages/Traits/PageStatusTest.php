@@ -51,6 +51,29 @@ final class PageStatusTest extends TestCase
         $this->assertSame(Page::PAGE_STATUS_PUBLISHED, $page->status(), 'Status is cached until the page is reloaded');
     }
 
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function publishedFlagProvider(): iterable
+    {
+        yield 'true' => ['published: true', Page::PAGE_STATUS_PUBLISHED];
+        yield 'yes' => ['published: yes', Page::PAGE_STATUS_PUBLISHED];
+        yield 'on' => ['published: on', Page::PAGE_STATUS_PUBLISHED];
+        yield 'one' => ['published: 1', Page::PAGE_STATUS_PUBLISHED];
+        yield 'false' => ['published: false', Page::PAGE_STATUS_NOT_PUBLISHED];
+        yield 'quoted false' => ['published: "false"', Page::PAGE_STATUS_NOT_PUBLISHED];
+        yield 'no' => ['published: no', Page::PAGE_STATUS_NOT_PUBLISHED];
+        yield 'off' => ['published: off', Page::PAGE_STATUS_NOT_PUBLISHED];
+        yield 'zero' => ['published: 0', Page::PAGE_STATUS_NOT_PUBLISHED];
+        yield 'not a boolean' => ['published: maybe', Page::PAGE_STATUS_NOT_PUBLISHED];
+    }
+
+    #[DataProvider('publishedFlagProvider')]
+    public function testPublishedFlagAcceptsBooleanLikeValues(string $frontmatter, string $expected): void
+    {
+        $this->assertSame($expected, $this->pageWith($frontmatter)->status());
+    }
+
     public function testIsPublishedMirrorsTheStatus(): void
     {
         $this->assertTrue($this->pageWith('published: true')->isPublished());
