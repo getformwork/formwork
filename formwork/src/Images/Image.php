@@ -76,6 +76,13 @@ class Image extends File
         if (isset($this->handler)) {
             $this->handler = clone $this->handler;
         }
+
+        // Fields are bound to the original image, so they are rebuilt from the copied data
+        if (isset($this->fields)) {
+            $this->fields = $this->scheme()->fields();
+            $this->fields->setModel($this);
+            $this->fields->setValues($this->data);
+        }
     }
 
     #[Getter]

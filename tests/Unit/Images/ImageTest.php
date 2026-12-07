@@ -34,6 +34,8 @@ use Formwork\Images\Transform\Sharpen;
 use Formwork\Images\Transform\Smoothen;
 use Formwork\Images\Transform\TransformCollection;
 use Formwork\Images\Transform\TransformInterface;
+use Formwork\Schemes\SchemeFactory;
+use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -329,6 +331,24 @@ final class ImageTest extends TestCase
 
         $this->assertSame(200, $image->width());
         $this->assertSame(100, $image->height());
+    }
+
+    public function testSettingFieldsOnACopyDoesNotChangeTheOriginal(): void
+    {
+        $image = $this->processableImage();
+
+        // `SchemeFactory` is registered lazily by the schemes service loader
+        App::instance()->getService(Schemes::class);
+
+        $image->setScheme(App::instance()->getService(SchemeFactory::class)->make('files.image', ['fields' => ['alt' => ['type' => 'text']]]));
+        $image->set('alt', 'foo');
+        $image->get('alt');
+
+        $copy = $image->resize(50, 25);
+        $copy->set('alt', 'bar');
+
+        $this->assertSame('bar', $copy->get('alt'));
+        $this->assertSame('foo', $image->get('alt'));
     }
 
     #[DataProvider('conversionProvider')]
