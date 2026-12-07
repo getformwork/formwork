@@ -4,7 +4,7 @@
         <h1 class="h2">Posts tagged “<?= $this->escape($taxonomyTerm) ?>”</h1>
         <a href="<?= $page->uri() ?>">&larr; All posts</a>
     </aside>
-<?php elseif ($page->content()) : ?>
+<?php elseif (!$page->content()->isEmpty()) : ?>
     <aside class="container">
         <?= $page->content() ?>
     </aside>
