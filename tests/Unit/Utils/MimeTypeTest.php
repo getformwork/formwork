@@ -57,7 +57,8 @@ final class MimeTypeTest extends TestCase
     public static function fileProvider(): iterable
     {
         yield 'plain text' => ['note.txt', 'hello', 'text/plain'];
-        yield 'CSV is kept as plain text' => ['data.csv', "a,b\n1,2\n", 'text/plain'];
+        yield 'CSV' => ['data.csv', "a,b\n1,2\n", 'text/csv'];
+        yield 'TSV' => ['data.tsv', "a\tb\n1\t2\n", 'text/tab-separated-values'];
         yield 'unknown extension with text content' => ['note.exe', 'hello', 'text/plain'];
         yield 'stylesheet' => ['style.css', "body {\n  color: red;\n}\n.a { margin: 0 }\n", 'text/css'];
         yield 'uppercase stylesheet extension' => ['STYLE.CSS', "body {\n  color: red;\n}\n", 'text/css'];

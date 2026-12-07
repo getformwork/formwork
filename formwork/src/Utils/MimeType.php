@@ -20,7 +20,7 @@ final class MimeType
     /**
      * @var list<key-of<MimeType::MIME_TYPES>>
      */
-    private const array SAFE_PLAINTEXT_EXTENSIONS = ['css', 'js', 'html', 'htm', 'md', 'markdown', 'yaml', 'yml', 'json'];
+    private const array SAFE_PLAINTEXT_EXTENSIONS = ['css', 'js', 'html', 'htm', 'md', 'markdown', 'yaml', 'yml', 'json', 'csv', 'tsv'];
 
     /**
      * Extension to MIME type mapping
