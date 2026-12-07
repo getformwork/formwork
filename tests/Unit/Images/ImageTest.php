@@ -233,6 +233,27 @@ final class ImageTest extends TestCase
         $this->assertNotSame($first->path(), $other->path());
     }
 
+    public function testImagesWithoutTransformsAreNotRead(): void
+    {
+        $image = $this->processableImage();
+        // The MIME type is read from the file contents, so it is resolved in advance
+        $image->mimeType();
+
+        $this->makeUnreadable(TESTS_TMP_PATH . '/photo.jpg');
+
+        $this->assertSame($image, $image->process(ignoreUnsupportedTransforms: true));
+    }
+
+    public function testCachedImagesAreReusedWithoutReadingTheOriginal(): void
+    {
+        $image = $this->processableImage();
+        $cached = $image->process(forceCache: true, ignoreUnsupportedTransforms: true);
+
+        $this->makeUnreadable(TESTS_TMP_PATH . '/photo.jpg');
+
+        $this->assertSame($cached->path(), $image->process(forceCache: true, ignoreUnsupportedTransforms: true)->path());
+    }
+
     public function testProcessedImagesPreserveTheUriGenerator(): void
     {
         $processed = $this->jpegImage()->resize(50, 25)->process();
@@ -414,6 +435,15 @@ final class ImageTest extends TestCase
         imagejpeg(imagecreatetruecolor(200, 100), $path, 100);
 
         return App::instance()->getService(ImageFactory::class)->make($path, ['processPath' => TESTS_TMP_PATH . '/processed']);
+    }
+
+    private function makeUnreadable(string $path): void
+    {
+        chmod($path, 0o000);
+
+        if (is_readable($path)) {
+            $this->markTestSkipped('Files without permissions are still readable by the current user.');
+        }
     }
 
     private function transforms(Image $image): TransformCollection

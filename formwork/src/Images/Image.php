@@ -367,11 +367,11 @@ class Image extends File
     {
         $mimeType ??= $this->mimeType();
 
-        if ($ignoreUnsupportedTransforms && !$this->handler()->supportsTransforms() && !$this->transforms->isEmpty()) {
+        if ($ignoreUnsupportedTransforms && !$this->transforms->isEmpty() && !$this->handler()->supportsTransforms()) {
             $this->transforms = new TransformCollection();
         }
 
-        if (!$forceCache && $mimeType === $this->mimeType() && (!$this->handler()->supportsTransforms() || $this->transforms->isEmpty())) {
+        if (!$forceCache && $mimeType === $this->mimeType() && ($this->transforms->isEmpty() || !$this->handler()->supportsTransforms())) {
             return $this;
         }
 
