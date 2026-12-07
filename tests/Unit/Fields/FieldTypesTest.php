@@ -187,6 +187,40 @@ final class FieldTypesTest extends TestCase
     }
 
     /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('timestampDateProvider')]
+    public function testDatesAcceptTimestamps(array $data, string $expected): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'date', ...$data]);
+
+        // Like an unquoted YAML date
+        $field->set('value', 946729800);
+        $field->validate();
+
+        $this->assertSame($expected, $field->value());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string}>
+     */
+    public static function timestampDateProvider(): iterable
+    {
+        yield 'with time' => [[], '2000-01-01 12:30:00'];
+        yield 'without time' => [['time' => false], '2000-01-01'];
+    }
+
+    public function testTimestampDatesAreConvertedToTimestamps(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'date']);
+
+        // Page values are not validated when read from the frontmatter
+        $field->set('value', 946729800);
+
+        $this->assertSame(946729800, $field->toTimestamp());
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function stringFieldTypeProvider(): iterable

@@ -37,20 +37,21 @@ trait PageStatus
             $this->app()->config()->getString('system.date.datetimeFormat'),
         ];
 
+        // Integers are accepted as timestamps, since YAML parses unquoted dates as such
         if ($publishDate = ($this->data['publishDate'] ?? null)) {
-            if (!is_string($publishDate)) {
+            if (!is_int($publishDate) && !is_string($publishDate)) {
                 throw new UnexpectedValueException('Invalid publish date');
             }
 
-            $published = $published && Date::toTimestamp($publishDate, $formats) < $now;
+            $published = $published && (is_int($publishDate) ? $publishDate : Date::toTimestamp($publishDate, $formats)) < $now;
         }
 
         if ($unpublishDate = ($this->data['unpublishDate'] ?? null)) {
-            if (!is_string($unpublishDate)) {
+            if (!is_int($unpublishDate) && !is_string($unpublishDate)) {
                 throw new UnexpectedValueException('Invalid unpublish date');
             }
 
-            $published = $published && Date::toTimestamp($unpublishDate, $formats) > $now;
+            $published = $published && (is_int($unpublishDate) ? $unpublishDate : Date::toTimestamp($unpublishDate, $formats)) > $now;
         }
 
         $this->status = match (true) {

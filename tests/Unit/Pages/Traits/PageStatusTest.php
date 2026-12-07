@@ -59,10 +59,6 @@ final class PageStatusTest extends TestCase
 
     public function testUnquotedYamlDatesAreAccepted(): void
     {
-        /** @todo */
-        $this->markTestSkipped('Unquoted YAML dates are parsed as timestamps, which are rejected as invalid publish dates.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $this->pageWith('publishDate: 2099-01-01')->status());
         $this->assertSame(Page::PAGE_STATUS_PUBLISHED, $this->pageWith('publishDate: 2000-01-01')->status());
         $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $this->pageWith('unpublishDate: 2000-01-01')->status());
@@ -70,10 +66,6 @@ final class PageStatusTest extends TestCase
 
     public function testNumericTimestampsAreAccepted(): void
     {
-        /** @todo */
-        $this->markTestSkipped('Numeric timestamps are rejected as invalid publish dates.');
-
-        // @phpstan-ignore deadCode.unreachable
         $this->assertSame(Page::PAGE_STATUS_PUBLISHED, $this->pageWith('publishDate: 946684800')->status());
     }
 

@@ -505,6 +505,18 @@ final class PageTest extends TestCase
         $this->assertFileExists((string) $page->contentFile()?->path());
     }
 
+    public function testDateNumberedPagesAcceptUnquotedPublishDates(): void
+    {
+        $site = $this->siteFromFiles(['blog/20180615-post/post.md' => "---\ntitle: Post\npublishDate: 2018-06-15\n---\n"]);
+        $page = $this->pageAt($site, '/blog/post/');
+
+        $page->set('title', 'After');
+        $page->save();
+
+        $this->assertSame(20180615, $page->num());
+        $this->assertSame('After', $page->title());
+    }
+
     public function testSaveOmitsRuntimeFieldsFromFrontmatter(): void
     {
         $page = $this->temporaryPage('about');
@@ -1088,9 +1100,9 @@ final class PageTest extends TestCase
         $this->assertSame($metadataCollection, $page->metadata());
     }
 
-    public function testUnpublishDatesMustBeStrings(): void
+    public function testUnpublishDateArraysAreRejected(): void
     {
-        $page = $this->pageAt($this->siteFromFiles(['about/page.md' => "---\ntitle: About\nunpublishDate: 20240101\n---\n"]), '/about/');
+        $page = $this->pageAt($this->siteFromFiles(['about/page.md' => "---\ntitle: About\nunpublishDate:\n  - 2000-01-01\n---\n"]), '/about/');
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Invalid unpublish date');

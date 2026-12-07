@@ -37,6 +37,11 @@ return function (App $app): array {
              * Return the field value as a timestamp
              */
             'toTimestamp' => function (Field $field) use ($app): ?int {
+                // YAML parses unquoted dates as timestamps
+                if (is_int($field->value())) {
+                    return $field->value();
+                }
+
                 $formats = [
                     $app->config()->getString('system.date.dateFormat'),
                     $app->config()->getString('system.date.datetimeFormat'),
@@ -104,6 +109,15 @@ return function (App $app): array {
                     return null;
                 }
 
+                $format = $field->hasTime()
+                    ? 'Y-m-d H:i:s'
+                    : 'Y-m-d';
+
+                // YAML parses unquoted dates as timestamps
+                if (is_int($value)) {
+                    return date($format, $value);
+                }
+
                 if (!is_string($value)) {
                     throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $field->name(), $field->type()));
                 }
@@ -112,10 +126,6 @@ return function (App $app): array {
                     $app->config()->getString('system.date.dateFormat'),
                     $app->config()->getString('system.date.datetimeFormat'),
                 ];
-
-                $format = $field->hasTime()
-                    ? 'Y-m-d H:i:s'
-                    : 'Y-m-d';
 
                 try {
                     return date($format, Date::toTimestamp($value, $inputFormats));

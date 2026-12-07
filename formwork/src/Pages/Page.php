@@ -1107,9 +1107,12 @@ class Page extends Model implements Stringable
             $mode = $this->scheme()->options()->get('num');
 
             if ($mode === 'date') {
-                $timestamp = isset($this->data['publishDate'])
-                    ? Date::toTimestamp($this->data['publishDate'], [$this->app()->config()->getString('system.date.dateFormat'), $this->app()->config()->getString('system.date.datetimeFormat')])
-                    : ($this->contentFile()?->lastModifiedTime() ?? time());
+                // Integers are accepted as timestamps, since YAML parses unquoted dates as such
+                $timestamp = match (true) {
+                    is_int($this->data['publishDate'] ?? null) => $this->data['publishDate'],
+                    isset($this->data['publishDate'])          => Date::toTimestamp($this->data['publishDate'], [$this->app()->config()->getString('system.date.dateFormat'), $this->app()->config()->getString('system.date.datetimeFormat')]),
+                    default                                    => $this->contentFile()?->lastModifiedTime() ?? time(),
+                };
                 $num = (int) date(self::DATE_NUM_FORMAT, $timestamp);
             } elseif ($this->parent() === null) {
                 $num = null;
