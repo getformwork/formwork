@@ -102,7 +102,7 @@ final class ErrorsController extends AbstractController implements ErrorsControl
             if (
                 isset($trace[0], $trace[0]['class'], $trace[0]['function'])
                 && $trace[0]['class'] === App::class
-                && str_ends_with($trace[0]['function'], '{closure}')
+                && $trace[0]['function'] === 'handleError'
             ) {
                 array_shift($trace);
             }

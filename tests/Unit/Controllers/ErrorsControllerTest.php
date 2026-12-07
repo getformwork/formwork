@@ -192,7 +192,7 @@ final class ErrorsControllerTest extends TestCase
     public function testApplicationErrorHandlerFrameIsRemoved(): void
     {
         $errorException = new ErrorException('warning', 0, E_WARNING, 'origin.php', 10);
-        $handler = ['class' => App::class, 'function' => 'App->{closure}', 'type' => '->'];
+        $handler = ['class' => App::class, 'function' => 'handleError', 'type' => '->'];
         $frame = ['file' => 'origin.php', 'line' => 10, 'function' => 'strlen'];
 
         $trace = $this->trace($this->exceptionWithTrace($errorException, [$handler, $frame]));

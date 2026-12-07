@@ -342,26 +342,32 @@ final class App
 
     /**
      * Load error handler
-     *
-     * @throws ErrorException When an error occurs that should be converted to an exception
      */
     private function loadErrorHandler(): void
     {
         ini_set('display_errors', 0);
 
-        set_error_handler(function (int $severity, string $message, string $file, int $line): bool {
-            if (!(error_reporting() & $severity)) {
-                return false;
-            }
+        set_error_handler($this->handleError(...));
+    }
 
-            if ($severity === E_USER_DEPRECATED) {
-                $this->logDeprecation($message, $file, $line);
-                // Let PHP report the deprecation as well
-                return false;
-            }
+    /**
+     * Handle an error, converting it to an exception if reported
+     *
+     * @throws ErrorException When an error occurs that should be converted to an exception
+     */
+    private function handleError(int $severity, string $message, string $file, int $line): false
+    {
+        if (!(error_reporting() & $severity)) {
+            return false;
+        }
 
-            throw new ErrorException($message, 0, $severity, $file, $line);
-        });
+        if ($severity === E_USER_DEPRECATED) {
+            $this->logDeprecation($message, $file, $line);
+            // Let PHP report the deprecation as well
+            return false;
+        }
+
+        throw new ErrorException($message, 0, $severity, $file, $line);
     }
 
     /**
