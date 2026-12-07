@@ -1,5 +1,15 @@
 # Changelog
 
+# [2.4.3](https://github.com/getformwork/formwork/releases/tag/2.4.3)
+
+**Enhancements**
+
+- Optimize panel icons, reducing their size by about 8%
+
+**Bug fixes**
+
+- Fix Composer package of 2.4.2 reporting version 2.4.1
+
 # [2.4.2](https://github.com/getformwork/formwork/releases/tag/2.4.2)
 
 **Enhancements**
