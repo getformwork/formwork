@@ -74,6 +74,30 @@ final class TemplateTest extends TestCase
         $this->assertSame('noreturn:Hello', $this->template('noreturn')->render(['page' => $this->page(), 'title' => 'Hello']));
     }
 
+    public function testControllersReturningSomethingOtherThanAnArrayAreRejected(): void
+    {
+        $this->expectException(RenderingException::class);
+        $this->expectExceptionMessage('The controller of the template "invalid" must return an array of variables, string returned');
+
+        $this->template('invalid')->render(['page' => $this->page()]);
+    }
+
+    public function testControllersCannotOverrideThePage(): void
+    {
+        $this->expectException(RenderingException::class);
+        $this->expectExceptionMessage('The controller of the template "pageoverriding" cannot override the following variables: "page"');
+
+        $this->template('pageoverriding')->render(['page' => $this->page()]);
+    }
+
+    public function testControllersCannotOverrideTheTemplateVariables(): void
+    {
+        $this->expectException(RenderingException::class);
+        $this->expectExceptionMessage('The controller of the template "siteoverriding" cannot override the following variables: "site"');
+
+        $this->template('siteoverriding', ['site' => $this->createStub(Site::class)])->render(['page' => $this->page()]);
+    }
+
     public function testControllerChangingTheCurrentPageDelegatesToTheNewCurrentPage(): void
     {
         $site = $this->createStub(Site::class);

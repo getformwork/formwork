@@ -108,16 +108,33 @@ class Template implements Stringable
      *
      * @param array<string, mixed> $vars
      *
+     * @throws RenderingException If the controller does not return an array or overrides the page or the template variables
+     *
      * @return array<string, mixed>|null
      */
     protected function loadController(array $vars = []): ?array
     {
         $controllerFile = FileSystem::joinPaths($this->path, 'controllers', $this->name . '.php');
 
-        if (FileSystem::exists($controllerFile)) {
-            return (array) Renderer::load($controllerFile, [...$this->vars, ...$vars], $this);
+        if (!FileSystem::exists($controllerFile)) {
+            return null;
         }
 
-        return null;
+        $controllerVars = Renderer::load($controllerFile, [...$this->vars, ...$vars], $this);
+
+        // Controllers without a return statement return `1` when included
+        if ($controllerVars === null || $controllerVars === 1) {
+            return null;
+        }
+
+        if (!is_array($controllerVars)) {
+            throw new RenderingException(sprintf('The controller of the template "%s" must return an array of variables, %s returned', $this->name, get_debug_type($controllerVars)));
+        }
+
+        if (($overridden = array_intersect(array_keys($controllerVars), ['page', ...array_keys($this->vars)])) !== []) {
+            throw new RenderingException(sprintf('The controller of the template "%s" cannot override the following variables: "%s"', $this->name, implode('", "', $overridden)));
+        }
+
+        return $controllerVars;
     }
 }
