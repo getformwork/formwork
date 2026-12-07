@@ -43,6 +43,10 @@ export class Tooltip {
      * Element of the tooltip
      */
     element: HTMLElement;
+    /**
+     * Controller removing the listeners added by `show()`
+     */
+    private controller?: AbortController;
 
     /**
      * Return whether the tooltip has been removed
@@ -91,23 +95,33 @@ export class Tooltip {
     show() {
         const { delay, referenceElement } = this.options;
 
+        // The listeners are removed with the tooltip, so they do not pile up on the element
+        this.controller = new AbortController();
+        const { signal } = this.controller;
+
         this.delayTimer = window.setTimeout(() => this.place(), delay);
 
         if (referenceElement.tagName.toLowerCase() === "button" || referenceElement.classList.contains("button")) {
-            referenceElement.addEventListener("mousedown", () => this.remove());
-            referenceElement.addEventListener("blur", () => this.remove());
+            referenceElement.addEventListener("mousedown", () => this.remove(), { signal });
+            referenceElement.addEventListener("blur", () => this.remove(), { signal });
         }
 
         if (this.options.removeOnMouseout) {
-            referenceElement.addEventListener("mouseout", (event: MouseEvent) => {
-                if (event.relatedTarget !== this.element) {
-                    this.remove();
-                }
-            });
+            referenceElement.addEventListener(
+                "mouseout",
+                (event: MouseEvent) => {
+                    // A `mouseout` is also received when the pointer moves between the descendants of
+                    // the element: removing the tooltip then would make it flicker
+                    if (event.relatedTarget !== this.element && !(event.relatedTarget instanceof Node && referenceElement.contains(event.relatedTarget))) {
+                        this.remove();
+                    }
+                },
+                { signal },
+            );
         }
 
         if (this.options.removeOnMousedown) {
-            referenceElement.addEventListener("mousedown", () => this.remove());
+            referenceElement.addEventListener("mousedown", () => this.remove(), { signal });
         }
     }
 
@@ -151,12 +165,24 @@ export class Tooltip {
     private getPosition() {
         const { position, offset } = this.options;
 
-        const { top, left } = typeof position === "string" ? this.getPositionAroundReference(position) : { top: position.y + offset.y, left: position.x + offset.x };
+        let { top, left } = typeof position === "string" ? this.getPositionAroundReference(position, offset) : { top: position.y + offset.y, left: position.x + offset.x };
 
         const minTop = window.scrollY + 4;
         const minLeft = window.scrollX + 4;
         const maxTop = window.innerHeight + window.scrollY - this.element.offsetHeight - 20;
         const maxLeft = window.innerWidth + window.scrollX - this.element.offsetWidth - 4;
+
+        // A tooltip that does not fit on its side would be pushed back over the element or the
+        // point it refers to, covering it: show it on the opposite side instead
+        if (typeof position !== "string") {
+            if (top > maxTop) {
+                top = position.y - this.element.offsetHeight - offset.y;
+            }
+        } else if ((position === "top" && top < minTop) || (position === "bottom" && top > maxTop)) {
+            ({ top, left } = this.getPositionAroundReference(position === "top" ? "bottom" : "top", { x: offset.x, y: -offset.y }));
+        } else if ((position === "left" && left < minLeft) || (position === "right" && left > maxLeft)) {
+            ({ top, left } = this.getPositionAroundReference(position === "left" ? "right" : "left", { x: -offset.x, y: offset.y }));
+        }
 
         return {
             top: clamp(top, minTop, maxTop),
@@ -167,8 +193,8 @@ export class Tooltip {
     /**
      * Get the position of the tooltip on a side of the reference element, or at its center
      */
-    private getPositionAroundReference(side: "top" | "right" | "bottom" | "left" | "center") {
-        const { referenceElement, offset } = this.options;
+    private getPositionAroundReference(side: "top" | "right" | "bottom" | "left" | "center", offset: TooltipOptions["offset"]) {
+        const { referenceElement } = this.options;
         const { offsetWidth: width, offsetHeight: height } = this.element;
 
         const rect = referenceElement.getBoundingClientRect();
@@ -199,6 +225,7 @@ export class Tooltip {
     remove() {
         clearTimeout(this.delayTimer);
         clearTimeout(this.timeoutTimer);
+        this.controller?.abort();
         this.element?.remove();
     }
 }

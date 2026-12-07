@@ -105,12 +105,37 @@ describe("Tooltip", () => {
             assert.equal(tooltip.element.style.left, "300px");
         });
 
-        test("keeps the tooltip inside the window", (t) => {
-            const tooltip = new Tooltip("Foo", { referenceElement: makeReference("span", { top: 0, left: 0 }), position: "top", delay: 0 });
+        test("places the tooltip above a point near the bottom of the window", (t) => {
+            const y = window.innerHeight - 10;
+            const tooltip = new Tooltip("Foo", { referenceElement: makeReference(), position: { x: 300, y }, offset: { x: 0, y: 16 }, delay: 0 });
             tooltip.show();
             t.mock.timers.tick(0);
-            assert.equal(tooltip.element.style.top, "4px");
-            assert.equal(tooltip.element.style.left, "5px");
+            assert.equal(tooltip.element.style.top, `${y - 10 - 16}px`);
+        });
+
+        test("places the tooltip on the opposite side of the element when it does not fit", (t) => {
+            const below = new Tooltip("Foo", { referenceElement: makeReference("span", { top: 0, left: 200 }), position: "top", offset: { x: 0, y: -4 }, delay: 0 });
+            below.show();
+            t.mock.timers.tick(0);
+            assert.equal(below.element.style.top, "24px");
+
+            const above = new Tooltip("Foo", { referenceElement: makeReference("span", { top: window.innerHeight - 20, left: 200 }), position: "bottom", offset: { x: 0, y: 4 }, delay: 0 });
+            above.show();
+            t.mock.timers.tick(0);
+            assert.equal(above.element.style.top, `${window.innerHeight - 20 - 10 - 4}px`);
+
+            const right = new Tooltip("Foo", { referenceElement: makeReference("span", { top: 100, left: 0 }), position: "left", offset: { x: -4, y: 0 }, delay: 0 });
+            right.show();
+            t.mock.timers.tick(0);
+            assert.equal(right.element.style.left, "44px");
+        });
+
+        test("keeps the tooltip inside the window", (t) => {
+            const tooltip = new Tooltip("Foo", { referenceElement: makeReference("span", { top: 100, left: -20 }), position: "top", delay: 0 });
+            tooltip.show();
+            t.mock.timers.tick(0);
+            assert.equal(tooltip.element.style.top, "90px");
+            assert.equal(tooltip.element.style.left, "4px");
 
             const right = new Tooltip("Foo", { referenceElement: makeReference(), position: { x: window.innerWidth, y: 100 }, delay: 0 });
             right.show();
@@ -137,6 +162,30 @@ describe("Tooltip", () => {
             tooltip.element.dispatchEvent(new MouseEvent("mouseout"));
             assert.equal(shown(), null);
             assert.equal(tooltip.removed, true);
+        });
+
+        test("keeps the tooltip while the pointer moves between the descendants of the element", (t) => {
+            const reference = makeReference();
+            reference.innerHTML = "<b>Foo</b>";
+            const inner = reference.firstElementChild as HTMLElement;
+            new Tooltip("Foo", { referenceElement: reference, delay: 0 }).show();
+            t.mock.timers.tick(0);
+            reference.dispatchEvent(new MouseEvent("mouseout", { relatedTarget: inner }));
+            inner.dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: reference }));
+            assert.notEqual(shown(), null);
+        });
+
+        test("removes its listeners from the element with the tooltip", (t) => {
+            const reference = makeReference("button");
+            const addEventListener = t.mock.method(reference, "addEventListener");
+            const tooltip = new Tooltip("Foo", { referenceElement: reference, delay: 0 });
+            tooltip.show();
+            t.mock.timers.tick(0);
+            assert.notEqual(addEventListener.mock.callCount(), 0);
+            tooltip.remove();
+            for (const call of addEventListener.mock.calls) {
+                assert.equal((call.arguments[2] as AddEventListenerOptions).signal?.aborted, true);
+            }
         });
 
         test("keeps the tooltip when the pointer leaves, if asked", (t) => {

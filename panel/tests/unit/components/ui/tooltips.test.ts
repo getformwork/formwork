@@ -31,6 +31,11 @@ function hover(t: { mock: { timers: { tick(ms: number): void } } }, target: HTML
 }
 
 /**
+ * Wait for the changes to the page to be observed
+ */
+const observed = () => new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
+
+/**
  * Move the focus to an element, waiting for the tooltip
  */
 function focus(t: { mock: { timers: { tick(ms: number): void } } }, target: HTMLElement) {
@@ -52,6 +57,40 @@ describe("Tooltips", () => {
         const tooltip = document.querySelector(".tooltip") as HTMLElement;
         assert.equal(tooltip.style.top, "66px");
         assert.equal(tooltip.style.left, "100px");
+    });
+
+    test("does not let the tooltip take the pointer from the page", (t) => {
+        makeTooltips('<span id="foo" data-tooltip="Foo tooltip">Foo</span>');
+        hover(t, byId("foo"));
+        assert.equal((document.querySelector(".tooltip") as HTMLElement).style.pointerEvents, "none");
+    });
+
+    test("does not show the tooltip after a click made while waiting for the pointer to stop", (t) => {
+        makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
+        byId("foo").dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+        t.mock.timers.tick(400);
+        byId("foo").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+        byId("foo").dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+        t.mock.timers.tick(100);
+        t.mock.timers.tick(0);
+        assert.deepEqual(shown(), []);
+        hover(t, byId("foo"));
+        assert.deepEqual(shown(), ["Foo tooltip"]);
+    });
+
+    test("does not show the tooltip when the pointer leaves the element while waiting for it to stop", (t) => {
+        makeTooltips('<span id="foo" data-tooltip="Foo tooltip">Foo</span><iframe id="bar"></iframe>');
+        // The pointer leaves the window, or enters a frame, so it moves no more in the page
+        byId("foo").dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+        byId("foo").dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: null }));
+        t.mock.timers.tick(500);
+        t.mock.timers.tick(0);
+        assert.deepEqual(shown(), []);
+        byId("foo").dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+        byId("foo").dispatchEvent(new MouseEvent("mouseout", { bubbles: true, relatedTarget: byId("bar") }));
+        t.mock.timers.tick(500);
+        t.mock.timers.tick(0);
+        assert.deepEqual(shown(), []);
     });
 
     test("waits for the pointer to stop", (t) => {
@@ -82,11 +121,51 @@ describe("Tooltips", () => {
         assert.deepEqual(shown(), []);
     });
 
-    test("removes the tooltip of an element disabled while it is shown when the pointer leaves it", (t) => {
-        makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button><span id="bar">Bar</span>');
+    test("removes the tooltip of an element disabled while it is shown", async (t) => {
+        makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
         hover(t, byId("foo"));
         (byId("foo") as HTMLButtonElement).disabled = true;
+        await observed();
+        assert.deepEqual(shown(), []);
+    });
+
+    test("removes the tooltip of an element removed while it is shown", async (t) => {
+        makeTooltips('<div id="foo"><span id="bar" data-tooltip="Bar tooltip">Bar</span></div>');
         hover(t, byId("bar"));
+        // As when a list is updated, the pointer staying on the same place
+        byId("foo").innerHTML = '<span id="bar" data-tooltip="Bar tooltip">Bar</span>';
+        await observed();
+        assert.deepEqual(shown(), []);
+    });
+
+    test("removes the tooltip of an element hidden while it is shown", async (t) => {
+        makeTooltips('<div id="foo"><span id="bar" data-tooltip="Bar tooltip">Bar</span></div>');
+        hover(t, byId("bar"));
+        byId("foo").style.display = "none";
+        await observed();
+        assert.deepEqual(shown(), []);
+    });
+
+    test("removes the tooltip of a button whose menu opens while it is shown", async (t) => {
+        makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
+        focus(t, byId("foo"));
+        byId("foo").setAttribute("aria-expanded", "true");
+        await observed();
+        assert.deepEqual(shown(), []);
+    });
+
+    test("removes the tooltip of the page when a modal opens", async (t) => {
+        makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button><div class="modal" id="bar"></div>');
+        focus(t, byId("foo"));
+        byId("bar").classList.add("open");
+        await observed();
+        assert.deepEqual(shown(), []);
+    });
+
+    test("removes the tooltip when the window is resized", (t) => {
+        makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
+        focus(t, byId("foo"));
+        window.dispatchEvent(new Event("resize"));
         assert.deepEqual(shown(), []);
     });
 
@@ -128,6 +207,33 @@ describe("Tooltips", () => {
             makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button><span id="bar" data-tooltip="Bar tooltip" tabindex="0">Bar</span>');
             focus(t, byId("bar"));
             assert.deepEqual(shown(), []);
+            focus(t, byId("foo"));
+            assert.deepEqual(shown(), ["Foo tooltip"]);
+        });
+
+        test("does not show the tooltip of a button focused by a click", (t) => {
+            makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
+            byId("foo").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+            focus(t, byId("foo"));
+            byId("foo").dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+            assert.deepEqual(shown(), []);
+        });
+
+        test("does not show the tooltip of a clicked button that gets the focus back", (t) => {
+            makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
+            byId("foo").dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+            focus(t, byId("foo"));
+            byId("foo").dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+            // As when the window gets the focus again, or a closed modal gives it back
+            byId("foo").blur();
+            focus(t, byId("foo"));
+            assert.deepEqual(shown(), []);
+        });
+
+        test("shows the tooltip of a focused button when the keyboard is used after a mouse button is pressed", (t) => {
+            makeTooltips('<button type="button" id="foo" data-tooltip="Foo tooltip">Foo</button>');
+            document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+            document.body.dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Tab" }));
             focus(t, byId("foo"));
             assert.deepEqual(shown(), ["Foo tooltip"]);
         });
