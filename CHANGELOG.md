@@ -1,5 +1,22 @@
 # Changelog
 
+# [2.4.2](https://github.com/getformwork/formwork/releases/tag/2.4.2)
+
+**Enhancements**
+
+- Avoid processing images used more than once in Markdown content
+- Avoid reading images without transforms when processing them
+
+**Bug fixes**
+
+- Fix `FileSessionHandler` not being compatible with PHP 8.6
+- Fix error handler frame not being removed from error traces on PHP 8.4 and later
+- Fix CSV and TSV files being detected as plain text
+- Fix JavaScript modules being detected as plain text or Java source
+- Fix TrueType and OpenType fonts not being detected with their MIME type
+- Fix panel tooltips remaining visible when their element is gone
+- Fix editor toolbar button states when not focused and when hovered
+
 # [2.4.1](https://github.com/getformwork/formwork/releases/tag/2.4.1)
 
 **Enhancements**
