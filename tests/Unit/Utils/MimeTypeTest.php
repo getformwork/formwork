@@ -65,6 +65,8 @@ final class MimeTypeTest extends TestCase
         yield 'script' => ['script.js', "function a() {\n  return 1;\n}\nconsole.log(a());\n", 'text/javascript'];
         yield 'module script' => ['module.mjs', "export const a = 1;\n", 'text/javascript'];
         yield 'module script with imports' => ['imports.mjs', "import a from './a.js';\nexport default a;\n", 'text/javascript'];
+        yield 'TrueType font' => ['font.ttf', "\x00\x01\x00\x00\x00\x01\x00\x10\x00\x00\x00\x00head", 'font/ttf'];
+        yield 'OpenType font' => ['font.otf', "OTTO\x00\x01\x00\x10\x00\x00\x00\x00CFF ", 'font/otf'];
         yield 'Markdown' => ['doc.md', "# Title\n\ntext\n", 'text/markdown'];
         yield 'YAML' => ['conf.yaml', "key: value\n", 'text/yaml'];
         yield 'JSON' => ['data.json', '{"a":1}', 'application/json'];

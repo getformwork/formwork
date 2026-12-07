@@ -1327,6 +1327,16 @@ final class MimeType
             $mimeType = self::fromExtension($extension);
         }
 
+        // Fix type for TrueType fonts with font/sfnt MIME type
+        if ($mimeType === 'font/sfnt' && $extension === 'ttf') {
+            $mimeType = self::fromExtension($extension);
+        }
+
+        // Fix type for OpenType fonts with application/vnd.ms-opentype MIME type
+        if ($mimeType === 'application/vnd.ms-opentype' && $extension === 'otf') {
+            $mimeType = self::fromExtension($extension);
+        }
+
         // Fix type for SVG images without XML declaration
         if ($mimeType === 'image/svg') {
             $mimeType = self::fromExtension('svg');
