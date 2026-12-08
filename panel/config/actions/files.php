@@ -53,7 +53,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'modal'       => 'renameFileModal',
                 'modalAction' => fn(File $file, Page|Site $model) => $fileUri('panel.files.rename', $file, $model),
                 'data'        => fn(File $file) => ['filename' => $file->name()],
-                'permissions' => 'panel.pages.renameFiles',
+                'permissions' => 'panel.files.rename',
             ],
             'replace' => [
                 'label'       => $translation->translate('panel.pages.replaceFile'),
@@ -61,7 +61,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'iconOnly'    => true,
                 'command'     => 'replaceFile',
                 'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.replace', $file, $model), 'extension' => ".{$file->extension()}"],
-                'permissions' => 'panel.pages.replaceFiles',
+                'permissions' => 'panel.files.replace',
             ],
             'delete' => [
                 'label'       => $translation->translate('panel.pages.deleteFile'),
@@ -69,7 +69,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'iconOnly'    => true,
                 'modal'       => 'deleteFileModal',
                 'modalAction' => fn(File $file, Page|Site $model) => $fileUri('panel.files.delete', $file, $model),
-                'permissions' => 'panel.pages.deleteFiles',
+                'permissions' => 'panel.files.delete',
             ],
             'save' => [
                 ...$save,
@@ -84,7 +84,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'variant'     => 'danger',
                 'modal'       => 'deleteFileItemModal',
                 'class'       => 'action-multiple',
-                'permissions' => 'panel.pages.deleteFiles',
+                'permissions' => 'panel.files.delete',
             ],
         ],
 
@@ -117,14 +117,14 @@ return function (App $app, Router $router, Translation $translation) {
                         'command'     => 'renameFile',
                         'modal'       => 'renameFileItemModal',
                         'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.rename', $file, $model)],
-                        'permissions' => 'panel.pages.renameFiles',
+                        'permissions' => 'panel.files.rename',
                     ],
                     'replace' => [
                         'label'       => $translation->translate('panel.pages.replaceFile'),
                         'icon'        => 'cloud-upload',
                         'command'     => 'replaceFile',
                         'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.replace', $file, $model), 'mimetype' => $file->mimeType()],
-                        'permissions' => 'panel.pages.replaceFiles',
+                        'permissions' => 'panel.files.replace',
                     ],
                     'deleteSeparator' => [
                         'type' => 'separator',
@@ -135,7 +135,7 @@ return function (App $app, Router $router, Translation $translation) {
                         'command'     => 'deleteFile',
                         'modal'       => 'deleteFileItemModal',
                         'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.delete', $file, $model)],
-                        'permissions' => 'panel.pages.deleteFiles',
+                        'permissions' => 'panel.files.delete',
                     ],
                 ],
             ],
