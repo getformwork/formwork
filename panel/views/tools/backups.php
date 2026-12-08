@@ -8,7 +8,7 @@
 
 <div data-view="backups">
     <section class="section">
-        <button type="button" class="button button-secondary mr-6" data-command="make-backup"><?= $this->icon('clock-rotate-left') ?> <?= $this->translate('panel.backup.backup') ?></button>
+        <?php $this->insert('@panel._actions', ['group' => 'tools.backups.toolbar']) ?>
         <p class="mt-4 mb-0"><?= $this->translate('panel.tools.latestBackup') ?> <span class="text-bold backup-last-time"><?= $backups->isEmpty() ? $this->translate('date.never') : $this->timedistance($backups->first()['timestamp']) ?></span></p>
     </section>
     <section id="backups-section" class="section" <?php if ($backups->isEmpty()) : ?>hidden<?php endif ?>>

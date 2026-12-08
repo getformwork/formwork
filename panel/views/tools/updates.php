@@ -14,7 +14,7 @@
         <div class="col-md-1-1">
             <p><strong class="new-version-name">Formwork x.x.x</strong> <?= $this->translate('panel.updates.availableForInstall') ?></p>
             <div class="mb-8"><?= $this->translate('panel.updates.installPrompt') ?></div>
-            <button type="button" class="button button-accent" data-command="install-updates"><?= $this->icon('cloud-download') ?> <?= $this->translate('panel.updates.install') ?></button>
+            <?php $this->insert('@panel._actions', ['group' => 'tools.updates.newVersion']) ?>
         </div>
     </div>
     <div class="row current-version mt-9" style="display: none;">

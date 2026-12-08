@@ -23,6 +23,30 @@ return function (Panel $panel, Site $site, Translation $translation) {
             ],
         ],
 
+        'pages.index.toolbar' => [
+            'expandAll' => [
+                'label'    => $translation->translate('panel.pages.pages.expandAll'),
+                'icon'     => 'chevron-down',
+                'variant'  => 'secondary',
+                'command'  => 'expand-all-pages',
+                'disabled' => true,
+            ],
+            'collapseAll' => [
+                'label'    => $translation->translate('panel.pages.pages.collapseAll'),
+                'icon'     => 'chevron-up',
+                'variant'  => 'secondary',
+                'command'  => 'collapse-all-pages',
+                'disabled' => true,
+            ],
+            'reorder' => [
+                'label'    => $translation->translate('panel.pages.pages.reorder'),
+                'icon'     => 'reorder-v',
+                'variant'  => 'secondary',
+                'command'  => 'reorder-pages',
+                'disabled' => true,
+            ],
+        ],
+
         'pages.editor.header' => [
             'previous' => [
                 'label'    => $translation->translate('panel.pages.previous'),

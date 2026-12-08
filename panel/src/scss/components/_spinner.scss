@@ -55,3 +55,7 @@
         animation: none;
     }
 }
+
+.button + .spinner {
+    margin-left: var(--spacing-6);
+}

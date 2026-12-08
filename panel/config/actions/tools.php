@@ -4,6 +4,16 @@ use Formwork\Panel\Panel;
 use Formwork\Translations\Translation;
 
 return fn(Panel $panel, Translation $translation) => [
+    'tools.backups.toolbar' => [
+        'make' => [
+            'label'       => $translation->translate('panel.backup.backup'),
+            'icon'        => 'clock-rotate-left',
+            'variant'     => 'secondary',
+            'command'     => 'make-backup',
+            'permissions' => 'panel.backup.make',
+        ],
+    ],
+
     'tools.backups.item' => [
         'delete' => [
             'label'       => $translation->translate('panel.tools.backup.delete'),
@@ -12,6 +22,33 @@ return fn(Panel $panel, Translation $translation) => [
             'modal'       => 'deleteFileModal',
             'modalAction' => fn(array $backup) => $panel->uri("/backup/delete/{$backup['encodedName']}/"),
             'permissions' => 'panel.backup.delete',
+        ],
+    ],
+
+    'tools.logs.toolbar' => [
+        'refresh' => [
+            'label'   => $translation->translate('panel.tools.logs.refresh'),
+            'icon'    => 'arrows-rotate-clockwise',
+            'variant' => 'secondary',
+            'submit'  => true,
+        ],
+        'clear' => [
+            'label'       => $translation->translate('panel.tools.logs.clear'),
+            'icon'        => 'trash',
+            'variant'     => 'danger',
+            'modal'       => 'clearLogModal',
+            'modalAction' => fn(string $channel) => $panel->uri('/tools/logs/' . rawurlencode($channel) . '/clear/'),
+            'permissions' => 'panel.tools.logs.clear',
+        ],
+    ],
+
+    'tools.updates.newVersion' => [
+        'install' => [
+            'label'       => $translation->translate('panel.updates.install'),
+            'icon'        => 'cloud-download',
+            'variant'     => 'accent',
+            'command'     => 'install-updates',
+            'permissions' => 'panel.updates.update',
         ],
     ],
 ];

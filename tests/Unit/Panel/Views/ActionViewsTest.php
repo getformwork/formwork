@@ -94,6 +94,21 @@ final class ActionViewsTest extends TestCase
         $this->assertEqualsWithDelta(0.0, $xPath->evaluate('count(//*[@class="dropdown-menu"])'), PHP_FLOAT_EPSILON);
     }
 
+    public function testToolbarsAddTheirClassToEachAction(): void
+    {
+        $xPath = $this->renderView('@panel._actions', [
+            'foo' => ['label' => 'Foo'],
+            'bar' => ['type' => 'dropdown', 'label' => 'Bar', 'children' => ['first' => ['label' => 'First']]],
+            'baz' => ['type' => 'group', 'label' => 'Baz', 'command' => 'baz', 'children' => ['second' => ['label' => 'Second']]],
+        ], ['group' => 'foo.header', 'itemClass' => 'mb-4']);
+
+        $this->assertSame('button button-link mb-4', $xPath->evaluate('string(/html/body/button/@class)'));
+        $this->assertSame('dropdown mb-4', $xPath->evaluate('string((/html/body/div)[1]/@class)'));
+        $this->assertSame('dropdown mb-4', $xPath->evaluate('string((/html/body/div)[2]/@class)'));
+        $this->assertSame('button button-link', $xPath->evaluate('string(//button[@data-command="baz"]/@class)'));
+        $this->assertSame('dropdown-item', $xPath->evaluate('string(//div[@class="dropdown-menu"]/button/@class)'));
+    }
+
     public function testHostileValuesCannotInjectMarkup(): void
     {
         $hostile = '"><script>alert(1)</script><img src=x onerror=alert(2)>';

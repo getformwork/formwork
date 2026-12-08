@@ -51,14 +51,9 @@ $levelBadges = [
                         <?php endforeach ?>
                     </select>
                 </div>
-                <div>
-                    <button type="submit" class="button button-secondary"><?= $this->icon('arrows-rotate-clockwise') ?> <?= $this->translate('panel.tools.logs.refresh') ?></button>
+                <div class="flex gap-x-4">
+                    <?php $this->insert('@panel._actions', ['group' => 'tools.logs.toolbar', 'context' => ['channel' => $channel], 'itemClass' => 'mb-6']) ?>
                 </div>
-                <?php if ($panel->user()->permissions()->has('panel.tools.logs.clear')) : ?>
-                    <div>
-                        <button type="button" class="button button-danger" data-modal="clearLogModal" data-modal-action="<?= $panel->uri('/tools/logs/' . rawurlencode($channel) . '/clear/') ?>"><?= $this->icon('trash') ?> <?= $this->translate('panel.tools.logs.clear') ?></button>
-                    </div>
-                <?php endif ?>
             </form>
         </div>
         <?php if ($entries === []) : ?>

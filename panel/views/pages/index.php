@@ -29,9 +29,7 @@
             </div>
         </div>
         <div class="whitespace-nowrap">
-            <button type="button" class="button button-secondary mb-4" data-command="expand-all-pages" disabled><?= $this->icon('chevron-down') ?> <?= $this->translate('panel.pages.pages.expandAll') ?></button>
-            <button type="button" class="button button-secondary mb-4" data-command="collapse-all-pages" disabled><?= $this->icon('chevron-up') ?> <?= $this->translate('panel.pages.pages.collapseAll') ?></button>
-            <button type="button" class="button button-secondary mb-4" data-command="reorder-pages" disabled><?= $this->icon('reorder-v') ?> <?= $this->translate('panel.pages.pages.reorder') ?></button>
+            <?php $this->insert('@panel._actions', ['group' => 'pages.index.toolbar', 'itemClass' => 'mb-4']) ?>
         </div>
     </div>
     <?= $pagesTree ?>
