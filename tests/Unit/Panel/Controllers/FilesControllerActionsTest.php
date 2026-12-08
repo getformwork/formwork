@@ -173,7 +173,7 @@ final class FilesControllerActionsTest extends TestCase
         yield 'keeps the extension' => ['b.txt', 'Report.pdf', [], [], ['report.txt' => true]];
         yield 'to the same name' => ['b.txt', 'b', [], [], ['b.txt' => true]];
         yield 'to an existing name' => ['b.txt', 'c', [], ['notices' => ['error']], ['b.txt' => true, 'c.txt' => true]];
-        yield 'with a script request' => ['b.txt', 'New name', $ajax, ['json' => ['data' => ['filename' => 'new-name.txt']]], ['new-name.txt' => true]];
+        yield 'with a script request' => ['b.txt', 'New name', $ajax, ['json' => ['data' => ['filename' => 'new-name.txt']], 'notices' => []], ['new-name.txt' => true]];
         yield 'of an unknown file with a script request' => ['missing.txt', 'New name', $ajax, ['status' => 500], []];
         yield 'of an unknown file' => ['missing.txt', 'New name', [], ['notices' => ['error']], []];
         yield 'to an existing name with a script request' => ['b.txt', 'c', $ajax, ['status' => 500], ['b.txt' => true, 'c.txt' => true]];

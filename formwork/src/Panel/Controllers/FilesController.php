@@ -254,7 +254,10 @@ final class FilesController extends AbstractController
 
                 $this->updateLastModifiedTime($model);
 
-                $this->panel->notify($this->translate('panel.files.renamed'), 'success');
+                // Script requests get the message with the response
+                if (!$this->request->isXmlHttpRequest()) {
+                    $this->panel->notify($this->translate('panel.files.renamed'), 'success');
+                }
             }
         }
 
