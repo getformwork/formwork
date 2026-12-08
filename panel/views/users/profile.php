@@ -3,18 +3,7 @@
 <?php $this->modals()->addMultiple(['changes', 'deleteUser', 'deleteUserImage']) ?>
 
 <form method="post" enctype="multipart/form-data" data-form="user-profile-form">
-    <div class="header">
-        <div class="header-icon"><?= $this->icon('user') ?></div>
-        <div class="header-title"><?= $this->translate('user.user') ?></div>
-        <?php if ($panel->user()->canChangeOptionsOf($user)) : ?>
-            <div>
-                <a class="<?= $this->classes(['button', 'button-link', 'show-from-md', 'disabled' => !$previousUser]) ?>" role="button" <?php if ($previousUser) : ?>href="<?= $panel->uri("/users/{$previousUser->username()}/profile/") ?>" <?php endif ?> title="<?= $this->translate('panel.users.previousUser') ?>" aria-label="<?= $this->translate('panel.users.previousUser') ?>"><?= $this->icon('chevron-left') ?></a>
-                <a class="<?= $this->classes(['button', 'button-link', 'show-from-md', 'disabled' => !$nextUser]) ?>" role="button" <?php if ($nextUser) : ?>href="<?= $panel->uri("/users/{$nextUser->username()}/profile/") ?>" <?php endif ?> title="<?= $this->translate('panel.users.nextUser') ?>" aria-label="<?= $this->translate('panel.users.nextUser') ?>"><?= $this->icon('chevron-right') ?></a>
-                <button type="button" class="button button-link" data-modal="deleteUserModal" data-modal-action="<?= $panel->uri("/users/{$user->username()}/delete/") ?>" title="<?= $this->translate('panel.users.deleteUser') ?>" aria-label="<?= $this->translate('panel.users.deleteUser') ?>" <?php if (!$panel->user()->canDeleteUser($user)) : ?>disabled<?php endif ?>><?= $this->icon('trash') ?></button>
-                <button type="submit" class="button button-accent" data-command="save"><?= $this->icon('check-circle') ?> <?= $this->translate('panel.modal.action.save') ?></button>
-            </div>
-        <?php endif ?>
-    </div>
+    <?php $this->insert('@panel._header', ['icon' => 'user', 'title' => $this->translate('user.user'), 'actions' => 'users.profile.header', 'context' => ['user' => $user, 'previousUser' => $previousUser, 'nextUser' => $nextUser]]) ?>
     <section class="section user-summary">
         <div class="user-summary-image">
             <?= $this->insert('@panel._user-image', ['user' => $user]) ?>

@@ -2,6 +2,7 @@
 
 namespace Formwork\Panel;
 
+use Closure;
 use Formwork\Assets\Assets;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Config\Config;
@@ -9,6 +10,8 @@ use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Session\MessageType;
 use Formwork\Languages\LanguageCodes;
+use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItemCollection;
@@ -30,6 +33,20 @@ final class Panel
      * Panel navigation items
      */
     private NavigationItemCollection $navigation;
+
+    /**
+     * Definitions of the groups of actions, by group name
+     *
+     * @var array<string, array<string, array<string, mixed>>>
+     */
+    private array $actionsConfig;
+
+    /**
+     * Groups of actions already loaded, by group name
+     *
+     * @var array<string, ActionItemCollection>
+     */
+    private array $actions = [];
 
     /**
      * Available panel translations
@@ -137,6 +154,36 @@ final class Panel
         $this->events->dispatch(new PanelNavigationLoadedEvent($this->navigation, $translation));
 
         return $this->navigation;
+    }
+
+    /**
+     * Get the actions of a group, like `pages.editor.header`, that the user can see in the given context
+     *
+     * The closures of the actions are called with the context variables, by name, and the services.
+     *
+     * @param array<string, mixed> $context
+     *
+     * @since 2.5.0
+     */
+    public function actions(string $group, array $context = []): ActionItemCollection
+    {
+        if (!isset($this->actions[$group])) {
+            $translation = $this->translations->getCurrent();
+
+            $this->actionsConfig ??= $this->container->call(require $this->config->getString('system.panel.config.actions'), [
+                'translation' => $translation,
+            ]);
+
+            $this->actions[$group] = ActionItemCollection::fromArray($this->actionsConfig[$group] ?? []);
+
+            $this->events->dispatch(new PanelActionsLoadedEvent($group, $this->actions[$group], $translation));
+        }
+
+        $permissions = $this->user()->permissions();
+
+        return $this->actions[$group]
+            ->resolve(fn(Closure $closure) => $this->container->call($closure, $context))
+            ->available(fn(string $permission) => $permissions->has($permission));
     }
 
     /**

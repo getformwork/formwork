@@ -3,6 +3,8 @@
 namespace Formwork\Tests\Unit\Panel\Events;
 
 use Formwork\Http\Request;
+use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
@@ -14,6 +16,7 @@ use Formwork\Translations\Translation;
 use Formwork\Users\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+#[CoversClass(PanelActionsLoadedEvent::class)]
 #[CoversClass(PanelBeforeLoginEvent::class)]
 #[CoversClass(PanelLoggedInEvent::class)]
 #[CoversClass(PanelLoggedOutEvent::class)]
@@ -88,5 +91,18 @@ final class PanelEventsTest extends TestCase
         $event->navigation()->set('custom', NavigationItem::fromArray(['id' => 'custom', 'label' => 'Custom', 'uri' => '/custom/']));
 
         $this->assertTrue($navigation->has('custom'));
+    }
+
+    public function testActionsLoadedEventExposesGroupActionsAndTranslation(): void
+    {
+        $actions = new ActionItemCollection();
+        $translation = new Translation('en', []);
+
+        $event = new PanelActionsLoadedEvent('foo.bar', $actions, $translation);
+
+        $this->assertSame('panelActionsLoaded', $event->name());
+        $this->assertSame('foo.bar', $event->group());
+        $this->assertSame($actions, $event->actions());
+        $this->assertSame($translation, $event->translation());
     }
 }

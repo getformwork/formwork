@@ -1,10 +1,7 @@
 <?php $this->layout('@panel.panel') ?>
 
 <div data-view="dashboard">
-    <div class="header">
-        <div class="header-icon"><?= $this->icon('home') ?></div>
-        <div class="header-title"><?= $this->translate('panel.dashboard.dashboard') ?></div>
-    </div>
+    <?php $this->insert('@panel._header', ['icon' => 'home', 'title' => $this->translate('panel.dashboard.dashboard')]) ?>
 
     <div class="row">
         <div class="col-md-1-3">

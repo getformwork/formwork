@@ -1,14 +1,6 @@
 <?php $this->layout('@panel.panel') ?>
 <form method="post" enctype="multipart/form-data" data-form="plugin-form">
-    <div class="header">
-        <div class="header-icon"><?= $this->icon('puzzle-piece') ?></div>
-        <div class="header-title"><?= $this->translate('plugin.plugin') ?></div>
-        <div>
-            <a class="<?= $this->classes(['button', 'button-link', 'show-from-md', 'disabled' => !$previousPlugin]) ?>" role="button" <?php if ($previousPlugin) : ?>href="<?= $panel->uri("/plugins/{$previousPlugin->id()}/") ?>" <?php endif ?> title="<?= $this->translate('panel.plugins.previousPlugin') ?>" aria-label="<?= $this->translate('panel.plugins.previousPlugin') ?>"><?= $this->icon('chevron-left') ?></a>
-            <a class="<?= $this->classes(['button', 'button-link', 'show-from-md', 'disabled' => !$nextPlugin]) ?>" role="button" <?php if ($nextPlugin) : ?>href="<?= $panel->uri("/plugins/{$nextPlugin->id()}/") ?>" <?php endif ?> title="<?= $this->translate('panel.plugins.nextPlugin') ?>" aria-label="<?= $this->translate('panel.plugins.nextPlugin') ?>"><?= $this->icon('chevron-right') ?></a>
-            <button type="submit" class="button button-accent" data-command="save"><?= $this->icon('check-circle') ?> <?= $this->translate('panel.modal.action.save') ?></button>
-        </div>
-    </div>
+    <?php $this->insert('@panel._header', ['icon' => 'puzzle-piece', 'title' => $this->translate('plugin.plugin'), 'actions' => 'plugins.plugin.header', 'context' => ['plugin' => $plugin, 'previousPlugin' => $previousPlugin, 'nextPlugin' => $nextPlugin]]) ?>
 
     <section class="section">
         <div>

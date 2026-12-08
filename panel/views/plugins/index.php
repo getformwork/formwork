@@ -1,9 +1,6 @@
 <?php $this->layout('@panel.panel') ?>
 
-<div class="header">
-    <div class="header-icon"><?= $this->icon('puzzle-piece') ?></div>
-    <div class="header-title"><?= $this->translate('panel.plugins.plugins') ?> <span class="badge"><?= count($plugins) ?></span></div>
-</div>
+<?php $this->insert('@panel._header', ['icon' => 'puzzle-piece', 'title' => $this->translate('panel.plugins.plugins'), 'badge' => count($plugins)]) ?>
 
 <section class="section">
     <div class="plugins-list-headers" aria-hidden="true">

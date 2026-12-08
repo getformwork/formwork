@@ -2,15 +2,7 @@
 <?php $this->modals()->add('uploadFile') ?>
 
 <div data-view="files">
-    <div class="header">
-        <div class="header-icon"><?= $this->icon('files') ?></div>
-        <div class="header-title"><?= $this->translate('panel.files.files') ?></div>
-        <div>
-            <?php if ($panel->user()->permissions()->has('panel.files.upload')) : ?>
-                <button type="button" class="button button-accent" data-modal="uploadFileModal"><?= $this->icon('cloud-upload') ?> <?= $this->translate('panel.files.upload') ?></button>
-            <?php endif ?>
-        </div>
-    </div>
+    <?php $this->insert('@panel._header', ['icon' => 'files', 'title' => $this->translate('panel.files.files'), 'actions' => 'files.index.header']) ?>
 
     <div class="section">
         <div class="section-content">

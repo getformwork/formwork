@@ -2,10 +2,7 @@
 
 <?php $this->modals()->add('deleteFile') ?>
 
-<div class="header">
-    <div class="header-icon"><?= $this->icon('toolbox') ?></div>
-    <div class="header-title"><?= $this->translate('panel.tools.tools') ?></div>
-</div>
+<?php $this->insert('@panel._header', ['icon' => 'toolbox', 'title' => $this->translate('panel.tools.tools')]) ?>
 
 <?php $this->insert('@panel._navigation.tabs', ['items' => $panel->navigation()->get('tools')->children(), 'current' => 'backups']) ?>
 

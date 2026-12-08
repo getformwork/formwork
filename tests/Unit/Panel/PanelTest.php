@@ -9,6 +9,7 @@ use Formwork\Cms\Site;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
+use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItem;
@@ -21,6 +22,7 @@ use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Users\ColorScheme;
+use Formwork\Users\Permissions;
 use Formwork\Users\User;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
@@ -326,6 +328,51 @@ final class PanelTest extends TestCase
         $this->assertInstanceOf(NavigationItem::class, $home = $navigation->get('home'));
         $this->assertSame('Home', $home->label());
         $this->assertSame($navigation, $panel->navigation());
+    }
+
+    public function testActionsAreBuiltFromTheConfigAndDispatchedOncePerGroup(): void
+    {
+        $events = new EventDispatcher();
+        $groups = [];
+        $events->on('panelActionsLoaded', function (PanelActionsLoadedEvent $event) use (&$groups): void {
+            $groups[] = $event->group();
+            $event->actions()->remove('second');
+        });
+
+        $panel = $this->panelWithActions($events);
+
+        $this->assertSame(['first'], $panel->actions('foo.header', ['value' => 'foo'])->keys());
+        $this->assertSame(['first'], $panel->actions('foo.header', ['value' => 'bar'])->keys());
+        $this->assertSame([], $panel->actions('bar.header')->keys());
+        $this->assertSame(['foo.header', 'bar.header'], $groups);
+    }
+
+    public function testActionsAreResolvedWithTheContext(): void
+    {
+        $panel = $this->panelWithActions();
+
+        $this->assertSame('foo', $panel->actions('foo.header', ['value' => 'foo'])->get('first')?->label());
+        $this->assertSame('bar', $panel->actions('foo.header', ['value' => 'bar'])->get('first')?->label());
+    }
+
+    public function testActionsWithoutTheNeededPermissionsAreRemoved(): void
+    {
+        $this->assertSame(['first'], $this->panelWithActions(permissions: [])->actions('foo.header', ['value' => 'foo'])->keys());
+        $this->assertSame(['first', 'second'], $this->panelWithActions(permissions: ['panel.foo' => true])->actions('foo.header', ['value' => 'foo'])->keys());
+    }
+
+    /**
+     * @param array<string, bool> $permissions
+     */
+    private function panelWithActions(?EventDispatcher $events = null, array $permissions = []): Panel
+    {
+        $actionsFile = TESTS_TMP_PATH . '/actions.php';
+        FileSystem::write($actionsFile, "<?php\nreturn fn() => ['foo.header' => ['first' => ['label' => fn(string \$value) => \$value], 'second' => ['permissions' => 'panel.foo']]];\n");
+
+        $user = $this->createStub(User::class);
+        $user->method('permissions')->willReturn(new Permissions($permissions));
+
+        return $this->panel(system: ['panel' => ['config' => ['actions' => $actionsFile]]], user: $user, events: $events);
     }
 
     /**

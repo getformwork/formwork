@@ -2,15 +2,7 @@
 
 <?php $this->modals()->addMultiple(['newUser', 'deleteUser']) ?>
 
-<div class="header">
-    <div class="header-icon"><?= $this->icon('users') ?></div>
-    <div class="header-title"><?= $this->translate('panel.users.users') ?> <span class="badge"><?= $users->count() ?></span></div>
-    <div>
-        <?php if ($panel->user()->permissions()->has('panel.users.create')) : ?>
-            <button type="button" class="button button-accent" data-modal="newUserModal"><?= $this->icon('plus-circle') ?> <?= $this->translate('panel.users.newUser') ?></button>
-        <?php endif ?>
-    </div>
-</div>
+<?php $this->insert('@panel._header', ['icon' => 'users', 'title' => $this->translate('panel.users.users'), 'badge' => $users->count(), 'actions' => 'users.index.header']) ?>
 
 <section class="section">
     <div class="users-list-headers" aria-hidden="true">
