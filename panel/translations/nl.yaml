@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Bestand kan niet worden geüpload, sommi
 panel.files.cannotUpload.pageNotFound: Kan bestand niet uploaden, pagina niet gevonden
 panel.files.deleted: Bestand verwijderd
 panel.files.deleted.multiple: '%d bestanden verwijderd'
+panel.files.deleteFile: Bestand verwijderen
+panel.files.deleteFile.multiple.prompt: Weet je zeker dat je deze %d bestanden wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
+panel.files.deleteFile.prompt: Weet je zeker dat je dit bestand wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Kan bestandgegevens niet ophalen, bestand niet gevonden
 panel.files.files: Bestanden
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Kan bestandgegevens niet ophalen, pagina niet gevonden
 panel.files.parent: Ouder
 panel.files.position: Positie
 panel.files.preview: Voorbeeld
+panel.files.previewFile: Voorbeeld
 panel.files.previous: Vorig bestand
 panel.files.renamed: Bestand hernoemd
+panel.files.renameFile: Bestand hernoemen
+panel.files.renameFile.name: Naam
+panel.files.replaceFile: Bestand vervangen
 panel.files.search: Bestanden zoeken...
 panel.files.upload: Bestand uploaden
 panel.files.uploaded: Bestanden geüpload
@@ -260,9 +267,6 @@ panel.pages.changes.detected: Wijzigingen gedetecteerd
 panel.pages.changes.detected.prompt: Je hebt wijzigingen die niet zijn opgeslagen. Weet je zeker dat je deze pagina wilt verlaten?
 panel.pages.changeSlug: Slug bewerken
 panel.pages.changeSlug.generate: Genereer vanuit titel
-panel.pages.deleteFile: Bestand verwijderen
-panel.pages.deleteFile.multiple.prompt: Weet je zeker dat je deze %d bestanden wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
-panel.pages.deleteFile.prompt: Weet je zeker dat je dit bestand wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
 panel.pages.deletePage: Pagina verwijderen
 panel.pages.deletePage.prompt: Weet je zeker dat je deze pagina wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
 panel.pages.duplicatePage: Pagina dupliceren
@@ -319,12 +323,8 @@ panel.pages.pages.expandAll: Vouw alles uit
 panel.pages.pages.reorder: Herschikken
 panel.pages.pages.search: Pagina's zoeken...
 panel.pages.preview: Voorbeeld
-panel.pages.previewFile: Voorbeeld
 panel.pages.previous: Vorige pagina
 panel.pages.publish: Publiceer
-panel.pages.renameFile: Bestand hernoemen
-panel.pages.renameFile.name: Naam
-panel.pages.replaceFile: Bestand vervangen
 panel.pages.save: Opslaan
 panel.pages.saveAndCreateNew: Opslaan en nieuwe maken
 panel.pages.saveOnly: Opslaan zonder publiceren

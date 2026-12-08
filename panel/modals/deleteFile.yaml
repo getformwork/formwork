@@ -1,6 +1,6 @@
-title: '{{panel.pages.deleteFile}}'
+title: '{{panel.files.deleteFile}}'
 
-message: '{{panel.pages.deleteFile.prompt}}'
+message: '{{panel.files.deleteFile.prompt}}'
 
 buttons:
     dismiss:

@@ -47,7 +47,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'disabled' => fn(?File $nextFile) => $nextFile === null,
             ],
             'rename' => [
-                'label'       => $translation->translate('panel.pages.renameFile'),
+                'label'       => $translation->translate('panel.files.renameFile'),
                 'icon'        => 'input-text',
                 'iconOnly'    => true,
                 'modal'       => 'renameFileModal',
@@ -56,7 +56,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'permissions' => 'panel.files.rename',
             ],
             'replace' => [
-                'label'       => $translation->translate('panel.pages.replaceFile'),
+                'label'       => $translation->translate('panel.files.replaceFile'),
                 'icon'        => 'cloud-upload',
                 'iconOnly'    => true,
                 'command'     => 'replaceFile',
@@ -64,7 +64,7 @@ return function (App $app, Router $router, Translation $translation) {
                 'permissions' => 'panel.files.replace',
             ],
             'delete' => [
-                'label'       => $translation->translate('panel.pages.deleteFile'),
+                'label'       => $translation->translate('panel.files.deleteFile'),
                 'icon'        => 'trash',
                 'iconOnly'    => true,
                 'modal'       => 'deleteFileModal',
@@ -79,7 +79,7 @@ return function (App $app, Router $router, Translation $translation) {
 
         'files.list.selection' => [
             'delete' => [
-                'label'       => $translation->translate('panel.pages.deleteFile'),
+                'label'       => $translation->translate('panel.files.deleteFile'),
                 'icon'        => 'trash',
                 'variant'     => 'danger',
                 'modal'       => 'deleteFileItemModal',
@@ -102,7 +102,7 @@ return function (App $app, Router $router, Translation $translation) {
                         'uri'     => fn(File $file, Page|Site $model) => $fileUri('panel.files.edit', $file, $model),
                     ],
                     'preview' => [
-                        'label'   => $translation->translate('panel.pages.previewFile'),
+                        'label'   => $translation->translate('panel.files.previewFile'),
                         'icon'    => 'eye',
                         'command' => 'previewFile',
                         'uri'     => fn(File $file) => $file->uri(),
@@ -112,7 +112,7 @@ return function (App $app, Router $router, Translation $translation) {
                         'type' => 'separator',
                     ],
                     'rename' => [
-                        'label'       => $translation->translate('panel.pages.renameFile'),
+                        'label'       => $translation->translate('panel.files.renameFile'),
                         'icon'        => 'input-text',
                         'command'     => 'renameFile',
                         'modal'       => 'renameFileItemModal',
@@ -120,7 +120,7 @@ return function (App $app, Router $router, Translation $translation) {
                         'permissions' => 'panel.files.rename',
                     ],
                     'replace' => [
-                        'label'       => $translation->translate('panel.pages.replaceFile'),
+                        'label'       => $translation->translate('panel.files.replaceFile'),
                         'icon'        => 'cloud-upload',
                         'command'     => 'replaceFile',
                         'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.replace', $file, $model), 'mimetype' => $file->mimeType()],
@@ -130,7 +130,7 @@ return function (App $app, Router $router, Translation $translation) {
                         'type' => 'separator',
                     ],
                     'delete' => [
-                        'label'       => $translation->translate('panel.pages.deleteFile'),
+                        'label'       => $translation->translate('panel.files.deleteFile'),
                         'icon'        => 'trash',
                         'command'     => 'deleteFile',
                         'modal'       => 'deleteFileItemModal',

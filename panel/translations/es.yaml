@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: No se puede subir el archivo, algunos ca
 panel.files.cannotUpload.pageNotFound: No se puede subir el archivo, página no encontrada
 panel.files.deleted: Archivo eliminado
 panel.files.deleted.multiple: '%d archivos eliminados'
+panel.files.deleteFile: Borrar archivo
+panel.files.deleteFile.multiple.prompt: ¿Estás seguro de que quieres borrar estos %d archivos? Esta acción no se puede deshacer.
+panel.files.deleteFile.prompt: ¿Estás seguro de que quieres borrar este archivo? Esta acción no se puede deshacer.
 panel.files.exif: EXIF
 panel.files.fileNotFound: No se pueden obtener las información del archivo, archivo no encontrado
 panel.files.files: Archivos
@@ -133,8 +136,12 @@ panel.files.pageNotFound: No se pueden obtener las información del archivo, pá
 panel.files.parent: Elemento superior
 panel.files.position: Posición
 panel.files.preview: Vista previa
+panel.files.previewFile: Vista previa
 panel.files.previous: Archivo anterior
 panel.files.renamed: Archivo renombrado
+panel.files.renameFile: Renombrar archivo
+panel.files.renameFile.name: Nombre
+panel.files.replaceFile: Reemplazar archivo
 panel.files.search: Buscar archivos...
 panel.files.upload: Subir archivos
 panel.files.uploaded: Archivos subidos
@@ -260,9 +267,6 @@ panel.pages.changes.detected: Cambios detectados
 panel.pages.changes.detected.prompt: Tienes algunos cambios que no se han guardado. ¿Estás seguro de que quieres salir de esta página?
 panel.pages.changeSlug: Editar slug
 panel.pages.changeSlug.generate: Generar a partir del título
-panel.pages.deleteFile: Borrar archivo
-panel.pages.deleteFile.multiple.prompt: ¿Estás seguro de que quieres borrar estos %d archivos? Esta acción no se puede deshacer.
-panel.pages.deleteFile.prompt: ¿Estás seguro de que quieres borrar este archivo? Esta acción no se puede deshacer.
 panel.pages.deletePage: Borrar página
 panel.pages.deletePage.prompt: ¿Estás seguro de que quieres borrar esta página? Esta acción no se puede deshacer.
 panel.pages.duplicatePage: Duplicar página
@@ -319,12 +323,8 @@ panel.pages.pages.expandAll: Expandir todo
 panel.pages.pages.reorder: Reordenar
 panel.pages.pages.search: Buscar páginas...
 panel.pages.preview: Vista previa
-panel.pages.previewFile: Vista previa
 panel.pages.previous: Página anterior
 panel.pages.publish: Publicar
-panel.pages.renameFile: Renombrar archivo
-panel.pages.renameFile.name: Nombre
-panel.pages.replaceFile: Reemplazar archivo
 panel.pages.save: Guardar
 panel.pages.saveAndCreateNew: Guardar y crear nueva
 panel.pages.saveOnly: Guardar sin publicar

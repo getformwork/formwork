@@ -10,8 +10,8 @@ import { installXMLHttpRequestStub, XMLHttpRequestStub } from "../../../stubs/xh
 beforeEach(() => {
     installXMLHttpRequestStub();
     setTranslation({
-        "panel.pages.deleteFile.prompt": "Delete the file?",
-        "panel.pages.deleteFile.multiple.prompt": "Delete %d files?",
+        "panel.files.deleteFile.prompt": "Delete the file?",
+        "panel.files.deleteFile.multiple.prompt": "Delete %d files?",
         "panel.files.deleted.multiple": "%d files deleted",
     });
 });

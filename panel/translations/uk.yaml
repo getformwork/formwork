@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Неможливо завантажит�
 panel.files.cannotUpload.pageNotFound: Неможливо завантажити файл, сторінка не знайдена
 panel.files.deleted: Файл видалено
 panel.files.deleted.multiple: 'Видалено файлів: %d'
+panel.files.deleteFile: Видалити файл
+panel.files.deleteFile.multiple.prompt: Ви впевнені, що хочете видалити ці %d файлів? Цю дію не можна скасувати.
+panel.files.deleteFile.prompt: Ви впевнені, що хочете видалити цей файл? Цю дію не можна скасувати.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Неможливо отримати інформацію про файл, файл не знайдено
 panel.files.files: Файли
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Неможливо отримати інформаці
 panel.files.parent: Батьківський елемент
 panel.files.position: Позиція
 panel.files.preview: Попередній перегляд
+panel.files.previewFile: Попередній перегляд
 panel.files.previous: Попередній файл
 panel.files.renamed: Файл перейменовано
+panel.files.renameFile: Перейменувати файл
+panel.files.renameFile.name: Назва
+panel.files.replaceFile: Замінити файл
 panel.files.search: Пошук файлів...
 panel.files.upload: Завантажити файли
 panel.files.uploaded: Файли завантажено
@@ -260,9 +267,6 @@ panel.pages.changes.detected: Зміни виявлено
 panel.pages.changes.detected.prompt: У вас є незбережені зміни. Ви впевнені, що хочете покинути цю сторінку?
 panel.pages.changeSlug: Редагувати slug
 panel.pages.changeSlug.generate: Генерувати з назви
-panel.pages.deleteFile: Видалити файл
-panel.pages.deleteFile.multiple.prompt: Ви впевнені, що хочете видалити ці %d файлів? Цю дію не можна скасувати.
-panel.pages.deleteFile.prompt: Ви впевнені, що хочете видалити цей файл? Цю дію не можна скасувати.
 panel.pages.deletePage: Видалити сторінку
 panel.pages.deletePage.prompt: Ви впевнені, що хочете видалити цю сторінку? Цю дію не можна скасувати.
 panel.pages.duplicatePage: Дублювати сторінку
@@ -319,12 +323,8 @@ panel.pages.pages.expandAll: Розгорнути всі
 panel.pages.pages.reorder: Переставити
 panel.pages.pages.search: Пошук сторінок...
 panel.pages.preview: Попередній перегляд
-panel.pages.previewFile: Попередній перегляд
 panel.pages.previous: Попередня сторінка
 panel.pages.publish: Опублікувати
-panel.pages.renameFile: Перейменувати файл
-panel.pages.renameFile.name: Назва
-panel.pages.replaceFile: Замінити файл
 panel.pages.save: Зберегти
 panel.pages.saveAndCreateNew: Зберегти і створити нову
 panel.pages.saveOnly: Зберегти без публікації

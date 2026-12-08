@@ -518,7 +518,7 @@ export class FilesList {
                     items: undefined,
                 });
 
-                modal.setMessage(app.translation.get("panel.pages.deleteFile.prompt"));
+                modal.setMessage(app.translation.get("panel.files.deleteFile.prompt"));
             } else if (trigger.closest(".files-selection-actions")) {
                 const selectedItems = this.selectedItems();
 
@@ -530,9 +530,9 @@ export class FilesList {
                 });
 
                 if (selectedItems.length > 1) {
-                    modal.setMessage(app.translation.get("panel.pages.deleteFile.multiple.prompt").replace("%d", String(selectedItems.length)));
+                    modal.setMessage(app.translation.get("panel.files.deleteFile.multiple.prompt").replace("%d", String(selectedItems.length)));
                 } else {
-                    modal.setMessage(app.translation.get("panel.pages.deleteFile.prompt"));
+                    modal.setMessage(app.translation.get("panel.files.deleteFile.prompt"));
                 }
             }
         });

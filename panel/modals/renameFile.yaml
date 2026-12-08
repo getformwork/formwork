@@ -1,9 +1,9 @@
-title: '{{panel.pages.renameFile}}'
+title: '{{panel.files.renameFile}}'
 
 fields:
     filename:
         type: text
-        label: '{{panel.pages.renameFile.name}}'
+        label: '{{panel.files.renameFile.name}}'
         required: true
 
 buttons:

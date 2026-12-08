@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Nie można przesłać pliku, niektóre p
 panel.files.cannotUpload.pageNotFound: Nie można przesłać pliku, strona nie została znaleziona
 panel.files.deleted: Plik usunięty
 panel.files.deleted.multiple: 'Usunięto %d plików'
+panel.files.deleteFile: Usuń plik
+panel.files.deleteFile.multiple.prompt: Czy na pewno chcesz usunąć te %d pliki? Ta akcja jest nieodwracalna.
+panel.files.deleteFile.prompt: Czy na pewno chcesz usunąć ten plik? Ta akcja jest nieodwracalna.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Nie można pobrać informacji o pliku, plik nie został znaleziony
 panel.files.files: Pliki
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Nie można pobrać informacji o pliku, strona nie zost
 panel.files.parent: Element nadrzędny
 panel.files.position: Pozycja
 panel.files.preview: Podgląd
+panel.files.previewFile: Podgląd
 panel.files.previous: Poprzedni plik
 panel.files.renamed: Plik zmieniony
+panel.files.renameFile: Zmień nazwę pliku
+panel.files.renameFile.name: Nazwa
+panel.files.replaceFile: Zamień plik
 panel.files.search: Szukaj plików...
 panel.files.upload: Prześlij pliki
 panel.files.uploaded: Przesłane pliki
@@ -260,9 +267,6 @@ panel.pages.changes.detected: Wykryto zmiany
 panel.pages.changes.detected.prompt: Masz niezapisane zmiany. Czy na pewno chcesz opuścić tę stronę?
 panel.pages.changeSlug: Edytuj slug
 panel.pages.changeSlug.generate: Generuj z tytułu
-panel.pages.deleteFile: Usuń plik
-panel.pages.deleteFile.multiple.prompt: Czy na pewno chcesz usunąć te %d pliki? Ta akcja jest nieodwracalna.
-panel.pages.deleteFile.prompt: Czy na pewno chcesz usunąć ten plik? Ta akcja jest nieodwracalna.
 panel.pages.deletePage: Usuń stronę
 panel.pages.deletePage.prompt: Czy na pewno chcesz usunąć tę stronę? Ta akcja jest nieodwracalna.
 panel.pages.duplicatePage: Duplikuj stronę
@@ -319,12 +323,8 @@ panel.pages.pages.expandAll: Rozwiń wszystkie
 panel.pages.pages.reorder: Zmień kolejność
 panel.pages.pages.search: Szukaj stron...
 panel.pages.preview: Podgląd
-panel.pages.previewFile: Podgląd
 panel.pages.previous: Poprzednia strona
 panel.pages.publish: Publikuj
-panel.pages.renameFile: Zmień nazwę pliku
-panel.pages.renameFile.name: Nazwa
-panel.pages.replaceFile: Zamień plik
 panel.pages.save: Zapisz
 panel.pages.saveAndCreateNew: Zapisz i utwórz nową
 panel.pages.saveOnly: Zapisz bez publikowania
