@@ -8,44 +8,26 @@ import { setTranslation } from "../../../helpers/panel";
 import { installXMLHttpRequestStub, XMLHttpRequestStub } from "../../../stubs/xhr";
 
 /**
- * Get the template of the items of the files, as the panel renders it
- *
- * @param columns Whether the date and the size of the files are shown
- */
-function itemTemplate(columns = true) {
-    return `<template id="files-item">
-        <div class="files-item" role="row" data-filename="">
-            <div class="file-thumbnail" aria-hidden="true"></div>
-            <div class="files-item-cell file-icon" role="cell"></div>
-            <div class="files-item-cell file-name truncate" role="cell"><a></a></div>
-            ${columns ? '<div class="files-item-cell file-date" role="cell"></div><div class="files-item-cell file-size" role="cell"></div>' : ""}
-            <div class="files-item-cell file-actions" role="cell"></div>
-        </div>
-    </template>`;
-}
-
-/**
  * Make a form with an upload input as the panel renders it
  *
  * @param autoUpload Whether the files are uploaded as soon as they are chosen
  * @param list       Whether the files of the page are listed
  * @param multiple   Whether the input accepts more than one file
- * @param columns    Whether the list shows the date and the size of the files
+ * @param columns    Columns of the list
  * @param fields     HTML of the other fields of the form
  */
-function makeUpload({ autoUpload = false, list = false, multiple = false, columns = true, fields = "" } = {}) {
+function makeUpload({ autoUpload = false, list = false, multiple = false, columns = "date size", fields = "" } = {}) {
     document.body.innerHTML = `
         <form data-form="page-editor-form" method="post">
             ${fields}
-            ${list ? '<div class="files-list" data-for="files" hidden><div class="files-items"></div></div>' : ""}
+            ${list ? `<div class="files-list" data-for="files" data-columns="${columns}" hidden><div class="files-items"></div></div>` : ""}
             <label class="form-label" for="files">Files:</label>
             <label class="form-upload-drop-target" tabindex="0">
                 <input type="file" class="form-input form-input-upload" id="files" name="files${multiple ? "[]" : ""}" accept=".jpg, .pdf" ${multiple ? "multiple" : ""} data-auto-upload="${autoUpload}">
                 <span>Drop files here</span>
             </label>
             <button type="submit">Save</button>
-        </form>
-        ${itemTemplate(columns)}`;
+        </form>`;
     const form = new Form(document.querySelector("form") as HTMLFormElement, { preventUnloadOnChanges: false });
     const element = document.getElementById("files") as HTMLInputElement;
     return { form, element, input: form.inputs[element.name] as UploadInput };
@@ -98,23 +80,16 @@ const image = () => new File(["foo"], "image.jpg", { type: "image/jpeg" });
 const document_ = () => new File(["foobar"], "document.pdf", { type: "application/pdf" });
 
 /**
- * Answer the upload of a file
- *
- * @param actionsHtml HTML of the actions of the file, as the panel renders them
+ * Answer the upload of a file, with its item as the panel renders it
  */
-function respondUpload(request: XMLHttpRequestStub, name: string, type = "image", actionsHtml = `<button type="button" class="dropdown-item" data-command="deleteFile">Delete ${name}</button>`) {
+function respondUpload(request: XMLHttpRequestStub, name: string, type = "image") {
+    const thumbnail = type === "image" ? `<img class="file-thumbnail" data-src="/site/blog/${name}/thumbnail" alt="">` : "";
     request.respondJson("success", "File uploaded", [
         {
             name,
             type,
             thumbnail: `/site/blog/${name}/thumbnail`,
-            uri: `/site/blog/${name}`,
-            hash: "abc123",
-            mimeType: type === "image" ? "image/jpeg" : "application/pdf",
-            lastModifiedTime: "2024-01-05",
-            size: "3 B",
-            actions: { info: `/panel/pages/blog/files/${name}/edit/`, rename: `/panel/pages/blog/files/${name}/rename/`, replace: `/panel/pages/blog/files/${name}/replace/`, delete: `/panel/pages/blog/files/${name}/delete/` },
-            actionsHtml,
+            html: `<div class="files-item" role="row" data-filename="${name}">${thumbnail}<div class="files-item-cell file-name" role="cell"><a href="/panel/pages/blog/files/${name}/edit/">${name}</a></div></div>`,
         },
     ]);
 }
@@ -281,6 +256,7 @@ describe("UploadInput", () => {
             assert.equal(XMLHttpRequestStub.requests[0].url, window.location.href);
             assert.equal(((XMLHttpRequestStub.requests[0].body as FormData).get("files[]") as File).name, "image.jpg");
             assert.equal(((XMLHttpRequestStub.requests[1].body as FormData).get("files[]") as File).name, "document.pdf");
+            assert.deepEqual((XMLHttpRequestStub.requests[0].body as FormData).getAll("columns[]"), ["date", "size"]);
             assert.notEqual(dropTarget().querySelector(".spinner"), null);
             respondUpload(XMLHttpRequestStub.requests[0], "image.jpg");
             assert.equal(label(), "document.pdf (6.00 B)");
@@ -302,35 +278,13 @@ describe("UploadInput", () => {
             );
         });
 
-        test("shows the data, the thumbnail and the actions of an uploaded file", () => {
+        test("adds the item of an uploaded file as the panel renders it, loading its thumbnail", () => {
             const { element } = makeUpload({ autoUpload: true, list: true });
             choose(element, image());
             respondUpload(XMLHttpRequestStub.last, "image.jpg");
             const item = document.querySelector('.files-item[data-filename="image.jpg"]') as HTMLElement;
-            assert.equal(item.querySelector(".file-name a")?.textContent, "image.jpg");
             assert.equal(item.querySelector(".file-name a")?.getAttribute("href"), "/panel/pages/blog/files/image.jpg/edit/");
-            assert.equal(item.querySelector(".file-date")?.textContent, "2024-01-05");
-            assert.equal(item.querySelector(".file-size")?.textContent, "3 B");
             assert.equal(item.querySelector("img.file-thumbnail")?.getAttribute("src"), "/site/blog/image.jpg/thumbnail");
-            assert.notEqual(item.querySelector(".file-icon svg"), null);
-            assert.equal(item.querySelector(".file-actions [data-command=deleteFile]")?.textContent, "Delete image.jpg");
-        });
-
-        test("shows the uploaded videos as their own thumbnail", () => {
-            const { element } = makeUpload({ autoUpload: true, list: true });
-            choose(element, new File(["foo"], "video.mp4", { type: "video/mp4" }));
-            respondUpload(XMLHttpRequestStub.last, "video.mp4", "video");
-            const thumbnail = document.querySelector(".files-item .file-thumbnail") as HTMLVideoElement;
-            assert.equal(thumbnail.tagName, "VIDEO");
-            assert.equal(thumbnail.getAttribute("src"), "/site/blog/video.mp4/thumbnail");
-            assert.equal(thumbnail.preload, "metadata");
-        });
-
-        test("removes the thumbnail of files that are not images or videos", () => {
-            const { element } = makeUpload({ autoUpload: true, list: true });
-            choose(element, document_());
-            respondUpload(XMLHttpRequestStub.last, "document.pdf", "pdf");
-            assert.equal(document.querySelector(".files-item .file-thumbnail"), null);
         });
 
         test("adds the uploaded files to the inputs of the files", () => {
@@ -357,21 +311,10 @@ describe("UploadInput", () => {
             assert.equal(label(), "Drop files here");
         });
 
-        test("adds the uploaded files also to a list without their date and size", () => {
-            const { element } = makeUpload({ autoUpload: true, list: true, columns: false });
+        test("asks for the items with the columns of the list", () => {
+            const { element } = makeUpload({ autoUpload: true, list: true, columns: "parent" });
             choose(element, image());
-            respondUpload(XMLHttpRequestStub.last, "image.jpg");
-            assert.notEqual(document.querySelector('.files-item[data-filename="image.jpg"]'), null);
-            assert.equal(document.querySelector(".notification")?.textContent?.trim(), "File uploaded");
-        });
-
-        test("adds the uploaded files also when the user cannot rename, replace or delete them", () => {
-            const { element } = makeUpload({ autoUpload: true, list: true });
-            choose(element, image());
-            respondUpload(XMLHttpRequestStub.last, "image.jpg", "image", "");
-            assert.notEqual(document.querySelector('.files-item[data-filename="image.jpg"]'), null);
-            assert.equal(label(), "Drop files here");
-            assert.equal(document.querySelector(".notification")?.textContent?.trim(), "File uploaded");
+            assert.deepEqual((XMLHttpRequestStub.last.body as FormData).getAll("columns[]"), ["parent"]);
         });
     });
 });

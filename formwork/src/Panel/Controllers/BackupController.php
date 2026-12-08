@@ -12,7 +12,6 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Router\RouteParams;
 use Formwork\Users\Attributes\Permission;
-use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use RuntimeException;
@@ -33,15 +32,11 @@ final class BackupController extends AbstractController
             // Errors without a translation (e.g. an invalid backup name or path) are reported with their message
             return JsonResponse::error($this->translate('panel.backup.error.cannotMake', rtrim($e->getMessage(), '.')), ResponseStatus::InternalServerError);
         }
-        $filename = Path::basename($file);
-        $uriName = rawurlencode(base64_encode($filename));
+        $uriName = rawurlencode(base64_encode(Path::basename($file)));
         return JsonResponse::success($this->translate('panel.backup.ready'), data: [
-            'filename'    => $filename,
-            'uri'         => $this->app->uri()->route('panel.backup.download', ['backup' => $uriName]),
-            'date'        => Date::formatTimestamp(FileSystem::lastModifiedTime($file), $this->config->getString('system.date.datetimeFormat'), $this->translations->getCurrent()),
-            'size'        => FileSystem::formatSize(FileSystem::size($file)),
-            'maxFiles'    => $this->config->getInt('system.backup.maxFiles'),
-            'actionsHtml' => $this->renderActions('tools.backups.item', ['backup' => new File($file)], $uriName),
+            'uri'      => $this->app->uri()->route('panel.backup.download', ['backup' => $uriName]),
+            'maxFiles' => $this->config->getInt('system.backup.maxFiles'),
+            'html'     => $this->view('@panel._tools.backups.row', ['backup' => new File($file)]),
         ]);
     }
 

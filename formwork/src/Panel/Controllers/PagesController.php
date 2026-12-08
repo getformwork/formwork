@@ -21,7 +21,6 @@ use Formwork\Router\RouteParams;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
-use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
@@ -459,29 +458,14 @@ final class PagesController extends AbstractController
         return JsonResponse::success(
             $this->translate('panel.uploader.uploaded'),
             data: Arr::map($form->uploadedFiles(), fn(File $file) => [
-                'name'             => $file->name(),
-                'size'             => $file->size(),
-                'lastModifiedTime' => Date::formatTimestamp(
-                    $file->lastModifiedTime(),
-                    $this->config->getString('system.date.datetimeFormat'),
-                    $this->translations->getCurrent()
-                ),
+                'name'      => $file->name(),
                 'type'      => $file->type(),
-                'mimeType'  => $file->mimeType(),
-                'hash'      => $file->hash(),
-                'uri'       => $file->uri(),
                 'thumbnail' => match ($file->type()) {
                     'image' => $file->square(300, 'contain')->uri(), // @phpstan-ignore method.notFound
                     'video' => $file->uri(),
                     default => null,
                 },
-                'actions' => Arr::map([
-                    'info'    => ['panel.files.edit', ['model' => $page->getModelIdentifier(), 'id' => $page->route(), 'filename' => $file->name()]],
-                    'rename'  => ['panel.files.rename', ['model' => $page->getModelIdentifier(), 'id' => $page->route(), 'filename' => $file->name()]],
-                    'replace' => ['panel.files.replace', ['model' => $page->getModelIdentifier(), 'id' => $page->route(), 'filename' => $file->name()]],
-                    'delete'  => ['panel.files.delete', ['model' => $page->getModelIdentifier(), 'id' => $page->route(), 'filename' => $file->name()]],
-                ], fn(array $action): string => $this->app->uri()->route(...$action)),
-                'actionsHtml' => $this->renderActions('files.list.item', ['file' => $file, 'model' => $page], $file->hash()),
+                'html' => $this->view('@panel._files.file.item', ['file' => $file, 'model' => $page, 'columns' => (array) $this->request->input()->get('columns', ['date', 'size'])]),
             ]),
         );
     }

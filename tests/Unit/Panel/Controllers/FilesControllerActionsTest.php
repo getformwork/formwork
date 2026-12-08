@@ -173,7 +173,7 @@ final class FilesControllerActionsTest extends TestCase
         yield 'keeps the extension' => ['b.txt', 'Report.pdf', [], [], ['report.txt' => true]];
         yield 'to the same name' => ['b.txt', 'b', [], [], ['b.txt' => true]];
         yield 'to an existing name' => ['b.txt', 'c', [], ['notices' => ['error']], ['b.txt' => true, 'c.txt' => true]];
-        yield 'with a script request' => ['b.txt', 'New name', $ajax, ['json' => ['data' => ['filename' => 'new-name.txt', 'size' => '3 B']]], ['new-name.txt' => true]];
+        yield 'with a script request' => ['b.txt', 'New name', $ajax, ['json' => ['data' => ['filename' => 'new-name.txt']]], ['new-name.txt' => true]];
         yield 'of an unknown file with a script request' => ['missing.txt', 'New name', $ajax, ['status' => 500], []];
         yield 'of an unknown file' => ['missing.txt', 'New name', [], ['notices' => ['error']], []];
         yield 'to an existing name with a script request' => ['b.txt', 'c', $ajax, ['status' => 500], ['b.txt' => true, 'c.txt' => true]];
@@ -181,27 +181,39 @@ final class FilesControllerActionsTest extends TestCase
         yield 'with an invalid form and a script request' => ['b.txt', '', $ajax, ['status' => 400], ['b.txt' => true]];
     }
 
-    public function testRenamedFilesAreSentWithTheirActions(): void
+    /**
+     * @param array<string, string> $input
+     * @param list<string>          $columns
+     */
+    #[DataProvider('renamedItemProvider')]
+    public function testRenamedFilesAreSentWithTheirItem(array $input, array $columns): void
     {
         $rendered = [];
 
         $viewFactory = $this->createStub(ViewFactory::class);
         $viewFactory->method('make')->willReturnCallback(function (string $name, array $data = []) use (&$rendered): View {
-            $rendered[] = [$name, $data['group'] ?? null, $data['context']['file']?->name(), $data['instance'] ?? null];
+            $rendered[] = [$name, $data['file']?->name(), $data['columns'] ?? null];
 
             $view = $this->createStub(View::class);
-            $view->method('render')->willReturn('<div>actions</div>');
+            $view->method('render')->willReturn('<div>item</div>');
 
             return $view;
         });
 
-        $response = $this->rename('b.txt', 'New name', ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'], [ViewFactory::class => $viewFactory]);
+        $response = $this->rename('b.txt', 'New name', ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'], [ViewFactory::class => $viewFactory], $input);
 
-        $this->assertOutcome(['json' => ['data' => ['actionsHtml' => '<div>actions</div>']]], $response);
-        $this->assertSame('@panel._actions', $rendered[0][0]);
-        $this->assertSame('files.list.item', $rendered[0][1]);
-        $this->assertSame('new-name.txt', $rendered[0][2]);
-        $this->assertIsString($rendered[0][3]);
+        $this->assertOutcome(['json' => ['data' => ['html' => '<div>item</div>']]], $response);
+        $this->assertSame(['@panel._files.file.item', 'new-name.txt', $columns], $rendered[0]);
+    }
+
+    /**
+     * @return iterable<string, array<mixed>>
+     */
+    public static function renamedItemProvider(): iterable
+    {
+        yield 'with the columns of the list' => [['columns' => ['parent', 'size']], ['parent', 'size']];
+        yield 'with a single column' => [['columns' => 'parent'], ['parent']];
+        yield 'with the default columns' => [[], ['date', 'size']];
     }
 
     public function testMetadataIsDeletedWithTheFileAndInvalidNamesAreRejected(): void
@@ -403,8 +415,9 @@ final class FilesControllerActionsTest extends TestCase
     /**
      * @param array<string, string> $server
      * @param array<string, object> $services
+     * @param array<string, string> $input
      */
-    private function rename(string $filename, string $newName, array $server = [], array $services = []): Response
+    private function rename(string $filename, string $newName, array $server = [], array $services = [], array $input = []): Response
     {
         $fieldFactory = App::instance()->getService(FieldFactory::class);
 
@@ -416,7 +429,7 @@ final class FilesControllerActionsTest extends TestCase
 
         $controller = $this->controller(
             services: [Modals::class => $modals, ...$services],
-            input: ['renameFileModal' => ['filename' => $newName]],
+            input: ['renameFileModal' => ['filename' => $newName], ...$input],
             server: $server,
         );
 

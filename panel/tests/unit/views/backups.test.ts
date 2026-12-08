@@ -35,17 +35,7 @@ function makeBackups(filenames: string[] = []) {
                     <tbody>${filenames.map(backupRow).join("")}</tbody>
                 </table>
             </section>
-        </div>
-        <template id="backups-row"></template>`;
-    // happy-dom drops the rows of tables in templates when parsing, unlike browsers
-    const table = document.createElement("table");
-    table.innerHTML = `<tbody><tr>
-        <td class="table-cell"><a class="backup-uri" href=""></a></td>
-        <td class="table-cell backup-date"></td>
-        <td class="table-cell backup-size"></td>
-        <td class="table-cell backup-actions"></td>
-    </tr></tbody>`;
-    (document.getElementById("backups-row") as HTMLTemplateElement).content.append(table.querySelector("tr") as HTMLElement);
+        </div>`;
     initBackups(document.querySelector("[data-view=backups]") as HTMLElement);
 }
 
@@ -61,10 +51,7 @@ const backups = () => Array.from(document.querySelectorAll("#backups-table tbody
 function respondBackup(filename = "backup.zip", maxFiles = 3) {
     XMLHttpRequestStub.last.respondJson("success", "Backup ready", {
         uri: `/panel/backup/download/${filename}/`,
-        filename,
-        date: "2024-01-06",
-        size: "2 MB",
-        actionsHtml: `<button type="button" class="button" data-modal="deleteFileModal" data-modal-action="/panel/backup/delete/${filename}/">Delete</button>`,
+        html: backupRow(filename),
         maxFiles,
     });
 }
@@ -78,7 +65,7 @@ describe("Backups View", () => {
         assert.equal(spinner().className, "spinner");
     });
 
-    test("adds the backup to the table and notifies it", () => {
+    test("adds the row of the backup, as the panel renders it, and notifies it", () => {
         makeBackups();
         button().click();
         respondBackup();
@@ -87,9 +74,6 @@ describe("Backups View", () => {
         assert.deepEqual(backups(), ["backup.zip"]);
         const row = document.querySelector("#backups-table tbody tr") as HTMLElement;
         assert.equal(row.querySelector("a")?.getAttribute("href"), "/panel/backup/download/backup.zip/");
-        assert.equal(row.querySelector(".backup-date")?.textContent, "2024-01-06");
-        assert.equal(row.querySelector(".backup-size")?.textContent, "2 MB");
-        assert.equal((row.querySelector(".backup-actions [data-modal=deleteFileModal]") as HTMLElement).dataset.modalAction, "/panel/backup/delete/backup.zip/");
         assert.equal(document.querySelector(".backup-last-time")?.textContent, "Now");
         assert.equal((document.getElementById("backups-section") as HTMLElement).hidden, false);
         assert.equal(document.querySelector(".notification")?.textContent?.trim(), "Backup ready");

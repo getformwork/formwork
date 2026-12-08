@@ -260,18 +260,10 @@ final class FilesController extends AbstractController
 
         if ($this->request->isXmlHttpRequest()) {
             return JsonResponse::success($this->translate('panel.files.renamed'), data: [
-                'filename'         => $newName,
-                'uri'              => $file->uri(),
-                'size'             => $file->size(),
-                'lastModifiedTime' => Date::formatTimestamp(
-                    $file->lastModifiedTime(),
-                    $this->config->getString('system.date.datetimeFormat'),
-                    $this->translations->getCurrent()
-                ),
-                'type'        => $file->type(),
-                'thumbnail'   => $this->getThumbnailUri($file),
-                'actions'     => $this->getActionsUri($file, $model),
-                'actionsHtml' => $this->renderActions('files.list.item', ['file' => $file, 'model' => $model], $file->hash()),
+                'filename'  => $newName,
+                'type'      => $file->type(),
+                'thumbnail' => $this->getThumbnailUri($file),
+                'html'      => $this->view('@panel._files.file.item', ['file' => $file, 'model' => $model, 'columns' => (array) $this->request->input()->get('columns', ['date', 'size'])]),
             ]);
         }
 
@@ -321,18 +313,8 @@ final class FilesController extends AbstractController
 
         if ($this->request->isXmlHttpRequest()) {
             return JsonResponse::success($this->translate('panel.uploader.uploaded'), data: [
-                'filename'         => $file->name(),
-                'uri'              => $file->uri(),
-                'size'             => $file->size(),
-                'lastModifiedTime' => Date::formatTimestamp(
-                    $file->lastModifiedTime(),
-                    $this->config->getString('system.date.datetimeFormat'),
-                    $this->translations->getCurrent()
-                ),
-                'type'        => $file->type(),
-                'thumbnail'   => $this->getThumbnailUri($file),
-                'actions'     => $this->getActionsUri($file, $model),
-                'actionsHtml' => $this->renderActions('files.list.item', ['file' => $file, 'model' => $model], $file->hash()),
+                'filename' => $file->name(),
+                'html'     => $this->view('@panel._files.file.item', ['file' => $file, 'model' => $model, 'columns' => (array) $this->request->input()->get('columns', ['date', 'size'])]),
             ]);
         }
         $this->panel->notify($this->translate('panel.uploader.uploaded'), 'success');

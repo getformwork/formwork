@@ -16,20 +16,16 @@ interface RenamedFile {
     filename: string;
     type: string;
     thumbnail?: string;
-    uri: string;
-    actions: Record<"info" | "rename" | "replace" | "delete", string>;
-    actionsHtml: string;
+    // Item of the file, rendered as the list shows it
+    html: string;
 }
 
 /**
  * Describes the file data sent by the server after a replacement
  */
 interface ReplacedFile {
-    // Only images and videos have a thumbnail
-    thumbnail?: string | null;
-    lastModifiedTime: string;
-    size: string;
-    actionsHtml: string;
+    // Item of the file, rendered as the list shows it
+    html: string;
 }
 
 /**
@@ -50,7 +46,7 @@ export class FilesList {
         this.element = element;
         this.form = form;
 
-        this.initThumbnails();
+        this.loadThumbnails(this.element);
         this.initViewAs();
         this.initSelection();
         this.initReplaceCommand();
@@ -79,10 +75,55 @@ export class FilesList {
     }
 
     /**
-     * Load the thumbnails of the files
+     * Columns of the list, sent to the server to render the items of the files as the list shows them
      */
-    private initThumbnails() {
-        $$<HTMLImageElement | HTMLVideoElement>(".file-thumbnail[data-src]", this.element).forEach((thumbnail) => {
+    get columns(): string[] {
+        return (this.element.dataset.columns ?? "").split(" ").filter((column) => column !== "");
+    }
+
+    /**
+     * Add the columns of the list to the data of a request
+     */
+    appendColumns(formData: FormData) {
+        for (const column of this.columns) {
+            formData.append("columns[]", column);
+        }
+    }
+
+    /**
+     * Add the item of a file, rendered by the server, to the list
+     */
+    addItem(html: string) {
+        const item = this.makeItem(html);
+        $(".files-items", this.element)?.append(item);
+        this.loadThumbnails(item);
+    }
+
+    /**
+     * Replace the item of a file with the one rendered by the server
+     *
+     * The selection is cleared when the menu of a file is used, so the item is not selected.
+     */
+    private replaceItem(item: HTMLElement, html: string) {
+        const newItem = this.makeItem(html);
+        item.replaceWith(newItem);
+        this.loadThumbnails(newItem);
+    }
+
+    /**
+     * Make the element of an item from its HTML
+     */
+    private makeItem(html: string) {
+        const template = document.createElement("template");
+        template.innerHTML = html.trim();
+        return template.content.firstElementChild as HTMLElement;
+    }
+
+    /**
+     * Load the thumbnails of the files of an element
+     */
+    private loadThumbnails(element: HTMLElement) {
+        $$<HTMLImageElement | HTMLVideoElement>(".file-thumbnail[data-src]", element).forEach((thumbnail) => {
             thumbnail.addEventListener("error", () => thumbnail.removeAttribute("src"));
             thumbnail.src = thumbnail.dataset.src as string;
         });
@@ -309,6 +350,7 @@ export class FilesList {
             if (fileInput.files?.length) {
                 const formData = new FormData();
                 formData.append("file", fileInput.files[0]);
+                this.appendColumns(formData);
 
                 post<ReplacedFile>(command.dataset.action as string, formData, (response) => {
                     const notification = new Notification(response.message, response.status);
@@ -317,7 +359,7 @@ export class FilesList {
                         if (command.closest("[data-form=file-form]")) {
                             window.location.reload();
                         } else {
-                            this.updateReplacedItem(command.closest(".files-item") as HTMLElement, response.data);
+                            this.replaceItem(command.closest(".files-item") as HTMLElement, response.data.html);
                         }
                     }
 
@@ -327,32 +369,6 @@ export class FilesList {
 
             fileInput.remove();
         });
-    }
-
-    /**
-     * Show the thumbnail, date and size of a replaced file
-     *
-     * Files that are not images or videos have no thumbnail, and the columns of the list may not
-     * include the date and the size
-     */
-    private updateReplacedItem(item: HTMLElement, data: ReplacedFile) {
-        const thumbnail = $<HTMLImageElement | HTMLVideoElement>(".file-thumbnail", item);
-        if (thumbnail && data.thumbnail) {
-            thumbnail.src = data.thumbnail;
-        }
-
-        const date = $(".file-date", item);
-        if (date) {
-            date.textContent = data.lastModifiedTime;
-        }
-
-        const size = $(".file-size", item);
-        if (size) {
-            size.textContent = data.size;
-        }
-
-        // The type of the replacement may differ, which changes the files accepted to replace it again
-        ($(".file-actions", item) as HTMLElement).innerHTML = data.actionsHtml;
     }
 
     /**
@@ -453,27 +469,25 @@ export class FilesList {
         renameFileItemModal.onCommand("rename-file", (modal) => {
             const { action, item, filename, input } = modal.data;
 
-            post<RenamedFile>(
-                action as string,
-                {
-                    filename: filename as string,
-                    "renameFileItemModal[filename]": (input as HTMLInputElement).value,
-                },
-                (response) => {
-                    if (response.status === "success") {
-                        const data = response.data;
+            const formData = new FormData();
+            formData.append("filename", filename as string);
+            formData.append("renameFileItemModal[filename]", (input as HTMLInputElement).value);
+            this.appendColumns(formData);
 
-                        this.updateItem(item as HTMLElement, data);
-                        replaceInFileInputs(this.form, filename as string, { name: data.filename, type: data.type, thumbnail: data.thumbnail });
-                        this.sort(".file-name");
-                    }
+            post<RenamedFile>(action as string, formData, (response) => {
+                if (response.status === "success") {
+                    const data = response.data;
 
-                    const notification = new Notification(response.message, response.status);
-                    notification.show();
+                    this.replaceItem(item as HTMLElement, data.html);
+                    replaceInFileInputs(this.form, filename as string, { name: data.filename, type: data.type, thumbnail: data.thumbnail });
+                    this.sort(".file-name");
+                }
 
-                    modal.close();
-                },
-            );
+                const notification = new Notification(response.message, response.status);
+                notification.show();
+
+                modal.close();
+            });
 
             modal.close();
         });
@@ -613,24 +627,6 @@ export class FilesList {
                 },
             );
         });
-    }
-
-    /**
-     * Update an item after the file has been renamed
-     */
-    private updateItem(item: HTMLElement, data: RenamedFile) {
-        item.dataset.filename = data.filename;
-
-        const anchor = $(".file-name a", item) as HTMLAnchorElement;
-        anchor.textContent = data.filename;
-        anchor.href = data.uri;
-
-        ($(".file-actions", item) as HTMLElement).innerHTML = data.actionsHtml;
-
-        if (data.thumbnail) {
-            const thumbnail = $(".file-thumbnail", item) as HTMLImageElement | HTMLVideoElement;
-            thumbnail.src = data.thumbnail;
-        }
     }
 
     /**

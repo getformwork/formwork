@@ -1,6 +1,6 @@
 <?php $this->modals()->addMultiple(['deleteFileItem', 'renameFileItem']) ?>
 
-<div <?= $this->attr(['class' => ['files-list', 'is-list'], 'data-for' => $name, 'hidden' => count($files) === 0]) ?>>
+<div <?= $this->attr(['class' => ['files-list', 'is-list'], 'data-for' => $name, 'data-columns' => implode(' ', $columns), 'hidden' => count($files) === 0]) ?>>
     <div class="flex flex-wrap">
         <div class="flex-grow-1 mr-4">
             <div class="form-input-wrap">
@@ -39,21 +39,3 @@
         </div>
     </div>
 </div>
-
-<template id="files-item">
-    <div class="files-item" role="row" data-filename="" draggable="true">
-        <div class="file-thumbnail" aria-hidden="true"></div>
-        <div class="files-item-cell file-icon" role="cell"></div>
-        <div class="files-item-cell file-name truncate" role="cell"><a></a></div>
-        <?php if (in_array('parent', $columns, true)) : ?>
-            <div class="files-item-cell file-parent truncate show-from-lg" role="cell"></div>
-        <?php endif ?>
-        <?php if (in_array('date', $columns, true)) : ?>
-            <div class="files-item-cell file-date truncate show-from-lg" role="cell"></div>
-        <?php endif ?>
-        <?php if (in_array('size', $columns, true)) : ?>
-            <div class="files-item-cell file-size truncate show-from-lg" role="cell"></div>
-        <?php endif ?>
-        <div class="files-item-cell file-actions" role="cell"></div>
-    </div>
-</template>

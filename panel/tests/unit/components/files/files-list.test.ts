@@ -59,7 +59,7 @@ function item(filename: string, parent?: string) {
 function makeList(filenames: string[], { id = "list", selectionActions = true, parent = undefined as string | undefined } = {}) {
     document.body.insertAdjacentHTML(
         "beforeend",
-        `<div class="files-list is-list" id="${id}" data-for="${id}">
+        `<div class="files-list is-list" id="${id}" data-for="${id}" data-columns="date size">
             <input class="form-input files-search" type="search">
             <div class="files-selection-actions" hidden>${selectionActions ? '<button type="button" class="button action-multiple selection-delete" data-modal="deleteFileItemModal">Delete</button>' : ""}</div>
             <fieldset class="form-togglegroup files-list-view-as" data-for="${id}">
@@ -304,20 +304,17 @@ describe("FilesList", () => {
 
             const request = XMLHttpRequestStub.last;
             assert.equal(request.url, "/panel/pages/blog/files/second.txt/rename/");
-            assert.match(String(request.body), /^filename=second\.txt&renameFileItemModal%5Bfilename%5D=a-renamed\.txt/);
+            const body = request.body as FormData;
+            assert.equal(body.get("filename"), "second.txt");
+            assert.equal(body.get("renameFileItemModal[filename]"), "a-renamed.txt");
+            assert.deepEqual(body.getAll("columns[]"), ["date", "size"]);
 
-            const base = "/panel/pages/blog/files/a-renamed.txt";
-            request.respondJson("success", "File renamed", {
-                filename: "a-renamed.txt",
-                type: "text",
-                uri: "/site/blog/a-renamed.txt",
-                actions: { info: `${base}/edit/`, rename: `${base}/rename/`, replace: `${base}/replace/`, delete: `${base}/delete/` },
-                actionsHtml: `<button type="button" class="dropdown-item" data-command="deleteFile" data-action="${base}/delete/">Delete</button>`,
-            });
+            request.respondJson("success", "File renamed", { filename: "a-renamed.txt", type: "text", html: item("a-renamed.txt") });
 
             const renamed = fileItem("a-renamed.txt");
             assert.equal(renamed.querySelector(".file-name a")?.textContent, "a-renamed.txt");
-            assert.equal((renamed.querySelector("[data-command=deleteFile]") as HTMLElement).dataset.action, `${base}/delete/`);
+            assert.equal((renamed.querySelector("[data-command=deleteFile]") as HTMLElement).dataset.action, "/panel/pages/blog/files/a-renamed.txt/delete/");
+            assert.equal(renamed.querySelector(".file-thumbnail")?.getAttribute("src"), "/panel/pages/blog/files/a-renamed.txt/thumbnail/");
             assert.deepEqual(filenames(), ["a-renamed.txt", "first.txt"]);
             assert.deepEqual(shownNotifications(), ["success: File renamed"]);
             assert.equal(app.modals.renameFileItemModal.isClosed, true);
@@ -363,16 +360,8 @@ describe("FilesList", () => {
             input.dispatchEvent(new Event("change"));
         }
 
-        const replaced = (name: string, thumbnail?: string) => ({
-            filename: name,
-            uri: `/site/blog/${name}`,
-            size: "2 KB",
-            lastModifiedTime: "2024-02-01",
-            type: thumbnail ? "image" : "text",
-            thumbnail: thumbnail ?? null,
-            actions: {},
-            actionsHtml: `<button type="button" class="dropdown-item" data-command="replaceFile" data-action="/panel/pages/blog/files/${name}/replace/">Replace</button>`,
-        });
+        // The item of a replaced file, with its new date and size
+        const replaced = (name: string) => ({ filename: name, html: item(name).replace("2024-01-05", "2024-02-01").replace("1 KB", "2 KB") });
 
         const shownData = (filename: string) => {
             const item = fileItem(filename);
@@ -391,6 +380,7 @@ describe("FilesList", () => {
             assert.equal(request.method, "POST");
             assert.equal(request.url, "/panel/pages/blog/files/first.txt/replace/");
             assert.equal(((request.body as FormData).get("file") as File).name, "new.txt");
+            assert.deepEqual((request.body as FormData).getAll("columns[]"), ["date", "size"]);
         });
 
         test("does not upload without a chosen file", (t) => {
@@ -398,14 +388,7 @@ describe("FilesList", () => {
             assert.equal(XMLHttpRequestStub.requests.length, 0);
         });
 
-        test("shows the new thumbnail, date and size of an image and notifies the replacement", (t) => {
-            choose(replace(t, "first.txt"), new File(["foo"], "new.jpg", { type: "image/jpeg" }));
-            XMLHttpRequestStub.last.respondJson("success", "File uploaded", replaced("first.txt", "/panel/pages/blog/files/first.txt/thumbnail/new/"));
-            assert.deepEqual(shownData("first.txt"), ["/panel/pages/blog/files/first.txt/thumbnail/new/", "2024-02-01", "2 KB"]);
-            assert.deepEqual(shownNotifications(), ["success: File uploaded"]);
-        });
-
-        test("shows the new date and size of files without a thumbnail, keeping the thumbnail", (t) => {
+        test("shows the new item of the file and notifies the replacement", (t) => {
             choose(replace(t, "first.txt"), new File(["foo"], "new.txt", { type: "text/plain" }));
             XMLHttpRequestStub.last.respondJson("success", "File uploaded", replaced("first.txt"));
             assert.deepEqual(shownData("first.txt"), ["/panel/pages/blog/files/first.txt/thumbnail/", "2024-02-01", "2 KB"]);

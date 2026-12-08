@@ -11,10 +11,8 @@ import { $, $$ } from "../utils/selectors";
  */
 interface BackupData {
     uri: string;
-    filename: string;
-    date: string;
-    size: string;
-    actionsHtml: string;
+    // Row of the backup, rendered as the table shows it
+    html: string;
     maxFiles: number;
 }
 
@@ -82,26 +80,18 @@ export function initBackups(view: HTMLElement) {
  * @param data Data of the backup sent by the server
  */
 function addBackup(data: BackupData) {
-    const template = $("#backups-row") as HTMLTemplateElement;
+    const table = $("#backups-table") as HTMLTableElement | null;
 
-    if (!template) {
+    if (!table) {
         return;
     }
 
-    const table = $("#backups-table") as HTMLTableElement;
-
-    const node = template.content.cloneNode(true) as HTMLElement;
-
-    ($(".backup-uri", node) as HTMLAnchorElement).href = data.uri;
-    ($(".backup-uri", node) as HTMLElement).textContent = data.filename;
-
-    ($(".backup-date", node) as HTMLElement).textContent = data.date;
-    ($(".backup-size", node) as HTMLElement).textContent = data.size;
-    ($(".backup-actions", node) as HTMLElement).innerHTML = data.actionsHtml;
-
     ($(".backup-last-time") as HTMLElement).textContent = app.translation.get("date.now", "Now");
 
-    ($("tbody", table) as HTMLElement).prepend(node);
+    // Rows are parsed in a table, where they are valid
+    const parser = document.createElement("table");
+    parser.innerHTML = `<tbody>${data.html}</tbody>`;
+    ($("tbody", table) as HTMLElement).prepend($("tr", parser) as HTMLElement);
 
     // The row of the headers is not a backup
     $$("tbody tr", table).forEach((row, index) => {

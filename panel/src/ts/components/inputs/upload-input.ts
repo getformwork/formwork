@@ -2,11 +2,9 @@ import { batch, effect, signal } from "@preact/signals-core";
 import type { Form } from "../../services/form";
 import { post } from "../../services/request";
 import { $ } from "../../utils/selectors";
-import { toCamelCase } from "../../utils/strings";
 import { escapeHtml } from "../../utils/validation";
 import { addToFileInputs } from "../files/file-inputs";
 import { FilesList } from "../files/files-list";
-import * as icons from "../ui/icons";
 import { Notification } from "../ui/notification";
 import { InputBase } from "./input";
 
@@ -17,13 +15,8 @@ interface UploadedFile {
     name: string;
     type: string;
     thumbnail?: string;
-    uri: string;
-    hash: string;
-    mimeType: string;
-    lastModifiedTime: string;
-    size: string;
-    actions: Record<"info" | "rename" | "replace" | "delete", string>;
-    actionsHtml: string;
+    // Item of the file, rendered as the list shows it
+    html: string;
 }
 
 /**
@@ -231,6 +224,7 @@ export class UploadInput extends InputBase<HTMLInputElement> {
     private upload(file: File, finish: () => void) {
         const formData = new FormData();
         formData.append(this.element.name, file);
+        this.filesList.appendColumns(formData);
 
         post<UploadedFile[]>(window.location.href, formData, (response) => {
             const notification = new Notification(response.message, response.status);
@@ -238,7 +232,7 @@ export class UploadInput extends InputBase<HTMLInputElement> {
             if (response.status === "success") {
                 const data = response.data[0];
 
-                this.addFilesItem(data, $("template[id=files-item]") as HTMLTemplateElement);
+                this.filesList.addItem(data.html);
                 this.filesList.sort(".file-name");
                 this.filesList.element.hidden = false;
 
@@ -294,68 +288,6 @@ export class UploadInput extends InputBase<HTMLInputElement> {
             }
         } else {
             this.dropTargetLabel.innerHTML = this.defaultDropLabel;
-        }
-    }
-
-    /**
-     * Add the item of an uploaded file to the list of files
-     *
-     * @param info     File data sent by the server
-     * @param template Template of the item
-     */
-    private addFilesItem(info: UploadedFile, template: HTMLTemplateElement) {
-        const node = template.content.cloneNode(true) as HTMLElement;
-        const filesItem = $(".files-item", node) as HTMLElement;
-
-        filesItem.dataset.filename = info.name;
-
-        this.setThumbnail(filesItem, info);
-
-        // biome-ignore lint/performance/noDynamicNamespaceImportAccess: Accessing the icon dynamically from the imported icons object is necessary for flexibility
-        const icon = icons[toCamelCase(`file-${info.type}`) as keyof typeof icons] || icons.file;
-
-        ($(".file-icon", filesItem) as HTMLElement).innerHTML = icon;
-
-        const anchor = $(".file-name a", filesItem) as HTMLAnchorElement;
-        anchor.href = info.actions.info;
-        anchor.textContent = info.name;
-
-        // The columns of the list may not include the date and the size
-        const date = $(".file-date", filesItem);
-        if (date) {
-            date.textContent = info.lastModifiedTime;
-        }
-
-        const size = $(".file-size", filesItem);
-        if (size) {
-            size.textContent = info.size;
-        }
-
-        ($(".file-actions", filesItem) as HTMLElement).innerHTML = info.actionsHtml;
-
-        $(".files-items", this.filesList.element)?.appendChild(node);
-    }
-
-    /**
-     * Show the thumbnail of an image or a video in an item, and remove it for the other files
-     */
-    private setThumbnail(filesItem: HTMLElement, info: UploadedFile) {
-        if (info.type === "image") {
-            const img = document.createElement("img");
-            img.className = "file-thumbnail";
-            img.alt = "";
-            img.src = info.thumbnail ?? "";
-            img.loading = "lazy";
-            $(".file-thumbnail", filesItem)?.replaceWith(img);
-        } else if (info.type === "video") {
-            const video = document.createElement("video");
-            video.classList.add("file-thumbnail");
-            video.ariaHidden = "true";
-            video.src = info.thumbnail ?? "";
-            video.preload = "metadata";
-            $(".file-thumbnail", filesItem)?.replaceWith(video);
-        } else {
-            $(".file-thumbnail", filesItem)?.remove();
         }
     }
 }
