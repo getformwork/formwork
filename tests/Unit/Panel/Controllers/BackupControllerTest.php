@@ -16,6 +16,8 @@ use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
+use Formwork\View\View;
+use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
@@ -63,6 +65,34 @@ final class BackupControllerTest extends TestCase
         $filename = Json::parse($response->content())['data']['filename'];
         $this->assertMatchesRegularExpression('/^test-\d{8}-\d{6}\.zip$/', $filename);
         $this->assertFileExists(FileSystem::joinPaths($this->backupPath, $filename));
+    }
+
+    public function testBackupsAreSentWithTheActionsOfTheirRow(): void
+    {
+        $rendered = [];
+
+        $viewFactory = $this->createStub(ViewFactory::class);
+        $viewFactory->method('make')->willReturnCallback(function (string $name, array $data = []) use (&$rendered): View {
+            $rendered[] = [$name, $data['group'] ?? null, $data['context']['backup'] ?? null, $data['instance'] ?? null];
+
+            $view = $this->createStub(View::class);
+            $view->method('render')->willReturn('<button>actions</button>');
+
+            return $view;
+        });
+
+        $response = $this->call($this->makeController(BackupController::class, services: [Backupper::class => $this->backupper($this->backupPath), ViewFactory::class => $viewFactory]), 'make');
+
+        $this->assertOutcome(['json' => ['data' => ['actionsHtml' => '<button>actions</button>']]], $response);
+
+        [$name, $group, $backup, $instance] = $rendered[0];
+        $filename = Json::parse($response->content())['data']['filename'];
+
+        $this->assertSame('@panel._actions', $name);
+        $this->assertSame('tools.backups.item', $group);
+        $this->assertSame($filename, $backup['name']);
+        $this->assertSame(rawurlencode(base64_encode($filename)), $backup['encodedName']);
+        $this->assertSame($backup['encodedName'], $instance);
     }
 
     public function testBackupFailuresAreReported(): void

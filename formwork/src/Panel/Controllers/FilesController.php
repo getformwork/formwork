@@ -268,9 +268,10 @@ final class FilesController extends AbstractController
                     $this->config->getString('system.date.datetimeFormat'),
                     $this->translations->getCurrent()
                 ),
-                'type'      => $file->type(),
-                'thumbnail' => $this->getThumbnailUri($file),
-                'actions'   => $this->getActionsUri($file, $model),
+                'type'        => $file->type(),
+                'thumbnail'   => $this->getThumbnailUri($file),
+                'actions'     => $this->getActionsUri($file, $model),
+                'actionsHtml' => $this->renderActions('files.item', ['file' => $file, 'model' => $model], $file->hash()),
             ]);
         }
 
@@ -328,9 +329,10 @@ final class FilesController extends AbstractController
                     $this->config->getString('system.date.datetimeFormat'),
                     $this->translations->getCurrent()
                 ),
-                'type'      => $file->type(),
-                'thumbnail' => $this->getThumbnailUri($file),
-                'actions'   => $this->getActionsUri($file, $model),
+                'type'        => $file->type(),
+                'thumbnail'   => $this->getThumbnailUri($file),
+                'actions'     => $this->getActionsUri($file, $model),
+                'actionsHtml' => $this->renderActions('files.item', ['file' => $file, 'model' => $model], $file->hash()),
             ]);
         }
         $this->panel->notify($this->translate('panel.uploader.uploaded'), 'success');

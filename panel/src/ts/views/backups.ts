@@ -14,7 +14,7 @@ interface BackupData {
     filename: string;
     date: string;
     size: string;
-    deleteUri: string;
+    actionsHtml: string;
     maxFiles: number;
 }
 
@@ -97,7 +97,7 @@ function addBackup(data: BackupData) {
 
     ($(".backup-date", node) as HTMLElement).textContent = data.date;
     ($(".backup-size", node) as HTMLElement).textContent = data.size;
-    ($(".backup-delete", node) as HTMLElement).dataset.modalAction = data.deleteUri;
+    ($(".backup-actions", node) as HTMLElement).innerHTML = data.actionsHtml;
 
     ($(".backup-last-time") as HTMLElement).textContent = app.translation.get("date.now", "Now");
 

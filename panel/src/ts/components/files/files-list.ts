@@ -18,6 +18,7 @@ interface RenamedFile {
     thumbnail?: string;
     uri: string;
     actions: Record<"info" | "rename" | "replace" | "delete", string>;
+    actionsHtml: string;
 }
 
 /**
@@ -28,6 +29,7 @@ interface ReplacedFile {
     thumbnail?: string | null;
     lastModifiedTime: string;
     size: string;
+    actionsHtml: string;
 }
 
 /**
@@ -338,6 +340,9 @@ export class FilesList {
         if (size) {
             size.textContent = data.size;
         }
+
+        // The type of the replacement may differ, which changes the files accepted to replace it again
+        ($(".file-actions", item) as HTMLElement).innerHTML = data.actionsHtml;
     }
 
     /**
@@ -610,11 +615,7 @@ export class FilesList {
         anchor.textContent = data.filename;
         anchor.href = data.uri;
 
-        ($("[data-command=infoFile]", item) as HTMLAnchorElement).href = data.actions.info;
-        ($("[data-command=previewFile]", item) as HTMLAnchorElement).href = data.uri;
-        ($("[data-command=renameFile]", item) as HTMLElement).dataset.action = data.actions.rename;
-        ($("[data-command=replaceFile]", item) as HTMLElement).dataset.action = data.actions.replace;
-        ($("[data-command=deleteFile]", item) as HTMLElement).dataset.action = data.actions.delete;
+        ($(".file-actions", item) as HTMLElement).innerHTML = data.actionsHtml;
 
         if (data.thumbnail) {
             const thumbnail = $(".file-thumbnail", item) as HTMLImageElement | HTMLVideoElement;

@@ -76,5 +76,58 @@ return function (App $app, Router $router, Translation $translation) {
                 'visible' => fn(File $file) => !$file->fields()->isEmpty(),
             ],
         ],
+
+        'files.item' => [
+            'more' => [
+                'type'     => 'dropdown',
+                'label'    => $translation->translate('panel.files.actions'),
+                'icon'     => 'ellipsis-v',
+                'iconOnly' => true,
+                'children' => [
+                    'info' => [
+                        'label'   => $translation->translate('panel.files.info'),
+                        'icon'    => 'info-circle',
+                        'command' => 'infoFile',
+                        'uri'     => fn(File $file, Page|Site $model) => $fileUri('panel.files.edit', $file, $model),
+                    ],
+                    'preview' => [
+                        'label'   => $translation->translate('panel.pages.previewFile'),
+                        'icon'    => 'eye',
+                        'command' => 'previewFile',
+                        'uri'     => fn(File $file) => $file->uri(),
+                        'target'  => fn(File $file) => "formwork-preview-file-{$file->hash()}",
+                    ],
+                    'separator' => [
+                        'type' => 'separator',
+                    ],
+                    'rename' => [
+                        'label'       => $translation->translate('panel.pages.renameFile'),
+                        'icon'        => 'input-text',
+                        'command'     => 'renameFile',
+                        'modal'       => 'renameFileItemModal',
+                        'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.rename', $file, $model)],
+                        'permissions' => 'panel.pages.renameFiles',
+                    ],
+                    'replace' => [
+                        'label'       => $translation->translate('panel.pages.replaceFile'),
+                        'icon'        => 'cloud-upload',
+                        'command'     => 'replaceFile',
+                        'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.replace', $file, $model), 'mimetype' => $file->mimeType()],
+                        'permissions' => 'panel.pages.replaceFiles',
+                    ],
+                    'deleteSeparator' => [
+                        'type' => 'separator',
+                    ],
+                    'delete' => [
+                        'label'       => $translation->translate('panel.pages.deleteFile'),
+                        'icon'        => 'trash',
+                        'command'     => 'deleteFile',
+                        'modal'       => 'deleteFileItemModal',
+                        'data'        => fn(File $file, Page|Site $model) => ['action' => $fileUri('panel.files.delete', $file, $model)],
+                        'permissions' => 'panel.pages.deleteFiles',
+                    ],
+                ],
+            ],
+        ],
     ];
 };

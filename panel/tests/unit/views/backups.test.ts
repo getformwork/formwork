@@ -43,7 +43,7 @@ function makeBackups(filenames: string[] = []) {
         <td class="table-cell"><a class="backup-uri" href=""></a></td>
         <td class="table-cell backup-date"></td>
         <td class="table-cell backup-size"></td>
-        <td class="table-cell"><button type="button" class="button backup-delete" data-modal="deleteFileModal" data-modal-action="">Delete</button></td>
+        <td class="table-cell backup-actions"></td>
     </tr></tbody>`;
     (document.getElementById("backups-row") as HTMLTemplateElement).content.append(table.querySelector("tr") as HTMLElement);
     initBackups(document.querySelector("[data-view=backups]") as HTMLElement);
@@ -65,6 +65,7 @@ function respondBackup(filename = "backup.zip", maxFiles = 3) {
         date: "2024-01-06",
         size: "2 MB",
         deleteUri: `/panel/backup/delete/${filename}/`,
+        actionsHtml: `<button type="button" class="button" data-modal="deleteFileModal" data-modal-action="/panel/backup/delete/${filename}/">Delete</button>`,
         maxFiles,
     });
 }
@@ -89,7 +90,7 @@ describe("Backups View", () => {
         assert.equal(row.querySelector("a")?.getAttribute("href"), "/panel/backup/download/backup.zip/");
         assert.equal(row.querySelector(".backup-date")?.textContent, "2024-01-06");
         assert.equal(row.querySelector(".backup-size")?.textContent, "2 MB");
-        assert.equal((row.querySelector(".backup-delete") as HTMLElement).dataset.modalAction, "/panel/backup/delete/backup.zip/");
+        assert.equal((row.querySelector(".backup-actions [data-modal=deleteFileModal]") as HTMLElement).dataset.modalAction, "/panel/backup/delete/backup.zip/");
         assert.equal(document.querySelector(".backup-last-time")?.textContent, "Now");
         assert.equal((document.getElementById("backups-section") as HTMLElement).hidden, false);
         assert.equal(document.querySelector(".notification")?.textContent?.trim(), "Backup ready");

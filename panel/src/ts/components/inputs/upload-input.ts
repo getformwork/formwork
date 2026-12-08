@@ -23,6 +23,7 @@ interface UploadedFile {
     lastModifiedTime: string;
     size: string;
     actions: Record<"info" | "rename" | "replace" | "delete", string>;
+    actionsHtml: string;
 }
 
 /**
@@ -330,10 +331,7 @@ export class UploadInput extends InputBase<HTMLInputElement> {
             size.textContent = info.size;
         }
 
-        ($(".dropdown-button", filesItem) as HTMLElement).dataset.dropdown = `dropdown-${info.hash}`;
-        ($(".dropdown-menu", filesItem) as HTMLElement).id = `dropdown-${info.hash}`;
-
-        this.setCommands(filesItem, info);
+        ($(".file-actions", filesItem) as HTMLElement).innerHTML = info.actionsHtml;
 
         $(".files-items", this.filesList.element)?.appendChild(node);
     }
@@ -358,41 +356,6 @@ export class UploadInput extends InputBase<HTMLInputElement> {
             $(".file-thumbnail", filesItem)?.replaceWith(video);
         } else {
             $(".file-thumbnail", filesItem)?.remove();
-        }
-    }
-
-    /**
-     * Set the links and actions of the commands of an item
-     *
-     * The commands to rename, replace and delete the file are missing without the permissions
-     */
-    private setCommands(filesItem: HTMLElement, info: UploadedFile) {
-        const infoFileCommand = $<HTMLAnchorElement>("[data-command=infoFile]", filesItem);
-        const previewFileCommand = $<HTMLAnchorElement>("[data-command=previewFile]", filesItem);
-        const renameFileCommand = $("[data-command=renameFile]", filesItem);
-        const replaceFileCommand = $("[data-command=replaceFile]", filesItem);
-        const deleteFileCommand = $("[data-command=deleteFile]", filesItem);
-
-        if (infoFileCommand) {
-            infoFileCommand.href = info.actions.info;
-        }
-
-        if (previewFileCommand) {
-            previewFileCommand.href = info.uri;
-            previewFileCommand.target = `formwork-preview-file-${info.hash}`;
-        }
-
-        if (renameFileCommand) {
-            renameFileCommand.dataset.action = info.actions.rename;
-        }
-
-        if (replaceFileCommand) {
-            replaceFileCommand.dataset.action = info.actions.replace;
-            replaceFileCommand.dataset.mimetype = `${info.mimeType}`;
-        }
-
-        if (deleteFileCommand) {
-            deleteFileCommand.dataset.action = info.actions.delete;
         }
     }
 }

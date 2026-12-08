@@ -27,6 +27,8 @@ use Formwork\Tests\Unit\Panel\BuildsUploads;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
+use Formwork\View\View;
+use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -177,6 +179,29 @@ final class FilesControllerActionsTest extends TestCase
         yield 'to an existing name with a script request' => ['b.txt', 'c', $ajax, ['status' => 500], ['b.txt' => true, 'c.txt' => true]];
         yield 'with an invalid form' => ['b.txt', '', [], ['notices' => ['error']], ['b.txt' => true]];
         yield 'with an invalid form and a script request' => ['b.txt', '', $ajax, ['status' => 400], ['b.txt' => true]];
+    }
+
+    public function testRenamedFilesAreSentWithTheirActions(): void
+    {
+        $rendered = [];
+
+        $viewFactory = $this->createStub(ViewFactory::class);
+        $viewFactory->method('make')->willReturnCallback(function (string $name, array $data = []) use (&$rendered): View {
+            $rendered[] = [$name, $data['group'] ?? null, $data['context']['file']?->name(), $data['instance'] ?? null];
+
+            $view = $this->createStub(View::class);
+            $view->method('render')->willReturn('<div>actions</div>');
+
+            return $view;
+        });
+
+        $response = $this->rename('b.txt', 'New name', ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'], [ViewFactory::class => $viewFactory]);
+
+        $this->assertOutcome(['json' => ['data' => ['actionsHtml' => '<div>actions</div>']]], $response);
+        $this->assertSame('@panel._actions', $rendered[0][0]);
+        $this->assertSame('files.item', $rendered[0][1]);
+        $this->assertSame('new-name.txt', $rendered[0][2]);
+        $this->assertIsString($rendered[0][3]);
     }
 
     public function testMetadataIsDeletedWithTheFileAndInvalidNamesAreRejected(): void
@@ -377,8 +402,9 @@ final class FilesControllerActionsTest extends TestCase
 
     /**
      * @param array<string, string> $server
+     * @param array<string, object> $services
      */
-    private function rename(string $filename, string $newName, array $server = []): Response
+    private function rename(string $filename, string $newName, array $server = [], array $services = []): Response
     {
         $fieldFactory = App::instance()->getService(FieldFactory::class);
 
@@ -389,7 +415,7 @@ final class FilesControllerActionsTest extends TestCase
         $modals->method('get')->willReturn($modal);
 
         $controller = $this->controller(
-            services: [Modals::class => $modals],
+            services: [Modals::class => $modals, ...$services],
             input: ['renameFileModal' => ['filename' => $newName]],
             server: $server,
         );

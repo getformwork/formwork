@@ -61,6 +61,19 @@ abstract class AbstractController extends BaseAbstractController
     }
 
     /**
+     * Render the actions of a group, e.g. to send them with the data of an item added by the panel scripts
+     *
+     * @param array<string, mixed> $context  Variables the closures of the actions are called with
+     * @param ?string              $instance Suffix of the ids of the dropdowns, which must be unique in the page
+     *
+     * @since 2.5.0
+     */
+    protected function renderActions(string $group, array $context = [], ?string $instance = null): string
+    {
+        return $this->view('@panel._actions', ['group' => $group, 'context' => $context, 'instance' => $instance]);
+    }
+
+    /**
      * Return default data passed to views
      *
      * @return array<string, mixed>

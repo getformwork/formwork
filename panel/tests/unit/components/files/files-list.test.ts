@@ -301,6 +301,7 @@ describe("FilesList", () => {
                 type: "text",
                 uri: "/site/blog/a-renamed.txt",
                 actions: { info: `${base}/edit/`, rename: `${base}/rename/`, replace: `${base}/replace/`, delete: `${base}/delete/` },
+                actionsHtml: `<button type="button" class="dropdown-item" data-command="deleteFile" data-action="${base}/delete/">Delete</button>`,
             });
 
             const renamed = fileItem("a-renamed.txt");
@@ -351,7 +352,16 @@ describe("FilesList", () => {
             input.dispatchEvent(new Event("change"));
         }
 
-        const replaced = (name: string, thumbnail?: string) => ({ filename: name, uri: `/site/blog/${name}`, size: "2 KB", lastModifiedTime: "2024-02-01", type: thumbnail ? "image" : "text", thumbnail: thumbnail ?? null, actions: {} });
+        const replaced = (name: string, thumbnail?: string) => ({
+            filename: name,
+            uri: `/site/blog/${name}`,
+            size: "2 KB",
+            lastModifiedTime: "2024-02-01",
+            type: thumbnail ? "image" : "text",
+            thumbnail: thumbnail ?? null,
+            actions: {},
+            actionsHtml: `<button type="button" class="dropdown-item" data-command="replaceFile" data-action="/panel/pages/blog/files/${name}/replace/">Replace</button>`,
+        });
 
         const shownData = (filename: string) => {
             const item = fileItem(filename);
