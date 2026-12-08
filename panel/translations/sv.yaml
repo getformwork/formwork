@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Vid utloggning, omdirigera ti
 panel.options.system.adminPanel.logoutRedirectsTo.home: Startsida
 panel.options.system.adminPanel.logoutRedirectsTo.login: Inloggning
 panel.options.system.authentication.maxAttempts: Maximalt antal autentiseringsförsök
+panel.options.system.authentication.pendingLogin.duration: Tid för att slutföra inloggningsstegen
 panel.options.system.authentication.resetTime: Återställningstid för maximalt antal autentiseringsförsök
 panel.options.system.backup: Säkerhetskopia
 panel.options.system.backup.backupFilesToKeep: Säkerhetskopior att behålla på servern

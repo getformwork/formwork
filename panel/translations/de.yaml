@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Abmelden leitet weiter zu
 panel.options.system.adminPanel.logoutRedirectsTo.home: Startseite
 panel.options.system.adminPanel.logoutRedirectsTo.login: Anmeldung
 panel.options.system.authentication.maxAttempts: Maximale Anzahl an Authentifizierungsversuchen
+panel.options.system.authentication.pendingLogin.duration: Zeit zum Abschließen der Anmeldeschritte
 panel.options.system.authentication.resetTime: Zurücksetzungszeit für maximale Authentifizierungsversuche
 panel.options.system.backup: Sicherung
 panel.options.system.backup.backupFilesToKeep: Auf dem Server zu behaltende Sicherungen

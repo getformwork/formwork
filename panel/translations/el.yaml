@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Μετά την αποσύν�
 panel.options.system.adminPanel.logoutRedirectsTo.home: Αρχική
 panel.options.system.adminPanel.logoutRedirectsTo.login: Σύνδεση
 panel.options.system.authentication.maxAttempts: Μέγιστος αριθμός προσπαθειών ελέγχου ταυτότητας
+panel.options.system.authentication.pendingLogin.duration: Χρόνος ολοκλήρωσης των βημάτων σύνδεσης
 panel.options.system.authentication.resetTime: Χρόνος επαναφοράς των μέγιστων προσπαθειών ελέγχου ταυτότητας
 panel.options.system.backup: Αντίγραφα ασφαλείας
 panel.options.system.backup.backupFilesToKeep: Αντίγραφα ασφαλείας που θα παραμείνουν στον διακομιστή

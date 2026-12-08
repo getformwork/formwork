@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Kijelentkezés utáni átirá
 panel.options.system.adminPanel.logoutRedirectsTo.home: Kezdőlap
 panel.options.system.adminPanel.logoutRedirectsTo.login: Bejelentkezés
 panel.options.system.authentication.maxAttempts: Hitelesítési kísérletek maximális száma
+panel.options.system.authentication.pendingLogin.duration: A bejelentkezési lépések befejezésére rendelkezésre álló idő
 panel.options.system.authentication.resetTime: A hitelesítési kísérletek maximális számának visszaállítási ideje
 panel.options.system.backup: Biztonsági mentés
 panel.options.system.backup.backupFilesToKeep: Megtartandó biztonsági mentések száma

@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Перенаправленн�
 panel.options.system.adminPanel.logoutRedirectsTo.home: Головна
 panel.options.system.adminPanel.logoutRedirectsTo.login: Вхід
 panel.options.system.authentication.maxAttempts: Максимальна кількість спроб автентифікації
+panel.options.system.authentication.pendingLogin.duration: Час на виконання кроків входу
 panel.options.system.authentication.resetTime: Час скидання максимальної кількості спроб автентифікації
 panel.options.system.backup: Резервне копіювання
 panel.options.system.backup.backupFilesToKeep: Кількість резервних копій для збереження на сервері

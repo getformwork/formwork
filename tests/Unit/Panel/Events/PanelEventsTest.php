@@ -3,6 +3,7 @@
 namespace Formwork\Tests\Unit\Panel\Events;
 
 use Formwork\Http\Request;
+use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
@@ -13,11 +14,36 @@ use Formwork\Translations\Translation;
 use Formwork\Users\User;
 use PHPUnit\Framework\Attributes\CoversClass;
 
+#[CoversClass(PanelBeforeLoginEvent::class)]
 #[CoversClass(PanelLoggedInEvent::class)]
 #[CoversClass(PanelLoggedOutEvent::class)]
 #[CoversClass(PanelNavigationLoadedEvent::class)]
 final class PanelEventsTest extends TestCase
 {
+    public function testBeforeLoginEventExposesUserAndRequestAndNoSteps(): void
+    {
+        $user = $this->createStub(User::class);
+        $request = new Request();
+
+        $event = new PanelBeforeLoginEvent($user, $request);
+
+        $this->assertSame('panelBeforeLogin', $event->name());
+        $this->assertSame($user, $event->user());
+        $this->assertSame($request, $event->request());
+        $this->assertSame([], $event->steps());
+    }
+
+    public function testListenersCanAddLoginStepsOnce(): void
+    {
+        $event = new PanelBeforeLoginEvent($this->createStub(User::class), new Request());
+
+        $event->addStep('panel.first');
+        $event->addStep('panel.second');
+        $event->addStep('panel.first');
+
+        $this->assertSame(['panel.first', 'panel.second'], $event->steps());
+    }
+
     public function testLoggedInEventExposesUserAndRequest(): void
     {
         $user = $this->createStub(User::class);

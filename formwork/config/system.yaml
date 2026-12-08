@@ -3,6 +3,8 @@ authentication:
     limits:
         maxAttempts: 10
         resetTime: 300
+    pendingLogin:
+        duration: 600
 
 backup:
     path: '${%ROOT_PATH%}/backup'

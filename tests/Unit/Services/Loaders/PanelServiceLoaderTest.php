@@ -17,7 +17,9 @@ use Formwork\Log\Logger;
 use Formwork\Panel\Controllers\ErrorsController;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Panel;
+use Formwork\Panel\PendingLogin;
 use Formwork\Parsers\Php;
+use Formwork\Plugins\Plugins;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Route;
 use Formwork\Services\Container;
@@ -26,6 +28,7 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\Fixtures\PanelRequestFixture;
 use Formwork\Tests\UsesApplication;
+use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Users\User;
@@ -43,6 +46,7 @@ use UnexpectedValueException;
  */
 #[CoversClass(PanelServiceLoader::class)]
 #[UsesApplication]
+#[UsesTempDirectory]
 final class PanelServiceLoaderTest extends TestCase
 {
     private const string PANEL_ROOT = '/panel/';
@@ -62,6 +66,28 @@ final class PanelServiceLoaderTest extends TestCase
      * errors, or check the permission themselves
      */
     private const array ACTIONS_WITHOUT_PERMISSION = ['panel.login', 'panel.logout', 'panel.register', 'panel.assets', 'panel.errors.notFound'];
+
+    /**
+     * Steps of the pending login given to the gatekeeper
+     *
+     * @var list<string>
+     */
+    private array $pendingSteps = [];
+
+    /**
+     * Request whose session holds the pending login
+     */
+    private ?Request $pendingRequest = null;
+
+    protected function tearDown(): void
+    {
+        // PHP supports only one active session per process
+        if ($this->pendingRequest?->session()->isStarted()) {
+            $this->pendingRequest->session()->save();
+        }
+
+        parent::tearDown();
+    }
 
     /**
      * @return iterable<string, array{string, string}>
@@ -163,6 +189,31 @@ final class PanelServiceLoaderTest extends TestCase
         $this->assertNull($this->gate($name, $path, users: ['user'], localhost: false, prefix: '/panel-extra/'));
     }
 
+    public function testTheCurrentStepOfAPendingLoginIsReachableWithoutLoggingIn(): void
+    {
+        $this->pendingSteps = ['panel.pages', 'panel.files'];
+
+        $this->assertNull($this->gate('panel.pages', '/pages/', users: ['user'], localhost: false));
+    }
+
+    public function testPendingLoginsLastTheConfiguredDuration(): void
+    {
+        $request = new PanelRequestFixture(server: ['REMOTE_ADDR' => '203.0.113.7', 'REQUEST_METHOD' => 'GET']);
+        $users = $this->createStub(Users::class);
+        $container = $this->panelContainer($request, $users);
+        $request->session()->setPath(TESTS_TMP_PATH);
+        $container->define(Session::class, $request->session());
+        $config = new Config(['system' => array_replace_recursive(App::instance()->config()->getArray('system'), ['authentication' => ['pendingLogin' => ['duration' => 60]]])], resolved: true);
+        $this->panelLoader($config, $request, $users)->load($container);
+
+        $before = time();
+        $container->get(PendingLogin::class)->start($this->user('en'), ['panel.pages']);
+
+        $expires = $request->session()->get(PendingLogin::SESSION_PENDING_LOGIN_KEY)['expires'];
+        $this->assertGreaterThanOrEqual($before + 60, $expires);
+        $this->assertLessThanOrEqual(time() + 60, $expires);
+    }
+
     public function testLoginIsStillReachableWhenThePanelRootIsConfiguredWithoutSlashes(): void
     {
         $this->assertNull($this->gate('panel.login', '/login/', users: ['user'], localhost: false, root: 'panel'));
@@ -260,13 +311,22 @@ final class PanelServiceLoaderTest extends TestCase
     {
         $app = App::instance();
 
-        $config = new Config(['system' => ['panel' => ['root' => $root]]], resolved: true);
+        $config = new Config(['system' => ['panel' => ['root' => $root], 'authentication' => ['pendingLogin' => ['duration' => 600]]]], resolved: true);
 
-        $request = new Request(server: ['REMOTE_ADDR' => $localhost ? '127.0.0.1' : '203.0.113.7', 'REQUEST_METHOD' => 'GET']);
+        $request = new PanelRequestFixture(server: ['REMOTE_ADDR' => $localhost ? '127.0.0.1' : '203.0.113.7', 'REQUEST_METHOD' => 'GET']);
 
         $users = $this->createStub(Users::class);
         $users->method('isEmpty')->willReturn($usernames === []);
         $users->method('loggedIn')->willReturn($loggedIn ? $this->createStub(User::class) : null);
+
+        if ($this->pendingSteps !== []) {
+            $user = $this->user('en');
+            $users->method('get')->willReturn($user);
+            $request->previousSession = true;
+            $request->session()->setPath(TESTS_TMP_PATH);
+            $this->pendingRequest = $request;
+            $request->session()->set(PendingLogin::SESSION_PENDING_LOGIN_KEY, ['username' => 'user', 'steps' => $this->pendingSteps, 'expires' => time() + 60]);
+        }
 
         return new PanelServiceLoader(
             $app,
@@ -338,6 +398,7 @@ final class PanelServiceLoaderTest extends TestCase
             EventDispatcher::class => new EventDispatcher(),
             FieldFactory::class    => $app->getService(FieldFactory::class),
             Site::class            => $app->site(),
+            Plugins::class         => $app->plugins(),
         ] as $name => $service) {
             $container->define($name, $service);
         }

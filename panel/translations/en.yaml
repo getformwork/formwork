@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Logout redirects to
 panel.options.system.adminPanel.logoutRedirectsTo.home: Home
 panel.options.system.adminPanel.logoutRedirectsTo.login: Login
 panel.options.system.authentication.maxAttempts: Maximum authentication attempts
+panel.options.system.authentication.pendingLogin.duration: Time to complete the login steps
 panel.options.system.authentication.resetTime: Maximum authentication attempts reset time
 panel.options.system.backup: Backup
 panel.options.system.backup.backupFilesToKeep: Backups to keep on the server

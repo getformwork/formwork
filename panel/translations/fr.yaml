@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Après déconnexion, redirect
 panel.options.system.adminPanel.logoutRedirectsTo.home: Page d’accueil
 panel.options.system.adminPanel.logoutRedirectsTo.login: Page d’identification
 panel.options.system.authentication.maxAttempts: Nombre maximal de tentatives d'authentification
+panel.options.system.authentication.pendingLogin.duration: Délai pour terminer les étapes de connexion
 panel.options.system.authentication.resetTime: Délai de réinitialisation du nombre maximal de tentatives d'authentification
 panel.options.system.backup: Sauvegarde
 panel.options.system.backup.backupFilesToKeep: Sauvegardes à conserver sur le serveur

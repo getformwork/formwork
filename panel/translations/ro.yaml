@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Redirecționare după logout
 panel.options.system.adminPanel.logoutRedirectsTo.home: Acasă
 panel.options.system.adminPanel.logoutRedirectsTo.login: Pagina de autentificare
 panel.options.system.authentication.maxAttempts: Numărul maxim de încercări de autentificare
+panel.options.system.authentication.pendingLogin.duration: Timp pentru finalizarea pașilor de autentificare
 panel.options.system.authentication.resetTime: Timpul de resetare a numărului maxim de încercări de autentificare
 panel.options.system.backup: Backup
 panel.options.system.backup.backupFilesToKeep: Backup-uri de păstrat pe server

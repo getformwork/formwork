@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Çıkış sonrası yönlendir
 panel.options.system.adminPanel.logoutRedirectsTo.home: Ana sayfa
 panel.options.system.adminPanel.logoutRedirectsTo.login: Giriş sayfası
 panel.options.system.authentication.maxAttempts: Maksimum kimlik doğrulama denemesi sayısı
+panel.options.system.authentication.pendingLogin.duration: Giriş adımlarını tamamlama süresi
 panel.options.system.authentication.resetTime: Maksimum kimlik doğrulama denemesi sayısının sıfırlanma süresi
 panel.options.system.backup: Yedekleme
 panel.options.system.backup.backupFilesToKeep: Sunucuda tutulacak yedek sayısı

@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Uitloggen doorsturen naar
 panel.options.system.adminPanel.logoutRedirectsTo.home: Startpagina
 panel.options.system.adminPanel.logoutRedirectsTo.login: Inlogpagina
 panel.options.system.authentication.maxAttempts: Maximumaantal authenticatiepogingen
+panel.options.system.authentication.pendingLogin.duration: Tijd om de inlogstappen te voltooien
 panel.options.system.authentication.resetTime: Hersteltijd voor het maximumaantal authenticatiepogingen
 panel.options.system.backup: Backup
 panel.options.system.backup.backupFilesToKeep: Backups om op de server te bewaren

@@ -178,6 +178,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Przekierowanie po wylogowaniu
 panel.options.system.adminPanel.logoutRedirectsTo.home: Strona główna
 panel.options.system.adminPanel.logoutRedirectsTo.login: Strona logowania
 panel.options.system.authentication.maxAttempts: Maksymalna liczba prób uwierzytelnienia
+panel.options.system.authentication.pendingLogin.duration: Czas na ukończenie kroków logowania
 panel.options.system.authentication.resetTime: Czas resetowania maksymalnej liczby prób uwierzytelnienia
 panel.options.system.backup: Kopia zapasowa
 panel.options.system.backup.backupFilesToKeep: Liczba kopii zapasowych do przechowywania na serwerze
