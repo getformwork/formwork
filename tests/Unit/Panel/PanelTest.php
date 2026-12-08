@@ -366,6 +366,16 @@ final class PanelTest extends TestCase
         $this->assertSame(['first', 'second'], $this->panelWithActions(permissions: ['panel.foo' => true])->actions('foo.header', ['value' => 'foo'])->keys());
     }
 
+    public function testDashboardLinksToToolsNeedTheirPermissionsOnly(): void
+    {
+        $user = $this->createStub(User::class);
+        $user->method('permissions')->willReturn(new Permissions(['panel.tools' => true, 'panel.options' => false]));
+
+        $actions = $this->panel(user: $user)->actions('dashboard.welcome.toolbar');
+
+        $this->assertSame(['backups', 'updates'], $actions->keys());
+    }
+
     /**
      * @param array<string, bool> $permissions
      */
@@ -433,7 +443,7 @@ final class PanelTest extends TestCase
         $container->define(App::class, $app);
         $container->define(Site::class, $this->createStub(Site::class));
 
-        return new Panel(
+        $panel = new Panel(
             $container,
             $config,
             $request,
@@ -443,5 +453,10 @@ final class PanelTest extends TestCase
             $assets ?? $this->createStub(Assets::class),
             $events ?? new EventDispatcher(),
         );
+
+        // The config files of the panel ask for the panel, like in the application
+        $container->define(Panel::class, $panel);
+
+        return $panel;
     }
 }

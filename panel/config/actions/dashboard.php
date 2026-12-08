@@ -46,14 +46,14 @@ return fn(Panel $panel, Translation $translation) => [
             'icon'        => 'clock-rotate-left',
             'variant'     => 'secondary',
             'uri'         => $panel->uri('/tools/backups/'),
-            'permissions' => 'panel.backup',
+            'permissions' => 'panel.tools.backups',
         ],
         'updates' => [
             'label'       => $translation->translate('panel.updates.check'),
             'icon'        => 'arrows-rotate-clockwise',
             'variant'     => 'secondary',
             'uri'         => $panel->uri('/tools/updates/'),
-            'permissions' => 'panel.options.updates',
+            'permissions' => 'panel.tools.updates',
         ],
     ],
 ];
