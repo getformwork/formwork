@@ -35,11 +35,11 @@ final class Panel
     private NavigationItemCollection $navigation;
 
     /**
-     * Definitions of the groups of actions, by group name
+     * Definitions of the groups of actions, by section and group name
      *
-     * @var array<string, array<string, array<string, mixed>>>
+     * @var array<string, array<string, array<string, array<string, mixed>>>>
      */
-    private array $actionsConfig;
+    private array $actionsConfig = [];
 
     /**
      * Groups of actions already loaded, by group name
@@ -159,6 +159,7 @@ final class Panel
     /**
      * Get the actions of a group, like `pages.editor.header`, that the user can see in the given context
      *
+     * The groups are defined in the file of their section in the actions config folder, like `pages.php`.
      * The closures of the actions are called with the context variables, by name, and the services.
      *
      * @param array<string, mixed> $context
@@ -170,11 +171,17 @@ final class Panel
         if (!isset($this->actions[$group])) {
             $translation = $this->translations->getCurrent();
 
-            $this->actionsConfig ??= $this->container->call(require $this->config->getString('system.panel.config.actions'), [
-                'translation' => $translation,
-            ]);
+            $section = Str::before($group, '.');
 
-            $this->actions[$group] = ActionItemCollection::fromArray($this->actionsConfig[$group] ?? []);
+            if (!isset($this->actionsConfig[$section])) {
+                $file = FileSystem::joinPaths($this->config->getString('system.panel.config.actions'), "{$section}.php");
+
+                $this->actionsConfig[$section] = FileSystem::exists($file)
+                    ? $this->container->call(require $file, ['translation' => $translation])
+                    : [];
+            }
+
+            $this->actions[$group] = ActionItemCollection::fromArray($this->actionsConfig[$section][$group] ?? []);
 
             $this->events->dispatch(new PanelActionsLoadedEvent($group, $this->actions[$group], $translation));
         }

@@ -122,7 +122,7 @@ panel:
     config:
         app: '${system.panel.path}/config/app.php'
         navigation: '${system.panel.path}/config/navigation.php'
-        actions: '${system.panel.path}/config/actions.php'
+        actions: '${system.panel.path}/config/actions'
 
 plugins:
     enabled: true

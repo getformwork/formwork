@@ -1,0 +1,130 @@
+<?php
+
+use Formwork\Cms\Site;
+use Formwork\Pages\Page;
+use Formwork\Panel\ContentHistory\ContentHistory;
+use Formwork\Panel\Panel;
+use Formwork\Translations\Translation;
+
+return function (Panel $panel, Site $site, Translation $translation) {
+    $pageUri = fn(Page $page, string $action = 'edit') => $panel->uri('/pages/' . trim($page->route() ?? '', '/') . "/{$action}/");
+
+    return [
+        'pages.index.header' => [
+            'newPage' => [
+                'label'       => $translation->translate('panel.pages.newPage'),
+                'icon'        => 'plus-circle',
+                'variant'     => 'accent',
+                'modal'       => 'newPageModal',
+                'permissions' => 'panel.pages.create',
+            ],
+        ],
+
+        'pages.editor.header' => [
+            'previous' => [
+                'label'    => $translation->translate('panel.pages.previous'),
+                'icon'     => 'chevron-left',
+                'iconOnly' => true,
+                'class'    => 'show-from-md',
+                'uri'      => fn(?Page $previousPage) => $previousPage ? $pageUri($previousPage) : null,
+                'disabled' => fn(?Page $previousPage) => $previousPage === null,
+            ],
+            'next' => [
+                'label'    => $translation->translate('panel.pages.next'),
+                'icon'     => 'chevron-right',
+                'iconOnly' => true,
+                'class'    => 'show-from-md',
+                'uri'      => fn(?Page $nextPage) => $nextPage ? $pageUri($nextPage) : null,
+                'disabled' => fn(?Page $nextPage) => $nextPage === null,
+            ],
+            'view' => [
+                'label'    => $translation->translate('panel.pages.viewPage'),
+                'icon'     => 'arrow-right-up-box',
+                'iconOnly' => true,
+                'uri'      => fn(Page $page, ?string $currentLanguage) => $page->uri(includeLanguage: $currentLanguage ?: true),
+                'target'   => fn(Page $page) => "formwork-view-page-{$page->uid()}",
+                'disabled' => fn(Page $page) => !$page->published() || !$page->routable(),
+            ],
+            'preview' => [
+                'label'      => $translation->translate('panel.pages.preview'),
+                'icon'       => 'eye',
+                'iconOnly'   => true,
+                'submit'     => true,
+                'command'    => 'preview',
+                'formAction' => fn(Page $page) => $pageUri($page, 'preview'),
+                'target'     => fn(Page $page) => "formwork-preview-{$page->uid()}",
+            ],
+            'more' => [
+                'type'     => 'dropdown',
+                'label'    => $translation->translate('panel.pages.page.actions'),
+                'icon'     => 'ellipsis-v',
+                'iconOnly' => true,
+                'children' => [
+                    'duplicate' => [
+                        'label'       => $translation->translate('panel.pages.duplicatePage'),
+                        'icon'        => 'duplicate',
+                        'modal'       => 'duplicatePageModal',
+                        'modalAction' => fn(Page $page) => $pageUri($page, 'duplicate'),
+                        'data'        => fn(Page $page) => ['duplicate-title' => $translation->translate('panel.pages.duplicatePage.title', $page->title())],
+                        'disabled'    => fn(Page $page) => !$page->isDuplicable(),
+                        'permissions' => 'panel.pages.duplicate',
+                    ],
+                    'separator' => [
+                        'type' => 'separator',
+                    ],
+                    'delete' => [
+                        'label'       => $translation->translate('panel.pages.deletePage'),
+                        'icon'        => 'trash',
+                        'modal'       => 'deletePageModal',
+                        'modalAction' => fn(Page $page, ?string $currentLanguage) => $pageUri($page, 'delete') . ($currentLanguage ? "language/{$currentLanguage}/" : ''),
+                        'disabled'    => fn(Page $page) => !$page->isDeletable(),
+                        'permissions' => 'panel.pages.delete',
+                    ],
+                ],
+            ],
+            'languages' => [
+                'type'       => 'dropdown',
+                'label'      => $translation->translate('panel.pages.languages'),
+                'labelClass' => 'show-from-md',
+                'icon'       => 'translate',
+                'variant'    => 'accent',
+                'badge'      => fn(?string $currentLanguage) => $currentLanguage ?: null,
+                'visible'    => $site->languages()->hasMultiple(),
+                'children'   => function (Page $page) use ($site, $translation, $pageUri) {
+                    $children = [];
+                    foreach ($site->languages()->available() as $language) {
+                        $children[$language->code()] = [
+                            'label' => $translation->translate(
+                                $page->languages()->available()->has($language) ? 'panel.pages.languages.editLanguage' : 'panel.pages.languages.addLanguage',
+                                "{$language->nativeName()} ({$language->code()})"
+                            ),
+                            'uri' => $pageUri($page) . "language/{$language->code()}/",
+                        ];
+                    }
+                    return $children;
+                },
+            ],
+            'save' => [
+                'type'       => 'group',
+                'label'      => fn(?ContentHistory $history) => $translation->translate($history?->isJustCreated() ? 'panel.pages.publish' : 'panel.pages.save'),
+                'icon'       => 'check-circle',
+                'variant'    => 'accent',
+                'submit'     => true,
+                'formAction' => fn(?ContentHistory $history) => $history?->isJustCreated() ? '?publish=true' : null,
+                'children'   => [
+                    'saveOnly' => [
+                        'label'      => $translation->translate('panel.pages.saveOnly'),
+                        'submit'     => true,
+                        'formAction' => '?publish=false',
+                        'visible'    => fn(?ContentHistory $history) => $history?->isJustCreated() ?? false,
+                    ],
+                    'saveAndCreateNew' => [
+                        'label'      => $translation->translate('panel.pages.saveAndCreateNew'),
+                        'submit'     => true,
+                        'formAction' => '?createNew',
+                    ],
+                ],
+            ],
+        ],
+    ];
+};

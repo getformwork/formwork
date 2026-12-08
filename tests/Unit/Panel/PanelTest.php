@@ -347,6 +347,11 @@ final class PanelTest extends TestCase
         $this->assertSame(['foo.header', 'bar.header'], $groups);
     }
 
+    public function testOnlyTheActionsOfTheSectionOfTheGroupAreLoaded(): void
+    {
+        $this->assertSame(['first'], $this->panelWithActions()->actions('foo.header', ['value' => 'foo'])->keys());
+    }
+
     public function testActionsAreResolvedWithTheContext(): void
     {
         $panel = $this->panelWithActions();
@@ -366,13 +371,17 @@ final class PanelTest extends TestCase
      */
     private function panelWithActions(?EventDispatcher $events = null, array $permissions = []): Panel
     {
-        $actionsFile = TESTS_TMP_PATH . '/actions.php';
-        FileSystem::write($actionsFile, "<?php\nreturn fn() => ['foo.header' => ['first' => ['label' => fn(string \$value) => \$value], 'second' => ['permissions' => 'panel.foo']]];\n");
+        $actionsPath = FileSystem::joinPaths(TESTS_TMP_PATH, 'actions');
+        if (!FileSystem::isDirectory($actionsPath, assertExists: false)) {
+            FileSystem::createDirectory($actionsPath);
+        }
+        FileSystem::write(FileSystem::joinPaths($actionsPath, 'foo.php'), "<?php\nreturn fn() => ['foo.header' => ['first' => ['label' => fn(string \$value) => \$value], 'second' => ['permissions' => 'panel.foo']]];\n");
+        FileSystem::write(FileSystem::joinPaths($actionsPath, 'baz.php'), "<?php\nthrow new \\RuntimeException('The actions of other sections are loaded');\n");
 
         $user = $this->createStub(User::class);
         $user->method('permissions')->willReturn(new Permissions($permissions));
 
-        return $this->panel(system: ['panel' => ['config' => ['actions' => $actionsFile]]], user: $user, events: $events);
+        return $this->panel(system: ['panel' => ['config' => ['actions' => $actionsPath]]], user: $user, events: $events);
     }
 
     /**
