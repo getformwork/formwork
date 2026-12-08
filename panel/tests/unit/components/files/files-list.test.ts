@@ -61,7 +61,7 @@ function makeList(filenames: string[], { id = "list", selectionActions = true, p
         "beforeend",
         `<div class="files-list is-list" id="${id}" data-for="${id}">
             <input class="form-input files-search" type="search">
-            <div class="files-selection-actions" hidden>${selectionActions ? '<button type="button" class="selection-delete" data-modal="deleteFileItemModal">Delete <span class="files-selection-count"></span></button>' : ""}</div>
+            <div class="files-selection-actions" hidden>${selectionActions ? '<button type="button" class="button action-multiple selection-delete" data-modal="deleteFileItemModal">Delete</button>' : ""}</div>
             <fieldset class="form-togglegroup files-list-view-as" data-for="${id}">
                 <input type="radio" name="${id}-list-view-as" value="list" checked data-form-ignore="true">
                 <input type="radio" name="${id}-list-view-as" value="thumbnails" data-form-ignore="true">
@@ -232,7 +232,18 @@ describe("FilesList", () => {
             click(fileItem("first.txt"), { ctrlKey: true });
             click(fileItem("second.txt"), { ctrlKey: true });
             assert.equal(actions.hidden, false);
-            assert.equal(actions.querySelector(".files-selection-count")?.textContent, "(2)");
+            assert.equal(actions.querySelector(".selection-delete")?.textContent, "Delete (2)");
+            click(fileItem("first.txt"), { ctrlKey: true });
+            assert.equal(actions.querySelector(".selection-delete")?.textContent, "Delete (1)");
+        });
+
+        test("shows the number of selected files only on the actions on multiple files", () => {
+            makeList(["first.txt", "second.txt"]);
+            const actions = document.querySelector(".files-selection-actions") as HTMLElement;
+            actions.insertAdjacentHTML("beforeend", '<button type="button" class="button selection-foo">Foo</button>');
+            click(fileItem("first.txt"), { ctrlKey: true });
+            assert.equal(actions.querySelector(".selection-delete")?.textContent, "Delete (1)");
+            assert.equal(actions.querySelector(".selection-foo")?.textContent, "Foo");
         });
 
         test("selects a range of files with Shift+click", () => {

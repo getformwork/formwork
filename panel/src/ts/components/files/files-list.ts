@@ -261,15 +261,25 @@ export class FilesList {
             item.classList.toggle("is-selected", selected.has(item));
         });
 
-        if (selectionActions && selectionActions.children.length > 0) {
-            const countElement = $(".files-selection-count", selectionActions) as HTMLElement;
-
+        if (selectionActions && this.hasSelectionActions()) {
             selectionActions.hidden = selectedItems.length === 0;
 
-            // The counter is left empty until the selection changes
-            if (selectedItems.length > 0 || countElement.textContent !== "") {
+            // Only the actions marked as acting on multiple items show their number
+            $$(".action-multiple", selectionActions).forEach((action) => {
+                let countElement = $(".files-selection-count", action);
+
+                // The counters are added when the selection changes the first time
+                if (!countElement) {
+                    if (selectedItems.length === 0) {
+                        return;
+                    }
+                    countElement = document.createElement("span");
+                    countElement.className = "files-selection-count";
+                    action.append(" ", countElement);
+                }
+
                 countElement.textContent = `(${selectedItems.length})`;
-            }
+            });
         }
     }
 
