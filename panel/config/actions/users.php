@@ -57,5 +57,41 @@ return function (Panel $panel, Translation $translation) {
                 'visible' => fn(User $user) => $panel->user()->canChangeOptionsOf($user),
             ],
         ],
+
+        'users.index.item' => [
+            'more' => [
+                'type'     => 'dropdown',
+                'label'    => $translation->translate('panel.user.actions'),
+                'icon'     => 'ellipsis-v',
+                'iconOnly' => true,
+                'children' => [
+                    'delete' => [
+                        'label'       => $translation->translate('panel.users.deleteUser'),
+                        'icon'        => 'trash',
+                        'modal'       => 'deleteUserModal',
+                        'modalAction' => fn(User $user) => $panel->uri("/users/{$user->username()}/delete/"),
+                        'disabled'    => fn(User $user) => !$panel->user()->canDeleteUser($user),
+                    ],
+                ],
+            ],
+        ],
+
+        'users.profile.image' => [
+            'more' => [
+                'type'     => 'dropdown',
+                'label'    => $translation->translate('panel.user.image.actions'),
+                'icon'     => 'ellipsis-v',
+                'iconOnly' => true,
+                'visible'  => fn(User $user) => $panel->user()->canChangeOptionsOf($user) && $user->image() !== null,
+                'children' => [
+                    'delete' => [
+                        'label'       => $translation->translate('panel.user.image.delete'),
+                        'icon'        => 'user-image-slash',
+                        'modal'       => 'deleteUserImageModal',
+                        'modalAction' => fn(User $user) => $panel->uri("/users/{$user->username()}/image/delete/"),
+                    ],
+                ],
+            ],
+        ],
     ];
 };

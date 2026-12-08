@@ -67,6 +67,14 @@ final class ActionViewsTest extends TestCase
         $this->assertSame('second', $xPath->evaluate('string(//button[@class="dropdown-item"]/@data-command)'));
     }
 
+    public function testDropdownsOfEachInstanceHaveTheirOwnMenu(): void
+    {
+        $xPath = $this->renderActions(['foo' => ['type' => 'dropdown', 'label' => 'Foo', 'children' => ['first' => ['label' => 'First']]]], 'bar');
+
+        $this->assertSame('dropdown-foo-header-foo-bar', $xPath->evaluate('string(//button[contains(@class, "dropdown-button")]/@data-dropdown)'));
+        $this->assertEqualsWithDelta(1.0, $xPath->evaluate('count(//div[@id="dropdown-foo-header-foo-bar"])'), PHP_FLOAT_EPSILON);
+    }
+
     public function testGroupsShowTheirActionNextToTheMenuButton(): void
     {
         $xPath = $this->render(['foo' => ['type' => 'group', 'label' => 'Foo', 'variant' => 'accent', 'submit' => true, 'children' => [
@@ -120,6 +128,25 @@ final class ActionViewsTest extends TestCase
      */
     private function render(array $actions, array $vars = []): DOMXPath
     {
+        return $this->renderView('@panel._header', $actions, ['icon' => 'foo', 'title' => 'Foo', 'actions' => 'foo.header', ...$vars]);
+    }
+
+    /**
+     * Render the given actions in the `foo.header` group, as an instance like a row
+     *
+     * @param array<string, array<string, mixed>> $actions
+     */
+    private function renderActions(array $actions, string $instance): DOMXPath
+    {
+        return $this->renderView('@panel._actions', $actions, ['group' => 'foo.header', 'context' => [], 'instance' => $instance]);
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $actions
+     * @param array<string, mixed>                $vars
+     */
+    private function renderView(string $name, array $actions, array $vars): DOMXPath
+    {
         $panel = new class (ActionItemCollection::fromArray($actions)) {
             public function __construct(private ActionItemCollection $actionItemCollection) {}
 
@@ -134,7 +161,7 @@ final class ActionViewsTest extends TestCase
 
         $app = App::instance();
 
-        $view = new View('@panel._header', ['panel' => $panel, 'icon' => 'foo', 'title' => 'Foo', 'actions' => 'foo.header', ...$vars], ['panel' => TestInstallation::rootPath() . '/panel/views'], [
+        $view = new View($name, ['panel' => $panel, ...$vars], ['panel' => TestInstallation::rootPath() . '/panel/views'], [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($app),
             'translate' => static fn(string $key): string => $key,
             'icon'      => static fn(string $icon): string => '',

@@ -7,14 +7,7 @@
     <section class="section user-summary">
         <div class="user-summary-image">
             <?= $this->insert('@panel._user-image', ['user' => $user]) ?>
-            <?php if ($panel->user()->canChangeOptionsOf($user) && $user->image()) : ?>
-                <div class="dropdown">
-                    <button type="button" class="button button-link dropdown-button" title="<?= $this->translate('panel.user.image.actions') ?>" data-dropdown="dropdown-user-image"><?= $this->icon('ellipsis-v') ?></button>
-                    <div class="dropdown-menu" id="dropdown-user-image">
-                        <button type="button" class="dropdown-item" data-modal="deleteUserImageModal" data-modal-action="<?= $panel->uri("/users/{$user->username()}/image/delete/") ?>"><?= $this->icon('user-image-slash') ?> <?= $this->translate('panel.user.image.delete') ?></button>
-                    </div>
-                </div>
-            <?php endif ?>
+            <?php $this->insert('@panel._actions', ['group' => 'users.profile.image', 'context' => ['user' => $user]]) ?>
         </div>
         <div class="user-summary-data">
             <div class="h3 mb-0"><?= $this->escape($user->fullname()) ?></div>

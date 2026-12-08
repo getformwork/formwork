@@ -1,5 +1,5 @@
 <?php foreach ($panel->actions($group, $context ?? []) as $action) : ?>
-    <?php $dropdownId = 'dropdown-' . str_replace('.', '-', $group) . "-{$action->id()}" ?>
+    <?php $dropdownId = 'dropdown-' . str_replace('.', '-', $group) . "-{$action->id()}" . (isset($instance) ? "-{$instance}" : '') ?>
     <?php if ($action->type() === 'dropdown') : ?>
         <div class="dropdown mb-0">
             <button type="button" class="<?= $this->classes(['button', "button-{$action->variant()}", 'dropdown-button', 'caret' => !$action->iconOnly(), $action->class() ?? '']) ?>" <?= $this->attr(['title' => $action->label(), 'aria-label' => $action->label(), 'data-dropdown' => $dropdownId, 'disabled' => $action->disabled()]) ?>><?php $this->insert('@panel._actions.label', ['action' => $action]) ?></button>

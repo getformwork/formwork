@@ -9,6 +9,9 @@ use Formwork\Translations\Translation;
 return function (Panel $panel, Site $site, Translation $translation) {
     $pageUri = fn(Page $page, string $action = 'edit') => $panel->uri('/pages/' . trim($page->route() ?? '', '/') . "/{$action}/");
 
+    // Pages whose children are shown in their own tree, instead of being expanded in the tree of the page
+    $hasSubtree = fn(Page $page, bool $includeChildren) => $includeChildren && $page->hasChildren() && $page->scheme()->options()->get('children.subtree', false) === true;
+
     return [
         'pages.index.header' => [
             'newPage' => [
@@ -94,10 +97,9 @@ return function (Panel $panel, Site $site, Translation $translation) {
                     $children = [];
                     foreach ($site->languages()->available() as $language) {
                         $children[$language->code()] = [
-                            'label' => $translation->translate(
-                                $page->languages()->available()->has($language) ? 'panel.pages.languages.editLanguage' : 'panel.pages.languages.addLanguage',
-                                "{$language->nativeName()} ({$language->code()})"
-                            ),
+                            'label' => $page->languages()->available()->has($language)
+                                ? $translation->translate('panel.pages.languages.editLanguage', "{$language->nativeName()} ({$language->code()})")
+                                : $translation->translate('panel.pages.languages.addLanguage', "{$language->nativeName()} ({$language->code()})"),
                             'uri' => $pageUri($page) . "language/{$language->code()}/",
                         ];
                     }
@@ -106,7 +108,7 @@ return function (Panel $panel, Site $site, Translation $translation) {
             ],
             'save' => [
                 'type'       => 'group',
-                'label'      => fn(?ContentHistory $history) => $translation->translate($history?->isJustCreated() ? 'panel.pages.publish' : 'panel.pages.save'),
+                'label'      => fn(?ContentHistory $history) => $history?->isJustCreated() ? $translation->translate('panel.pages.publish') : $translation->translate('panel.pages.save'),
                 'icon'       => 'check-circle',
                 'variant'    => 'accent',
                 'submit'     => true,
@@ -122,6 +124,65 @@ return function (Panel $panel, Site $site, Translation $translation) {
                         'label'      => $translation->translate('panel.pages.saveAndCreateNew'),
                         'submit'     => true,
                         'formAction' => '?createNew',
+                    ],
+                ],
+            ],
+        ],
+
+        'pages.tree.item' => [
+            'children' => [
+                'label'    => $translation->translate('panel.pages.viewChildren'),
+                'icon'     => 'pages-level-down',
+                'iconOnly' => true,
+                'class'    => 'show-from-lg',
+                'uri'      => fn(Page $page) => $pageUri($page, 'tree'),
+                'visible'  => $hasSubtree,
+            ],
+            'view' => [
+                'label'    => $translation->translate('panel.pages.viewPage'),
+                'icon'     => 'arrow-right-up-box',
+                'iconOnly' => true,
+                'uri'      => fn(Page $page) => $page->uri(includeLanguage: false),
+                'target'   => fn(Page $page) => "formwork-view-page-{$page->uid()}",
+                'disabled' => fn(Page $page) => !$page->published() || !$page->routable(),
+            ],
+            'more' => [
+                'type'     => 'dropdown',
+                'label'    => $translation->translate('panel.pages.page.actions'),
+                'icon'     => 'ellipsis-v',
+                'iconOnly' => true,
+                'children' => [
+                    'edit' => [
+                        'label' => $translation->translate('panel.pages.edit'),
+                        'icon'  => 'pencil',
+                        'uri'   => fn(Page $page) => $pageUri($page),
+                    ],
+                    'children' => [
+                        'label'   => $translation->translate('panel.pages.viewChildren'),
+                        'icon'    => 'pages-level-down',
+                        'class'   => 'hide-from-lg',
+                        'uri'     => fn(Page $page) => $pageUri($page, 'tree'),
+                        'visible' => $hasSubtree,
+                    ],
+                    'duplicate' => [
+                        'label'       => $translation->translate('panel.pages.duplicatePage'),
+                        'icon'        => 'duplicate',
+                        'modal'       => 'duplicatePageModal',
+                        'modalAction' => fn(Page $page) => $pageUri($page, 'duplicate'),
+                        'data'        => fn(Page $page) => ['duplicate-title' => $translation->translate('panel.pages.duplicatePage.title', $page->title())],
+                        'disabled'    => fn(Page $page) => !$page->isDuplicable(),
+                        'permissions' => 'panel.pages.duplicate',
+                    ],
+                    'separator' => [
+                        'type' => 'separator',
+                    ],
+                    'delete' => [
+                        'label'       => $translation->translate('panel.pages.deletePage'),
+                        'icon'        => 'trash',
+                        'modal'       => 'deletePageItemModal',
+                        'data'        => fn(Page $page) => ['action' => $pageUri($page, 'delete')],
+                        'disabled'    => fn(Page $page) => !$page->isDeletable(),
+                        'permissions' => 'panel.pages.delete',
                     ],
                 ],
             ],
