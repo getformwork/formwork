@@ -1,5 +1,6 @@
 <?php
 
+use Formwork\Files\File;
 use Formwork\Panel\Panel;
 use Formwork\Translations\Translation;
 
@@ -20,7 +21,7 @@ return fn(Panel $panel, Translation $translation) => [
             'icon'        => 'trash',
             'iconOnly'    => true,
             'modal'       => 'deleteFileModal',
-            'modalAction' => fn(array $backup) => $panel->uri("/backup/delete/{$backup['encodedName']}/"),
+            'modalAction' => fn(File $backup) => $panel->uri('/backup/delete/' . rawurlencode(base64_encode($backup->name())) . '/'),
             'permissions' => 'panel.backup.delete',
         ],
     ],
@@ -42,7 +43,7 @@ return fn(Panel $panel, Translation $translation) => [
         ],
     ],
 
-    'tools.updates.newVersion' => [
+    'tools.updates.toolbar' => [
         'install' => [
             'label'       => $translation->translate('panel.updates.install'),
             'icon'        => 'cloud-download',

@@ -481,7 +481,7 @@ final class PagesController extends AbstractController
                     'replace' => ['panel.files.replace', ['model' => $page->getModelIdentifier(), 'id' => $page->route(), 'filename' => $file->name()]],
                     'delete'  => ['panel.files.delete', ['model' => $page->getModelIdentifier(), 'id' => $page->route(), 'filename' => $file->name()]],
                 ], fn(array $action): string => $this->app->uri()->route(...$action)),
-                'actionsHtml' => $this->renderActions('files.item', ['file' => $file, 'model' => $page], $file->hash()),
+                'actionsHtml' => $this->renderActions('files.list.item', ['file' => $file, 'model' => $page], $file->hash()),
             ]),
         );
     }

@@ -199,7 +199,7 @@ final class FilesControllerActionsTest extends TestCase
 
         $this->assertOutcome(['json' => ['data' => ['actionsHtml' => '<div>actions</div>']]], $response);
         $this->assertSame('@panel._actions', $rendered[0][0]);
-        $this->assertSame('files.item', $rendered[0][1]);
+        $this->assertSame('files.list.item', $rendered[0][1]);
         $this->assertSame('new-name.txt', $rendered[0][2]);
         $this->assertIsString($rendered[0][3]);
     }

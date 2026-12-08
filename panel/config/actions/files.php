@@ -77,9 +77,9 @@ return function (App $app, Router $router, Translation $translation) {
             ],
         ],
 
-        'files.selection' => [
+        'files.list.selection' => [
             'delete' => [
-                'label'       => $translation->translate('panel.modal.action.delete'),
+                'label'       => $translation->translate('panel.pages.deleteFile'),
                 'icon'        => 'trash',
                 'variant'     => 'danger',
                 'modal'       => 'deleteFileItemModal',
@@ -88,7 +88,7 @@ return function (App $app, Router $router, Translation $translation) {
             ],
         ],
 
-        'files.item' => [
+        'files.list.item' => [
             'more' => [
                 'type'     => 'dropdown',
                 'label'    => $translation->translate('panel.files.actions'),

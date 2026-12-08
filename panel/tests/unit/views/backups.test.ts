@@ -64,7 +64,6 @@ function respondBackup(filename = "backup.zip", maxFiles = 3) {
         filename,
         date: "2024-01-06",
         size: "2 MB",
-        deleteUri: `/panel/backup/delete/${filename}/`,
         actionsHtml: `<button type="button" class="button" data-modal="deleteFileModal" data-modal-action="/panel/backup/delete/${filename}/">Delete</button>`,
         maxFiles,
     });

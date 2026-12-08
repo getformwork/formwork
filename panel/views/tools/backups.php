@@ -9,7 +9,7 @@
 <div data-view="backups">
     <section class="section">
         <?php $this->insert('@panel._actions', ['group' => 'tools.backups.toolbar']) ?>
-        <p class="mt-4 mb-0"><?= $this->translate('panel.tools.latestBackup') ?> <span class="text-bold backup-last-time"><?= $backups->isEmpty() ? $this->translate('date.never') : $this->timedistance($backups->first()['timestamp']) ?></span></p>
+        <p class="mt-4 mb-0"><?= $this->translate('panel.tools.latestBackup') ?> <span class="text-bold backup-last-time"><?= $backups->isEmpty() ? $this->translate('date.never') : $this->timedistance($backups->first()->lastModifiedTime()) ?></span></p>
     </section>
     <section id="backups-section" class="section" <?php if ($backups->isEmpty()) : ?>hidden<?php endif ?>>
         <div class="section-header">
@@ -26,12 +26,13 @@
             </thead>
             <tbody>
                 <?php foreach ($backups as $backup) : ?>
+                    <?php $encodedName = rawurlencode(base64_encode($backup->name())) ?>
                     <tr>
-                        <td class="table-cell truncate"><?= $this->icon('file-archive') ?> <a href="<?= $panel->uri("/backup/download/{$backup['encodedName']}/") ?>"><?= $this->escape($backup['name']) ?></a></td>
-                        <td class="table-cell truncate text-align-center show-from-md"><?= $this->datetime($backup['timestamp']) ?></td>
-                        <td class="table-cell truncate text-align-center show-from-sm"><?= $backup['size'] ?></td>
+                        <td class="table-cell truncate"><?= $this->icon('file-archive') ?> <a href="<?= $panel->uri("/backup/download/{$encodedName}/") ?>"><?= $this->escape($backup->name()) ?></a></td>
+                        <td class="table-cell truncate text-align-center show-from-md"><?= $this->datetime($backup->lastModifiedTime()) ?></td>
+                        <td class="table-cell truncate text-align-center show-from-sm"><?= $backup->size() ?></td>
                         <td class="table-cell text-align-center">
-                            <?php $this->insert('@panel._actions', ['group' => 'tools.backups.item', 'context' => ['backup' => $backup], 'instance' => $backup['encodedName']]) ?>
+                            <?php $this->insert('@panel._actions', ['group' => 'tools.backups.item', 'context' => ['backup' => $backup], 'instance' => $encodedName]) ?>
                         </td>
                     </tr>
                 <?php endforeach ?>

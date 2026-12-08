@@ -109,6 +109,14 @@ final class ActionViewsTest extends TestCase
         $this->assertSame('dropdown-item', $xPath->evaluate('string(//div[@class="dropdown-menu"]/button/@class)'));
     }
 
+    public function testHeaderActionsIgnoreTheVariablesOfTheViewTheyAreIn(): void
+    {
+        $xPath = $this->render(['foo' => ['type' => 'dropdown', 'label' => 'Foo', 'children' => ['first' => ['label' => 'First']]]], ['instance' => 'bar', 'itemClass' => 'baz']);
+
+        $this->assertSame('dropdown-foo-header-foo', $xPath->evaluate('string(//button[contains(@class, "dropdown-button")]/@data-dropdown)'));
+        $this->assertSame('dropdown mb-0', $xPath->evaluate('string(//div[contains(@class, "dropdown")][1]/@class)'));
+    }
+
     public function testHostileValuesCannotInjectMarkup(): void
     {
         $hostile = '"><script>alert(1)</script><img src=x onerror=alert(2)>';

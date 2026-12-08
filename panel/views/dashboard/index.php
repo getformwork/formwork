@@ -12,7 +12,7 @@
                 <div class="section-header">
                     <div class="caption"><?= $this->translate('panel.dashboard.quickActions') ?></div>
                 </div>
-                <?php $this->insert('@panel._actions', ['group' => 'dashboard.quickActions', 'itemClass' => 'mb-4']) ?>
+                <?php $this->insert('@panel._actions', ['group' => 'dashboard.welcome.toolbar', 'itemClass' => 'mb-4']) ?>
             </section>
         </div>
         <div class="col-md-2-3">

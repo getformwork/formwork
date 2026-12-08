@@ -4,7 +4,7 @@ use Formwork\Panel\Panel;
 use Formwork\Translations\Translation;
 
 return fn(Panel $panel, Translation $translation) => [
-    'dashboard.quickActions' => [
+    'dashboard.welcome.toolbar' => [
         'newPage' => [
             'label'       => $translation->translate('panel.pages.newPage'),
             'icon'        => 'plus-circle',

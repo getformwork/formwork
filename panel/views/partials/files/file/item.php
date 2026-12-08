@@ -24,6 +24,6 @@
         <div class="files-item-cell file-size truncate show-from-lg" role="cell"><?= $file->size() ?></div>
     <?php endif ?>
     <div class="files-item-cell file-actions" role="cell">
-        <?php $this->insert('@panel._actions', ['group' => 'files.item', 'context' => ['file' => $file, 'model' => $model], 'instance' => $file->hash()]) ?>
+        <?php $this->insert('@panel._actions', ['group' => 'files.list.item', 'context' => ['file' => $file, 'model' => $model], 'instance' => $file->hash()]) ?>
     </div>
 </div>

@@ -7,7 +7,7 @@
     <?php endif ?>
     <?php if (isset($actions)) : ?>
         <div>
-            <?php $this->insert('@panel._actions', ['group' => $actions, 'context' => $context ?? []]) ?>
+            <?php $this->insert('@panel._actions', ['group' => $actions, 'context' => $context ?? [], 'instance' => null, 'itemClass' => null]) ?>
         </div>
     <?php endif ?>
 </div>

@@ -9,7 +9,7 @@
             </div>
         </div>
         <div class="files-selection-actions mr-4" hidden>
-            <?php $this->insert('@panel._actions', ['group' => 'files.selection']) ?>
+            <?php $this->insert('@panel._actions', ['group' => 'files.list.selection']) ?>
         </div>
         <fieldset class="form-togglegroup files-list-view-as" data-for="<?= $name ?>">
             <label class="form-label"><input class="form-input" type="radio" name="<?= $name ?>-list-view-as" value="list" checked aria-label="<?= $this->translate('panel.files.viewAsList') ?>" data-form-ignore="true" autocomplete="off"><span title="<?= $this->translate('panel.files.viewAsList') ?>"><?= $this->icon('file-list') ?></span></label>

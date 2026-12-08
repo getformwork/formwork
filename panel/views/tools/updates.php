@@ -14,7 +14,7 @@
         <div class="col-md-1-1">
             <p><strong class="new-version-name">Formwork x.x.x</strong> <?= $this->translate('panel.updates.availableForInstall') ?></p>
             <div class="mb-8"><?= $this->translate('panel.updates.installPrompt') ?></div>
-            <?php $this->insert('@panel._actions', ['group' => 'tools.updates.newVersion']) ?>
+            <?php $this->insert('@panel._actions', ['group' => 'tools.updates.toolbar']) ?>
         </div>
     </div>
     <div class="row current-version mt-9" style="display: none;">

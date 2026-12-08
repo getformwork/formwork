@@ -271,7 +271,7 @@ final class FilesController extends AbstractController
                 'type'        => $file->type(),
                 'thumbnail'   => $this->getThumbnailUri($file),
                 'actions'     => $this->getActionsUri($file, $model),
-                'actionsHtml' => $this->renderActions('files.item', ['file' => $file, 'model' => $model], $file->hash()),
+                'actionsHtml' => $this->renderActions('files.list.item', ['file' => $file, 'model' => $model], $file->hash()),
             ]);
         }
 
@@ -332,7 +332,7 @@ final class FilesController extends AbstractController
                 'type'        => $file->type(),
                 'thumbnail'   => $this->getThumbnailUri($file),
                 'actions'     => $this->getActionsUri($file, $model),
-                'actionsHtml' => $this->renderActions('files.item', ['file' => $file, 'model' => $model], $file->hash()),
+                'actionsHtml' => $this->renderActions('files.list.item', ['file' => $file, 'model' => $model], $file->hash()),
             ]);
         }
         $this->panel->notify($this->translate('panel.uploader.uploaded'), 'success');

@@ -4,6 +4,7 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Exceptions\TranslatedException;
+use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
@@ -34,21 +35,13 @@ final class BackupController extends AbstractController
         }
         $filename = Path::basename($file);
         $uriName = rawurlencode(base64_encode($filename));
-        $backup = [
-            'name'        => $filename,
-            'encodedName' => $uriName,
-            'timestamp'   => FileSystem::lastModifiedTime($file),
-            'size'        => FileSystem::formatSize(FileSystem::size($file)),
-        ];
         return JsonResponse::success($this->translate('panel.backup.ready'), data: [
-            'filename'  => $filename,
-            'uri'       => $this->app->uri()->route('panel.backup.download', ['backup' => $uriName]),
-            'date'      => Date::formatTimestamp(FileSystem::lastModifiedTime($file), $this->config->getString('system.date.datetimeFormat'), $this->translations->getCurrent()),
-            'size'      => FileSystem::formatSize(FileSystem::size($file)),
-            'deleteUri' => $this->app->uri()->route('panel.backup.delete', ['backup' => $uriName]),
-            'maxFiles'  => $this->config->getInt('system.backup.maxFiles'),
-            // Actions of the row of the backup, with the same data as the rows of the backups page
-            'actionsHtml' => $this->renderActions('tools.backups.item', ['backup' => $backup], $uriName),
+            'filename'    => $filename,
+            'uri'         => $this->app->uri()->route('panel.backup.download', ['backup' => $uriName]),
+            'date'        => Date::formatTimestamp(FileSystem::lastModifiedTime($file), $this->config->getString('system.date.datetimeFormat'), $this->translations->getCurrent()),
+            'size'        => FileSystem::formatSize(FileSystem::size($file)),
+            'maxFiles'    => $this->config->getInt('system.backup.maxFiles'),
+            'actionsHtml' => $this->renderActions('tools.backups.item', ['backup' => new File($file)], $uriName),
         ]);
     }
 

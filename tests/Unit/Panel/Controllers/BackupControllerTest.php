@@ -4,6 +4,7 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Cms\App;
+use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
@@ -90,9 +91,9 @@ final class BackupControllerTest extends TestCase
 
         $this->assertSame('@panel._actions', $name);
         $this->assertSame('tools.backups.item', $group);
-        $this->assertSame($filename, $backup['name']);
-        $this->assertSame(rawurlencode(base64_encode($filename)), $backup['encodedName']);
-        $this->assertSame($backup['encodedName'], $instance);
+        $this->assertInstanceOf(File::class, $backup);
+        $this->assertSame($filename, $backup->name());
+        $this->assertSame(rawurlencode(base64_encode($filename)), $instance);
     }
 
     public function testBackupFailuresAreReported(): void
