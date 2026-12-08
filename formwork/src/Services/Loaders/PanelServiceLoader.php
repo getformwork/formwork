@@ -11,6 +11,7 @@ use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
+use Formwork\Languages\Languages;
 use Formwork\Log\Logger;
 use Formwork\Log\LoggerManager;
 use Formwork\Log\Registry;
@@ -113,8 +114,9 @@ final class PanelServiceLoader implements DefinitionAwareServiceLoaderInterface,
 
         $this->translations->loadFromPath($this->config->getString('system.translations.paths.panel'));
 
-        // Resolve site to avoid panel language to be changed after
+        // Resolve site and languages to avoid panel language to be changed after
         $container->get(Site::class);
+        $container->get(Languages::class);
 
         if ($service->isLoggedIn()) {
             $this->translations->setCurrent($service->user()->language());

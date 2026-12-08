@@ -13,6 +13,8 @@ use Formwork\Fields\FieldFactory;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\Session\Session;
+use Formwork\Languages\Languages;
+use Formwork\Languages\LanguagesFactory;
 use Formwork\Log\Logger;
 use Formwork\Panel\Controllers\ErrorsController;
 use Formwork\Panel\Events\PanelLoggedInEvent;
@@ -23,6 +25,7 @@ use Formwork\Plugins\Plugins;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Route;
 use Formwork\Services\Container;
+use Formwork\Services\Loaders\LanguagesServiceLoader;
 use Formwork\Services\Loaders\PanelServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
@@ -264,6 +267,34 @@ final class PanelServiceLoaderTest extends TestCase
         }
     }
 
+    public function testPanelLanguageIsKeptWhenTheLanguagesOfTheSiteAreLoadedLater(): void
+    {
+        $user = $this->user('it');
+        $users = $this->createStub(Users::class);
+        $users->method('loggedIn')->willReturn($user);
+
+        $request = new PanelRequestFixture(server: ['REMOTE_ADDR' => '203.0.113.7', 'REQUEST_METHOD' => 'GET']);
+        $request->previousSession = true;
+        $container = $this->panelContainer($request, $users);
+        // The languages of the site would make their default language the current translation
+        $container->define(Config::class, new Config(['system' => App::instance()->config()->getArray('system'), 'site' => ['languages' => ['available' => ['en'], 'httpPreferred' => false]]], resolved: true));
+        $loader = $this->panelLoader($this->panelConfig(), $request, $users);
+        $translations = App::instance()->translations();
+        $current = $translations->getCurrent()->code();
+
+        try {
+            $panel = $loader->load($container);
+            $container->define(Panel::class, $panel);
+            $loader->onResolved($panel, $container);
+
+            $container->get(Languages::class);
+
+            $this->assertSame('it', $translations->getCurrent()->code());
+        } finally {
+            $translations->setCurrent($current);
+        }
+    }
+
     public function testLoginsAreLogged(): void
     {
         $user = $this->user('en');
@@ -402,6 +433,9 @@ final class PanelServiceLoaderTest extends TestCase
         ] as $name => $service) {
             $container->define($name, $service);
         }
+
+        $container->define(LanguagesFactory::class);
+        $container->define(Languages::class)->loader(LanguagesServiceLoader::class);
 
         return $container;
     }
