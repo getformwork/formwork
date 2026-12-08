@@ -297,6 +297,9 @@ final class FilesController extends AbstractController
             $files = $this->request->files()->getAll();
 
             if (count($files) > 1) {
+                if ($this->request->isXmlHttpRequest()) {
+                    return JsonResponse::error($this->translate('panel.files.cannotReplace.multipleFiles'), ResponseStatus::BadRequest);
+                }
                 $this->panel->notify($this->translate('panel.files.cannotReplace.multipleFiles'), 'error');
                 return $this->redirect($this->generateRoute('panel.files.edit', $routeParams->toArray()));
             }

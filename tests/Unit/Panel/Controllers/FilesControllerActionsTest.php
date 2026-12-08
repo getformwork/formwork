@@ -253,6 +253,7 @@ final class FilesControllerActionsTest extends TestCase
 
         yield 'with a file of another type' => ['b.txt', ['png'], [], ['notices' => ['error']], 'bee'];
         yield 'with more than one file' => ['b.txt', ['text', 'text'], [], ['notices' => ['error']], 'bee'];
+        yield 'with more than one file and a script request' => ['b.txt', ['text', 'text'], $ajax, ['status' => 400, 'json' => ['message' => 'Cannot replace file, multiple file given']], 'bee'];
         yield 'with a file' => ['b.txt', ['text'], [], ['notices' => ['success']], 'plain text'];
         yield 'with a file and a script request' => ['b.txt', ['text'], $ajax, ['status' => 200, 'json' => ['data' => ['filename' => 'b.txt']]], 'plain text'];
 
