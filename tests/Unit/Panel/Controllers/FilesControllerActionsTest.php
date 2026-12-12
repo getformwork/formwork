@@ -4,8 +4,11 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
+use Formwork\Events\EventDispatcher;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
+use Formwork\Files\Events\FileAfterDeleteEvent;
+use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
 use Formwork\Files\Services\FileUploader;
@@ -223,6 +226,26 @@ final class FilesControllerActionsTest extends TestCase
 
         $this->rename('b.txt', '!!!');
         $this->assertPaths(['b.txt' => true, '.txt' => false]);
+    }
+
+    public function testDeletedAndRenamedFilesDispatchEvents(): void
+    {
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('fileAfterDelete', function (FileAfterDeleteEvent $event) use (&$dispatched): void {
+            $dispatched[] = [$event->name(), $event->file()->path(), FileSystem::exists($event->file()->path())];
+        });
+        $events->on('fileAfterRename', function (FileAfterRenameEvent $event) use (&$dispatched): void {
+            $dispatched[] = [$event->name(), $event->file()->path(), $event->previousPath()];
+        });
+
+        $this->call($this->controller(services: [EventDispatcher::class => $events]), 'delete', $this->params('a.txt'));
+        $this->rename('b.txt', 'Second', services: [EventDispatcher::class => $events]);
+
+        $this->assertSame([
+            ['fileAfterDelete', $this->contentPath . '/a.txt', false],
+            ['fileAfterRename', $this->contentPath . '/second.txt', $this->contentPath . '/b.txt'],
+        ], $dispatched);
     }
 
     public function testRenamingPreservesTheMetadataOfTheFile(): void

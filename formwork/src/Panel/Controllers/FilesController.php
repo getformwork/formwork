@@ -4,6 +4,8 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Cms\Site;
 use Formwork\Exceptions\TranslatedException;
+use Formwork\Files\Events\FileAfterDeleteEvent;
+use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
@@ -186,6 +188,8 @@ final class FilesController extends AbstractController
             FileSystem::delete($metadataFile);
         }
 
+        $this->events->dispatch(new FileAfterDeleteEvent($file));
+
         $this->updateLastModifiedTime($model);
 
         if ($this->request->isXmlHttpRequest()) {
@@ -250,7 +254,11 @@ final class FilesController extends AbstractController
                     FileSystem::move($metadataFile, $destination . $this->config->getString('system.files.metadataExtension'));
                 }
 
+                $previousPath = $file->path();
+
                 $file = $fileFactory->make($destination);
+
+                $this->events->dispatch(new FileAfterRenameEvent($file, $previousPath));
 
                 $this->updateLastModifiedTime($model);
 
