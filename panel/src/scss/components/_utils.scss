@@ -82,7 +82,13 @@ $spacing-vars: ();
     )
 );
 
-@include make-util("text-size", "font-size", $font-sizes);
+$font-size-vars: ();
+
+@each $key, $value in $font-sizes {
+    $font-size-vars: map.set($font-size-vars, $key, var(--font-size-#{$key}));
+}
+
+@include make-util("text-size", "font-size", $font-size-vars);
 
 @include make-util("text-color", "color", $font-colors);
 

@@ -33,6 +33,14 @@ $color-focusring-success: rgba($color-green-500, 0.375);
 $color-focusring-warning: rgba($color-amber-500, 0.375);
 $color-focusring-danger: rgba($color-red-500, 0.375);
 
+$font-sizes: (
+    "xs": 0.75rem,
+    "sm": 0.875rem,
+    "md": 1rem,
+    "lg": 1.125rem,
+    "xl": 1.25rem,
+);
+
 $spacing: (
     0: 0,
     1: 0.125rem,
@@ -148,11 +156,9 @@ $spacing: (
     --font-family-sans: system-ui, sans-serif;
     --font-family-mono: ui-monospace, "Cascadia Code", "Source Code Pro", "Menlo", "Consolas", "DejaVu Sans Mono", monospace;
 
-    --font-size-xs: 0.75rem;
-    --font-size-sm: 0.875rem;
-    --font-size-md: 1rem;
-    --font-size-lg: 1.125rem;
-    --font-size-xl: 1.25rem;
+    @each $key, $value in $font-sizes {
+        --font-size-#{$key}: #{$value};
+    }
 
     // Typographic scale – 1.2 Minor third
     --font-size-h1: 2.49rem;
@@ -236,12 +242,3 @@ $breakpoints: (
 
 $columns-count: 12;
 $columns-gutter: 1rem;
-
-$font-sizes: (
-    "xs": 0.75rem,
-    "sm": 0.875rem,
-    "md": 1rem,
-    "lg": 1.5rem,
-    "xl": 2rem,
-    "xxl": 3rem,
-);
