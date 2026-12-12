@@ -3,13 +3,15 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { FilesList } from "../../../../src/ts/components/files/files-list";
 import { app } from "../../../../src/ts/services/app";
-import { Modal } from "../../../../src/ts/services/modal";
-import { resetModals, setTranslation, shownNotifications } from "../../../helpers/panel";
+import { createModal } from "../../../../src/ts/services/modals";
+import { answerConfirmation, confirmationMessage, confirmationStrings, resetModals, setTranslation, shownNotifications } from "../../../helpers/panel";
 import { installXMLHttpRequestStub, XMLHttpRequestStub } from "../../../stubs/xhr";
 
 beforeEach(() => {
     installXMLHttpRequestStub();
     setTranslation({
+        ...confirmationStrings,
+        "panel.files.deleteFile": "Delete file",
         "panel.files.deleteFile.prompt": "Delete the file?",
         "panel.files.deleteFile.multiple.prompt": "Delete %d files?",
         "panel.files.deleted.multiple": "%d files deleted",
@@ -41,7 +43,7 @@ function item(filename: string, parent?: string) {
                         <a class="dropdown-item" data-command="previewFile" href="/site/blog/${filename}" target="formwork-preview-file">Preview</a>
                         <button type="button" class="dropdown-item" data-command="renameFile" data-modal="renameFileItemModal" data-action="${base}/rename/">Rename</button>
                         <button type="button" class="dropdown-item" data-command="replaceFile" data-action="${base}/replace/" data-mimetype="text/plain">Replace</button>
-                        <button type="button" class="dropdown-item" data-command="deleteFile" data-modal="deleteFileItemModal" data-action="${base}/delete/">Delete</button>
+                        <button type="button" class="dropdown-item" data-command="deleteFileItem" data-action="${base}/delete/">Delete</button>
                     </div>
                 </div>
             </div>
@@ -61,7 +63,7 @@ function makeList(filenames: string[], { id = "list", selectionActions = true, p
         "beforeend",
         `<div class="files-list is-list" id="${id}" data-for="${id}" data-columns="date size">
             <input class="form-input files-search" type="search">
-            <div class="files-selection-actions" hidden>${selectionActions ? '<button type="button" class="button action-multiple selection-delete" data-modal="deleteFileItemModal">Delete</button>' : ""}</div>
+            <div class="files-selection-actions" hidden>${selectionActions ? '<button type="button" class="button action-multiple selection-delete" data-command="deleteFileItem">Delete</button>' : ""}</div>
             <fieldset class="form-togglegroup files-list-view-as" data-for="${id}">
                 <input type="radio" name="${id}-list-view-as" value="list" checked data-form-ignore="true">
                 <input type="radio" name="${id}-list-view-as" value="thumbnails" data-form-ignore="true">
@@ -73,7 +75,7 @@ function makeList(filenames: string[], { id = "list", selectionActions = true, p
 }
 
 /**
- * Add the modals to rename and delete files, used by the lists made afterwards
+ * Add the modal to rename files, used by the lists made afterwards
  */
 function addModals() {
     document.body.insertAdjacentHTML(
@@ -81,15 +83,10 @@ function addModals() {
         `<div class="modal" id="renameFileItemModal">
             <input id="renameFileItemModal.filename" name="renameFileItemModal[filename]">
             <button type="button" data-command="rename-file">Rename</button>
-        </div>
-        <div class="modal" id="deleteFileItemModal">
-            <p class="modal-text"></p>
-            <button type="button" id="confirm-delete" data-command="delete-file">Delete</button>
         </div>`,
     );
     app.modals = {
-        renameFileItemModal: new Modal(document.getElementById("renameFileItemModal") as HTMLElement),
-        deleteFileItemModal: new Modal(document.getElementById("deleteFileItemModal") as HTMLElement),
+        renameFileItemModal: createModal(document.getElementById("renameFileItemModal") as HTMLElement),
     };
 }
 
@@ -313,7 +310,7 @@ describe("FilesList", () => {
 
             const renamed = fileItem("a-renamed.txt");
             assert.equal(renamed.querySelector(".file-name a")?.textContent, "a-renamed.txt");
-            assert.equal((renamed.querySelector("[data-command=deleteFile]") as HTMLElement).dataset.action, "/panel/pages/blog/files/a-renamed.txt/delete/");
+            assert.equal((renamed.querySelector("[data-command=deleteFileItem]") as HTMLElement).dataset.action, "/panel/pages/blog/files/a-renamed.txt/delete/");
             assert.equal(renamed.querySelector(".file-thumbnail")?.getAttribute("src"), "/panel/pages/blog/files/a-renamed.txt/thumbnail/");
             assert.deepEqual(filenames(), ["a-renamed.txt", "first.txt"]);
             assert.deepEqual(shownNotifications(), ["success: File renamed"]);
@@ -404,16 +401,12 @@ describe("FilesList", () => {
     });
 
     describe("delete", () => {
-        beforeEach(() => {
-            addModals();
-        });
-
-        test("deletes a file with the modal", () => {
+        test("deletes a file after a confirmation", async () => {
             makeList(["first.txt", "second.txt"]);
-            click(fileItem("first.txt").querySelector("[data-command=deleteFile]") as HTMLElement);
-            assert.equal(document.querySelector("#deleteFileItemModal .modal-text")?.textContent, "Delete the file?");
+            click(fileItem("first.txt").querySelector("[data-command=deleteFileItem]") as HTMLElement);
+            assert.equal(confirmationMessage(), "Delete the file?");
 
-            click(document.getElementById("confirm-delete") as HTMLElement);
+            await answerConfirmation();
             const request = XMLHttpRequestStub.last;
             assert.equal(request.url, "/panel/pages/blog/files/first.txt/delete/");
             request.respondJson("success", "File deleted");
@@ -422,31 +415,31 @@ describe("FilesList", () => {
             assert.deepEqual(shownNotifications(), ["success: File deleted"]);
         });
 
-        test("hides the list when its last file is deleted", () => {
+        test("hides the list when its last file is deleted", async () => {
             makeList(["first.txt"]);
-            click(fileItem("first.txt").querySelector("[data-command=deleteFile]") as HTMLElement);
-            click(document.getElementById("confirm-delete") as HTMLElement);
+            click(fileItem("first.txt").querySelector("[data-command=deleteFileItem]") as HTMLElement);
+            await answerConfirmation();
             XMLHttpRequestStub.last.respondJson("success", "File deleted");
             assert.equal((document.getElementById("list") as HTMLElement).hidden, true);
         });
 
-        test("preserves a file that cannot be deleted", () => {
+        test("preserves a file that cannot be deleted", async () => {
             makeList(["first.txt"]);
-            click(fileItem("first.txt").querySelector("[data-command=deleteFile]") as HTMLElement);
-            click(document.getElementById("confirm-delete") as HTMLElement);
+            click(fileItem("first.txt").querySelector("[data-command=deleteFileItem]") as HTMLElement);
+            await answerConfirmation();
             XMLHttpRequestStub.last.respondJson("error", "Cannot delete the file");
             assert.deepEqual(filenames(), ["first.txt"]);
             assert.deepEqual(shownNotifications(), ["danger: Cannot delete the file"]);
         });
 
-        test("deletes the selected files", () => {
+        test("deletes the selected files", async () => {
             makeList(["first.txt", "second.txt", "third.txt"]);
             click(fileItem("first.txt"), { ctrlKey: true });
             click(fileItem("third.txt"), { ctrlKey: true });
             click(document.querySelector(".selection-delete") as HTMLElement);
-            assert.equal(document.querySelector("#deleteFileItemModal .modal-text")?.textContent, "Delete 2 files?");
+            assert.equal(confirmationMessage(), "Delete 2 files?");
 
-            click(document.getElementById("confirm-delete") as HTMLElement);
+            await answerConfirmation();
             assert.deepEqual(
                 XMLHttpRequestStub.requests.map((request) => request.url),
                 ["/panel/pages/blog/files/first.txt/delete/", "/panel/pages/blog/files/third.txt/delete/"],
@@ -460,19 +453,27 @@ describe("FilesList", () => {
             assert.deepEqual(shownNotifications(), ["success: 2 files deleted"]);
         });
 
+        test("keeps the file when the deletion is not confirmed", async () => {
+            makeList(["first.txt"]);
+            click(fileItem("first.txt").querySelector("[data-command=deleteFileItem]") as HTMLElement);
+            await answerConfirmation(false);
+            assert.equal(XMLHttpRequestStub.requests.length, 0);
+            assert.deepEqual(filenames(), ["first.txt"]);
+        });
+
         test("asks to delete a single selected file as a file", () => {
             makeList(["first.txt", "second.txt"]);
             click(fileItem("first.txt"), { ctrlKey: true });
             click(document.querySelector(".selection-delete") as HTMLElement);
-            assert.equal(document.querySelector("#deleteFileItemModal .modal-text")?.textContent, "Delete the file?");
+            assert.equal(confirmationMessage(), "Delete the file?");
         });
 
-        test("reports the failure of a deletion of the selected files", () => {
+        test("reports the failure of a deletion of the selected files", async () => {
             makeList(["first.txt", "second.txt"]);
             click(fileItem("first.txt"), { ctrlKey: true });
             click(fileItem("second.txt"), { ctrlKey: true });
             click(document.querySelector(".selection-delete") as HTMLElement);
-            click(document.getElementById("confirm-delete") as HTMLElement);
+            await answerConfirmation();
 
             const [first, second] = XMLHttpRequestStub.requests;
             first.respondJson("error", "Cannot delete the file");

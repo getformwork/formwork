@@ -26,6 +26,7 @@ import { Modals } from "./services/modals";
 import { Translation } from "./services/translation";
 import { initBackups } from "./views/backups";
 import { initDashboard } from "./views/dashboard";
+import { confirmDeletion } from "./views/deletions";
 import { initFileForm, initFilesView } from "./views/files";
 import { initLogin } from "./views/login";
 import { initLogs } from "./views/logs";
@@ -62,6 +63,13 @@ app.view("[data-view=backups]", initBackups);
 app.view("[data-view=logs]", initLogs);
 app.view("#updater-component", initUpdates);
 app.views<HTMLInputElement>(".plugin-status-toggle", initPluginToggle);
+
+// Commands of the actions that delete something, asking for a confirmation before
+app.command("deleteFile", confirmDeletion("panel.files.deleteFile"));
+app.command("deletePage", confirmDeletion("panel.pages.deletePage"));
+app.command("deleteUser", confirmDeletion("panel.users.deleteUser"));
+app.command("deleteUserImage", confirmDeletion("panel.user.image.delete"));
+app.command("clearLog", confirmDeletion("panel.tools.logs.clear"));
 
 export { Notification, type NotificationType } from "./components/ui/notification";
 export { Modal } from "./services/modal";

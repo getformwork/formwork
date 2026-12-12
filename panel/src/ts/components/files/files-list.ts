@@ -1,6 +1,7 @@
 import { effect, signal } from "@preact/signals-core";
 import { app } from "../../services/app";
 import type { Form } from "../../services/form";
+import { Modal } from "../../services/modal";
 import { Request } from "../../services/request";
 import { highlightMatches, initSearchInput, makeSearchRegExp } from "../../utils/search";
 import { $, $$ } from "../../utils/selectors";
@@ -52,7 +53,7 @@ export class FilesList {
         this.initReplaceCommand();
         this.initSearch();
         this.initRenameModal();
-        this.initDeleteModal();
+        this.initDeleteCommand();
         this.initDrag();
     }
 
@@ -494,83 +495,51 @@ export class FilesList {
     }
 
     /**
-     * Initialize the modal to delete a file or the selected files
+     * Delete a file or the selected files with the `deleteFileItem` command, after a confirmation
      */
-    private initDeleteModal() {
-        const deleteFileItemModal = app.modals.deleteFileItemModal;
-
-        if (!deleteFileItemModal) {
-            return;
-        }
-
-        deleteFileItemModal.onOpen((modal, trigger) => {
-            if (!trigger) {
+    private initDeleteCommand() {
+        app.command("deleteFileItem", async (trigger) => {
+            if (!this.element.contains(trigger)) {
                 return;
             }
 
             const item = trigger.closest<HTMLElement>(".files-item");
+            const selectedItems = item ? [] : this.selectedItems();
 
-            if (item) {
-                Object.assign(modal.data, {
-                    action: trigger.dataset.action,
-                    item,
-                    filename: item.dataset.filename,
-                    items: undefined,
-                });
+            const confirmed = await Modal.confirm({
+                title: app.translation.get("panel.files.deleteFile"),
+                message: selectedItems.length > 1 ? app.translation.get("panel.files.deleteFile.multiple.prompt").replace("%d", String(selectedItems.length)) : app.translation.get("panel.files.deleteFile.prompt"),
+                confirmLabel: app.translation.get("panel.modal.action.delete"),
+                confirmIcon: "trash",
+                variant: "danger",
+                triggerElement: trigger,
+            });
 
-                modal.setMessage(app.translation.get("panel.files.deleteFile.prompt"));
-            } else if (trigger.closest(".files-selection-actions")) {
-                const selectedItems = this.selectedItems();
-
-                Object.assign(modal.data, {
-                    action: undefined,
-                    item: undefined,
-                    filename: undefined,
-                    items: selectedItems,
-                });
-
-                if (selectedItems.length > 1) {
-                    modal.setMessage(app.translation.get("panel.files.deleteFile.multiple.prompt").replace("%d", String(selectedItems.length)));
-                } else {
-                    modal.setMessage(app.translation.get("panel.files.deleteFile.prompt"));
-                }
-            }
-        });
-
-        deleteFileItemModal.onCommand("delete-file", (modal) => {
-            const { action, item, filename, items } = modal.data;
-
-            if (items) {
-                this.deleteItems(items as HTMLElement[]);
-
-                modal.close();
+            if (!confirmed) {
                 return;
             }
 
-            Request.post(
-                action as string,
-                {
-                    filename: filename as string,
-                },
-                (response) => {
-                    if (response.status === "success") {
-                        (item as HTMLElement).remove();
+            if (!item) {
+                this.deleteItems(selectedItems);
+                return;
+            }
 
-                        if (this.element.querySelectorAll(".files-item").length === 0) {
-                            this.element.hidden = true;
-                        }
+            const filename = item.dataset.filename as string;
 
-                        removeFromFileInputs(this.form, filename as string);
+            Request.post(trigger.dataset.action as string, { filename }, (response) => {
+                if (response.status === "success") {
+                    item.remove();
+
+                    if (this.element.querySelectorAll(".files-item").length === 0) {
+                        this.element.hidden = true;
                     }
 
-                    const notification = new Notification(response.message, response.status);
-                    notification.show();
+                    removeFromFileInputs(this.form, filename);
+                }
 
-                    modal.close();
-                },
-            );
-
-            modal.close();
+                const notification = new Notification(response.message, response.status);
+                notification.show();
+            });
         });
     }
 
@@ -584,7 +553,7 @@ export class FilesList {
         let errorMessage = "";
 
         selectedItems.forEach((selectedItem) => {
-            const deleteCommand = $("[data-command=deleteFile]", selectedItem);
+            const deleteCommand = $("[data-command=deleteFileItem]", selectedItem);
             const itemAction = deleteCommand?.dataset.action;
             const itemFilename = selectedItem.dataset.filename;
 

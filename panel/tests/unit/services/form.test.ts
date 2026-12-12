@@ -1,42 +1,11 @@
 import "../../environment/dom";
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
-import { app } from "../../../src/ts/services/app";
 import { Form } from "../../../src/ts/services/form";
-import type { Modal } from "../../../src/ts/services/modal";
-import { leavePage, setTranslation } from "../../helpers/panel";
-
-/**
- * Stub of the modal asking to confirm leaving the page, recording its callbacks
- */
-function makeChangesModal() {
-    const element = document.createElement("div");
-    element.innerHTML = '<button data-command="continue"></button>';
-    const commands: Record<string, (modal: Modal, button?: HTMLElement) => void> = {};
-    const openCallbacks: ((modal: Modal) => void)[] = [];
-    const modal = {
-        element,
-        commands,
-        onCommand: (command: string, callback: (modal: Modal, button?: HTMLElement) => void) => {
-            commands[command] = callback;
-        },
-        onOpen: (callback: (modal: Modal) => void) => {
-            openCallbacks.push(callback);
-        },
-        open: mock.fn(() => {
-            for (const callback of openCallbacks) {
-                callback(modal as unknown as Modal);
-            }
-        }),
-    };
-    return modal;
-}
-
-let changesModal: ReturnType<typeof makeChangesModal>;
+import { answerConfirmation, confirmationMessage, confirmationStrings, isConfirming, leavePage, setTranslation } from "../../helpers/panel";
 
 beforeEach(() => {
-    changesModal = makeChangesModal();
-    app.modals = { changesModal: changesModal as unknown as Modal };
+    setTranslation({ ...confirmationStrings, "panel.pages.changes.detected": "Changes detected", "panel.pages.changes.detected.prompt": "Leave the page?" });
 });
 
 /**
@@ -139,20 +108,30 @@ describe("Form", () => {
             makeForm('<input id="foo" name="foo" value="bar">');
 
             assert.equal(clickLink("link"), false);
-            assert.equal(changesModal.open.mock.callCount(), 0);
+            assert.equal(isConfirming(), false);
 
             input("foo").value = "baz";
             assert.equal(clickLink("link"), true);
-            assert.equal(changesModal.open.mock.callCount(), 1);
-            assert.equal(changesModal.element.querySelector<HTMLElement>("[data-command=continue]")?.dataset.href, "http://example.test/panel/pages/");
+            assert.equal(isConfirming(), true);
+            assert.equal(confirmationMessage(), "Leave the page?");
         });
 
-        test("allows leaving once confirmed", () => {
+        test("allows leaving once confirmed", async () => {
             document.body.innerHTML = '<a id="link" href="/panel/pages/">Pages</a>';
             makeForm('<input id="foo" name="foo" value="bar">');
             input("foo").value = "baz";
-            changesModal.commands.continue(changesModal as unknown as Modal);
+            clickLink("link");
+            await answerConfirmation();
             assert.equal(leavePage(), false);
+        });
+
+        test("stays on the page when leaving is not confirmed", async () => {
+            document.body.innerHTML = '<a id="link" href="/panel/pages/">Pages</a>';
+            makeForm('<input id="foo" name="foo" value="bar">');
+            input("foo").value = "baz";
+            clickLink("link");
+            await answerConfirmation(false);
+            assert.equal(leavePage(), true);
         });
 
         test("does not confirm links not leaving the page", () => {
@@ -167,7 +146,7 @@ describe("Form", () => {
             for (const id of ["fragment", "blank", "frame", "editor"]) {
                 assert.equal(clickLink(id), false, id);
             }
-            assert.equal(changesModal.open.mock.callCount(), 0);
+            assert.equal(isConfirming(), false);
         });
 
         test("does not confirm links opened in a new tab or window", () => {
@@ -178,7 +157,7 @@ describe("Form", () => {
                 assert.equal(clickLink("link", { [modifier]: true }), false, modifier);
             }
             assert.equal(clickLink("link", { button: 1 }), false, "middle button");
-            assert.equal(changesModal.open.mock.callCount(), 0);
+            assert.equal(isConfirming(), false);
         });
     });
 

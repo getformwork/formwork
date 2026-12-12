@@ -1,6 +1,6 @@
 <?php $this->layout('@panel.panel') ?>
 
-<?php $this->modals()->addMultiple(['changes', 'renameFile', 'deleteFile']) ?>
+<?php $this->modals()->add('renameFile') ?>
 
 <form method="post" enctype="multipart/form-data" data-form="file-form">
     <?php $this->define('heading') ?>

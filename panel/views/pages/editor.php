@@ -1,6 +1,6 @@
 <?php $this->layout('@panel.panel') ?>
 
-<?php $this->modals()->addMultiple(['changes', 'deletePage', 'duplicatePage']) ?>
+<?php $this->modals()->add('duplicatePage') ?>
 
 <form method="post" data-form="page-editor-form" enctype="multipart/form-data">
     <input type="submit" <?= $this->attr(['hidden' => true, 'aria-hidden' => 'true', 'tabindex' => -1, 'data-command' => 'save', 'formaction' => $history?->isJustCreated() ? '?publish=false' : null]) ?>>

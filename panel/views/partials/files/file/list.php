@@ -1,4 +1,4 @@
-<?php $this->modals()->addMultiple(['deleteFileItem', 'renameFileItem']) ?>
+<?php $this->modals()->add('renameFileItem') ?>
 
 <div <?= $this->attr(['class' => ['files-list', 'is-list'], 'data-for' => $name, 'data-columns' => implode(' ', $columns), 'hidden' => count($files) === 0]) ?>>
     <div class="flex flex-wrap">

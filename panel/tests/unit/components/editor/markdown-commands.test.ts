@@ -5,7 +5,7 @@ import type { EditorView } from "prosemirror-view";
 import { canInsert, getMarkRange, insertImage, insertLink, isMarkActive, redo, removeLink, undo } from "../../../../src/ts/components/editor/markdown-commands";
 import { schema } from "../../../../src/ts/components/editor/markdown-schema";
 import { app } from "../../../../src/ts/services/app";
-import { Modal } from "../../../../src/ts/services/modal";
+import { createModal } from "../../../../src/ts/services/modals";
 import { resetModals, setTranslation } from "../../../helpers/panel";
 import { makeView, markdown, type } from "../../../helpers/prosemirror";
 import { installXMLHttpRequestStub, XMLHttpRequestStub } from "../../../stubs/xhr";
@@ -128,7 +128,7 @@ describe("Markdown Commands", () => {
                     <button type="button" id="insert-link" data-command="insert-link">Continue</button>
                 </div></div>`,
             );
-            app.modals.linkModal = new Modal(document.getElementById("linkModal") as HTMLElement);
+            app.modals.linkModal = createModal(document.getElementById("linkModal") as HTMLElement);
             return {
                 modal: app.modals.linkModal,
                 text: document.getElementById("linkModal.text") as HTMLInputElement,
@@ -266,7 +266,7 @@ describe("Markdown Commands", () => {
                     <button type="button" id="pick-image" data-command="pick-image">Continue</button>
                 </form></div></div>`,
             );
-            app.modals.imagesModal = new Modal(document.getElementById("imagesModal") as HTMLElement);
+            app.modals.imagesModal = createModal(document.getElementById("imagesModal") as HTMLElement);
             return app.modals.imagesModal;
         }
 

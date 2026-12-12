@@ -102,8 +102,8 @@ return function (Panel $panel, Site $site, Translation $translation) {
                     'delete' => [
                         'label'       => $translation->translate('panel.pages.deletePage'),
                         'icon'        => 'trash',
-                        'modal'       => 'deletePageModal',
-                        'modalAction' => fn(Page $page, ?string $currentLanguage) => $pageUri($page, 'delete') . ($currentLanguage ? "language/{$currentLanguage}/" : ''),
+                        'command'     => 'deletePage',
+                        'data'        => fn(Page $page, ?string $currentLanguage) => ['action' => $pageUri($page, 'delete') . ($currentLanguage ? "language/{$currentLanguage}/" : '')],
                         'disabled'    => fn(Page $page) => !$page->isDeletable(),
                         'permissions' => 'panel.pages.delete',
                     ],
@@ -203,7 +203,7 @@ return function (Panel $panel, Site $site, Translation $translation) {
                     'delete' => [
                         'label'       => $translation->translate('panel.pages.deletePage'),
                         'icon'        => 'trash',
-                        'modal'       => 'deletePageItemModal',
+                        'command'     => 'deletePageItem',
                         'data'        => fn(Page $page) => ['action' => $pageUri($page, 'delete')],
                         'disabled'    => fn(Page $page) => !$page->isDeletable(),
                         'permissions' => 'panel.pages.delete',

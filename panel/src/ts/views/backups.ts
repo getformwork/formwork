@@ -3,7 +3,7 @@ import { Notification } from "../components/ui/notification";
 import { renderSpinner, type SpinnerStatus } from "../components/ui/spinner";
 import { app } from "../services/app";
 import { Request } from "../services/request";
-import { triggerDownload } from "../utils/forms";
+import { submitPostForm } from "../utils/forms";
 import { $, $$ } from "../utils/selectors";
 
 /**
@@ -67,7 +67,7 @@ export function initBackups(view: HTMLElement) {
 
             if (response.status === "success") {
                 window.setTimeout(() => {
-                    triggerDownload(response.data.uri, app.config.csrfToken as string);
+                    submitPostForm(response.data.uri, app.config.csrfToken as string);
                 }, 1000);
             }
         });

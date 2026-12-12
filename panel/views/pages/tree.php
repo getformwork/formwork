@@ -1,4 +1,3 @@
-<?php $this->modals()->add('deletePageItem') ?>
 <?php $this->modals()->add('duplicatePage') ?>
 
 <?php if ($headers) : ?>

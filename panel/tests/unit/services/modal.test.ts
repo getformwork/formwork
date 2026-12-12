@@ -1,7 +1,7 @@
 import "../../environment/dom";
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
-import { Modal } from "../../../src/ts/services/modal";
+import { createModal } from "../../../src/ts/services/modals";
 import { byId, press } from "../../helpers/events";
 import { resetModals } from "../../helpers/panel";
 
@@ -14,7 +14,7 @@ afterEach(() => {
  */
 function makeModal(id = "modal", content = '<input id="first"><input id="second"><button type="button" id="last" data-dismiss>Close</button>') {
     document.body.insertAdjacentHTML("beforeend", `<div class="modal" id="${id}"><div class="modal-container">${content}</div></div>`);
-    return new Modal(document.getElementById(id) as HTMLElement);
+    return createModal(document.getElementById(id) as HTMLElement);
 }
 
 const focused = () => document.activeElement?.id;
