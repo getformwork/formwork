@@ -69,6 +69,22 @@ class Image extends File
         $this->transforms = new TransformCollection();
     }
 
+    public function __clone()
+    {
+        $this->transforms = clone $this->transforms;
+
+        if (isset($this->handler)) {
+            $this->handler = clone $this->handler;
+        }
+
+        // Fields are bound to the original image, so they are rebuilt from the copied data
+        if (isset($this->fields)) {
+            $this->fields = $this->scheme()->fields();
+            $this->fields->setModel($this);
+            $this->fields->setValues($this->data);
+        }
+    }
+
     #[Getter]
     public function path(): string
     {
@@ -80,8 +96,9 @@ class Image extends File
      */
     public function rotate(float $angle): self
     {
-        $this->transforms->add(new Rotate($angle));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Rotate($angle));
+        return $image;
     }
 
     /**
@@ -89,8 +106,9 @@ class Image extends File
      */
     public function flipHorizontal(): self
     {
-        $this->transforms->add(new Flip(FlipDirection::Horizontal));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Flip(FlipDirection::Horizontal));
+        return $image;
     }
 
     /**
@@ -98,8 +116,9 @@ class Image extends File
      */
     public function flipVertical(): self
     {
-        $this->transforms->add(new Flip(FlipDirection::Vertical));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Flip(FlipDirection::Vertical));
+        return $image;
     }
 
     /**
@@ -107,8 +126,9 @@ class Image extends File
      */
     public function flipBoth(): self
     {
-        $this->transforms->add(new Flip(FlipDirection::Both));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Flip(FlipDirection::Both));
+        return $image;
     }
 
     /**
@@ -116,8 +136,9 @@ class Image extends File
      */
     public function scale(float $factor): self
     {
-        $this->transforms->add(new Scale($factor));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Scale($factor));
+        return $image;
     }
 
     /**
@@ -132,8 +153,9 @@ class Image extends File
         if (is_string($mode)) {
             $mode = ResizeMode::from($mode);
         }
-        $this->transforms->add(new Resize($width, $height, $mode));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Resize($width, $height, $mode));
+        return $image;
     }
 
     /**
@@ -158,8 +180,9 @@ class Image extends File
      */
     public function crop(int $originX, int $originY, int $width, int $height): self
     {
-        $this->transforms->add(new Crop($originX, $originY, $width, $height));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Crop($originX, $originY, $width, $height));
+        return $image;
     }
 
     /**
@@ -167,8 +190,9 @@ class Image extends File
      */
     public function blur(int $amount, BlurMode $blurMode = BlurMode::Mean): self
     {
-        $this->transforms->add(new Blur($amount, $blurMode));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Blur($amount, $blurMode));
+        return $image;
     }
 
     /**
@@ -176,8 +200,9 @@ class Image extends File
      */
     public function brightness(int $amount): self
     {
-        $this->transforms->add(new Brightness($amount));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Brightness($amount));
+        return $image;
     }
 
     /**
@@ -185,8 +210,9 @@ class Image extends File
      */
     public function colorize(int $red, int $green, int $blue, int $alpha = 0): self
     {
-        $this->transforms->add(new Colorize($red, $green, $blue, $alpha));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Colorize($red, $green, $blue, $alpha));
+        return $image;
     }
 
     /**
@@ -194,8 +220,9 @@ class Image extends File
      */
     public function contrast(int $amount): self
     {
-        $this->transforms->add(new Contrast($amount));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Contrast($amount));
+        return $image;
     }
 
     /**
@@ -203,8 +230,9 @@ class Image extends File
      */
     public function desaturate(): self
     {
-        $this->transforms->add(new Desaturate());
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Desaturate());
+        return $image;
     }
 
     /**
@@ -212,8 +240,9 @@ class Image extends File
      */
     public function edgedetect(): self
     {
-        $this->transforms->add(new EdgeDetect());
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new EdgeDetect());
+        return $image;
     }
 
     /**
@@ -221,8 +250,9 @@ class Image extends File
      */
     public function emboss(): self
     {
-        $this->transforms->add(new Emboss());
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Emboss());
+        return $image;
     }
 
     /**
@@ -230,8 +260,9 @@ class Image extends File
      */
     public function invert(): self
     {
-        $this->transforms->add(new Invert());
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Invert());
+        return $image;
     }
 
     /**
@@ -239,8 +270,9 @@ class Image extends File
      */
     public function pixelate(int $amount): self
     {
-        $this->transforms->add(new Pixelate($amount));
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Pixelate($amount));
+        return $image;
     }
 
     /**
@@ -248,8 +280,9 @@ class Image extends File
      */
     public function sharpen(): self
     {
-        $this->transforms->add(new Sharpen());
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Sharpen());
+        return $image;
     }
 
     /**
@@ -257,8 +290,9 @@ class Image extends File
      */
     public function smoothen(): self
     {
-        $this->transforms->add(new Smoothen());
-        return $this;
+        $image = clone $this;
+        $image->transforms->add(new Smoothen());
+        return $image;
     }
 
     /**
@@ -344,7 +378,8 @@ class Image extends File
     /**
      * Save image and its metadata
      *
-     * The image is encoded again only if it has transforms
+     * The image is encoded again only if it has transforms. Other instances of the same file,
+     * like the image a transformed copy comes from, keep the data they have already read
      */
     public function save(): void
     {
@@ -368,7 +403,9 @@ class Image extends File
         $mimeType ??= $this->mimeType();
 
         if ($ignoreUnsupportedTransforms && !$this->transforms->isEmpty() && !$this->handler()->supportsTransforms()) {
-            $this->transforms = new TransformCollection();
+            $image = clone $this;
+            $image->transforms = new TransformCollection();
+            return $image->process($mimeType, $forceCache);
         }
 
         if (!$forceCache && $mimeType === $this->mimeType() && ($this->transforms->isEmpty() || !$this->handler()->supportsTransforms())) {
@@ -393,10 +430,6 @@ class Image extends File
         // Images not created by the file factory have no URI generator
         if (isset($this->uriGenerator)) {
             $image->uriGenerator = $this->uriGenerator;
-        }
-
-        if (!$this->transforms->isEmpty()) {
-            $this->transforms = new TransformCollection();
         }
 
         unset($this->handler);
@@ -478,14 +511,11 @@ class Image extends File
             $this->handler()->saveAs($path);
         } else {
             $this->handler()->process($this->transforms, $handler)->saveAs($path);
-
-            if (!$this->transforms->isEmpty()) {
-                $this->transforms = new TransformCollection();
-            }
         }
 
-        // The handler of the image is outdated after replacing its file
+        // The handler and the transforms of the image are outdated after replacing its file
         if ($path === $this->path) {
+            $this->transforms = new TransformCollection();
             unset($this->handler);
         }
 

@@ -34,6 +34,8 @@ use Formwork\Images\Transform\Sharpen;
 use Formwork\Images\Transform\Smoothen;
 use Formwork\Images\Transform\TransformCollection;
 use Formwork\Images\Transform\TransformInterface;
+use Formwork\Schemes\SchemeFactory;
+use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -143,12 +145,23 @@ final class ImageTest extends TestCase
 
     public function testSavingImagesWithTransformsUpdatesTheirInfo(): void
     {
-        $image = $this->jpegImage();
+        $image = $this->jpegImage()->resize(50, 25);
 
-        $image->resize(50, 25)->save();
+        $image->save();
 
         $this->assertSame(50, $image->info()->width());
         $this->assertSame(25, $image->info()->height());
+    }
+
+    public function testImagesKeepTheirInfoWhenACopyReplacesTheirFile(): void
+    {
+        $image = $this->jpegImage();
+        $image->info();
+
+        $image->resize(50, 25)->save();
+
+        $this->assertSame(200, $image->info()->width());
+        $this->assertSame(100, $image->info()->height());
     }
 
     public function testUnreadableImagesCannotBeRead(): void
@@ -172,12 +185,15 @@ final class ImageTest extends TestCase
      * @param list<mixed> $arguments
      */
     #[DataProvider('transformMethodProvider')]
-    public function testTransformMethodsAddTheirTransforms(string $method, array $arguments, TransformInterface $expected): void
+    public function testTransformMethodsAddTheirTransformsToACopy(string $method, array $arguments, TransformInterface $expected): void
     {
         $image = new Image(TESTS_TMP_PATH . '/image.jpg', []);
 
-        $this->assertSame($image, $image->{$method}(...$arguments));
-        $this->assertSame($expected->getSpecifier(), $this->transforms($image)->getSpecifier());
+        $transformed = $image->{$method}(...$arguments);
+
+        $this->assertNotSame($image, $transformed);
+        $this->assertSame($expected->getSpecifier(), $this->transforms($transformed)->getSpecifier());
+        $this->assertTrue($this->transforms($image)->isEmpty());
     }
 
     /**
@@ -305,6 +321,45 @@ final class ImageTest extends TestCase
         $this->assertSame(50, $image->resize(50, 25)->width());
         $this->assertSame(25, $image->resize(50, 25)->height());
         $this->assertSame(200, $image->info()->width());
+    }
+
+    public function testDimensionsIncludeTheTransformsAfterProcessing(): void
+    {
+        $image = $this->processableImage()->resize(50, 25);
+
+        // Like `<img src="..." width="..." height="...">`
+        $image->path();
+
+        $this->assertSame(50, $image->width());
+        $this->assertSame(25, $image->height());
+    }
+
+    public function testTransformingImagesDoesNotChangeTheOriginal(): void
+    {
+        $image = $this->processableImage();
+
+        $image->resize(50, 25)->path();
+
+        $this->assertSame(200, $image->width());
+        $this->assertSame(100, $image->height());
+    }
+
+    public function testSettingFieldsOnACopyDoesNotChangeTheOriginal(): void
+    {
+        $image = $this->processableImage();
+
+        // `SchemeFactory` is registered lazily by the schemes service loader
+        App::instance()->getService(Schemes::class);
+
+        $image->setScheme(App::instance()->getService(SchemeFactory::class)->make('files.image', ['fields' => ['alt' => ['type' => 'text']]]));
+        $image->set('alt', 'foo');
+        $image->get('alt');
+
+        $copy = $image->resize(50, 25);
+        $copy->set('alt', 'bar');
+
+        $this->assertSame('bar', $copy->get('alt'));
+        $this->assertSame('foo', $image->get('alt'));
     }
 
     #[DataProvider('conversionProvider')]
