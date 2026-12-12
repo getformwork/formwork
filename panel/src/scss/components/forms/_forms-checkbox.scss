@@ -12,7 +12,7 @@
     display: inline-block;
     width: 1rem;
     height: 1rem;
-    margin-right: 0.5rem;
+    margin-right: var(--spacing-4);
     content: " ";
     border: 1px solid var(--color-base-500);
     border-radius: var(--border-radius-sm);
@@ -67,6 +67,6 @@
 
 .form-checkbox-label {
     position: relative;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--spacing-6);
     line-height: var(--line-height-text);
 }

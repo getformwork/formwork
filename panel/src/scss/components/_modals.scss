@@ -25,7 +25,7 @@ body:has(.modal.open) {
 .modal-header,
 .modal-content,
 .modal-footer {
-    padding: 1rem 1.5rem;
+    padding: var(--spacing-8) var(--spacing-12);
 }
 
 .modal-text {
@@ -39,7 +39,7 @@ body:has(.modal.open) {
 .modal-footer {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: var(--spacing-2);
     align-items: center;
     border-top: 1px solid var(--color-base-600);
 }
@@ -51,13 +51,13 @@ body:has(.modal.open) {
 .modal-container {
     width: 26rem;
     max-width: 26rem;
-    margin: 3rem 0.5rem;
+    margin: var(--spacing-24) var(--spacing-4);
     background-color: var(--color-base-900);
     border: 1px solid var(--color-base-500);
     border-radius: var(--border-radius);
     box-shadow: var(--box-shadow-lg);
     @media (width >= 26rem) {
-        margin: 3rem auto;
+        margin: var(--spacing-24) auto;
     }
 
     .color-scheme-dark & {
@@ -69,6 +69,6 @@ body:has(.modal.open) {
     width: 48rem;
     max-width: 48em;
     @media (width <= 40rem) {
-        margin: 3rem 0.5rem;
+        margin: var(--spacing-24) var(--spacing-4);
     }
 }

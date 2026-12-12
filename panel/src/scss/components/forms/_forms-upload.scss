@@ -7,8 +7,8 @@
 
 .form-upload-drop-target {
     display: block;
-    padding: 0.5rem;
-    margin-bottom: 1rem;
+    padding: var(--spacing-4);
+    margin-bottom: var(--spacing-8);
     font-size: 0.875rem;
     background-color: var(--color-base-800);
     border: 1px solid var(--color-base-800);
@@ -34,7 +34,7 @@
 
 .form-upload-drop-target > span {
     display: block;
-    padding: 1.5rem 1rem;
+    padding: var(--spacing-12) var(--spacing-8);
     color: var(--color-base-100);
     text-align: center;
     border: 2px dashed var(--color-base-500);

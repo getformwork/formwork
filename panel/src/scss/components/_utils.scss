@@ -3,11 +3,17 @@
 
 @use "sass:map";
 
-@include make-util("m", "margin", $spacers);
-@include make-util("mt", "margin-top", $spacers);
-@include make-util("ml", "margin-left", $spacers);
-@include make-util("mb", "margin-bottom", $spacers);
-@include make-util("mr", "margin-right", $spacers);
+$spacing-vars: ();
+
+@each $key, $value in $spacing {
+    $spacing-vars: map.set($spacing-vars, $key, var(--spacing-#{$key}));
+}
+
+@include make-util("m", "margin", $spacing-vars);
+@include make-util("mt", "margin-top", $spacing-vars);
+@include make-util("ml", "margin-left", $spacing-vars);
+@include make-util("mb", "margin-bottom", $spacing-vars);
+@include make-util("mr", "margin-right", $spacing-vars);
 
 @include make-util(
     "ml",
@@ -25,15 +31,15 @@
     )
 );
 
-@include make-util("p", "padding", $spacers);
-@include make-util("pt", "padding-top", $spacers);
-@include make-util("pl", "padding-left", $spacers);
-@include make-util("pb", "padding-bottom", $spacers);
-@include make-util("pr", "padding-right", $spacers);
+@include make-util("p", "padding", $spacing-vars);
+@include make-util("pt", "padding-top", $spacing-vars);
+@include make-util("pl", "padding-left", $spacing-vars);
+@include make-util("pb", "padding-bottom", $spacing-vars);
+@include make-util("pr", "padding-right", $spacing-vars);
 
-@include make-util("gap", "gap", $spacers);
-@include make-util("gap-x", "column-gap", $spacers);
-@include make-util("gap-y", "row-gap", $spacers);
+@include make-util("gap", "gap", $spacing-vars);
+@include make-util("gap-x", "column-gap", $spacing-vars);
+@include make-util("gap-y", "row-gap", $spacing-vars);
 
 @include make-util(
     "min-w",

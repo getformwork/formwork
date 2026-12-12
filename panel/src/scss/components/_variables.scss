@@ -33,6 +33,27 @@ $color-focusring-success: rgba($color-green-500, 0.375);
 $color-focusring-warning: rgba($color-amber-500, 0.375);
 $color-focusring-danger: rgba($color-red-500, 0.375);
 
+$spacing: (
+    0: 0,
+    1: 0.125rem,
+    2: 0.25rem,
+    3: 0.375rem,
+    4: 0.5rem,
+    5: 0.625rem,
+    6: 0.75rem,
+    7: 0.875rem,
+    8: 1rem,
+    10: 1.25rem,
+    12: 1.5rem,
+    14: 1.75rem,
+    15: 1.875rem,
+    16: 2rem,
+    20: 2.5rem,
+    24: 3rem,
+    28: 3.5rem,
+    32: 4rem,
+);
+
 :root {
     --color-backdrop: #{$color-backdrop};
     --color-selection: #{$color-selection};
@@ -145,6 +166,10 @@ $color-focusring-danger: rgba($color-red-500, 0.375);
     --line-height-headings: 1.2;
 
     --font-weight-headings: 500;
+
+    @each $key, $value in $spacing {
+        --spacing-#{$key}: #{$value};
+    }
 }
 
 :root.color-scheme-dark {
@@ -207,20 +232,6 @@ $breakpoints: (
     sm: 768px,
     md: 1024px,
     lg: 1280px,
-);
-
-$spacers: (
-    0: 0,
-    1: 0.125rem,
-    2: 0.25rem,
-    3: 0.375rem,
-    4: 0.5rem,
-    5: 0.625rem,
-    6: 0.75rem,
-    7: 0.875rem,
-    8: 1rem,
-    9: 1.5rem,
-    10: 2rem,
 );
 
 $columns-count: 12;

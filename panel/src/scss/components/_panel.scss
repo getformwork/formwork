@@ -11,8 +11,8 @@
     z-index: 10;
     display: flex;
     align-items: center;
-    padding: 0.75rem;
-    padding-left: 3rem;
+    padding: var(--spacing-6);
+    padding-left: var(--spacing-24);
     font-size: var(--font-size-sm);
     background-color: var(--color-base-700);
     box-shadow: inset 0 -1px 0 0 var(--color-base-600);
@@ -23,21 +23,21 @@
     }
 
     @media (min-width: map.get($breakpoints, "sm")) {
-        padding-left: 4rem;
+        padding-left: var(--spacing-32);
     }
 
     @media (min-width: map.get($breakpoints, "md")) {
         left: 16rem;
-        padding-left: 1.5rem;
+        padding-left: var(--spacing-12);
     }
 }
 
 .panel-user-card {
     display: flex;
     align-items: center;
-    padding: 0.25rem;
-    margin: -0.25rem;
-    margin-bottom: 1.75rem;
+    padding: var(--spacing-2);
+    margin: calc(var(--spacing-2) * -1);
+    margin-bottom: var(--spacing-14);
     cursor: pointer;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .panel-user-details {
-    padding: 0 0.75rem;
+    padding: 0 var(--spacing-6);
 }
 
 .panel-user-fullname {
@@ -76,10 +76,10 @@
 }
 
 .panel-main {
-    padding-top: 4rem;
+    padding-top: var(--spacing-32);
     @media (min-width: map.get($breakpoints, "md")) {
-        padding: 1.875rem;
-        padding-top: 4rem;
-        padding-left: 1.875rem + 16rem;
+        padding: var(--spacing-15);
+        padding-top: var(--spacing-32);
+        padding-left: calc(var(--spacing-15) + 16rem);
     }
 }
