@@ -96,7 +96,7 @@ panel.files.deleted: Fichier supprimé
 panel.files.deleted.multiple: '%d fichiers supprimés'
 panel.files.deleteFile: Supprimer le fichier
 panel.files.deleteFile.multiple.prompt: Êtes-vous sûr de vouloir supprimer ces %d fichiers ? Cette action est irréversible.
-panel.files.deleteFile.prompt: ÊtesVous sûr de vouloir supprimer ce fichier ? Cette action est irréversible.
+panel.files.deleteFile.prompt: Êtes-vous sûr de vouloir supprimer ce fichier ? Cette action est irréversible.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Impossible de récupérer les informations sur le fichier, fichier non trouvé
 panel.files.files: Fichiers
@@ -268,7 +268,7 @@ panel.pages.changes.detected.prompt: Vous avez des modifications qui n’ont pas
 panel.pages.changeSlug: Modifier le permalien
 panel.pages.changeSlug.generate: Générer automatiquement à partir du titre
 panel.pages.deletePage: Supprimer la page
-panel.pages.deletePage.prompt: ÊtesVous sûr de vouloir supprimer cette page ? Cette action est irréversible.
+panel.pages.deletePage.prompt: Êtes-vous sûr de vouloir supprimer cette page ? Cette action est irréversible.
 panel.pages.duplicatePage: Dupliquer la page
 panel.pages.duplicatePage.title: '%s copie'
 panel.pages.edit: Modifier la page
@@ -417,7 +417,7 @@ panel.user.image.deleted: Image de l’utilisateur supprimée
 panel.user.image.uploaded: Photo de profil téléversée avec succès.
 panel.user.lastAccess: Dernier accès
 panel.users.deleteUser: Supprimer l’utilisateur
-panel.users.deleteUser.prompt: ÊtesVous sûr de vouloir supprimer cet utilisateur? Cette action est irréversible.
+panel.users.deleteUser.prompt: Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.
 panel.users.newUser: Nouvel utilisateur
 panel.users.newUser.password.suggestion: au moins 8 caractères
 panel.users.newUser.username.suggestion: entre 3-20 lettres, chiffres et - . _
