@@ -134,13 +134,14 @@ export class Modal {
         element.id = "confirmModal";
         element.className = "modal";
         element.setAttribute("aria-labelledby", "confirmModalLabel");
+        element.setAttribute("aria-describedby", "confirmModalMessage");
         element.innerHTML = `
             <div class="modal-container">
                 <div class="modal-header">
                     <div class="caption" id="confirmModalLabel"></div>
                 </div>
                 <div class="modal-content">
-                    <p class="modal-text"></p>
+                    <p class="modal-text" id="confirmModalMessage"></p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="button button-secondary" data-dismiss="confirmModal">${icons.timesCircle}</button>

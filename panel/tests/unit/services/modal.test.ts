@@ -1,9 +1,10 @@
 import "../../environment/dom";
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
+import { Modal } from "../../../src/ts/services/modal";
 import { createModal } from "../../../src/ts/services/modals";
 import { byId, press } from "../../helpers/events";
-import { resetModals } from "../../helpers/panel";
+import { confirmationStrings, resetModals, setTranslation } from "../../helpers/panel";
 
 afterEach(() => {
     resetModals();
@@ -178,6 +179,16 @@ describe("Modal", () => {
             modal.onCommand("confirm", command);
             modal.triggerCommand("confirm");
             assert.equal(command.mock.callCount(), 1);
+        });
+    });
+
+    describe("confirmations", () => {
+        test("labels the dialog with the title and describes it with the message", () => {
+            setTranslation(confirmationStrings);
+            void Modal.confirm({ title: "Delete page", message: "Are you sure?" });
+            const dialog = document.getElementById("confirmModal") as HTMLElement;
+            assert.equal(document.getElementById(dialog.getAttribute("aria-labelledby") as string)?.textContent, "Delete page");
+            assert.equal(document.getElementById(dialog.getAttribute("aria-describedby") as string)?.textContent, "Are you sure?");
         });
     });
 
