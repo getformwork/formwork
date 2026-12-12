@@ -27,6 +27,8 @@ type NotificationOptions = {
 export class Notification {
     /**
      * Get the element containing the notifications
+     *
+     * @since 2.4.0
      */
     static getContainer(): HTMLElement {
         let container = $(".notification-container");

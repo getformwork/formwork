@@ -1,6 +1,6 @@
 import { batch, effect, signal } from "@preact/signals-core";
 import type { Form } from "../../services/form";
-import { post } from "../../services/request";
+import { Request } from "../../services/request";
 import { $ } from "../../utils/selectors";
 import { escapeHtml } from "../../utils/validation";
 import { addToFileInputs } from "../files/file-inputs";
@@ -226,7 +226,7 @@ export class UploadInput extends InputBase<HTMLInputElement> {
         formData.append(this.element.name, file);
         this.filesList.appendColumns(formData);
 
-        post<UploadedFile[]>(window.location.href, formData, (response) => {
+        Request.post<UploadedFile[]>(window.location.href, formData, (response) => {
             const notification = new Notification(response.message, response.status);
 
             if (response.status === "success") {

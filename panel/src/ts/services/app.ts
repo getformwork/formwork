@@ -75,6 +75,8 @@ class App implements Services {
      *
      * @param name    Name of the property of the application
      * @param service Class of the service
+     *
+     * @since 2.4.0
      */
     service<Name extends keyof Services>(name: Name, service: new (app: App) => Services[Name]) {
         this.initializers.push(() => {
@@ -84,6 +86,8 @@ class App implements Services {
 
     /**
      * Register a component
+     *
+     * @since 2.4.0
      */
     component(component: Component) {
         this.initializers.push(() => this.loadComponent(component));
@@ -94,6 +98,8 @@ class App implements Services {
      *
      * @param selector Selector of the element
      * @param init     Function called with the element
+     *
+     * @since 2.4.0
      */
     view<Element extends HTMLElement = HTMLElement>(selector: string, init: (element: Element) => void) {
         this.initializers.push(() => {
@@ -109,6 +115,8 @@ class App implements Services {
      *
      * @param selector Selector of the elements
      * @param init     Function called with each element
+     *
+     * @since 2.4.0
      */
     views<Element extends HTMLElement = HTMLElement>(selector: string, init: (element: Element) => void) {
         this.initializers.push(() => {
@@ -123,6 +131,8 @@ class App implements Services {
      *
      * @param id   Id of the modal
      * @param init Function called with the modal
+     *
+     * @since 2.4.0
      */
     modal(id: string, init: (modal: Modal) => void) {
         this.initializers.push(() => {

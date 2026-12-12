@@ -6,7 +6,7 @@ import { type PagesTree, PagesTreeModel } from "../models/pages-tree";
 import { app } from "../services/app";
 import type { Form } from "../services/form";
 import type { Modal } from "../services/modal";
-import { post } from "../services/request";
+import { Request } from "../services/request";
 import { debounce } from "../utils/events";
 import { highlightMatches, initSearchInput } from "../utils/search";
 import { $, $$ } from "../utils/selectors";
@@ -254,7 +254,7 @@ function initDeletePageModal(tree: PagesTree) {
     deletePageItemModal.onCommand("delete-page", (modal) => {
         const { action, pageItem } = modal.data as { action: string; pageItem: HTMLElement };
 
-        post(action, {}, (response) => {
+        Request.post(action, {}, (response) => {
             if (response.status === "success" && pageItem) {
                 removePage(tree, pageItem);
             }
@@ -399,7 +399,7 @@ async function createSortable(element: HTMLElement) {
                 parent: element.dataset.parent,
             };
 
-            post(`${app.config.baseUri}pages/reorder/`, data, (response) => {
+            Request.post(`${app.config.baseUri}pages/reorder/`, data, (response) => {
                 if (response.status) {
                     const notification = new Notification(response.message, response.status);
                     notification.show();

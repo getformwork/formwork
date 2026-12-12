@@ -1,7 +1,7 @@
 import { effect, signal } from "@preact/signals-core";
 import { app } from "../../services/app";
 import type { Form } from "../../services/form";
-import { post } from "../../services/request";
+import { Request } from "../../services/request";
 import { highlightMatches, initSearchInput, makeSearchRegExp } from "../../utils/search";
 import { $, $$ } from "../../utils/selectors";
 import { readStorage, writeStorage } from "../../utils/storage";
@@ -352,7 +352,7 @@ export class FilesList {
                 formData.append("file", fileInput.files[0]);
                 this.appendColumns(formData);
 
-                post<ReplacedFile>(command.dataset.action as string, formData, (response) => {
+                Request.post<ReplacedFile>(command.dataset.action as string, formData, (response) => {
                     const notification = new Notification(response.message, response.status);
 
                     if (response.status === "success") {
@@ -474,7 +474,7 @@ export class FilesList {
             formData.append("renameFileItemModal[filename]", (input as HTMLInputElement).value);
             this.appendColumns(formData);
 
-            post<RenamedFile>(action as string, formData, (response) => {
+            Request.post<RenamedFile>(action as string, formData, (response) => {
                 if (response.status === "success") {
                     const data = response.data;
 
@@ -547,7 +547,7 @@ export class FilesList {
                 return;
             }
 
-            post(
+            Request.post(
                 action as string,
                 {
                     filename: filename as string,
@@ -593,7 +593,7 @@ export class FilesList {
                 return;
             }
 
-            post(
+            Request.post(
                 itemAction,
                 {
                     filename: itemFilename as string,

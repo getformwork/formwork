@@ -79,6 +79,8 @@ export class Modal {
 
     /**
      * Set the text of the modal
+     *
+     * @since 2.4.0
      */
     setMessage(message: string) {
         const messageElement = $(".modal-text", this.element);

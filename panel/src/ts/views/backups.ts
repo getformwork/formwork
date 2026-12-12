@@ -2,7 +2,7 @@ import { effect, signal } from "@preact/signals-core";
 import { Notification } from "../components/ui/notification";
 import { renderSpinner, type SpinnerStatus } from "../components/ui/spinner";
 import { app } from "../services/app";
-import { post } from "../services/request";
+import { Request } from "../services/request";
 import { triggerDownload } from "../utils/forms";
 import { $, $$ } from "../utils/selectors";
 
@@ -51,7 +51,7 @@ export function initBackups(view: HTMLElement) {
     button.addEventListener("click", () => {
         status.value = "pending";
 
-        post<BackupData>(`${app.config.baseUri}backup/make/`, {}, (response) => {
+        Request.post<BackupData>(`${app.config.baseUri}backup/make/`, {}, (response) => {
             if (response.status === "success") {
                 status.value = "success";
 

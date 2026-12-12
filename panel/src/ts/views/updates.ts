@@ -3,7 +3,7 @@ import { Notification } from "../components/ui/notification";
 import { renderSpinner } from "../components/ui/spinner";
 import { type UpdateCheck, type UpdateInstallation, UpdatesModel } from "../models/updates";
 import { app } from "../services/app";
-import { post } from "../services/request";
+import { Request } from "../services/request";
 import { $ } from "../utils/selectors";
 
 /**
@@ -45,13 +45,13 @@ export function initUpdates(updater: HTMLElement) {
     });
 
     window.setTimeout(() => {
-        post<UpdateCheck>(`${app.config.baseUri}updates/check/`, {}, (response) => updates.checked(response));
+        Request.post<UpdateCheck>(`${app.config.baseUri}updates/check/`, {}, (response) => updates.checked(response));
     }, 1000);
 
     installCommand.addEventListener("click", () => {
         updates.installing(updateStatus.dataset.installingText as string);
 
-        post<UpdateInstallation>(`${app.config.baseUri}updates/update/`, {}, (response) => {
+        Request.post<UpdateInstallation>(`${app.config.baseUri}updates/update/`, {}, (response) => {
             const notification = new Notification(response.message, response.status);
             notification.show();
 
