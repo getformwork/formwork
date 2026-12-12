@@ -11,6 +11,7 @@ use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
+use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItem;
 use Formwork\Panel\Panel;
@@ -374,6 +375,67 @@ final class PanelTest extends TestCase
         $actions = $this->panel(user: $user)->actions('dashboard.welcome.toolbar');
 
         $this->assertSame(['backups', 'updates'], $actions->keys());
+    }
+
+    public function testSectionsAreBuiltFromTheConfigAndDispatchedOncePerGroup(): void
+    {
+        $events = new EventDispatcher();
+        $groups = [];
+        $events->on('panelSectionsLoaded', function (PanelSectionsLoadedEvent $event) use (&$groups): void {
+            $groups[] = $event->group();
+            $event->sections()->remove('second');
+        });
+
+        $panel = $this->panelWithSections($events, ['panel.foo' => true]);
+
+        $this->assertSame(['first'], $panel->sections('foo.index', ['value' => 'foo'])->keys());
+        $this->assertSame(['first'], $panel->sections('foo.index', ['value' => 'bar'])->keys());
+        $this->assertSame([], $panel->sections('bar.index')->keys());
+        $this->assertSame(['foo.index', 'bar.index'], $groups);
+    }
+
+    public function testOnlyTheSectionsOfTheAreaOfTheGroupAreLoaded(): void
+    {
+        $this->assertSame(['first'], $this->panelWithSections()->sections('foo.index', ['value' => 'foo'])->keys());
+    }
+
+    public function testSectionsAreResolvedWithTheContext(): void
+    {
+        $panel = $this->panelWithSections();
+
+        $this->assertSame('foo', $panel->sections('foo.index', ['value' => 'foo'])->get('first')?->title());
+        $this->assertSame(['value' => 'bar'], $panel->sections('foo.index', ['value' => 'bar'])->get('first')?->vars());
+    }
+
+    public function testSectionsWithoutTheNeededPermissionsAreRemoved(): void
+    {
+        $this->assertSame(['first'], $this->panelWithSections()->sections('foo.index', ['value' => 'foo'])->keys());
+        $this->assertSame(['first', 'second'], $this->panelWithSections(permissions: ['panel.foo' => true])->sections('foo.index', ['value' => 'foo'])->keys());
+    }
+
+    /**
+     * @param array<string, bool> $permissions
+     */
+    private function panelWithSections(?EventDispatcher $events = null, array $permissions = []): Panel
+    {
+        $sectionsPath = FileSystem::joinPaths(TESTS_TMP_PATH, 'sections');
+        if (!FileSystem::isDirectory($sectionsPath, assertExists: false)) {
+            FileSystem::createDirectory($sectionsPath);
+        }
+        FileSystem::write(FileSystem::joinPaths($sectionsPath, 'foo.php'), <<<'PHP'
+            <?php
+            return fn() => ['foo.index' => [
+                'first'  => ['view' => '@panel.first', 'title' => fn(string $value) => $value, 'vars' => fn(string $value) => ['value' => $value]],
+                'second' => ['view' => '@panel.second', 'permissions' => 'panel.foo', 'vars' => fn(string $value) => ['value' => $value]],
+                'third'  => ['view' => '@panel.third', 'visible' => false, 'vars' => fn() => throw new \RuntimeException('The variables of hidden sections are prepared')],
+            ]];
+            PHP);
+        FileSystem::write(FileSystem::joinPaths($sectionsPath, 'baz.php'), "<?php\nthrow new \\RuntimeException('The sections of other areas are loaded');\n");
+
+        $user = $this->createStub(User::class);
+        $user->method('permissions')->willReturn(new Permissions($permissions));
+
+        return $this->panel(system: ['panel' => ['config' => ['sections' => $sectionsPath]]], user: $user, events: $events);
     }
 
     /**

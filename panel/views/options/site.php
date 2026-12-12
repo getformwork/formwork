@@ -7,6 +7,6 @@
     <?php $this->insert('@panel._header', ['icon' => 'gear', 'title' => $this->translate('panel.options.options'), 'actions' => 'options.site.header']) ?>
     <?php $this->insert('@panel._navigation.tabs', ['items' => $panel->navigation()->get('options')->children(), 'current' => 'site']) ?>
     <div>
-        <?php $this->insert('@panel.fields', ['fields' => $fields]) ?>
+        <?php $this->insert('@panel._sections', ['group' => 'options.site']) ?>
     </div>
 </form>

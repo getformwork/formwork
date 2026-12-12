@@ -13,7 +13,6 @@ use Formwork\Panel\Modals\Modals;
 use Formwork\Router\Router;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
-use Formwork\Tests\Unit\Panel\BuildsStatistics;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -24,7 +23,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 final class DashboardControllerTest extends TestCase
 {
     use BuildsPanelControllers;
-    use BuildsStatistics;
 
     protected function tearDown(): void
     {
@@ -45,6 +43,6 @@ final class DashboardControllerTest extends TestCase
 
         $controller = $this->makeController(DashboardController::class, services: [Modals::class => $modals, Site::class => $site], user: $this->stubUser(['panel.dashboard' => true]));
 
-        $this->assertSame(ResponseStatus::OK, $controller->index($this->seededStatistics())->status());
+        $this->assertSame(ResponseStatus::OK, $controller->index()->status());
     }
 }

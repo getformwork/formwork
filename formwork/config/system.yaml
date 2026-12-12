@@ -123,6 +123,7 @@ panel:
         app: '${system.panel.path}/config/app.php'
         navigation: '${system.panel.path}/config/navigation.php'
         actions: '${system.panel.path}/config/actions'
+        sections: '${system.panel.path}/config/sections'
 
 plugins:
     enabled: true

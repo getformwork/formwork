@@ -7,28 +7,5 @@
 <?php $this->insert('@panel._navigation.tabs', ['items' => $panel->navigation()->get('tools')->children(), 'current' => 'backups']) ?>
 
 <div data-view="backups">
-    <section class="section">
-        <?php $this->insert('@panel._actions', ['group' => 'tools.backups.toolbar']) ?>
-        <p class="mt-4 mb-0"><?= $this->translate('panel.tools.latestBackup') ?> <span class="text-bold backup-last-time"><?= $backups->isEmpty() ? $this->translate('date.never') : $this->timedistance($backups->first()->lastModifiedTime()) ?></span></p>
-    </section>
-    <section id="backups-section" class="section" <?php if ($backups->isEmpty()) : ?>hidden<?php endif ?>>
-        <div class="section-header">
-            <div class="caption"><?= $this->translate('panel.tools.latestBackups') ?></div>
-        </div>
-        <table id="backups-table" class="table table-bordered table-hoverable text-size-sm">
-            <thead>
-                <tr>
-                    <th class="table-header truncate" style="width: 100%"><?= $this->translate('panel.tools.backup.file') ?></th>
-                    <th class="table-header truncate text-align-center show-from-md" style="width: 25%"><?= $this->translate('panel.tools.backup.date') ?></th>
-                    <th class="table-header truncate text-align-center show-from-sm" style="width: 15%"><?= $this->translate('panel.tools.backup.size') ?></th>
-                    <th class="table-header text-align-center" style="width: 15%"><?= $this->translate('panel.tools.backup.actions') ?></th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($backups as $backup) : ?>
-                    <?php $this->insert('@panel._tools.backups.row', ['backup' => $backup]) ?>
-                <?php endforeach ?>
-            </tbody>
-        </table>
-    </section>
+    <?php $this->insert('@panel._sections', ['group' => 'tools.backups', 'context' => ['backups' => $backups]]) ?>
 </div>

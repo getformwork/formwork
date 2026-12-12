@@ -25,7 +25,7 @@
     </div>
     <?php $this->end() ?>
     <?php $this->insert('@panel._header', ['heading' => $this->block('heading'), 'actions' => 'pages.editor.header', 'context' => ['page' => $page, 'previousPage' => $previousPage, 'nextPage' => $nextPage, 'currentLanguage' => $currentLanguage, 'history' => $history]]) ?>
-    <?php $this->insert('@panel.fields', ['fields' => $fields]) ?>
+    <?php $this->insert('@panel._sections', ['group' => 'pages.editor', 'context' => ['page' => $page, 'currentLanguage' => $currentLanguage, 'history' => $history]]) ?>
     <input type="hidden" name="csrf-token" value="<?= $csrfToken ?>">
     <?php if ($history !== null && !$history->items()->isEmpty()): ?>
         <div class="text-size-sm text-color-gray-medium"><?= $this->icon('clock-rotate-left') ?>

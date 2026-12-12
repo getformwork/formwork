@@ -9,8 +9,11 @@ use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
+use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Navigation\NavigationItem;
 use Formwork\Panel\Navigation\NavigationItemCollection;
+use Formwork\Panel\Sections\PanelSection;
+use Formwork\Panel\Sections\PanelSectionCollection;
 use Formwork\Tests\TestCase;
 use Formwork\Translations\Translation;
 use Formwork\Users\User;
@@ -21,6 +24,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PanelLoggedInEvent::class)]
 #[CoversClass(PanelLoggedOutEvent::class)]
 #[CoversClass(PanelNavigationLoadedEvent::class)]
+#[CoversClass(PanelSectionsLoadedEvent::class)]
 final class PanelEventsTest extends TestCase
 {
     public function testBeforeLoginEventExposesUserAndRequestAndNoSteps(): void
@@ -91,6 +95,30 @@ final class PanelEventsTest extends TestCase
         $event->navigation()->set('custom', NavigationItem::fromArray(['id' => 'custom', 'label' => 'Custom', 'uri' => '/custom/']));
 
         $this->assertTrue($navigation->has('custom'));
+    }
+
+    public function testSectionsLoadedEventExposesGroupSectionsAndTranslation(): void
+    {
+        $sections = new PanelSectionCollection();
+        $translation = new Translation('en', []);
+
+        $event = new PanelSectionsLoadedEvent('foo.bar', $sections, $translation);
+
+        $this->assertSame('panelSectionsLoaded', $event->name());
+        $this->assertSame('foo.bar', $event->group());
+        $this->assertSame($sections, $event->sections());
+        $this->assertSame($translation, $event->translation());
+    }
+
+    public function testListenersCanModifyTheSectionsInPlace(): void
+    {
+        $sections = PanelSectionCollection::fromArray(['first' => ['view' => '@panel.first']]);
+        $event = new PanelSectionsLoadedEvent('foo.bar', $sections, new Translation('en', []));
+
+        $event->sections()->set('second', PanelSection::fromArray(['id' => 'second', 'view' => '@panel.second']));
+        $event->sections()->remove('first');
+
+        $this->assertSame(['second'], $sections->keys());
     }
 
     public function testActionsLoadedEventExposesGroupActionsAndTranslation(): void

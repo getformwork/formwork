@@ -13,8 +13,10 @@ use Formwork\Languages\LanguageCodes;
 use Formwork\Panel\Actions\ActionItemCollection;
 use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
+use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItemCollection;
+use Formwork\Panel\Sections\PanelSectionCollection;
 use Formwork\Services\Container;
 use Formwork\Translations\Translations;
 use Formwork\Users\ColorScheme;
@@ -35,11 +37,11 @@ final class Panel
     private NavigationItemCollection $navigation;
 
     /**
-     * Definitions of the groups of actions, by section and group name
+     * Definitions of the groups of actions and sections, by config folder, file and group name
      *
-     * @var array<string, array<string, array<string, array<string, mixed>>>>
+     * @var array<string, array<string, array<string, array<string, array<string, mixed>>>>>
      */
-    private array $actionsConfig = [];
+    private array $groupsConfig = [];
 
     /**
      * Groups of actions already loaded, by group name
@@ -47,6 +49,13 @@ final class Panel
      * @var array<string, ActionItemCollection>
      */
     private array $actions = [];
+
+    /**
+     * Groups of sections already loaded, by group name
+     *
+     * @var array<string, PanelSectionCollection>
+     */
+    private array $sections = [];
 
     /**
      * Available panel translations
@@ -171,17 +180,7 @@ final class Panel
         if (!isset($this->actions[$group])) {
             $translation = $this->translations->getCurrent();
 
-            $section = Str::before($group, '.');
-
-            if (!isset($this->actionsConfig[$section])) {
-                $file = FileSystem::joinPaths($this->config->getString('system.panel.config.actions'), "{$section}.php");
-
-                $this->actionsConfig[$section] = FileSystem::exists($file)
-                    ? $this->container->call(require $file, ['translation' => $translation])
-                    : [];
-            }
-
-            $this->actions[$group] = ActionItemCollection::fromArray($this->actionsConfig[$section][$group] ?? []);
+            $this->actions[$group] = ActionItemCollection::fromArray($this->groupConfig('actions', $group));
 
             $this->events->dispatch(new PanelActionsLoadedEvent($group, $this->actions[$group], $translation));
         }
@@ -191,6 +190,36 @@ final class Panel
         return $this->actions[$group]
             ->resolve(fn(Closure $closure) => $this->container->call($closure, $context))
             ->available(fn(string $permission) => $permissions->has($permission));
+    }
+
+    /**
+     * Get the sections of a group, like `users.profile`, that the user can see in the given context
+     *
+     * The groups are defined in the file of their area in the sections config folder, like `users.php`.
+     * The closures of the sections are called with the context variables, by name, and the services,
+     * those giving the variables of their views only for the sections that are shown.
+     *
+     * @param array<string, mixed> $context
+     *
+     * @since 2.5.0
+     */
+    public function sections(string $group, array $context = []): PanelSectionCollection
+    {
+        if (!isset($this->sections[$group])) {
+            $translation = $this->translations->getCurrent();
+
+            $this->sections[$group] = PanelSectionCollection::fromArray($this->groupConfig('sections', $group));
+
+            $this->events->dispatch(new PanelSectionsLoadedEvent($group, $this->sections[$group], $translation));
+        }
+
+        $permissions = $this->user()->permissions();
+        $resolver = fn(Closure $closure) => $this->container->call($closure, $context);
+
+        return $this->sections[$group]
+            ->resolve($resolver, except: ['vars'])
+            ->available(fn(string $permission) => $permissions->has($permission))
+            ->resolve($resolver);
     }
 
     /**
@@ -333,5 +362,25 @@ final class Panel
         return $this->isLoggedIn()
             ? $this->user()->colorScheme()
             : ColorScheme::from($this->config->getString('system.panel.colorScheme'));
+    }
+
+    /**
+     * Get the definitions of a group, like `pages.editor.header`, from the file named after its first segment in the given config folder
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function groupConfig(string $folder, string $group): array
+    {
+        $file = Str::before($group, '.');
+
+        if (!isset($this->groupsConfig[$folder][$file])) {
+            $path = FileSystem::joinPaths($this->config->getString("system.panel.config.{$folder}"), "{$file}.php");
+
+            $this->groupsConfig[$folder][$file] = FileSystem::exists($path)
+                ? $this->container->call(require $path, ['translation' => $this->translations->getCurrent()])
+                : [];
+        }
+
+        return $this->groupsConfig[$folder][$file][$group] ?? [];
     }
 }
