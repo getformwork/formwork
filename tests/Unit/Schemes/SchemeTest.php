@@ -217,6 +217,19 @@ final class SchemeTest extends TestCase
         $this->assertSame('Sezione principale', $fields->layout()->sections()->get('main')?->label());
     }
 
+    public function testFieldsAndLayoutFollowTheCurrentLanguageAfterTheyAreBuilt(): void
+    {
+        $fields = $this->makeScheme('post', [
+            'fields' => ['title' => ['type' => 'text', 'label' => '{{greeting}}']],
+            'layout' => ['sections' => ['main' => ['label' => '{{section.main}}', 'fields' => ['title']]]],
+        ])->fields();
+
+        $this->translations->setCurrent('it');
+
+        $this->assertSame('Ciao', $fields->get('title')?->label());
+        $this->assertSame('Sezione principale', $fields->layout()->sections()->get('main')?->label());
+    }
+
     public function testSchemeWithoutFieldsProducesAnEmptyCollection(): void
     {
         $fields = $this->makeScheme('post', [])->fields();

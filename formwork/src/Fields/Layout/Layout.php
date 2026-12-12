@@ -3,6 +3,7 @@
 namespace Formwork\Fields\Layout;
 
 use Formwork\Translations\Translation;
+use Formwork\Translations\Translations;
 
 class Layout
 {
@@ -22,9 +23,10 @@ class Layout
     protected TabCollection $tabs;
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<string, mixed>     $data
+     * @param Translation|Translations $translation Translation, or translations whose current translation is used
      */
-    public function __construct(protected array $data, protected Translation $translation) {}
+    public function __construct(protected array $data, protected Translation|Translations $translation) {}
 
     /**
      * Get layout type
@@ -42,7 +44,7 @@ class Layout
     public function sections(): SectionCollection
     {
         return $this->sections ??= (new SectionCollection($this->data['sections'] ?? []))
-            ->each(fn(Section $section) => $section->setTranslation($this->translation))
+            ->each(fn(Section $section) => $this->translation instanceof Translations ? $section->setTranslations($this->translation) : $section->setTranslation($this->translation))
             ->sortBy('order');
     }
 
@@ -54,7 +56,7 @@ class Layout
     public function tabs(): TabCollection
     {
         return $this->tabs ??= (new TabCollection($this->data['tabs'] ?? []))
-            ->each(fn(Tab $tab) => $tab->setTranslation($this->translation))
+            ->each(fn(Tab $tab) => $this->translation instanceof Translations ? $tab->setTranslations($this->translation) : $tab->setTranslation($this->translation))
             ->sortBy('order');
     }
 }

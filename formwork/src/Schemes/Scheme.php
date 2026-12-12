@@ -151,7 +151,7 @@ class Scheme implements Arrayable
                 'label'  => $this->data['title'] ?? 'default',
                 'fields' => array_keys($this->data['fields'] ?? []),
             ],
-        ]], $this->translations->getCurrent());
+        ]], $this->translations);
 
         $fieldCollection->setLayout($layout);
 

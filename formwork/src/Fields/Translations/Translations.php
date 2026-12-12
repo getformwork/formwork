@@ -3,6 +3,7 @@
 namespace Formwork\Fields\Translations;
 
 use Formwork\Translations\Translation;
+use Formwork\Translations\Translations as TranslationsService;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
@@ -10,6 +11,11 @@ use InvalidArgumentException;
 trait Translations
 {
     protected Translation $translation;
+
+    /**
+     * Translations whose current translation is used
+     */
+    protected TranslationsService $translations;
 
     /**
      * Set translation
@@ -20,15 +26,37 @@ trait Translations
     }
 
     /**
+     * Set the translations whose current translation is used, also when it changes after
+     *
+     * @since 2.5.0
+     */
+    public function setTranslations(TranslationsService $translations): void
+    {
+        $this->translations = $translations;
+    }
+
+    /**
+     * Get the translation in use, if any
+     */
+    protected function translation(): ?Translation
+    {
+        if (isset($this->translations)) {
+            return $this->translations->getCurrent();
+        }
+
+        return $this->translation ?? null;
+    }
+
+    /**
      * Translate value
      */
     protected function translate(mixed $value): mixed
     {
-        if (!isset($this->translation)) {
+        if (($translation = $this->translation()) === null) {
             return $value;
         }
 
-        $language = $this->translation->code();
+        $language = $translation->code();
 
         if (is_array($value)) {
             if (isset($value[$language])) {
@@ -40,9 +68,9 @@ trait Translations
 
         // Safe interpolation (returns the placeholder if translation is not found)
         $interpolate = fn($value) => is_string($value)
-            ? Str::interpolate($value, function (string $key) {
+            ? Str::interpolate($value, function (string $key) use ($translation) {
                 try {
-                    return $this->translation->translate($key);
+                    return $translation->translate($key);
                 } catch (InvalidArgumentException) {
                     return '{{' . $key . '}}';
                 }

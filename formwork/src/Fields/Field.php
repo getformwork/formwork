@@ -259,7 +259,7 @@ class Field implements Arrayable, Stringable
             $this->validate();
             return null;
         } catch (ValidationException $e) {
-            return $this->translation->translate('fields.error.' . ($e->getIdentifier() ?? 'invalidValue'), ...array_values($e->getContext() ?? []));
+            return $this->translation()?->translate('fields.error.' . ($e->getIdentifier() ?? 'invalidValue'), ...array_values($e->getContext() ?? []));
         }
     }
 
