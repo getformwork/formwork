@@ -8,7 +8,9 @@ use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
+use Formwork\Panel\Events\PanelLoginFailedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
+use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Navigation\NavigationItem;
 use Formwork\Panel\Navigation\NavigationItemCollection;
@@ -23,7 +25,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(PanelBeforeLoginEvent::class)]
 #[CoversClass(PanelLoggedInEvent::class)]
 #[CoversClass(PanelLoggedOutEvent::class)]
+#[CoversClass(PanelLoginFailedEvent::class)]
 #[CoversClass(PanelNavigationLoadedEvent::class)]
+#[CoversClass(PanelOptionsSavedEvent::class)]
 #[CoversClass(PanelSectionsLoadedEvent::class)]
 final class PanelEventsTest extends TestCase
 {
@@ -73,6 +77,26 @@ final class PanelEventsTest extends TestCase
         $this->assertSame('panelLoggedOut', $event->name());
         $this->assertSame($user, $event->user());
         $this->assertSame(['user' => $user], $event->data());
+    }
+
+    public function testLoginFailedEventExposesLoginAndRequest(): void
+    {
+        $request = new Request();
+
+        $event = new PanelLoginFailedEvent('user', $request);
+
+        $this->assertSame('panelLoginFailed', $event->name());
+        $this->assertSame('user', $event->login());
+        $this->assertSame($request, $event->request());
+    }
+
+    public function testOptionsSavedEventExposesTypeAndOptions(): void
+    {
+        $event = new PanelOptionsSavedEvent('site', ['title' => 'Title']);
+
+        $this->assertSame('panelOptionsSaved', $event->name());
+        $this->assertSame('site', $event->type());
+        $this->assertSame(['title' => 'Title'], $event->options());
     }
 
     public function testNavigationLoadedEventExposesNavigationAndTranslation(): void

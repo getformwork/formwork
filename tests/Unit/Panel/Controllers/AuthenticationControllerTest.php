@@ -16,6 +16,7 @@ use Formwork\Panel\Controllers\AuthenticationController;
 use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
+use Formwork\Panel\Events\PanelLoginFailedEvent;
 use Formwork\Panel\PendingLogin;
 use Formwork\Schemes\Schemes;
 use Formwork\Security\CsrfToken;
@@ -178,6 +179,21 @@ final class AuthenticationControllerTest extends TestCase
 
         $this->assertSame(ResponseStatus::OK, $response->status());
         $this->assertSame('error', $this->firstNotificationType());
+    }
+
+    public function testFailedAuthenticationDispatchesAnEvent(): void
+    {
+        $authenticator = $this->createStub(Authenticator::class);
+        $authenticator->method('verifyCredentials')->willThrowException(new AuthenticationFailedException('Failed'));
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('panelLoginFailed', function (PanelLoginFailedEvent $event) use (&$dispatched): void {
+            $dispatched[] = $event->login();
+        });
+
+        $this->login(['login' => 'admin', 'password' => 'wrong'], authenticator: $authenticator, services: [EventDispatcher::class => $events]);
+
+        $this->assertSame(['admin'], $dispatched);
     }
 
     public function testRateLimitedLoginsGetAStatusAndARetryHeader(): void

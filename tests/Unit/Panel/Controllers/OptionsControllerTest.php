@@ -4,7 +4,9 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
+use Formwork\Events\EventDispatcher;
 use Formwork\Panel\Controllers\OptionsController;
+use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
@@ -154,6 +156,37 @@ final class OptionsControllerTest extends TestCase
 
             clearstatcache();
             $this->assertSame(1000, filemtime($content));
+        } finally {
+            Yaml::encodeToFile($original, $path);
+            $this->closePanelSession();
+        }
+    }
+
+    public function testOnlyChangedOptionsDispatchAnEvent(): void
+    {
+        $path = App::instance()->rootPath() . '/site/config/site.yaml';
+        $original = Yaml::parseFile($path);
+
+        $content = TESTS_TMP_PATH . '/content';
+        FileSystem::createDirectory($content);
+
+        $site = $this->createStub(Site::class);
+        $site->method('data')->willReturn([]);
+        $site->method('contentPath')->willReturn($content);
+
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('panelOptionsSaved', function (PanelOptionsSavedEvent $event) use (&$dispatched): void {
+            $dispatched[] = [$event->type(), $event->options()['title'] ?? null];
+        });
+
+        try {
+            foreach (['New title', 'New title'] as $title) {
+                $controller = $this->makeController(OptionsController::class, input: ['title' => $title], services: [Site::class => $site, EventDispatcher::class => $events], server: ['REQUEST_METHOD' => 'POST']);
+                $controller->siteOptions($this->schemes());
+            }
+
+            $this->assertSame([['site', 'New title']], $dispatched);
         } finally {
             Yaml::encodeToFile($original, $path);
             $this->closePanelSession();

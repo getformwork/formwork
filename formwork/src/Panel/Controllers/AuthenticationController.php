@@ -13,6 +13,7 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
+use Formwork\Panel\Events\PanelLoginFailedEvent;
 use Formwork\Panel\PendingLogin;
 use Formwork\Schemes\Schemes;
 use Formwork\Users\User;
@@ -85,6 +86,8 @@ final class AuthenticationController extends AbstractController
                     ['Retry-After' => (string) $e->getResetTime()]
                 );
             } catch (AuthenticationFailedException) {
+                $this->events->dispatch(new PanelLoginFailedEvent($form->data()->get('login'), $this->request));
+
                 return $this->error(
                     $this->translate('panel.login.attempt.failed'),
                     ['fields' => $fields]
