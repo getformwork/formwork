@@ -9,6 +9,6 @@
 <?php if ($this->assets()->has('@panel/js/app.min.js')): ?>
     <script type="module">
         import { app } from "formwork/panel";
-        app.load(<?= Formwork\Parsers\Json::encode($panel->getAppConfig(), ['escapeHtml' => true]) ?>);
+        app.load(<?= Formwork\Parsers\Json::encode($panel->appConfig(), ['escapeHtml' => true]) ?>);
     </script>
 <?php endif ?>

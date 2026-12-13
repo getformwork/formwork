@@ -50,7 +50,7 @@ final class PanelTest extends TestCase
 
     public function testCsrfTokenNameIsStable(): void
     {
-        $this->assertSame('panel', $this->panel()->getCsrfTokenName());
+        $this->assertSame('panel', $this->panel()->csrfTokenName());
     }
 
     public function testPathIsTheConfiguredOne(): void
@@ -58,16 +58,16 @@ final class PanelTest extends TestCase
         $this->assertSame('/custom/panel', $this->panel(system: ['panel' => ['path' => '/custom/panel']])->path());
     }
 
-    #[DataProvider('panelRootProvider')]
-    public function testPanelRootIsNormalizedWithSlashes(string $root, string $expected): void
+    #[DataProvider('rootProvider')]
+    public function testRootIsNormalizedWithSlashes(string $root, string $expected): void
     {
-        $this->assertSame($expected, $this->panel(root: $root)->panelRoot());
+        $this->assertSame($expected, $this->panel(root: $root)->root());
     }
 
     /**
      * @return iterable<string, array{string, string}>
      */
-    public static function panelRootProvider(): iterable
+    public static function rootProvider(): iterable
     {
         yield 'with surrounding slashes' => ['/panel/', '/panel/'];
         yield 'without trailing slash' => ['/panel', '/panel/'];
@@ -75,11 +75,11 @@ final class PanelTest extends TestCase
         yield 'with duplicated slashes' => ['/panel//', '/panel/'];
     }
 
-    public function testPanelUriIsRelativeToTheRequestRoot(): void
+    public function testUriIsRelativeToTheRequestRoot(): void
     {
         $panel = $this->panel(server: ['SCRIPT_NAME' => '/sub/index.php']);
 
-        $this->assertSame('/sub/panel/', $panel->panelUri());
+        $this->assertSame('/sub/panel/', $panel->uri());
     }
 
     public function testUrisAreBuiltFromRoutes(): void
@@ -216,6 +216,31 @@ final class PanelTest extends TestCase
         $this->assertSame($assets, $result);
         $this->assertCount(1, $messages);
         $this->assertStringContainsString('deprecated', $messages[0]);
+    }
+
+    #[DataProvider('deprecatedMethodsProvider')]
+    public function testDeprecatedMethodsReturnWhatTheirReplacementsDo(string $method, string $replacement): void
+    {
+        $panel = $this->panel();
+
+        $result = null;
+        $messages = $this->captureDeprecations(function () use ($panel, $method, &$result): void {
+            $result = $panel->{$method}();
+        });
+
+        $this->assertSame($panel->{$replacement}(), $result);
+        $this->assertCount(1, $messages);
+        $this->assertStringContainsString("{$replacement}()", $messages[0]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function deprecatedMethodsProvider(): iterable
+    {
+        yield 'CSRF token name' => ['getCsrfTokenName', 'csrfTokenName'];
+        yield 'root' => ['panelRoot', 'root'];
+        yield 'URI' => ['panelUri', 'uri'];
     }
 
     #[DataProvider('colorSchemeProvider')]

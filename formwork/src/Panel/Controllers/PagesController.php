@@ -94,7 +94,7 @@ final class PagesController extends AbstractController
 
         if (!$form->isValid()) {
             $this->panel->notify($this->translate('panel.pages.page.cannotCreate.invalidFields'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         try {
@@ -102,11 +102,11 @@ final class PagesController extends AbstractController
             $this->panel->notify($this->translate('panel.pages.page.created'), 'success');
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate($e->getLanguageString()), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         } catch (InvalidValueException $e) {
             $identifier = $e->getIdentifier() ?? 'varMissing';
             $this->panel->notify($this->translate("panel.pages.page.cannotCreate.{$identifier}"), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         if ($page->route() === null) {
@@ -128,12 +128,12 @@ final class PagesController extends AbstractController
 
         if ($page === null) {
             $this->panel->notify($this->translate('panel.pages.page.cannotDuplicate.pageNotFound'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         if (!$page->isDuplicable()) {
             $this->panel->notify($this->translate('panel.pages.page.cannotDuplicate.notDuplicable'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         $form = $this->form('duplicate-page', $this->modal('duplicatePage')->fields())
@@ -141,7 +141,7 @@ final class PagesController extends AbstractController
 
         if (!$form->isValid()) {
             $this->panel->notify($this->translate('panel.pages.page.cannotDuplicate.invalidFields'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         try {
@@ -151,11 +151,11 @@ final class PagesController extends AbstractController
             $this->panel->notify($this->translate('panel.pages.page.created'), 'success');
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate($e->getLanguageString()), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         } catch (InvalidValueException $e) {
             $identifier = $e->getIdentifier() ?? 'varMissing';
             $this->panel->notify($this->translate("panel.pages.page.cannotCreate.{$identifier}"), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         if ($duplicatePage->route() === null) {
@@ -175,7 +175,7 @@ final class PagesController extends AbstractController
 
         if ($page === null) {
             $this->panel->notify($this->translate('panel.pages.page.cannotEdit.pageNotFound'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         if ($routeParams->has('language')) {
@@ -274,7 +274,7 @@ final class PagesController extends AbstractController
 
         if ($page === null) {
             $this->panel->notify($this->translate('panel.pages.page.cannotPreview.pageNotFound'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         $this->site->setCurrentPage($page);
@@ -295,7 +295,7 @@ final class PagesController extends AbstractController
 
         if ((($requestParent = $requestData->get('parent')) !== null) && $page->parent() !== ($this->resolveParent($requestParent))) {
             $this->panel->notify($this->translate('panel.pages.page.cannotPreview.parentChanged'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         // Set page as published and non-cacheable for preview
@@ -388,7 +388,7 @@ final class PagesController extends AbstractController
                 return JsonResponse::error($this->translate('panel.pages.page.cannotDelete.pageNotFound'), ResponseStatus::InternalServerError);
             }
             $this->panel->notify($this->translate('panel.pages.page.cannotDelete.pageNotFound'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         if ($routeParams->has('language')) {
@@ -400,7 +400,7 @@ final class PagesController extends AbstractController
                     return JsonResponse::error($this->translate('panel.pages.page.cannotDelete.invalidLanguage', $language), ResponseStatus::InternalServerError);
                 }
                 $this->panel->notify($this->translate('panel.pages.page.cannotDelete.invalidLanguage', $language), 'error');
-                return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+                return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
             }
         }
 
@@ -409,7 +409,7 @@ final class PagesController extends AbstractController
                 return JsonResponse::error($this->translate('panel.pages.page.cannotDelete.notDeletable'), ResponseStatus::InternalServerError);
             }
             $this->panel->notify($this->translate('panel.pages.page.cannotDelete.notDeletable'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
 
         $page->delete(allLanguages: !$routeParams->has('language'));
@@ -421,7 +421,7 @@ final class PagesController extends AbstractController
 
         // Try to redirect to referer unless it's to Pages@edit
         if ($this->request->referer() !== null && !str_starts_with(Uri::normalize(Str::append($this->request->referer(), '/')), Uri::make(['path' => $this->panel->uri("/pages/{$routeParams->get('page')}/edit/")], $this->request->baseUri()))) {
-            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.pages'), base: $this->panel->root());
         }
         return $this->redirect($this->generateRoute('panel.pages'));
     }

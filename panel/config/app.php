@@ -9,8 +9,8 @@ use Formwork\Utils\Date;
 
 return fn(Site $site, Panel $panel, CsrfToken $csrfToken, Config $config, Translation $translation) => [
     'siteUri'     => $site->uri(includeLanguage: false),
-    'baseUri'     => $panel->panelUri(),
-    'csrfToken'   => $csrfToken->get($panel->getCsrfTokenName()),
+    'baseUri'     => $panel->uri(),
+    'csrfToken'   => $csrfToken->get($panel->csrfTokenName()),
     'colorScheme' => $panel->compatibleColorSchemes(),
     'translation' => [
         'code' => $translation->code(),

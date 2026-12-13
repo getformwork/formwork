@@ -67,7 +67,7 @@ final class AuthenticationController extends AbstractController
                     $pendingLogin->start($user, $steps);
 
                     // Regenerate CSRF token
-                    $this->csrfToken->generate($this->panel->getCsrfTokenName());
+                    $this->csrfToken->generate($this->panel->csrfTokenName());
 
                     return $this->redirect($this->generateRoute($steps[0]));
                 }
@@ -77,7 +77,7 @@ final class AuthenticationController extends AbstractController
                 return $this->loggedIn($user);
             } catch (RateLimitExceededException $e) {
                 // Regenerate CSRF token
-                $this->csrfToken->generate($this->panel->getCsrfTokenName());
+                $this->csrfToken->generate($this->panel->csrfTokenName());
 
                 return $this->error(
                     $this->translate('panel.login.attempt.tooMany', round($e->getResetTime() / 60)),
@@ -111,7 +111,7 @@ final class AuthenticationController extends AbstractController
         try {
             $user = $this->panel->user();
             $user->logout();
-            $this->csrfToken->destroy($this->panel->getCsrfTokenName());
+            $this->csrfToken->destroy($this->panel->csrfTokenName());
 
             $this->events->dispatch(new PanelLoggedOutEvent($user));
 
@@ -133,7 +133,7 @@ final class AuthenticationController extends AbstractController
     private function loggedIn(User $user): RedirectResponse
     {
         // Regenerate CSRF token
-        $this->csrfToken->generate($this->panel->getCsrfTokenName());
+        $this->csrfToken->generate($this->panel->csrfTokenName());
 
         $this->events->dispatch(new PanelLoggedInEvent($user, $this->request));
 

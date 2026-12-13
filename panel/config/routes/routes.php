@@ -348,7 +348,7 @@ return [
 
         'panel.request.validateCsrf' => [
             'action' => static function (App $app, Request $request, Translations $translations, Panel $panel, CsrfToken $csrfToken) {
-                $tokenName = $panel->getCsrfTokenName();
+                $tokenName = $panel->csrfTokenName();
                 $token = (string) $request->input()->get('csrf-token');
 
                 if (!$csrfToken->validate($tokenName, $token)) {

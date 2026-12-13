@@ -136,7 +136,7 @@ final class FilesController extends AbstractController
 
         if ($model === null || $files === null || $file === null) {
             $this->panel->notify($this->translate('panel.files.fileNotFound'), 'error');
-            return $this->redirectToReferer(base: $this->panel->panelRoot());
+            return $this->redirectToReferer(base: $this->panel->root());
         }
 
         $form = $this->form('file-metadata', $file->fields())
@@ -177,7 +177,7 @@ final class FilesController extends AbstractController
                 return JsonResponse::error($this->translate('panel.files.cannotDelete.fileNotFound'), ResponseStatus::InternalServerError);
             }
             $this->panel->notify($this->translate('panel.files.cannotDelete.fileNotFound'), 'error');
-            return $this->redirectToReferer(base: $this->panel->panelRoot());
+            return $this->redirectToReferer(base: $this->panel->root());
         }
 
         FileSystem::delete($file->path());
@@ -298,7 +298,7 @@ final class FilesController extends AbstractController
                 return JsonResponse::error($this->translate('panel.files.cannotReplace.fileNotFound'), ResponseStatus::InternalServerError);
             }
             $this->panel->notify($this->translate('panel.files.cannotReplace.fileNotFound'), 'error');
-            return $this->redirectToReferer(base: $this->panel->panelRoot());
+            return $this->redirectToReferer(base: $this->panel->root());
         }
 
         if (!$this->request->files()->isEmpty()) {

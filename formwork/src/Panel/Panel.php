@@ -87,7 +87,7 @@ final class Panel
     }
 
     /**
-     * Return currently logged in user
+     * Get the logged in user
      *
      * @throws UserNotLoggedException If no user is logged in
      */
@@ -98,7 +98,7 @@ final class Panel
     }
 
     /**
-     * Return the path to the panel
+     * Get the path of the panel folder
      */
     public function path(): string
     {
@@ -106,41 +106,57 @@ final class Panel
     }
 
     /**
-     * Return a URI relative to the request root
+     * Get the URI of a route of the panel, or of the panel itself
      */
     public function uri(string $route = ''): string
     {
-        return $this->panelUri() . ltrim($route, '/');
+        return $this->request->root() . ltrim($this->root(), '/') . ltrim($route, '/');
     }
 
     /**
-     * Return panel root
+     * Get the root of the panel, relative to the site root
+     *
+     * @since 2.5.0
      */
-    public function panelRoot(): string
+    public function root(): string
     {
         return Uri::normalize(Str::append($this->config->getString('system.panel.root'), '/'));
     }
 
     /**
-     * Get the URI of the panel
+     * Get the root of the panel
+     *
+     * @deprecated since 2.5.0 Use `root()` instead
      */
-    public function panelUri(): string
+    public function panelRoot(): string
     {
-        return $this->request->root() . ltrim($this->panelRoot(), '/');
+        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::root() instead', __METHOD__, self::class), E_USER_DEPRECATED);
+        return $this->root();
     }
 
     /**
-     * Return the current route relative to the panel root
+     * Get the URI of the panel
+     *
+     * @deprecated since 2.5.0 Use `uri()` instead
+     */
+    public function panelUri(): string
+    {
+        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::uri() instead', __METHOD__, self::class), E_USER_DEPRECATED);
+        return $this->uri();
+    }
+
+    /**
+     * Get the current route, relative to the root of the panel
      *
      * @throws UnexpectedValueException If the request URI is outside the panel root
      */
     public function route(): string
     {
         $requestUri = Uri::normalize($this->request->uri());
-        if (!str_starts_with($requestUri, $this->panelRoot())) {
+        if (!str_starts_with($requestUri, $this->root())) {
             throw new UnexpectedValueException('The request URI is outside the panel root');
         }
-        return '/' . Str::removeStart($requestUri, $this->panelRoot());
+        return '/' . Str::removeStart($requestUri, $this->root());
     }
 
     /**
@@ -233,7 +249,7 @@ final class Panel
     }
 
     /**
-     * Get notification from session data
+     * Get the notifications of the session, removing them from it
      *
      * @return list<array{text: string, type: string, interval: int}>
      */
@@ -263,7 +279,7 @@ final class Panel
     }
 
     /**
-     * Get Modals instance
+     * Get the modals of the panel
      */
     public function modals(): Modals
     {
@@ -271,7 +287,7 @@ final class Panel
     }
 
     /**
-     * Get Assets instance
+     * Get the assets
      *
      * @deprecated since 2.3.0 Use dependency injection to get the Assets service instead
      */
@@ -282,7 +298,7 @@ final class Panel
     }
 
     /**
-     * Get the actual panel color scheme
+     * Get the color scheme of the panel
      *
      * If the user is logged in and has set a color scheme, it will be used.
      * Otherwise, the default color scheme from the configuration will be used.
@@ -300,7 +316,7 @@ final class Panel
     }
 
     /**
-     * Get compatible color schemes for the current color scheme option
+     * Get the color schemes compatible with the color scheme option
      *
      * @return 'dark'|'light dark'|'light'
      */
@@ -310,7 +326,7 @@ final class Panel
     }
 
     /**
-     * Available translations helper
+     * Get the available translations of the panel, by language code
      *
      * @return array<string, string>
      */
@@ -337,23 +353,51 @@ final class Panel
     }
 
     /**
-     * Get panel CSRF token name
+     * Get the name of the CSRF token of the panel
+     *
+     * @since 2.5.0
      */
-    public function getCsrfTokenName(): string
+    public function csrfTokenName(): string
     {
         return self::CSRF_TOKEN_NAME;
     }
 
     /**
-     * Get javascript app config
+     * Get the name of the CSRF token of the panel
+     *
+     * @deprecated since 2.5.0 Use `csrfTokenName()` instead
+     */
+    public function getCsrfTokenName(): string
+    {
+        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::csrfTokenName() instead', __METHOD__, self::class), E_USER_DEPRECATED);
+        return $this->csrfTokenName();
+    }
+
+    /**
+     * Get the config of the JavaScript app
      *
      * @return array<string, mixed>
+     *
+     * @since 2.5.0
      */
-    public function getAppConfig(): array
+    public function appConfig(): array
     {
         return $this->container->call(require $this->config->getString('system.panel.config.app'), [
             'translation' => $this->translations->getCurrent(),
         ]);
+    }
+
+    /**
+     * Get the config of the JavaScript app
+     *
+     * @return array<string, mixed>
+     *
+     * @deprecated since 2.5.0 Use `appConfig()` instead
+     */
+    public function getAppConfig(): array
+    {
+        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::appConfig() instead', __METHOD__, self::class), E_USER_DEPRECATED);
+        return $this->appConfig();
     }
 
     /**

@@ -73,11 +73,11 @@ final class UsersController extends AbstractController
             $user->save();
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate($e->getLanguageString()), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->root());
         } catch (InvalidValueException $e) {
             $identifier = $e->getIdentifier() ?? 'invalidFields';
             $this->panel->notify($this->translate('panel.users.user.cannotCreate.' . $identifier), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->root());
         }
 
         $this->panel->notify($this->translate('panel.users.user.created'), 'success');
@@ -106,7 +106,7 @@ final class UsersController extends AbstractController
             $user->delete();
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate($e->getLanguageString()), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->root());
         }
 
         $this->panel->notify($this->translate('panel.users.user.deleted'), 'success');
@@ -123,7 +123,7 @@ final class UsersController extends AbstractController
 
         if ($user === null) {
             $this->panel->notify($this->translate('panel.users.user.notFound'), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.users'), base: $this->panel->root());
         }
 
         if ($this->panel->user()->canChangeOptionsOf($user)) {
