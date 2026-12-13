@@ -16,6 +16,8 @@ use Formwork\Panel\Events\PanelNavigationLoadedEvent;
 use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItemCollection;
+use Formwork\Panel\Notifications\Notification;
+use Formwork\Panel\Notifications\NotificationCollection;
 use Formwork\Panel\Sections\SectionCollection;
 use Formwork\Services\Container;
 use Formwork\Translations\Translations;
@@ -250,32 +252,18 @@ final class Panel
 
     /**
      * Get the notifications of the session, removing them from it
-     *
-     * @return list<array{text: string, type: string, interval: int}>
      */
-    public function notifications(): array
+    public function notifications(): NotificationCollection
     {
-        $messages = $this->request->session()->messages()->getAll() ?: null;
-
-        if ($messages === null) {
-            return [];
-        }
-
-        $interval = 5000;
-
         $notifications = [];
 
-        foreach ($messages as $type => $message) {
-            foreach ($message as $text) {
-                $notifications[] = [
-                    'text'     => $text,
-                    'type'     => $type,
-                    'interval' => $interval,
-                ];
+        foreach ($this->request->session()->messages()->getAll() as $type => $messages) {
+            foreach ($messages as $text) {
+                $notifications[] = new Notification($text, MessageType::from($type));
             }
         }
 
-        return $notifications;
+        return new NotificationCollection($notifications);
     }
 
     /**

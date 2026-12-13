@@ -9,11 +9,14 @@ use Formwork\Cms\Site;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
+use Formwork\Http\Session\MessageType;
 use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
 use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItem;
+use Formwork\Panel\Notifications\Notification;
+use Formwork\Panel\Notifications\NotificationCollection;
 use Formwork\Panel\Panel;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -149,7 +152,7 @@ final class PanelTest extends TestCase
 
     public function testNotificationsAreEmptyByDefault(): void
     {
-        $this->assertSame([], $this->panel()->notifications());
+        $this->assertTrue($this->panel()->notifications()->isEmpty());
     }
 
     public function testNotificationsAreReturnedWithTheirTypeAndRemoved(): void
@@ -163,10 +166,12 @@ final class PanelTest extends TestCase
         $notifications = $panel->notifications();
 
         $this->assertCount(3, $notifications);
-        $this->assertSame(['Saved', 'success'], [$notifications[0]['text'], $notifications[0]['type']]);
-        $this->assertSame(['Careful', 'warning'], [$notifications[1]['text'], $notifications[1]['type']]);
-        $this->assertSame(['Failed', 'error'], [$notifications[2]['text'], $notifications[2]['type']]);
-        $this->assertSame([], $panel->notifications());
+        $this->assertSame([
+            ['text' => 'Saved', 'type' => 'success', 'interval' => 5000],
+            ['text' => 'Careful', 'type' => 'warning', 'interval' => 5000],
+            ['text' => 'Failed', 'type' => 'error', 'interval' => 5000],
+        ], $notifications->toArray());
+        $this->assertTrue($panel->notifications()->isEmpty());
     }
 
     public function testNotificationsOfTheSameTypeArePreserved(): void
@@ -176,7 +181,7 @@ final class PanelTest extends TestCase
         $panel->notify('Image uploaded', 'success');
         $panel->notify('Profile saved', 'success');
 
-        $this->assertSame(['Image uploaded', 'Profile saved'], array_column($panel->notifications(), 'text'));
+        $this->assertSame(['Image uploaded', 'Profile saved'], array_column($panel->notifications()->toArray(), 'text'));
     }
 
     public function testNotificationsDefaultToTheInfoType(): void
@@ -185,7 +190,7 @@ final class PanelTest extends TestCase
 
         $panel->notify('Hello');
 
-        $this->assertSame([['text' => 'Hello', 'type' => 'info', 'interval' => 5000]], $panel->notifications());
+        $this->assertEquals(new NotificationCollection([new Notification('Hello', MessageType::Info, 5000)]), $panel->notifications());
     }
 
     public function testInvalidNotificationTypesAreRejected(): void
