@@ -3,7 +3,7 @@
 namespace Formwork\Panel\Events;
 
 use Formwork\Events\Event;
-use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Translations\Translation;
 
 /**
@@ -15,9 +15,9 @@ use Formwork\Translations\Translation;
  */
 class PanelActionsLoadedEvent extends Event
 {
-    public function __construct(string $group, ActionItemCollection $actionItemCollection, Translation $translation)
+    public function __construct(string $group, ActionCollection $actionCollection, Translation $translation)
     {
-        parent::__construct('panelActionsLoaded', ['group' => $group, 'actions' => $actionItemCollection, 'translation' => $translation]);
+        parent::__construct('panelActionsLoaded', ['group' => $group, 'actions' => $actionCollection, 'translation' => $translation]);
     }
 
     /**
@@ -31,7 +31,7 @@ class PanelActionsLoadedEvent extends Event
     /**
      * Get the actions of the group, in the order they are shown
      */
-    public function actions(): ActionItemCollection
+    public function actions(): ActionCollection
     {
         return $this->data['actions'];
     }

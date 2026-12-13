@@ -10,13 +10,13 @@ use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Session\MessageType;
 use Formwork\Languages\LanguageCodes;
-use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
 use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItemCollection;
-use Formwork\Panel\Sections\PanelSectionCollection;
+use Formwork\Panel\Sections\SectionCollection;
 use Formwork\Services\Container;
 use Formwork\Translations\Translations;
 use Formwork\Users\ColorScheme;
@@ -46,14 +46,14 @@ final class Panel
     /**
      * Groups of actions already loaded, by group name
      *
-     * @var array<string, ActionItemCollection>
+     * @var array<string, ActionCollection>
      */
     private array $actions = [];
 
     /**
      * Groups of sections already loaded, by group name
      *
-     * @var array<string, PanelSectionCollection>
+     * @var array<string, SectionCollection>
      */
     private array $sections = [];
 
@@ -175,12 +175,12 @@ final class Panel
      *
      * @since 2.5.0
      */
-    public function actions(string $group, array $context = []): ActionItemCollection
+    public function actions(string $group, array $context = []): ActionCollection
     {
         if (!isset($this->actions[$group])) {
             $translation = $this->translations->getCurrent();
 
-            $this->actions[$group] = ActionItemCollection::fromArray($this->groupConfig('actions', $group));
+            $this->actions[$group] = ActionCollection::fromArray($this->groupConfig('actions', $group));
 
             $this->events->dispatch(new PanelActionsLoadedEvent($group, $this->actions[$group], $translation));
         }
@@ -203,12 +203,12 @@ final class Panel
      *
      * @since 2.5.0
      */
-    public function sections(string $group, array $context = []): PanelSectionCollection
+    public function sections(string $group, array $context = []): SectionCollection
     {
         if (!isset($this->sections[$group])) {
             $translation = $this->translations->getCurrent();
 
-            $this->sections[$group] = PanelSectionCollection::fromArray($this->groupConfig('sections', $group));
+            $this->sections[$group] = SectionCollection::fromArray($this->groupConfig('sections', $group));
 
             $this->events->dispatch(new PanelSectionsLoadedEvent($group, $this->sections[$group], $translation));
         }

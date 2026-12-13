@@ -8,15 +8,15 @@ use Formwork\Data\Contracts\ArraySerializable;
 use Formwork\Utils\Arr;
 
 /**
- * @extends AbstractCollection<PanelSection>
+ * @extends AbstractCollection<Section>
  *
  * @since 2.5.0
  */
-class PanelSectionCollection extends AbstractCollection implements ArraySerializable
+class SectionCollection extends AbstractCollection implements ArraySerializable
 {
     protected bool $associative = true;
 
-    protected ?string $dataType = PanelSection::class;
+    protected ?string $dataType = Section::class;
 
     protected bool $mutable = true;
 
@@ -28,7 +28,7 @@ class PanelSectionCollection extends AbstractCollection implements ArraySerializ
      */
     public function resolve(Closure $resolver, array $except = []): self
     {
-        return new self(Arr::map($this->data, fn(PanelSection $section) => $section->resolve($resolver, $except)));
+        return new self(Arr::map($this->data, fn(Section $section) => $section->resolve($resolver, $except)));
     }
 
     /**
@@ -38,16 +38,16 @@ class PanelSectionCollection extends AbstractCollection implements ArraySerializ
      */
     public function available(Closure $hasPermission): self
     {
-        return $this->filter(fn(PanelSection $section) => $section->visible() && ($section->permissions() === null || $hasPermission($section->permissions())));
+        return $this->filter(fn(Section $section) => $section->visible() && ($section->permissions() === null || $hasPermission($section->permissions())));
     }
 
     public function toArray(): array
     {
-        return Arr::map($this->data, fn(PanelSection $section) => $section->toArray());
+        return Arr::map($this->data, fn(Section $section) => $section->toArray());
     }
 
     public static function fromArray(array $data): self
     {
-        return new self(Arr::map($data, fn(array $section, string $id) => PanelSection::fromArray([...$section, 'id' => $id])));
+        return new self(Arr::map($data, fn(array $section, string $id) => Section::fromArray([...$section, 'id' => $id])));
     }
 }

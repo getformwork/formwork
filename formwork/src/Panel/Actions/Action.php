@@ -13,7 +13,7 @@ use Formwork\Utils\Html;
  *
  * @since 2.5.0
  */
-class ActionItem implements ArraySerializable
+class Action implements ArraySerializable
 {
     /**
      * @var array<string, mixed>
@@ -27,7 +27,7 @@ class ActionItem implements ArraySerializable
     {
         foreach ($data as $key => $value) {
             if ($key === 'children' && is_array($value)) {
-                $value = ActionItemCollection::fromArray($value);
+                $value = ActionCollection::fromArray($value);
             }
             $this->data[$key] = $value;
         }
@@ -204,7 +204,7 @@ class ActionItem implements ArraySerializable
     /**
      * Get the actions of a dropdown or a button group
      */
-    public function children(): ?ActionItemCollection
+    public function children(): ?ActionCollection
     {
         return $this->data['children'] ?? null;
     }
@@ -223,7 +223,7 @@ class ActionItem implements ArraySerializable
                 $value = $resolver($value);
             }
             if ($key === 'children') {
-                $value = ($value instanceof ActionItemCollection ? $value : ActionItemCollection::fromArray($value ?? []))->resolve($resolver);
+                $value = ($value instanceof ActionCollection ? $value : ActionCollection::fromArray($value ?? []))->resolve($resolver);
             }
             $data[$key] = $value;
         }
@@ -234,7 +234,7 @@ class ActionItem implements ArraySerializable
     public function toArray(): array
     {
         $data = $this->data;
-        if (isset($data['children']) && $data['children'] instanceof ActionItemCollection) {
+        if (isset($data['children']) && $data['children'] instanceof ActionCollection) {
             $data['children'] = $data['children']->toArray();
         }
         return [...$data, 'id' => $this->id];

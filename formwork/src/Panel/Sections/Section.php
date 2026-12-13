@@ -13,7 +13,7 @@ use Formwork\Utils\Html;
  *
  * @since 2.5.0
  */
-class PanelSection implements ArraySerializable
+class Section implements ArraySerializable
 {
     /**
      * @param array<string, mixed> $data

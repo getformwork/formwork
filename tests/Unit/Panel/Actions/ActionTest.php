@@ -3,18 +3,18 @@
 namespace Formwork\Tests\Unit\Panel\Actions;
 
 use Closure;
-use Formwork\Panel\Actions\ActionItem;
-use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Actions\Action;
+use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(ActionItem::class)]
-final class ActionItemTest extends TestCase
+#[CoversClass(Action::class)]
+final class ActionTest extends TestCase
 {
     public function testOptionalPropertiesHaveDefaults(): void
     {
-        $action = new ActionItem('foo', []);
+        $action = new Action('foo', []);
 
         $this->assertSame('foo', $action->id());
         $this->assertSame('button', $action->type());
@@ -41,7 +41,7 @@ final class ActionItemTest extends TestCase
 
     public function testPropertiesAreExposed(): void
     {
-        $action = new ActionItem('foo', [
+        $action = new Action('foo', [
             'label'       => 'Foo',
             'icon'        => 'bar',
             'iconOnly'    => true,
@@ -86,7 +86,7 @@ final class ActionItemTest extends TestCase
     #[DataProvider('classesProvider')]
     public function testClassesCanBeGivenAsAList(array|string $classes, string $expected): void
     {
-        $action = new ActionItem('foo', ['class' => $classes, 'labelClass' => $classes]);
+        $action = new Action('foo', ['class' => $classes, 'labelClass' => $classes]);
 
         $this->assertSame($expected, $action->class());
         $this->assertSame($expected, $action->labelClass());
@@ -108,7 +108,7 @@ final class ActionItemTest extends TestCase
     #[DataProvider('typeProvider')]
     public function testTypeDependsOnTheUriUnlessGiven(array $data, string $type): void
     {
-        $this->assertSame($type, (new ActionItem('foo', $data))->type());
+        $this->assertSame($type, (new Action('foo', $data))->type());
     }
 
     /**
@@ -124,15 +124,15 @@ final class ActionItemTest extends TestCase
 
     public function testChildrenAreConvertedToACollection(): void
     {
-        $action = new ActionItem('foo', ['type' => 'dropdown', 'children' => ['first' => ['label' => 'First']]]);
+        $action = new Action('foo', ['type' => 'dropdown', 'children' => ['first' => ['label' => 'First']]]);
 
-        $this->assertInstanceOf(ActionItemCollection::class, $children = $action->children());
+        $this->assertInstanceOf(ActionCollection::class, $children = $action->children());
         $this->assertSame('first', $children->get('first')?->id());
     }
 
     public function testClosuresAreReplacedWhenResolved(): void
     {
-        $action = new ActionItem('foo', [
+        $action = new Action('foo', [
             'label'    => fn() => 'Foo',
             'disabled' => fn() => true,
             'icon'     => 'bar',
@@ -148,20 +148,20 @@ final class ActionItemTest extends TestCase
 
     public function testChildrenAreResolvedAlsoWhenGivenByAClosure(): void
     {
-        $action = new ActionItem('foo', [
+        $action = new Action('foo', [
             'type'     => 'dropdown',
             'children' => fn() => ['first' => ['label' => fn() => 'First']],
         ]);
 
         $children = $action->resolve(fn(Closure $closure) => $closure())->children();
 
-        $this->assertInstanceOf(ActionItemCollection::class, $children);
+        $this->assertInstanceOf(ActionCollection::class, $children);
         $this->assertSame('First', $children->get('first')?->label());
     }
 
     public function testSerializationRoundTripIsStable(): void
     {
-        $action = new ActionItem('foo', ['label' => 'Foo', 'type' => 'dropdown', 'children' => ['first' => ['label' => 'First']]]);
+        $action = new Action('foo', ['label' => 'Foo', 'type' => 'dropdown', 'children' => ['first' => ['label' => 'First']]]);
 
         $this->assertSame([
             'label'    => 'Foo',
@@ -169,6 +169,6 @@ final class ActionItemTest extends TestCase
             'children' => ['first' => ['label' => 'First', 'id' => 'first']],
             'id'       => 'foo',
         ], $action->toArray());
-        $this->assertSame($action->toArray(), ActionItem::fromArray($action->toArray())->toArray());
+        $this->assertSame($action->toArray(), Action::fromArray($action->toArray())->toArray());
     }
 }

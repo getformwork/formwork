@@ -3,19 +3,19 @@
 namespace Formwork\Tests\Unit\Panel\Actions;
 
 use Closure;
-use Formwork\Panel\Actions\ActionItem;
-use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Actions\Action;
+use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(ActionItemCollection::class)]
-#[CoversClass(ActionItem::class)]
-final class ActionItemCollectionTest extends TestCase
+#[CoversClass(ActionCollection::class)]
+#[CoversClass(Action::class)]
+final class ActionCollectionTest extends TestCase
 {
     public function testCollectionIsCreatedFromAnAssociativeArrayKeepingTheOrder(): void
     {
-        $collection = ActionItemCollection::fromArray(['first' => ['label' => 'First'], 'second' => ['label' => 'Second']]);
+        $collection = ActionCollection::fromArray(['first' => ['label' => 'First'], 'second' => ['label' => 'Second']]);
 
         $this->assertSame(['first', 'second'], $collection->keys());
         $this->assertSame('second', $collection->get('second')?->id());
@@ -25,12 +25,12 @@ final class ActionItemCollectionTest extends TestCase
     {
         $data = ['first' => ['label' => 'First', 'id' => 'first']];
 
-        $this->assertSame($data, ActionItemCollection::fromArray($data)->toArray());
+        $this->assertSame($data, ActionCollection::fromArray($data)->toArray());
     }
 
     public function testActionsAreResolved(): void
     {
-        $collection = ActionItemCollection::fromArray(['first' => ['label' => fn() => 'First']]);
+        $collection = ActionCollection::fromArray(['first' => ['label' => fn() => 'First']]);
 
         $this->assertSame('First', $collection->resolve(fn(Closure $closure) => $closure())->get('first')?->label());
     }
@@ -42,7 +42,7 @@ final class ActionItemCollectionTest extends TestCase
     #[DataProvider('availableActionsProvider')]
     public function testOnlyAvailableActionsAreKept(array $actions, array $expected): void
     {
-        $available = ActionItemCollection::fromArray($actions)->available(fn(string $permission) => $permission === 'panel.foo');
+        $available = ActionCollection::fromArray($actions)->available(fn(string $permission) => $permission === 'panel.foo');
 
         $this->assertSame($expected, $available->keys());
     }
@@ -64,7 +64,7 @@ final class ActionItemCollectionTest extends TestCase
 
     public function testAvailableActionsAreFilteredInsideDropdowns(): void
     {
-        $available = ActionItemCollection::fromArray([
+        $available = ActionCollection::fromArray([
             'first' => ['type' => 'dropdown', 'children' => [
                 'second'    => [],
                 'separator' => ['type' => 'separator'],

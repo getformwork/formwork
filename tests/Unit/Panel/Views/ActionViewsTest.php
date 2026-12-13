@@ -5,7 +5,7 @@ namespace Formwork\Tests\Unit\Panel\Views;
 use DOMDocument;
 use DOMXPath;
 use Formwork\Cms\App;
-use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\View\View;
@@ -170,15 +170,15 @@ final class ActionViewsTest extends TestCase
      */
     private function renderView(string $name, array $actions, array $vars): DOMXPath
     {
-        $panel = new class (ActionItemCollection::fromArray($actions)) {
-            public function __construct(private ActionItemCollection $actionItemCollection) {}
+        $panel = new class (ActionCollection::fromArray($actions)) {
+            public function __construct(private ActionCollection $actions) {}
 
             /**
              * @param array<string, mixed> $context
              */
-            public function actions(string $group, array $context = []): ActionItemCollection
+            public function actions(string $group, array $context = []): ActionCollection
             {
-                return $group === 'foo.header' ? $this->actionItemCollection->available(fn(string $permission) => true) : new ActionItemCollection();
+                return $group === 'foo.header' ? $this->actions->available(fn(string $permission) => true) : new ActionCollection();
             }
         };
 

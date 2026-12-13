@@ -3,7 +3,7 @@
 namespace Formwork\Tests\Unit\Panel\Events;
 
 use Formwork\Http\Request;
-use Formwork\Panel\Actions\ActionItemCollection;
+use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
@@ -14,8 +14,8 @@ use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Navigation\NavigationItem;
 use Formwork\Panel\Navigation\NavigationItemCollection;
-use Formwork\Panel\Sections\PanelSection;
-use Formwork\Panel\Sections\PanelSectionCollection;
+use Formwork\Panel\Sections\Section;
+use Formwork\Panel\Sections\SectionCollection;
 use Formwork\Tests\TestCase;
 use Formwork\Translations\Translation;
 use Formwork\Users\User;
@@ -123,7 +123,7 @@ final class PanelEventsTest extends TestCase
 
     public function testSectionsLoadedEventExposesGroupSectionsAndTranslation(): void
     {
-        $sections = new PanelSectionCollection();
+        $sections = new SectionCollection();
         $translation = new Translation('en', []);
 
         $event = new PanelSectionsLoadedEvent('foo.bar', $sections, $translation);
@@ -136,10 +136,10 @@ final class PanelEventsTest extends TestCase
 
     public function testListenersCanModifyTheSectionsInPlace(): void
     {
-        $sections = PanelSectionCollection::fromArray(['first' => ['view' => '@panel.first']]);
+        $sections = SectionCollection::fromArray(['first' => ['view' => '@panel.first']]);
         $event = new PanelSectionsLoadedEvent('foo.bar', $sections, new Translation('en', []));
 
-        $event->sections()->set('second', PanelSection::fromArray(['id' => 'second', 'view' => '@panel.second']));
+        $event->sections()->set('second', Section::fromArray(['id' => 'second', 'view' => '@panel.second']));
         $event->sections()->remove('first');
 
         $this->assertSame(['second'], $sections->keys());
@@ -147,7 +147,7 @@ final class PanelEventsTest extends TestCase
 
     public function testActionsLoadedEventExposesGroupActionsAndTranslation(): void
     {
-        $actions = new ActionItemCollection();
+        $actions = new ActionCollection();
         $translation = new Translation('en', []);
 
         $event = new PanelActionsLoadedEvent('foo.bar', $actions, $translation);

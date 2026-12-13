@@ -6,7 +6,7 @@ use Closure;
 use DOMDocument;
 use DOMXPath;
 use Formwork\Cms\App;
-use Formwork\Panel\Sections\PanelSectionCollection;
+use Formwork\Panel\Sections\SectionCollection;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\View\View;
@@ -89,15 +89,15 @@ final class SectionViewsTest extends TestCase
      */
     private function render(array $sections): DOMXPath
     {
-        $panel = new class (PanelSectionCollection::fromArray($sections)) {
-            public function __construct(private PanelSectionCollection $panelSectionCollection) {}
+        $panel = new class (SectionCollection::fromArray($sections)) {
+            public function __construct(private SectionCollection $sections) {}
 
             /**
              * @param array<string, mixed> $context
              */
-            public function sections(string $group, array $context = []): PanelSectionCollection
+            public function sections(string $group, array $context = []): SectionCollection
             {
-                return $group === 'foo.index' ? $this->panelSectionCollection->resolve(fn(Closure $closure) => $closure())->available(fn(string $permission) => true) : new PanelSectionCollection();
+                return $group === 'foo.index' ? $this->sections->resolve(fn(Closure $closure) => $closure())->available(fn(string $permission) => true) : new SectionCollection();
             }
         };
 

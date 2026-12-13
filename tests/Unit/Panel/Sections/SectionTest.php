@@ -3,17 +3,17 @@
 namespace Formwork\Tests\Unit\Panel\Sections;
 
 use Closure;
-use Formwork\Panel\Sections\PanelSection;
+use Formwork\Panel\Sections\Section;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(PanelSection::class)]
-final class PanelSectionTest extends TestCase
+#[CoversClass(Section::class)]
+final class SectionTest extends TestCase
 {
     public function testOptionalPropertiesHaveDefaults(): void
     {
-        $section = new PanelSection('foo', ['view' => '@panel.foo']);
+        $section = new Section('foo', ['view' => '@panel.foo']);
 
         $this->assertSame('foo', $section->id());
         $this->assertSame('@panel.foo', $section->view());
@@ -31,7 +31,7 @@ final class PanelSectionTest extends TestCase
 
     public function testPropertiesAreExposed(): void
     {
-        $section = new PanelSection('foo', [
+        $section = new Section('foo', [
             'view'        => '@panel.foo',
             'vars'        => ['key' => 'value'],
             'title'       => 'Foo',
@@ -63,7 +63,7 @@ final class PanelSectionTest extends TestCase
     #[DataProvider('classesProvider')]
     public function testClassesCanBeGivenAsAList(array|string $classes, string $expected): void
     {
-        $this->assertSame($expected, (new PanelSection('foo', ['class' => $classes]))->class());
+        $this->assertSame($expected, (new Section('foo', ['class' => $classes]))->class());
     }
 
     /**
@@ -78,7 +78,7 @@ final class PanelSectionTest extends TestCase
 
     public function testClosuresAreReplacedWhenResolved(): void
     {
-        $section = new PanelSection('foo', [
+        $section = new Section('foo', [
             'view'    => '@panel.foo',
             'title'   => fn() => 'Foo',
             'visible' => fn() => false,
@@ -96,7 +96,7 @@ final class PanelSectionTest extends TestCase
     {
         $vars = fn() => ['key' => 'value'];
 
-        $resolved = (new PanelSection('foo', ['view' => '@panel.foo', 'title' => fn() => 'Foo', 'vars' => $vars]))->resolve(fn(Closure $closure) => $closure(), except: ['vars']);
+        $resolved = (new Section('foo', ['view' => '@panel.foo', 'title' => fn() => 'Foo', 'vars' => $vars]))->resolve(fn(Closure $closure) => $closure(), except: ['vars']);
 
         $this->assertSame('Foo', $resolved->title());
         $this->assertSame($vars, $resolved->toArray()['vars']);
@@ -105,9 +105,9 @@ final class PanelSectionTest extends TestCase
 
     public function testSerializationRoundTripIsStable(): void
     {
-        $section = new PanelSection('foo', ['view' => '@panel.foo', 'width' => '1-2']);
+        $section = new Section('foo', ['view' => '@panel.foo', 'width' => '1-2']);
 
         $this->assertSame(['view' => '@panel.foo', 'width' => '1-2', 'id' => 'foo'], $section->toArray());
-        $this->assertSame($section->toArray(), PanelSection::fromArray($section->toArray())->toArray());
+        $this->assertSame($section->toArray(), Section::fromArray($section->toArray())->toArray());
     }
 }

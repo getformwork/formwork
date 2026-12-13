@@ -3,7 +3,7 @@
 namespace Formwork\Panel\Events;
 
 use Formwork\Events\Event;
-use Formwork\Panel\Sections\PanelSectionCollection;
+use Formwork\Panel\Sections\SectionCollection;
 use Formwork\Translations\Translation;
 
 /**
@@ -15,9 +15,9 @@ use Formwork\Translations\Translation;
  */
 class PanelSectionsLoadedEvent extends Event
 {
-    public function __construct(string $group, PanelSectionCollection $panelSectionCollection, Translation $translation)
+    public function __construct(string $group, SectionCollection $sectionCollection, Translation $translation)
     {
-        parent::__construct('panelSectionsLoaded', ['group' => $group, 'sections' => $panelSectionCollection, 'translation' => $translation]);
+        parent::__construct('panelSectionsLoaded', ['group' => $group, 'sections' => $sectionCollection, 'translation' => $translation]);
     }
 
     /**
@@ -31,7 +31,7 @@ class PanelSectionsLoadedEvent extends Event
     /**
      * Get the sections of the group, in the order they are shown
      */
-    public function sections(): PanelSectionCollection
+    public function sections(): SectionCollection
     {
         return $this->data['sections'];
     }

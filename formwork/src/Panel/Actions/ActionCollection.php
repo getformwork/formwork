@@ -8,15 +8,15 @@ use Formwork\Data\Contracts\ArraySerializable;
 use Formwork\Utils\Arr;
 
 /**
- * @extends AbstractCollection<ActionItem>
+ * @extends AbstractCollection<Action>
  *
  * @since 2.5.0
  */
-class ActionItemCollection extends AbstractCollection implements ArraySerializable
+class ActionCollection extends AbstractCollection implements ArraySerializable
 {
     protected bool $associative = true;
 
-    protected ?string $dataType = ActionItem::class;
+    protected ?string $dataType = Action::class;
 
     protected bool $mutable = true;
 
@@ -27,7 +27,7 @@ class ActionItemCollection extends AbstractCollection implements ArraySerializab
      */
     public function resolve(Closure $resolver): self
     {
-        return new self(Arr::map($this->data, fn(ActionItem $action) => $action->resolve($resolver)));
+        return new self(Arr::map($this->data, fn(Action $action) => $action->resolve($resolver)));
     }
 
     /**
@@ -62,7 +62,7 @@ class ActionItemCollection extends AbstractCollection implements ArraySerializab
                     continue;
                 }
 
-                $action = ActionItem::fromArray([...$action->toArray(), 'children' => $children]);
+                $action = Action::fromArray([...$action->toArray(), 'children' => $children]);
             }
 
             if ($separator !== null) {
@@ -79,11 +79,11 @@ class ActionItemCollection extends AbstractCollection implements ArraySerializab
 
     public function toArray(): array
     {
-        return Arr::map($this->data, fn(ActionItem $action) => $action->toArray());
+        return Arr::map($this->data, fn(Action $action) => $action->toArray());
     }
 
     public static function fromArray(array $data): self
     {
-        return new self(Arr::map($data, fn(array $action, string $id) => ActionItem::fromArray([...$action, 'id' => $id])));
+        return new self(Arr::map($data, fn(array $action, string $id) => Action::fromArray([...$action, 'id' => $id])));
     }
 }
