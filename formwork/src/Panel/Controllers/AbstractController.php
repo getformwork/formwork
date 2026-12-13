@@ -4,6 +4,8 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Cms\Site;
 use Formwork\Controllers\AbstractController as BaseAbstractController;
+use Formwork\Http\RedirectResponse;
+use Formwork\Http\ResponseStatus;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Panel;
 use Formwork\Security\CsrfToken;
@@ -48,6 +50,20 @@ abstract class AbstractController extends BaseAbstractController
 
         /** @var Modal */
         return $this->panel->modals()->get($name);
+    }
+
+    /**
+     * Create a redirect response to the referer page, if it is a page of the panel
+     *
+     * @param array<string, string> $headers
+     */
+    protected function redirectToReferer(
+        ResponseStatus $responseStatus = ResponseStatus::Found,
+        array $headers = [],
+        string $default = '/',
+        ?string $base = null,
+    ): RedirectResponse {
+        return parent::redirectToReferer($responseStatus, $headers, $default, $base ?? $this->panel->root());
     }
 
     /**

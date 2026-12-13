@@ -55,7 +55,7 @@ final class BackupController extends AbstractController
             throw new TranslatedException('Invalid backup filename', 'panel.backup.error.cannotDownload.invalidFilename');
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate('panel.backup.error.cannotDownload', $this->translate($e->getLanguageString())), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'), base: $this->panel->root());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'));
         }
     }
 
@@ -71,12 +71,12 @@ final class BackupController extends AbstractController
             if (Path::dirname($file) === $backupPath && FileSystem::isFile($file, assertExists: false)) {
                 FileSystem::delete($file);
                 $this->panel->notify($this->translate('panel.backup.deleted'), 'success');
-                return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'), base: $this->generateRoute('panel.index'));
+                return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'));
             }
             throw new TranslatedException('Invalid backup filename', 'panel.backup.error.cannotDelete.invalidFilename');
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate('panel.backup.error.cannotDelete', $this->translate($e->getLanguageString())), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'), base: $this->panel->root());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'));
         }
     }
 }
