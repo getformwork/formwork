@@ -200,6 +200,34 @@ final class AppTest extends TestCase
         $this->assertTrue(App::instance()->router()->routes()->has('panel.login'));
     }
 
+    public function testPanelRoutesOfTheEnabledPluginsGoBeforeThePanelOnes(): void
+    {
+        $app = App::instance();
+        $pluginPath = $app->rootPath() . '/site/plugins/app-routes-demo';
+        $configFile = $app->rootPath() . '/site/config/plugins/app-routes-demo.yaml';
+
+        FileSystem::createDirectory($pluginPath . '/routes', recursive: true);
+        FileSystem::write($pluginPath . '/app-routes-demo.php', "<?php\n\nnamespace Formwork\\Plugins;\n\nclass AppRoutesDemoPlugin extends Plugin {}\n");
+        FileSystem::write($pluginPath . '/plugin.yaml', "title: Routes demo\nversion: 1.0.0\n");
+        FileSystem::write($pluginPath . '/routes/panel.php', "<?php\n\nreturn ['routes' => ['panel.foo' => ['path' => '/foo/', 'action' => fn() => 'bar']]];\n");
+        FileSystem::write($configFile, "enabled: true\n");
+
+        try {
+            $this->reload();
+
+            $routes = $app->router()->routes();
+            $names = $routes->keys();
+
+            $this->assertTrue($routes->has('panel.foo'));
+            $this->assertSame('/panel/', $routes->get('panel.foo')?->getPrefix());
+            $this->assertLessThan(array_search('panel.errors.notFound', $names, true), array_search('panel.foo', $names, true));
+        } finally {
+            FileSystem::deleteDirectory($pluginPath, recursive: true);
+            FileSystem::delete($configFile);
+            $this->reload();
+        }
+    }
+
     public function testFilesWithCharactersNotAllowedInUrisAreServedFromTheirUri(): void
     {
         $app = App::instance();
