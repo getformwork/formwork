@@ -145,6 +145,8 @@ final class Panel
 
     /**
      * Get the panel navigation
+     *
+     * The closures of the items, also those added by the listeners of `panelNavigationLoaded`, are called with the services.
      */
     public function navigation(): NavigationItemCollection
     {
@@ -154,15 +156,15 @@ final class Panel
 
         $translation = $this->translations->getCurrent();
 
-        $this->navigation = NavigationItemCollection::fromArray(
+        $navigation = NavigationItemCollection::fromArray(
             $this->container->call(require $this->config->getString('system.panel.config.navigation'), [
                 'translation' => $translation,
             ])
         );
 
-        $this->events->dispatch(new PanelNavigationLoadedEvent($this->navigation, $translation));
+        $this->events->dispatch(new PanelNavigationLoadedEvent($navigation, $translation));
 
-        return $this->navigation;
+        return $this->navigation = $navigation->resolve(fn(Closure $closure) => $this->container->call($closure));
     }
 
     /**

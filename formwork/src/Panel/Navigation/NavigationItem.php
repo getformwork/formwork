@@ -2,6 +2,7 @@
 
 namespace Formwork\Panel\Navigation;
 
+use Closure;
 use Formwork\Data\Contracts\ArraySerializable;
 
 class NavigationItem implements ArraySerializable
@@ -17,7 +18,7 @@ class NavigationItem implements ArraySerializable
     public function __construct(protected string $id, array $data)
     {
         foreach ($data as $key => $value) {
-            if ($key === 'children') {
+            if ($key === 'children' && is_array($value)) {
                 $value = NavigationItemCollection::fromArray($value);
             }
             $this->data[$key] = $value;
@@ -90,6 +91,30 @@ class NavigationItem implements ArraySerializable
     public function children(): ?NavigationItemCollection
     {
         return $this->data['children'] ?? null;
+    }
+
+    /**
+     * Return a copy of the item with the closures replaced by what the resolver returns for them, also among the children
+     *
+     * @param Closure(Closure): mixed $resolver
+     *
+     * @since 2.5.0
+     */
+    public function resolve(Closure $resolver): self
+    {
+        $data = [];
+
+        foreach ($this->data as $key => $value) {
+            if ($value instanceof Closure) {
+                $value = $resolver($value);
+            }
+            if ($key === 'children') {
+                $value = ($value instanceof NavigationItemCollection ? $value : NavigationItemCollection::fromArray($value ?? []))->resolve($resolver);
+            }
+            $data[$key] = $value;
+        }
+
+        return new self($this->id, $data);
     }
 
     public function toArray(): array

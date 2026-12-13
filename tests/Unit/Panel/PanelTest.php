@@ -313,21 +313,20 @@ final class PanelTest extends TestCase
     public function testNavigationIsBuiltFromTheConfigAndDispatchedToListeners(): void
     {
         $events = new EventDispatcher();
-        $dispatched = null;
-        $events->on('panelNavigationLoaded', function (PanelNavigationLoadedEvent $event) use (&$dispatched): void {
-            $dispatched = $event->navigation();
+        $events->on('panelNavigationLoaded', function (PanelNavigationLoadedEvent $event): void {
+            $event->navigation()->set('second', new NavigationItem('second', ['label' => fn() => 'Second', 'uri' => '/second/']));
         });
 
         $navigationFile = TESTS_TMP_PATH . '/navigation.php';
-        FileSystem::write($navigationFile, "<?php\nreturn fn(\\Formwork\\Translations\\Translation \$translation) => ['home' => ['label' => 'Home', 'uri' => '/home/']];\n");
+        FileSystem::write($navigationFile, "<?php\nreturn fn(\\Formwork\\Translations\\Translation \$translation) => ['first' => ['label' => 'First', 'uri' => '/first/', 'badge' => fn() => '3']];\n");
 
         $panel = $this->panel(system: ['panel' => ['config' => ['navigation' => $navigationFile]]], events: $events);
 
         $navigation = $panel->navigation();
 
-        $this->assertSame($navigation, $dispatched);
-        $this->assertInstanceOf(NavigationItem::class, $home = $navigation->get('home'));
-        $this->assertSame('Home', $home->label());
+        $this->assertSame(['first', 'second'], $navigation->keys());
+        $this->assertSame('3', $navigation->get('first')?->badge());
+        $this->assertSame('Second', $navigation->get('second')?->label());
         $this->assertSame($navigation, $panel->navigation());
     }
 
