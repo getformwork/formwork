@@ -35,7 +35,18 @@ class ImageInfo implements Arrayable
     protected ?int $animationRepeatCount = null;
 
     /**
-     * @param array<string, mixed> $info
+     * @param array{
+     *     mimeType?: string,
+     *     width?: int<0, max>,
+     *     height?: int<0, max>,
+     *     colorSpace?: ?ColorSpace,
+     *     colorDepth?: ?int,
+     *     colorNumber?: ?int,
+     *     hasAlphaChannel?: bool,
+     *     isAnimation?: bool,
+     *     animationFrames?: ?int,
+     *     animationRepeatCount?: ?int
+     * } $info
      */
     public function __construct(array $info)
     {

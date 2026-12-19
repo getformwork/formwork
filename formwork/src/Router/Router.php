@@ -308,7 +308,7 @@ class Router
          *         methods?: list<string>,
          *         types?: list<string>,
          *     }>,
-         *  }
+         * }
          */
         $data = Php::parseFile($path);
 

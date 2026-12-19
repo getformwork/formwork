@@ -196,7 +196,13 @@ final class AvifHandler extends AbstractHandler
     /**
      * Get the info stored in the properties of the image
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     width?: int<0, max>,
+     *     height?: int<0, max>,
+     *     colorDepth?: int,
+     *     colorSpace?: ColorSpace,
+     *     hasAlphaChannel?: bool
+     * }
      */
     private function describeProperties(MetaBox $meta): array
     {
@@ -232,7 +238,7 @@ final class AvifHandler extends AbstractHandler
     }
 
     /**
-     * @return array{width?: int, height?: int}
+     * @return array{width?: int<0, max>, height?: int<0, max>}
      */
     private function describeDimensions(?Box $ispe): array
     {

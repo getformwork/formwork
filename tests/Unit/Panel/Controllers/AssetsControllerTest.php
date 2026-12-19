@@ -111,7 +111,7 @@ final class AssetsControllerTest extends TestCase
     {
         $response = $this->asset('css', 'panel.css');
 
-        $this->assertFalse($response->headers()->has('Cache-Control') && str_contains($response->headers()->get('Cache-Control'), 'immutable'));
+        $this->assertFalse($response->headers()->has('Cache-Control') && str_contains($response->headers()->get('Cache-Control', ''), 'immutable'));
     }
 
     public function testVersionedAssetsAreCachedImmutably(): void
@@ -139,7 +139,7 @@ final class AssetsControllerTest extends TestCase
     {
         $response = $this->asset('js', 'app.js');
 
-        $this->assertFalse($response->headers()->has('Cache-Control') && str_contains($response->headers()->get('Cache-Control'), 'immutable'));
+        $this->assertFalse($response->headers()->has('Cache-Control') && str_contains($response->headers()->get('Cache-Control', ''), 'immutable'));
     }
 
     public function testChunksPathOfOtherTypesIsNotCachedImmutably(): void
@@ -149,7 +149,7 @@ final class AssetsControllerTest extends TestCase
 
         $response = $this->asset('css', 'chunks/part.css');
 
-        $this->assertFalse($response->headers()->has('Cache-Control') && str_contains($response->headers()->get('Cache-Control'), 'immutable'));
+        $this->assertFalse($response->headers()->has('Cache-Control') && str_contains($response->headers()->get('Cache-Control', ''), 'immutable'));
     }
 
     /**

@@ -40,7 +40,7 @@ final class ServeCommand implements CommandInterface
     /**
      * Current request data for the server process
      *
-     * @var array<mixed>
+     * @var array<string, array{time: float, info?: ?string}>
      */
     private array $requestData;
 

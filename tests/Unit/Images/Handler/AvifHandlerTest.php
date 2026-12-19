@@ -241,7 +241,7 @@ final class AvifHandlerTest extends TestCase
 
         $this->assertTrue($handler->hasExifData());
         $this->assertStringStartsWith('MM', $handler->getExifData()?->getData() ?? '');
-        $this->assertSame('FormworkTest Model-X', $handler->getExifData()?->makeAndModel());
+        $this->assertSame('FormworkTest Model-X', $handler->getExifData()->makeAndModel());
     }
 
     public function testExifDataIsReadAfterTheHeaderOffset(): void

@@ -49,10 +49,10 @@ final class StatisticsControllerTest extends TestCase
     #[DataProvider('formatProvider')]
     public function testStatisticsAreDownloadedAsAnArchive(string $format, string $separator, ?string $requested = null): void
     {
-        $response = $this->makeController(StatisticsController::class, site: ['statistics' => ['path' => TESTS_TMP_PATH . '/statistics']])->download($this->seededStatistics(), new RouteParams(['format' => $requested === 'default' ? null : $format]));
+        $response = $this->makeController(StatisticsController::class, site: ['statistics' => ['path' => TESTS_TMP_PATH . '/statistics']])->download($this->seededStatistics(), new RouteParams($requested === 'default' ? [] : ['format' => $format]));
 
         $this->assertInstanceOf(FileResponse::class, $response);
-        $this->assertMatchesRegularExpression('/^attachment;.*statistics-\d{8}-\d{6}\.zip/', $response->headers()->get('Content-Disposition'));
+        $this->assertMatchesRegularExpression('/^attachment;.*statistics-\d{8}-\d{6}\.zip/', $response->headers()->get('Content-Disposition', ''));
 
         $file = (new ReflectionProperty(FileResponse::class, 'path'))->getValue($response);
         $zipArchive = new ZipArchive();

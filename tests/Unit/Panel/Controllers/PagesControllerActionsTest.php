@@ -272,7 +272,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $response = $this->call($this->controller(input: $this->pageInput('about'), server: ['REQUEST_METHOD' => 'POST'], query: ['createNew' => ''], user: $this->administrator()), 'edit', ['page' => 'about']);
 
-        $this->assertStringEndsWith('?createNew', $response->headers()->get('Location'));
+        $this->assertStringEndsWith('?createNew', $response->headers()->get('Location', ''));
     }
 
     public function testPagesCanBePreviewedWithAnotherTemplate(): void

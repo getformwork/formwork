@@ -102,6 +102,8 @@ final class ByteReader
      * Read an unsigned integer of the given size (a size of 0 always reads 0)
      *
      * @throws UnexpectedValueException If there are not enough bytes left
+     *
+     * @return int<0, max>
      */
     public function uint(int $size, Endianness $endianness = Endianness::Big): int
     {

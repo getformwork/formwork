@@ -11,7 +11,7 @@ use Formwork\Data\Traits\DataMultipleSetter;
 use Iterator;
 
 /**
- * @implements Iterator<array-key, mixed>
+ * @implements Iterator<string, string>
  */
 class ResponseHeaders implements Arrayable, Countable, Iterator
 {
@@ -53,11 +53,21 @@ class ResponseHeaders implements Arrayable, Countable, Iterator
         return $this->baseHas(Header::fixHeaderName($key));
     }
 
+    /**
+     * @template TDefault
+     *
+     * @param TDefault $default
+     *
+     * @return string|TDefault
+     */
     public function get(string $key, mixed $default = null): mixed
     {
         return $this->baseGet(Header::fixHeaderName($key), $default);
     }
 
+    /**
+     * @param string $value
+     */
     public function set(string $key, mixed $value): void
     {
         $this->baseSet(Header::fixHeaderName($key), $value);

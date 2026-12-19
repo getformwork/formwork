@@ -105,7 +105,16 @@ class PluginManifest implements Arrayable
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     title: ?string,
+     *     description: ?string,
+     *     author: ?string,
+     *     homepage: ?string,
+     *     license: ?string,
+     *     version: ?string,
+     *     config: array<string, mixed>,
+     *     ...
+     * }
      */
     public function toArray(): array
     {

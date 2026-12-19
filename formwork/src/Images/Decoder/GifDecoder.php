@@ -83,7 +83,15 @@ final class GifDecoder implements DecoderInterface
      *
      * @param ?array<string, int> $desc
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     offset: int,
+     *     size: int,
+     *     type: string,
+     *     label: ?int,
+     *     desc: ?array<string, int>,
+     *     value: string,
+     *     position: int
+     * }
      */
     private function block(string &$data, int $offset, int $position, string $type, ?array $desc = null, ?int $label = null): array
     {

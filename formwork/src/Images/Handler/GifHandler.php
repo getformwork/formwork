@@ -44,7 +44,7 @@ final class GifHandler extends AbstractHandler
                 $info['height'] = $block['desc']['height'];
 
                 if ($block['desc']['gctflag'] === 1) {
-                    $info['colorNumber'] = 2 ** ($block['desc']['gctsize'] + 1);
+                    $info['colorNumber'] = 1 << ($block['desc']['gctsize'] + 1);
                 }
             }
 

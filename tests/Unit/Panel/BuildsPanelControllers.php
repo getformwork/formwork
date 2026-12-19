@@ -86,7 +86,7 @@ trait BuildsPanelControllers
         $outcome = ['status' => $response->status()->code()];
 
         if ($response instanceof RedirectResponse) {
-            $outcome['to'] = substr($response->headers()->get('Location'), strpos($response->headers()->get('Location'), '/route/') + strlen('/route/'));
+            $outcome['to'] = substr($response->headers()->get('Location', ''), strpos($response->headers()->get('Location', ''), '/route/') + strlen('/route/'));
         } elseif ($response instanceof JsonResponse) {
             $outcome['json'] = Json::parse($response->content());
         }

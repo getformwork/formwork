@@ -120,7 +120,16 @@ interface HandlerInterface
     /**
      * Get handler default options
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     jpegQuality: int,
+     *     jpegProgressive: bool,
+     *     pngCompression: int,
+     *     webpQuality: int,
+     *     avifQuality: int,
+     *     gifColors: int,
+     *     preserveColorProfile: bool,
+     *     preserveExifData: bool
+     * }
      */
     public function defaults(): array;
 

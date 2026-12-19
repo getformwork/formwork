@@ -29,6 +29,8 @@ final class Bytes
      * Unpack an unsigned integer of the given size at the given offset
      *
      * @throws UnexpectedValueException If the data is too short or the integer does not fit in a PHP integer
+     *
+     * @return int<0, max>
      */
     public static function unpack(string $data, int $offset, int $size, Endianness $endianness = Endianness::Big): int
     {
@@ -49,6 +51,10 @@ final class Bytes
                 throw new UnexpectedValueException('Integer is too large');
             }
             $value = ($value << 8) | ord($bytes[$i]);
+        }
+
+        if ($value < 0) {
+            throw new UnexpectedValueException('Unexpected negative integer');
         }
 
         return $value;

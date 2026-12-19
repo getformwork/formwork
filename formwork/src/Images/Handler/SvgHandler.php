@@ -28,8 +28,8 @@ final class SvgHandler extends AbstractHandler
         ];
 
         foreach ($this->decoder->decode($this->data) as $dimensions) {
-            $info['width'] = (int) $dimensions['width'];
-            $info['height'] = (int) $dimensions['height'];
+            $info['width'] = max(0, (int) $dimensions['width']);
+            $info['height'] = max(0, (int) $dimensions['height']);
         }
 
         return new ImageInfo($info);

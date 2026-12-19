@@ -12,7 +12,7 @@ class RouteParams implements Arrayable
     use DataGetter;
 
     /**
-     * @param array<string, mixed> $data
+     * @param array<string, string> $data
      */
     public function __construct(array $data)
     {

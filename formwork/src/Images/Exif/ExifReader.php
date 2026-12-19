@@ -104,7 +104,17 @@ class ExifReader
     /**
      * EXIF data table
      *
-     * @var array<string, array<string, mixed>>
+     * @var array<string, array{
+     *     type: 'coords',
+     *     ref: string
+     * }|array{
+     *     type: 'datetime',
+     *     timeoffset: string,
+     *     subseconds: string
+     * }|array{
+     *     type?: 'binary'|'rational'|'text'|'version',
+     *     description?: array<int|string, string>|Closure
+     * }>
      */
     protected static array $ExifTable;
 

@@ -23,7 +23,7 @@ class ColorProfile
     /**
      * Color profile tags
      *
-     * @var array<string, mixed>
+     * @var array<string, array{offset: int, length: int}>
      */
     protected array $tags;
 
@@ -219,7 +219,7 @@ class ColorProfile
     /**
      * Get the value of a tag
      */
-    protected function getTagValue(string $name, ?string $default = null): mixed
+    protected function getTagValue(string $name, string $default = ''): string
     {
         if (!isset($this->tags[$name])) {
             return $default;

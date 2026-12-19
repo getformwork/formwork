@@ -60,7 +60,7 @@ final class PngHandler extends AbstractHandler
                 if ($chunk['size'] % 3 > 0) {
                     throw new UnexpectedValueException('Invalid palette size');
                 }
-                $info['colorNumber'] = $chunk['size'] / 3;
+                $info['colorNumber'] = intdiv($chunk['size'], 3);
             }
 
             if ($chunk['type'] === 'acTL') {

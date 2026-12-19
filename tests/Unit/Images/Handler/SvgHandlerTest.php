@@ -45,6 +45,14 @@ final class SvgHandlerTest extends TestCase
         $this->assertSame(0, $info->height());
     }
 
+    public function testNegativeDimensionsAreReportedAsZero(): void
+    {
+        $info = $this->handler('<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="0 0 -48 -24"/>')->getInfo();
+
+        $this->assertSame(0, $info->width());
+        $this->assertSame(0, $info->height());
+    }
+
     public function testTransformsAndMetadataAreNotSupported(): void
     {
         $handler = $this->handler('<svg xmlns="http://www.w3.org/2000/svg"/>');

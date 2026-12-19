@@ -173,7 +173,7 @@ final class AuthenticationControllerTest extends TestCase
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertSame(ResponseStatus::Found, $response->status());
-        $this->assertStringEndsWith('/route/panel.index', $response->headers()->get('Location'));
+        $this->assertStringEndsWith('/route/panel.index', $response->headers()->get('Location', ''));
     }
 
     public function testLogoutNotifiesTheUser(): void
@@ -206,7 +206,7 @@ final class AuthenticationControllerTest extends TestCase
         $response = $this->controller(system: ['panel' => ['logoutRedirect' => 'home']])->logout();
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertStringEndsWith('/', $response->headers()->get('Location'));
+        $this->assertStringEndsWith('/', $response->headers()->get('Location', ''));
         $this->assertStringNotContainsString('panel.index', (string) $response->headers()->get('Location'));
     }
 

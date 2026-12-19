@@ -75,8 +75,8 @@ final class ErrorsController extends AbstractController implements ErrorsControl
     /**
      * Make error response with error description
      *
-     * @param ?array<mixed>        $action
-     * @param array<string, mixed> $data
+     * @param ?array{href: string, label: string} $action
+     * @param array<string, mixed>                $data
      */
     private function makeErrorResponse(ResponseStatus $responseStatus, string $name, ?array $action, ?Throwable $throwable = null, array $data = []): Response
     {

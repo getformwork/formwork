@@ -11,14 +11,14 @@ final class RouteParamsTest extends TestCase
 {
     public function testRouteParamsExposeTheirDataThroughTheArrayableAndGetterContracts(): void
     {
-        $routeParams = new RouteParams(['id' => '42', 'filters' => ['published' => true]]);
+        $routeParams = new RouteParams(['id' => '42', 'slug' => 'foo']);
 
         $this->assertTrue($routeParams->has('id'));
         $this->assertFalse($routeParams->has('missing'));
         $this->assertSame('42', $routeParams->get('id'));
         $this->assertSame('fallback', $routeParams->get('missing', 'fallback'));
-        $this->assertSame(['published' => true], $routeParams->get('filters'));
-        $this->assertSame(['id' => '42', 'filters' => ['published' => true]], $routeParams->toArray());
+        $this->assertSame('foo', $routeParams->get('slug'));
+        $this->assertSame(['id' => '42', 'slug' => 'foo'], $routeParams->toArray());
     }
 
     public function testEmptyRouteParamsHaveNoValues(): void

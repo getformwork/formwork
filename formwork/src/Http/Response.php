@@ -108,7 +108,7 @@ class Response implements ResponseInterface
 
         if (!$this->headers->has('Content-Type')) {
             $this->headers->set('Content-Type', Header::make(['text/html', 'charset' => 'utf-8']));
-        } elseif (str_starts_with($contentType = $this->headers->get('Content-Type'), 'text/') && !str_contains($contentType, 'charset')) {
+        } elseif (str_starts_with($contentType = $this->headers->get('Content-Type', ''), 'text/') && !str_contains($contentType, 'charset')) {
             $this->headers->set('Content-Type', Header::make([$contentType, 'charset' => 'utf-8']));
         }
 
