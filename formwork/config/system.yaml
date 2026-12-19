@@ -3,6 +3,8 @@ authentication:
     limits:
         maxAttempts: 10
         resetTime: 300
+    pendingLogin:
+        duration: 600
 
 backup:
     path: '${%ROOT_PATH%}/backup'
@@ -120,6 +122,8 @@ panel:
     config:
         app: '${system.panel.path}/config/app.php'
         navigation: '${system.panel.path}/config/navigation.php'
+        actions: '${system.panel.path}/config/actions'
+        sections: '${system.panel.path}/config/sections'
 
 plugins:
     enabled: true

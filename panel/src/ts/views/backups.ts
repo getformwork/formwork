@@ -2,8 +2,8 @@ import { effect, signal } from "@preact/signals-core";
 import { Notification } from "../components/ui/notification";
 import { renderSpinner, type SpinnerStatus } from "../components/ui/spinner";
 import { app } from "../services/app";
-import { post } from "../services/request";
-import { triggerDownload } from "../utils/forms";
+import { Request } from "../services/request";
+import { submitPostForm } from "../utils/forms";
 import { $, $$ } from "../utils/selectors";
 
 /**
@@ -11,10 +11,8 @@ import { $, $$ } from "../utils/selectors";
  */
 interface BackupData {
     uri: string;
-    filename: string;
-    date: string;
-    size: string;
-    deleteUri: string;
+    // Row of the backup, rendered as the table shows it
+    html: string;
     maxFiles: number;
 }
 
@@ -53,7 +51,7 @@ export function initBackups(view: HTMLElement) {
     button.addEventListener("click", () => {
         status.value = "pending";
 
-        post<BackupData>(`${app.config.baseUri}backup/make/`, {}, (response) => {
+        Request.post<BackupData>(`${app.config.baseUri}backup/make/`, {}, (response) => {
             if (response.status === "success") {
                 status.value = "success";
 
@@ -69,7 +67,7 @@ export function initBackups(view: HTMLElement) {
 
             if (response.status === "success") {
                 window.setTimeout(() => {
-                    triggerDownload(response.data.uri, app.config.csrfToken as string);
+                    submitPostForm(response.data.uri, app.config.csrfToken as string);
                 }, 1000);
             }
         });
@@ -82,26 +80,18 @@ export function initBackups(view: HTMLElement) {
  * @param data Data of the backup sent by the server
  */
 function addBackup(data: BackupData) {
-    const template = $("#backups-row") as HTMLTemplateElement;
+    const table = $("#backups-table") as HTMLTableElement | null;
 
-    if (!template) {
+    if (!table) {
         return;
     }
 
-    const table = $("#backups-table") as HTMLTableElement;
-
-    const node = template.content.cloneNode(true) as HTMLElement;
-
-    ($(".backup-uri", node) as HTMLAnchorElement).href = data.uri;
-    ($(".backup-uri", node) as HTMLElement).textContent = data.filename;
-
-    ($(".backup-date", node) as HTMLElement).textContent = data.date;
-    ($(".backup-size", node) as HTMLElement).textContent = data.size;
-    ($(".backup-delete", node) as HTMLElement).dataset.modalAction = data.deleteUri;
-
     ($(".backup-last-time") as HTMLElement).textContent = app.translation.get("date.now", "Now");
 
-    ($("tbody", table) as HTMLElement).prepend(node);
+    // Rows are parsed in a table, where they are valid
+    const parser = document.createElement("table");
+    parser.innerHTML = `<tbody>${data.html}</tbody>`;
+    ($("tbody", table) as HTMLElement).prepend($("tr", parser) as HTMLElement);
 
     // The row of the headers is not a backup
     $$("tbody tr", table).forEach((row, index) => {

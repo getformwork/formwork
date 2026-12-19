@@ -14,6 +14,10 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\ColorScheme;
+use Formwork\Users\Events\UserAfterDeleteEvent;
+use Formwork\Users\Events\UserAfterSaveEvent;
+use Formwork\Users\Events\UserBeforeDeleteEvent;
+use Formwork\Users\Events\UserBeforeSaveEvent;
 use Formwork\Users\Exceptions\UserImageNotFoundException;
 use Formwork\Users\User;
 use Formwork\Utils\FileSystem;
@@ -315,6 +319,28 @@ final class UserTest extends TestCase
 
         $this->assertFileDoesNotExist($this->accountsPath . '/user.yaml');
         $this->assertFileExists($this->accountsPath . '/another-user.yaml');
+    }
+
+    public function testSavingAndDeletingDispatchEventsAroundTheAccountFile(): void
+    {
+        $testableUser = $this->makeUser(['username' => 'user']);
+        $events = [];
+
+        foreach (['userBeforeSave', 'userAfterSave', 'userBeforeDelete', 'userAfterDelete'] as $name) {
+            App::instance()->events()->on($name, function (UserBeforeSaveEvent|UserAfterSaveEvent|UserBeforeDeleteEvent|UserAfterDeleteEvent $event) use (&$events): void {
+                $events[] = [$event->name(), $event->user(), FileSystem::exists($this->accountsPath . '/user.yaml')];
+            });
+        }
+
+        $testableUser->save();
+        $testableUser->delete();
+
+        $this->assertSame([
+            ['userBeforeSave', $testableUser, false],
+            ['userAfterSave', $testableUser, true],
+            ['userBeforeDelete', $testableUser, true],
+            ['userAfterDelete', $testableUser, false],
+        ], $events);
     }
 
     #[DataProvider('emailProvider')]

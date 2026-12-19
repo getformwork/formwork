@@ -4,7 +4,10 @@ namespace Formwork\Tests\Unit\Files\Services;
 
 use Formwork\Cms\App;
 use Formwork\Config\Config;
+use Formwork\Events\EventDispatcher;
 use Formwork\Exceptions\TranslatedException;
+use Formwork\Files\Events\FileAfterReplaceEvent;
+use Formwork\Files\Events\FileAfterUploadEvent;
 use Formwork\Files\File;
 use Formwork\Files\FileFactory;
 use Formwork\Files\FileUriGenerator;
@@ -258,6 +261,32 @@ final class FileUploaderTest extends TestCase
     {
         yield 'another extension of the same type' => ['notes.text', 'new.txt', ['txt', 'text']];
         yield 'a name that is not a slug' => ['Notes_A.txt', 'new.txt', ['txt']];
+    }
+
+    public function testUploadsAndReplacementsDispatchEvents(): void
+    {
+        $temp = TESTS_TMP_PATH . '/upload.tmp';
+        FileSystem::write($temp, 'content');
+        $events = new EventDispatcher();
+        $dispatched = [];
+
+        foreach (['fileAfterUpload', 'fileAfterReplace'] as $name) {
+            $events->on($name, function (FileAfterUploadEvent|FileAfterReplaceEvent $event) use (&$dispatched): void {
+                $dispatched[] = [$event->name(), $event->file()->path(), FileSystem::read($event->file()->path())];
+            });
+        }
+
+        $fileFactory = App::instance()->getService(FileFactory::class);
+        $fileUploader = new FileUploader($this->config(['txt']), $fileFactory, $events);
+
+        $file = $fileUploader->upload($this->movableUpload($temp, 'notes.txt'), TESTS_TMP_PATH);
+        FileSystem::write($temp, 'new content');
+        $fileUploader->replace($this->movableUpload($temp, 'notes.txt'), $file);
+
+        $this->assertSame([
+            ['fileAfterUpload', TESTS_TMP_PATH . '/notes.txt', 'content'],
+            ['fileAfterReplace', TESTS_TMP_PATH . '/notes.txt', 'new content'],
+        ], $dispatched);
     }
 
     public function testFilesCannotBeReplacedWithFilesOfAnotherType(): void

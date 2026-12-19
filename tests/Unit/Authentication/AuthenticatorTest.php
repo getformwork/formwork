@@ -91,6 +91,25 @@ final class AuthenticatorTest extends TestCase
         $this->assertSame('user', $this->session->get(Authenticator::SESSION_LOGGED_USER_KEY));
     }
 
+    public function testVerifyingCredentialsDoesNotLogTheUserIn(): void
+    {
+        $user = $this->authenticator()->verifyCredentials('user', 'correct-password');
+
+        $this->assertSame('user', $user->username());
+        $this->assertFalse($this->session->has(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertSame(0, $this->session->regenerations);
+    }
+
+    public function testVerifiedUsersCanBeLoggedIn(): void
+    {
+        $authenticator = $this->authenticator();
+
+        $authenticator->completeLogin($authenticator->verifyCredentials('user', 'correct-password'));
+
+        $this->assertSame('user', $this->session->get(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertSame(1, $this->session->regenerations);
+    }
+
     public function testLoginRegeneratesTheSessionToPreventFixation(): void
     {
         $this->authenticator()->login('user', 'correct-password');

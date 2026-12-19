@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Kan inte ladda upp fil, vissa fält är 
 panel.files.cannotUpload.pageNotFound: Kan inte ladda upp fil, sidan hittades inte
 panel.files.deleted: Fil borttagen
 panel.files.deleted.multiple: '%d filer borttagna'
+panel.files.deleteFile: Ta bort fil
+panel.files.deleteFile.multiple.prompt: Är du säker på att du vill ta bort dessa %d filer? Åtgärden kan inte ångras.
+panel.files.deleteFile.prompt: Är du säker på att du vill ta bort denna fil? Åtgärden kan inte ångras.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Kan inte hämta filinformation, filen hittades inte
 panel.files.files: Filer
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Kan inte hämta filinformation, sidan hittades inte
 panel.files.parent: Överordnad
 panel.files.position: Position
 panel.files.preview: Förhandsgranska
+panel.files.previewFile: Förhandsgranska
 panel.files.previous: Föregående fil
 panel.files.renamed: Fil namnändrad
+panel.files.renameFile: Byt namn på fil
+panel.files.renameFile.name: Namn
+panel.files.replaceFile: Ersätt fil
 panel.files.search: Sök filer...
 panel.files.upload: Ladda upp filer
 panel.files.uploaded: Filer uppladdade
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Vid utloggning, omdirigera ti
 panel.options.system.adminPanel.logoutRedirectsTo.home: Startsida
 panel.options.system.adminPanel.logoutRedirectsTo.login: Inloggning
 panel.options.system.authentication.maxAttempts: Maximalt antal autentiseringsförsök
+panel.options.system.authentication.pendingLogin.duration: Tid för att slutföra inloggningsstegen
 panel.options.system.authentication.resetTime: Återställningstid för maximalt antal autentiseringsförsök
 panel.options.system.backup: Säkerhetskopia
 panel.options.system.backup.backupFilesToKeep: Säkerhetskopior att behålla på servern
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Ändringar upptäckta
 panel.pages.changes.detected.prompt: Du har ändringar som inte har sparats. Är du säker på att du vill lämna denna sida?
 panel.pages.changeSlug: Ändra slug
 panel.pages.changeSlug.generate: Generera från titel
-panel.pages.deleteFile: Ta bort fil
-panel.pages.deleteFile.multiple.prompt: Är du säker på att du vill ta bort dessa %d filer? Åtgärden kan inte ångras.
-panel.pages.deleteFile.prompt: Är du säker på att du vill ta bort denna fil? Åtgärden kan inte ångras.
 panel.pages.deletePage: Ta bort sida
 panel.pages.deletePage.prompt: Är du säker på att du vill ta bort denna sida? Åtgärden kan inte ångras.
 panel.pages.duplicatePage: Duplicera sida
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Expandera alla
 panel.pages.pages.reorder: Ändra ordning
 panel.pages.pages.search: Sök sidor...
 panel.pages.preview: Förhandsgranska
-panel.pages.previewFile: Förhandsgranska
 panel.pages.previous: Föregående sida
 panel.pages.publish: Publicera
-panel.pages.renameFile: Byt namn på fil
-panel.pages.renameFile.name: Namn
-panel.pages.replaceFile: Ersätt fil
 panel.pages.save: Spara
 panel.pages.saveAndCreateNew: Spara och skapa ny
 panel.pages.saveOnly: Spara utan publicering

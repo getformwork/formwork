@@ -25,7 +25,7 @@ layout:
         security:
             collapsible: true
             label: '{{panel.options.system.security}}'
-            fields: [authentication.limits.maxAttempts, authentication.limits.resetTime, session.duration]
+            fields: [authentication.limits.maxAttempts, authentication.limits.resetTime, authentication.pendingLogin.duration, session.duration]
 
         panel:
             collapsible: true
@@ -218,6 +218,14 @@ fields:
     authentication.limits.resetTime:
         type: duration
         label: '{{panel.options.system.authentication.resetTime}}'
+        min: 60
+        step: 60
+        intervals: [hours, minutes]
+        translate: [label]
+
+    authentication.pendingLogin.duration:
+        type: duration
+        label: '{{panel.options.system.authentication.pendingLogin.duration}}'
         min: 60
         step: 60
         intervals: [hours, minutes]

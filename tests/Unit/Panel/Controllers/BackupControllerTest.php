@@ -4,6 +4,7 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Cms\App;
+use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
@@ -16,6 +17,8 @@ use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
+use Formwork\View\View;
+use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
@@ -60,9 +63,34 @@ final class BackupControllerTest extends TestCase
 
         $this->assertOutcome(['status' => 200, 'json' => ['status' => 'success', 'data' => ['maxFiles' => 10]]], $response);
 
-        $filename = Json::parse($response->content())['data']['filename'];
-        $this->assertMatchesRegularExpression('/^test-\d{8}-\d{6}\.zip$/', $filename);
-        $this->assertFileExists(FileSystem::joinPaths($this->backupPath, $filename));
+        $filenames = preg_grep('/^test-\d{8}-\d{6}\.zip$/', iterator_to_array(FileSystem::listFiles($this->backupPath), false));
+        $this->assertCount(1, $filenames ?: []);
+    }
+
+    public function testBackupsAreSentWithTheirRow(): void
+    {
+        $rendered = [];
+
+        $viewFactory = $this->createStub(ViewFactory::class);
+        $viewFactory->method('make')->willReturnCallback(function (string $name, array $data = []) use (&$rendered): View {
+            $rendered[] = [$name, $data['backup'] ?? null];
+
+            $view = $this->createStub(View::class);
+            $view->method('render')->willReturn('<tr>backup</tr>');
+
+            return $view;
+        });
+
+        $response = $this->call($this->makeController(BackupController::class, services: [Backupper::class => $this->backupper($this->backupPath), ViewFactory::class => $viewFactory]), 'make');
+
+        $this->assertOutcome(['json' => ['data' => ['html' => '<tr>backup</tr>']]], $response);
+
+        [$name, $backup] = $rendered[0];
+
+        $this->assertSame('@panel._tools.backups.row', $name);
+        $this->assertInstanceOf(File::class, $backup);
+        $this->assertMatchesRegularExpression('/^test-\d{8}-\d{6}\.zip$/', $backup->name());
+        $this->assertFileExists(FileSystem::joinPaths($this->backupPath, $backup->name()));
     }
 
     public function testBackupFailuresAreReported(): void

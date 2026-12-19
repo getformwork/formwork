@@ -5,12 +5,18 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 use Formwork\Cms\App;
 use Formwork\Config\Config;
 use Formwork\Data\AbstractCollection;
+use Formwork\Events\EventDispatcher;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\ResponseStatus;
 use Formwork\Panel\Controllers\PluginsController;
 use Formwork\Parsers\Yaml;
+use Formwork\Plugins\Events\PluginDisabledEvent;
+use Formwork\Plugins\Events\PluginEnabledEvent;
+use Formwork\Plugins\Events\PluginOptionsSavedEvent;
 use Formwork\Plugins\Plugin;
+use Formwork\Plugins\PluginFactory;
+use Formwork\Plugins\Plugins;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -137,6 +143,20 @@ final class PluginsControllerTest extends TestCase
         $this->assertSame('Hello', Yaml::parseFile($this->configFile('alpha'))['message']);
     }
 
+    public function testSavedPluginOptionsDispatchAnEvent(): void
+    {
+        $this->loadPlugins();
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('pluginOptionsSaved', function (PluginOptionsSavedEvent $event) use (&$dispatched): void {
+            $dispatched[] = [$event->plugin()->name(), $event->options()['message']];
+        });
+
+        $this->controller(input: ['message' => 'Hello'], server: ['REQUEST_METHOD' => 'POST'], services: [EventDispatcher::class => $events])->plugin(new RouteParams(['id' => 'alpha']), App::instance()->plugins());
+
+        $this->assertSame([['alpha', 'Hello']], $dispatched);
+    }
+
     public function testInterpolationSequencesInPluginOptionsAreSavedEscaped(): void
     {
         $this->loadPlugins();
@@ -172,6 +192,35 @@ final class PluginsControllerTest extends TestCase
 
         $this->assertSame(ResponseStatus::OK, $response->status());
         $this->assertTrue(Yaml::parseFile($this->configFile('beta'))['enabled']);
+    }
+
+    public function testEnabledAndDisabledPluginsReceiveTheirEvents(): void
+    {
+        $this->loadPlugins();
+        $events = new EventDispatcher();
+        $plugin = new class (TESTS_TMP_PATH . '/plugins/beta', App::instance()->getService(Container::class), App::instance()) extends Plugin {
+            /**
+             * @var list<string>
+             */
+            public array $events = [];
+
+            public function onPluginEnabled(PluginEnabledEvent $event): void
+            {
+                $this->events[] = $event->name();
+            }
+
+            public function onPluginDisabled(PluginDisabledEvent $event): void
+            {
+                $this->events[] = $event->name();
+            }
+        };
+        $plugins = new Plugins(App::instance()->config(), App::instance()->getService(PluginFactory::class), $events);
+        (new ReflectionProperty(AbstractCollection::class, 'data'))->setValue($plugins, ['beta' => $plugin]);
+
+        $this->controller(services: [EventDispatcher::class => $events])->enable(new RouteParams(['id' => 'beta']), $plugins);
+        $this->controller(services: [EventDispatcher::class => $events])->disable(new RouteParams(['id' => 'beta']), $plugins);
+
+        $this->assertSame(['pluginEnabled', 'pluginDisabled'], $plugin->events);
     }
 
     public function testPluginsFailingToInitializeAreDisabledAgain(): void
@@ -277,9 +326,10 @@ final class PluginsControllerTest extends TestCase
     /**
      * @param array<string, mixed>  $input
      * @param array<string, string> $server
+     * @param array<string, object> $services
      */
-    private function controller(array $input = [], array $server = []): PluginsController
+    private function controller(array $input = [], array $server = [], array $services = []): PluginsController
     {
-        return $this->makeController(PluginsController::class, input: $input, server: $server);
+        return $this->makeController(PluginsController::class, input: $input, services: $services, server: $server);
     }
 }

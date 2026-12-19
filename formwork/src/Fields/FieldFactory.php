@@ -28,7 +28,7 @@ final class FieldFactory
     {
         $field = new Field($name, $data, $parentFieldCollection);
 
-        $field->setTranslation($this->translations->getCurrent());
+        $field->setTranslations($this->translations);
 
         $config = $this->getFieldConfig($field->type(), []);
 

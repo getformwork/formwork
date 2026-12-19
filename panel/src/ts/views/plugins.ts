@@ -1,7 +1,7 @@
 import { TogglegroupInput } from "../components/inputs/togglegroup-input";
 import { Notification } from "../components/ui/notification";
 import { app } from "../services/app";
-import { post } from "../services/request";
+import { Request } from "../services/request";
 import { throttle } from "../utils/events";
 
 /**
@@ -30,7 +30,7 @@ export function initPluginToggle(toggle: HTMLInputElement) {
         togglegroup.element.disabled = true;
 
         throttle(() => {
-            post(action, {}, (response) => {
+            Request.post(action, {}, (response) => {
                 if (response.status === "success" && !form?.hasChanged()) {
                     window.location.reload();
                 } else {

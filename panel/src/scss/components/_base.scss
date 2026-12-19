@@ -62,12 +62,12 @@ pre {
 }
 
 code {
-    padding: 0.125rem 0.25rem;
+    padding: var(--spacing-1) var(--spacing-2);
     color: var(--color-code);
 }
 
 pre {
-    padding: 1rem;
+    padding: var(--spacing-8);
     white-space: pre-wrap;
 }
 
@@ -83,13 +83,13 @@ pre code {
 }
 
 blockquote {
-    padding: 0.5rem 1rem;
-    margin: 1rem 0;
+    padding: var(--spacing-4) var(--spacing-8);
+    margin: var(--spacing-8) 0;
     border-left: 0.25rem solid var(--color-base-500);
 }
 
 hr {
-    margin: 1rem 0;
+    margin: var(--spacing-8) 0;
     border: 0;
     border-top: 1px solid var(--color-base-500);
 }

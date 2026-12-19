@@ -21,6 +21,7 @@ use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Traits\SingletonClass;
 use Formwork\Translations\Translations;
+use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -329,10 +330,16 @@ final class App
         $this->events()->dispatch(new RoutesBeforeLoadEvent($this->router()));
 
         if ($this->config()->getBool('system.panel.enabled')) {
-            $this->router()->loadFromFile(
-                $this->config()->getString('system.routes.files.panel'),
-                Str::wrap($this->config()->getString('system.panel.root'), '/')
-            );
+            $panelPrefix = Str::wrap($this->config()->getString('system.panel.root'), '/');
+
+            // Plugin routes go before the panel ones, which end with a catch-all route
+            foreach ($this->plugins() as $plugin) {
+                if ($plugin->isInitialized() && FileSystem::exists($routesFile = FileSystem::joinPaths($plugin->path(), 'routes', 'panel.php'))) {
+                    $this->router()->loadFromFile($routesFile, $panelPrefix);
+                }
+            }
+
+            $this->router()->loadFromFile($this->config()->getString('system.routes.files.panel'), $panelPrefix);
         }
 
         $this->router()->loadFromFile($this->config()->getString('system.routes.files.system'));

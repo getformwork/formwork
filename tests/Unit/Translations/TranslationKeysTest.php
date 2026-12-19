@@ -18,7 +18,7 @@ final class TranslationKeysTest extends TestCase
     /**
      * Directories containing code that references translation strings
      */
-    private const array SOURCE_DIRECTORIES = ['formwork/src', 'formwork/views', 'formwork/fields', 'panel/views'];
+    private const array SOURCE_DIRECTORIES = ['formwork/src', 'formwork/views', 'formwork/fields', 'panel/config', 'panel/views'];
 
     /**
      * Files of the English translation strings, which are the reference for every other language

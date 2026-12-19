@@ -3,8 +3,6 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Http\Response;
-use Formwork\Parsers\Json;
-use Formwork\Statistics\Statistics;
 use Formwork\Users\Attributes\Permission;
 
 final class DashboardController extends AbstractController
@@ -13,20 +11,12 @@ final class DashboardController extends AbstractController
      * Dashboard@index action
      */
     #[Permission('panel.dashboard')]
-    public function index(Statistics $statistics): Response
+    public function index(): Response
     {
         $this->modal('newPage')->setFieldsModel($this->site);
 
         return new Response($this->view('@panel.dashboard.index', [
-            'title'             => $this->translate('panel.dashboard.dashboard'),
-            'lastModifiedPages' => $this->view('@panel.pages.tree', [
-                'pages'           => $this->site->descendants()->sortBy('lastModifiedTime', direction: SORT_DESC)->limit(5),
-                'includeChildren' => false,
-                'orderable'       => false,
-                'headers'         => true,
-                'class'           => 'pages-tree-root',
-            ]),
-            'statistics' => Json::encode($statistics->getChartData()),
+            'title' => $this->translate('panel.dashboard.dashboard'),
         ]));
     }
 }

@@ -43,3 +43,30 @@ export function leavePage() {
     window.dispatchEvent(event);
     return event.defaultPrevented;
 }
+
+/**
+ * Strings of the buttons of the confirmations asked with `Modal.confirm()`
+ */
+export const confirmationStrings = {
+    "panel.modal.action.cancel": "Cancel",
+    "panel.modal.action.continue": "Continue",
+    "panel.modal.action.delete": "Delete",
+};
+
+/**
+ * Get whether a confirmation asked with `Modal.confirm()` is shown
+ */
+export const isConfirming = () => document.querySelector("#confirmModal")?.classList.contains("open") ?? false;
+
+/**
+ * Get the message of the last confirmation asked with `Modal.confirm()`
+ */
+export const confirmationMessage = () => document.querySelector("#confirmModal .modal-text")?.textContent;
+
+/**
+ * Answer the confirmation asked with `Modal.confirm()`, waiting for the code awaiting it
+ */
+export async function answerConfirmation(confirmed = true) {
+    (document.querySelector(`#confirmModal ${confirmed ? "[data-command=confirm]" : "[data-dismiss]"}`) as HTMLElement).click();
+    await new Promise((resolve) => setTimeout(resolve));
+}

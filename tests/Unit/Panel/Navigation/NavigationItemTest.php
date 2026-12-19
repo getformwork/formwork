@@ -2,10 +2,12 @@
 
 namespace Formwork\Tests\Unit\Panel\Navigation;
 
+use Closure;
 use Formwork\Panel\Navigation\NavigationItem;
 use Formwork\Panel\Navigation\NavigationItemCollection;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(NavigationItem::class)]
 #[CoversClass(NavigationItemCollection::class)]
@@ -135,6 +137,53 @@ final class NavigationItemTest extends TestCase
         ];
 
         $this->assertSame($data, NavigationItemCollection::fromArray($data)->toArray());
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $items
+     * @param list<string>                        $expected
+     */
+    #[DataProvider('availableItemsProvider')]
+    public function testOnlyAvailableItemsAreKept(array $items, array $expected): void
+    {
+        $available = NavigationItemCollection::fromArray($items)->available(fn(string $permission) => $permission === 'panel.foo');
+
+        $this->assertSame($expected, $available->keys());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, array<string, mixed>>, list<string>}>
+     */
+    public static function availableItemsProvider(): iterable
+    {
+        yield 'hidden items' => [['first' => ['label' => 'First', 'uri' => '/first/', 'visible' => false], 'second' => ['label' => 'Second', 'uri' => '/second/']], ['second']];
+        yield 'permissions' => [['first' => ['label' => 'First', 'uri' => '/first/', 'permissions' => 'panel.bar'], 'second' => ['label' => 'Second', 'uri' => '/second/', 'permissions' => 'panel.foo']], ['second']];
+    }
+
+    public function testAvailableItemsAreFilteredAmongTheChildren(): void
+    {
+        $available = NavigationItemCollection::fromArray([
+            'first' => ['label' => 'First', 'uri' => '/first/', 'children' => [
+                'second' => ['label' => 'Second', 'uri' => '/second/'],
+                'third'  => ['label' => 'Third', 'uri' => '/third/', 'permissions' => 'panel.bar'],
+            ]],
+        ])->available(fn(string $permission) => false);
+
+        $this->assertSame(['second'], $available->get('first')?->children()?->keys());
+    }
+
+    public function testItemsAreResolvedAlsoAmongTheChildren(): void
+    {
+        $resolved = NavigationItemCollection::fromArray([
+            'first' => ['label' => fn() => 'First', 'uri' => '/first/', 'children' => [
+                'second' => ['label' => 'Second', 'uri' => '/second/', 'badge' => fn() => '3'],
+            ]],
+        ])->resolve(fn(Closure $closure) => $closure());
+
+        $this->assertInstanceOf(NavigationItem::class, $first = $resolved->get('first'));
+        $this->assertSame('First', $first->label());
+        $this->assertInstanceOf(NavigationItem::class, $second = $first->children()?->get('second'));
+        $this->assertSame('3', $second->badge());
     }
 
     public function testEmptyCollectionCanBeCreated(): void

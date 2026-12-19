@@ -3,7 +3,10 @@
 namespace Formwork\Files\Services;
 
 use Formwork\Config\Config;
+use Formwork\Events\EventDispatcher;
 use Formwork\Exceptions\TranslatedException;
+use Formwork\Files\Events\FileAfterReplaceEvent;
+use Formwork\Files\Events\FileAfterUploadEvent;
 use Formwork\Files\File;
 use Formwork\Files\FileFactory;
 use Formwork\Http\Files\UploadedFile;
@@ -32,6 +35,7 @@ class FileUploader
     public function __construct(
         protected Config $config,
         protected FileFactory $fileFactory,
+        protected ?EventDispatcher $events = null,
     ) {
         $this->allowedMimeTypes = Arr::map($this->config->getArray('system.files.allowedExtensions', []), fn(string $ext) => MimeType::fromExtension($ext));
         $this->baseDestinations = $this->config->getArray('system.files.uploads.baseDestinations', []);
@@ -66,7 +70,11 @@ class FileUploader
             throw new TranslatedException('Invalid file name', 'upload.error.fileName');
         }
 
-        return $this->store($uploadedFile, $destinationPath, "{$slug}.{$extension}", $mimeType, $overwrite);
+        $file = $this->store($uploadedFile, $destinationPath, "{$slug}.{$extension}", $mimeType, $overwrite);
+
+        $this->events?->dispatch(new FileAfterUploadEvent($file));
+
+        return $file;
     }
 
     /**
@@ -78,7 +86,11 @@ class FileUploader
     {
         $mimeType = $this->validateUploadedFile($uploadedFile, [$file->mimeType()]);
 
-        return $this->store($uploadedFile, dirname($file->path()), basename($file->path()), $mimeType, overwrite: true);
+        $file = $this->store($uploadedFile, dirname($file->path()), basename($file->path()), $mimeType, overwrite: true);
+
+        $this->events?->dispatch(new FileAfterReplaceEvent($file));
+
+        return $file;
     }
 
     /**

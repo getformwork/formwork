@@ -1,7 +1,7 @@
 import "../../environment/dom";
 import assert from "node:assert/strict";
 import { describe, mock, test } from "node:test";
-import { serializeForm, triggerDownload } from "../../../src/ts/utils/forms";
+import { serializeForm, submitPostForm } from "../../../src/ts/utils/forms";
 
 /**
  * Make a form in the document with the given HTML
@@ -138,7 +138,7 @@ describe("Form Utils", () => {
         });
     });
 
-    describe("triggerDownload", () => {
+    describe("submitPostForm", () => {
         test("submits a POST form with the CSRF token to the URI", (t) => {
             const submit = t.mock.method(HTMLFormElement.prototype, "submit", function (this: HTMLFormElement) {
                 assert.equal(this.isConnected, true);
@@ -148,14 +148,14 @@ describe("Form Utils", () => {
                 assert.equal((this.elements.namedItem("csrf-token") as HTMLInputElement).type, "hidden");
             });
 
-            triggerDownload("/panel/backup/download/", "token");
+            submitPostForm("/panel/backup/download/", "token");
 
             assert.equal(submit.mock.callCount(), 1);
         });
 
         test("removes the form after submitting it", (t) => {
             t.mock.method(HTMLFormElement.prototype, "submit", mock.fn());
-            triggerDownload("/panel/backup/download/", "token");
+            submitPostForm("/panel/backup/download/", "token");
             assert.equal(document.querySelectorAll("form").length, 0);
         });
     });

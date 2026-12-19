@@ -1,7 +1,8 @@
 import { effect, signal } from "@preact/signals-core";
 import { app } from "../../services/app";
 import type { Form } from "../../services/form";
-import { post } from "../../services/request";
+import { Modal } from "../../services/modal";
+import { Request } from "../../services/request";
 import { highlightMatches, initSearchInput, makeSearchRegExp } from "../../utils/search";
 import { $, $$ } from "../../utils/selectors";
 import { readStorage, writeStorage } from "../../utils/storage";
@@ -16,18 +17,16 @@ interface RenamedFile {
     filename: string;
     type: string;
     thumbnail?: string;
-    uri: string;
-    actions: Record<"info" | "rename" | "replace" | "delete", string>;
+    // Item of the file, rendered as the list shows it
+    html: string;
 }
 
 /**
  * Describes the file data sent by the server after a replacement
  */
 interface ReplacedFile {
-    // Only images and videos have a thumbnail
-    thumbnail?: string | null;
-    lastModifiedTime: string;
-    size: string;
+    // Item of the file, rendered as the list shows it
+    html: string;
 }
 
 /**
@@ -48,13 +47,13 @@ export class FilesList {
         this.element = element;
         this.form = form;
 
-        this.initThumbnails();
+        this.loadThumbnails(this.element);
         this.initViewAs();
         this.initSelection();
         this.initReplaceCommand();
         this.initSearch();
         this.initRenameModal();
-        this.initDeleteModal();
+        this.initDeleteCommand();
         this.initDrag();
     }
 
@@ -77,10 +76,55 @@ export class FilesList {
     }
 
     /**
-     * Load the thumbnails of the files
+     * Columns of the list, sent to the server to render the items of the files as the list shows them
      */
-    private initThumbnails() {
-        $$<HTMLImageElement | HTMLVideoElement>(".file-thumbnail[data-src]", this.element).forEach((thumbnail) => {
+    get columns(): string[] {
+        return (this.element.dataset.columns ?? "").split(" ").filter((column) => column !== "");
+    }
+
+    /**
+     * Add the columns of the list to the data of a request
+     */
+    appendColumns(formData: FormData) {
+        for (const column of this.columns) {
+            formData.append("columns[]", column);
+        }
+    }
+
+    /**
+     * Add the item of a file, rendered by the server, to the list
+     */
+    addItem(html: string) {
+        const item = this.makeItem(html);
+        $(".files-items", this.element)?.append(item);
+        this.loadThumbnails(item);
+    }
+
+    /**
+     * Replace the item of a file with the one rendered by the server
+     *
+     * The selection is cleared when the menu of a file is used, so the item is not selected.
+     */
+    private replaceItem(item: HTMLElement, html: string) {
+        const newItem = this.makeItem(html);
+        item.replaceWith(newItem);
+        this.loadThumbnails(newItem);
+    }
+
+    /**
+     * Make the element of an item from its HTML
+     */
+    private makeItem(html: string) {
+        const template = document.createElement("template");
+        template.innerHTML = html.trim();
+        return template.content.firstElementChild as HTMLElement;
+    }
+
+    /**
+     * Load the thumbnails of the files of an element
+     */
+    private loadThumbnails(element: HTMLElement) {
+        $$<HTMLImageElement | HTMLVideoElement>(".file-thumbnail[data-src]", element).forEach((thumbnail) => {
             thumbnail.addEventListener("error", () => thumbnail.removeAttribute("src"));
             thumbnail.src = thumbnail.dataset.src as string;
         });
@@ -259,15 +303,25 @@ export class FilesList {
             item.classList.toggle("is-selected", selected.has(item));
         });
 
-        if (selectionActions && selectionActions.children.length > 0) {
-            const countElement = $(".files-selection-count", selectionActions) as HTMLElement;
-
+        if (selectionActions && this.hasSelectionActions()) {
             selectionActions.hidden = selectedItems.length === 0;
 
-            // The counter is left empty until the selection changes
-            if (selectedItems.length > 0 || countElement.textContent !== "") {
+            // Only the actions marked as acting on multiple items show their number
+            $$(".action-multiple", selectionActions).forEach((action) => {
+                let countElement = $(".files-selection-count", action);
+
+                // The counters are added when the selection changes the first time
+                if (!countElement) {
+                    if (selectedItems.length === 0) {
+                        return;
+                    }
+                    countElement = document.createElement("span");
+                    countElement.className = "files-selection-count";
+                    action.append(" ", countElement);
+                }
+
                 countElement.textContent = `(${selectedItems.length})`;
-            }
+            });
         }
     }
 
@@ -297,15 +351,16 @@ export class FilesList {
             if (fileInput.files?.length) {
                 const formData = new FormData();
                 formData.append("file", fileInput.files[0]);
+                this.appendColumns(formData);
 
-                post<ReplacedFile>(command.dataset.action as string, formData, (response) => {
+                Request.post<ReplacedFile>(command.dataset.action as string, formData, (response) => {
                     const notification = new Notification(response.message, response.status);
 
                     if (response.status === "success") {
                         if (command.closest("[data-form=file-form]")) {
                             window.location.reload();
                         } else {
-                            this.updateReplacedItem(command.closest(".files-item") as HTMLElement, response.data);
+                            this.replaceItem(command.closest(".files-item") as HTMLElement, response.data.html);
                         }
                     }
 
@@ -315,29 +370,6 @@ export class FilesList {
 
             fileInput.remove();
         });
-    }
-
-    /**
-     * Show the thumbnail, date and size of a replaced file
-     *
-     * Files that are not images or videos have no thumbnail, and the columns of the list may not
-     * include the date and the size
-     */
-    private updateReplacedItem(item: HTMLElement, data: ReplacedFile) {
-        const thumbnail = $<HTMLImageElement | HTMLVideoElement>(".file-thumbnail", item);
-        if (thumbnail && data.thumbnail) {
-            thumbnail.src = data.thumbnail;
-        }
-
-        const date = $(".file-date", item);
-        if (date) {
-            date.textContent = data.lastModifiedTime;
-        }
-
-        const size = $(".file-size", item);
-        if (size) {
-            size.textContent = data.size;
-        }
     }
 
     /**
@@ -438,110 +470,76 @@ export class FilesList {
         renameFileItemModal.onCommand("rename-file", (modal) => {
             const { action, item, filename, input } = modal.data;
 
-            post<RenamedFile>(
-                action as string,
-                {
-                    filename: filename as string,
-                    "renameFileItemModal[filename]": (input as HTMLInputElement).value,
-                },
-                (response) => {
-                    if (response.status === "success") {
-                        const data = response.data;
+            const formData = new FormData();
+            formData.append("filename", filename as string);
+            formData.append("renameFileItemModal[filename]", (input as HTMLInputElement).value);
+            this.appendColumns(formData);
 
-                        this.updateItem(item as HTMLElement, data);
-                        replaceInFileInputs(this.form, filename as string, { name: data.filename, type: data.type, thumbnail: data.thumbnail });
-                        this.sort(".file-name");
-                    }
+            Request.post<RenamedFile>(action as string, formData, (response) => {
+                if (response.status === "success") {
+                    const data = response.data;
 
-                    const notification = new Notification(response.message, response.status);
-                    notification.show();
+                    this.replaceItem(item as HTMLElement, data.html);
+                    replaceInFileInputs(this.form, filename as string, { name: data.filename, type: data.type, thumbnail: data.thumbnail });
+                    this.sort(".file-name");
+                }
 
-                    modal.close();
-                },
-            );
+                const notification = new Notification(response.message, response.status);
+                notification.show();
+
+                modal.close();
+            });
 
             modal.close();
         });
     }
 
     /**
-     * Initialize the modal to delete a file or the selected files
+     * Delete a file or the selected files with the `deleteFileItem` command, after a confirmation
      */
-    private initDeleteModal() {
-        const deleteFileItemModal = app.modals.deleteFileItemModal;
-
-        if (!deleteFileItemModal) {
-            return;
-        }
-
-        deleteFileItemModal.onOpen((modal, trigger) => {
-            if (!trigger) {
+    private initDeleteCommand() {
+        app.command("deleteFileItem", async (trigger) => {
+            if (!this.element.contains(trigger)) {
                 return;
             }
 
             const item = trigger.closest<HTMLElement>(".files-item");
+            const selectedItems = item ? [] : this.selectedItems();
 
-            if (item) {
-                Object.assign(modal.data, {
-                    action: trigger.dataset.action,
-                    item,
-                    filename: item.dataset.filename,
-                    items: undefined,
-                });
+            const confirmed = await Modal.confirm({
+                title: app.translation.get("panel.files.deleteFile"),
+                message: selectedItems.length > 1 ? app.translation.get("panel.files.deleteFile.multiple.prompt").replace("%d", String(selectedItems.length)) : app.translation.get("panel.files.deleteFile.prompt"),
+                confirmLabel: app.translation.get("panel.modal.action.delete"),
+                confirmIcon: "trash",
+                variant: "danger",
+                triggerElement: trigger,
+            });
 
-                modal.setMessage(app.translation.get("panel.pages.deleteFile.prompt"));
-            } else if (trigger.closest(".files-selection-actions")) {
-                const selectedItems = this.selectedItems();
-
-                Object.assign(modal.data, {
-                    action: undefined,
-                    item: undefined,
-                    filename: undefined,
-                    items: selectedItems,
-                });
-
-                if (selectedItems.length > 1) {
-                    modal.setMessage(app.translation.get("panel.pages.deleteFile.multiple.prompt").replace("%d", String(selectedItems.length)));
-                } else {
-                    modal.setMessage(app.translation.get("panel.pages.deleteFile.prompt"));
-                }
-            }
-        });
-
-        deleteFileItemModal.onCommand("delete-file", (modal) => {
-            const { action, item, filename, items } = modal.data;
-
-            if (items) {
-                this.deleteItems(items as HTMLElement[]);
-
-                modal.close();
+            if (!confirmed) {
                 return;
             }
 
-            post(
-                action as string,
-                {
-                    filename: filename as string,
-                },
-                (response) => {
-                    if (response.status === "success") {
-                        (item as HTMLElement).remove();
+            if (!item) {
+                this.deleteItems(selectedItems);
+                return;
+            }
 
-                        if (this.element.querySelectorAll(".files-item").length === 0) {
-                            this.element.hidden = true;
-                        }
+            const filename = item.dataset.filename as string;
 
-                        removeFromFileInputs(this.form, filename as string);
+            Request.post(trigger.dataset.action as string, { filename }, (response) => {
+                if (response.status === "success") {
+                    item.remove();
+
+                    if (this.element.querySelectorAll(".files-item").length === 0) {
+                        this.element.hidden = true;
                     }
 
-                    const notification = new Notification(response.message, response.status);
-                    notification.show();
+                    removeFromFileInputs(this.form, filename);
+                }
 
-                    modal.close();
-                },
-            );
-
-            modal.close();
+                const notification = new Notification(response.message, response.status);
+                notification.show();
+            });
         });
     }
 
@@ -555,7 +553,7 @@ export class FilesList {
         let errorMessage = "";
 
         selectedItems.forEach((selectedItem) => {
-            const deleteCommand = $("[data-command=deleteFile]", selectedItem);
+            const deleteCommand = $("[data-command=deleteFileItem]", selectedItem);
             const itemAction = deleteCommand?.dataset.action;
             const itemFilename = selectedItem.dataset.filename;
 
@@ -564,7 +562,7 @@ export class FilesList {
                 return;
             }
 
-            post(
+            Request.post(
                 itemAction,
                 {
                     filename: itemFilename as string,
@@ -598,28 +596,6 @@ export class FilesList {
                 },
             );
         });
-    }
-
-    /**
-     * Update an item after the file has been renamed
-     */
-    private updateItem(item: HTMLElement, data: RenamedFile) {
-        item.dataset.filename = data.filename;
-
-        const anchor = $(".file-name a", item) as HTMLAnchorElement;
-        anchor.textContent = data.filename;
-        anchor.href = data.uri;
-
-        ($("[data-command=infoFile]", item) as HTMLAnchorElement).href = data.actions.info;
-        ($("[data-command=previewFile]", item) as HTMLAnchorElement).href = data.uri;
-        ($("[data-command=renameFile]", item) as HTMLElement).dataset.action = data.actions.rename;
-        ($("[data-command=replaceFile]", item) as HTMLElement).dataset.action = data.actions.replace;
-        ($("[data-command=deleteFile]", item) as HTMLElement).dataset.action = data.actions.delete;
-
-        if (data.thumbnail) {
-            const thumbnail = $(".file-thumbnail", item) as HTMLImageElement | HTMLVideoElement;
-            thumbnail.src = data.thumbnail;
-        }
     }
 
     /**

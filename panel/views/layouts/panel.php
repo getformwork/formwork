@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <?php foreach ($panel->notifications() as $notification) : ?>
-        <meta name="notification" content='<?= $this->escapeAttr(Formwork\Parsers\Json::encode($notification)) ?>'>
+        <meta name="notification" content='<?= $this->escapeAttr(Formwork\Parsers\Json::encode($notification->toArray())) ?>'>
     <?php endforeach ?>
     <link rel="icon" type="image/svg+xml" href="<?= $this->assets()->get('@panel/images/icon.svg')->uri() ?>">
     <link rel="alternate icon" href="<?= $this->assets()->get('@panel/images/icon.png')->uri() ?>">

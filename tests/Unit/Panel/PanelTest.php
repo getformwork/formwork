@@ -9,9 +9,14 @@ use Formwork\Cms\Site;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
+use Formwork\Http\Session\MessageType;
+use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
+use Formwork\Panel\Events\PanelSectionsLoadedEvent;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Navigation\NavigationItem;
+use Formwork\Panel\Notifications\Notification;
+use Formwork\Panel\Notifications\NotificationCollection;
 use Formwork\Panel\Panel;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -21,6 +26,7 @@ use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Users\ColorScheme;
+use Formwork\Users\Permissions;
 use Formwork\Users\User;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
@@ -47,7 +53,7 @@ final class PanelTest extends TestCase
 
     public function testCsrfTokenNameIsStable(): void
     {
-        $this->assertSame('panel', $this->panel()->getCsrfTokenName());
+        $this->assertSame('panel', $this->panel()->csrfTokenName());
     }
 
     public function testPathIsTheConfiguredOne(): void
@@ -55,16 +61,16 @@ final class PanelTest extends TestCase
         $this->assertSame('/custom/panel', $this->panel(system: ['panel' => ['path' => '/custom/panel']])->path());
     }
 
-    #[DataProvider('panelRootProvider')]
-    public function testPanelRootIsNormalizedWithSlashes(string $root, string $expected): void
+    #[DataProvider('rootProvider')]
+    public function testRootIsNormalizedWithSlashes(string $root, string $expected): void
     {
-        $this->assertSame($expected, $this->panel(root: $root)->panelRoot());
+        $this->assertSame($expected, $this->panel(root: $root)->root());
     }
 
     /**
      * @return iterable<string, array{string, string}>
      */
-    public static function panelRootProvider(): iterable
+    public static function rootProvider(): iterable
     {
         yield 'with surrounding slashes' => ['/panel/', '/panel/'];
         yield 'without trailing slash' => ['/panel', '/panel/'];
@@ -72,11 +78,11 @@ final class PanelTest extends TestCase
         yield 'with duplicated slashes' => ['/panel//', '/panel/'];
     }
 
-    public function testPanelUriIsRelativeToTheRequestRoot(): void
+    public function testUriIsRelativeToTheRequestRoot(): void
     {
         $panel = $this->panel(server: ['SCRIPT_NAME' => '/sub/index.php']);
 
-        $this->assertSame('/sub/panel/', $panel->panelUri());
+        $this->assertSame('/sub/panel/', $panel->uri());
     }
 
     public function testUrisAreBuiltFromRoutes(): void
@@ -146,7 +152,7 @@ final class PanelTest extends TestCase
 
     public function testNotificationsAreEmptyByDefault(): void
     {
-        $this->assertSame([], $this->panel()->notifications());
+        $this->assertTrue($this->panel()->notifications()->isEmpty());
     }
 
     public function testNotificationsAreReturnedWithTheirTypeAndRemoved(): void
@@ -160,10 +166,12 @@ final class PanelTest extends TestCase
         $notifications = $panel->notifications();
 
         $this->assertCount(3, $notifications);
-        $this->assertSame(['Saved', 'success'], [$notifications[0]['text'], $notifications[0]['type']]);
-        $this->assertSame(['Careful', 'warning'], [$notifications[1]['text'], $notifications[1]['type']]);
-        $this->assertSame(['Failed', 'error'], [$notifications[2]['text'], $notifications[2]['type']]);
-        $this->assertSame([], $panel->notifications());
+        $this->assertSame([
+            ['text' => 'Saved', 'type' => 'success', 'interval' => 5000],
+            ['text' => 'Careful', 'type' => 'warning', 'interval' => 5000],
+            ['text' => 'Failed', 'type' => 'error', 'interval' => 5000],
+        ], $notifications->toArray());
+        $this->assertTrue($panel->notifications()->isEmpty());
     }
 
     public function testNotificationsOfTheSameTypeArePreserved(): void
@@ -173,7 +181,7 @@ final class PanelTest extends TestCase
         $panel->notify('Image uploaded', 'success');
         $panel->notify('Profile saved', 'success');
 
-        $this->assertSame(['Image uploaded', 'Profile saved'], array_column($panel->notifications(), 'text'));
+        $this->assertSame(['Image uploaded', 'Profile saved'], array_column($panel->notifications()->toArray(), 'text'));
     }
 
     public function testNotificationsDefaultToTheInfoType(): void
@@ -182,7 +190,7 @@ final class PanelTest extends TestCase
 
         $panel->notify('Hello');
 
-        $this->assertSame([['text' => 'Hello', 'type' => 'info', 'interval' => 5000]], $panel->notifications());
+        $this->assertEquals(new NotificationCollection([new Notification('Hello', MessageType::Info, 5000)]), $panel->notifications());
     }
 
     public function testInvalidNotificationTypesAreRejected(): void
@@ -213,6 +221,31 @@ final class PanelTest extends TestCase
         $this->assertSame($assets, $result);
         $this->assertCount(1, $messages);
         $this->assertStringContainsString('deprecated', $messages[0]);
+    }
+
+    #[DataProvider('deprecatedMethodsProvider')]
+    public function testDeprecatedMethodsReturnWhatTheirReplacementsDo(string $method, string $replacement): void
+    {
+        $panel = $this->panel();
+
+        $result = null;
+        $messages = $this->captureDeprecations(function () use ($panel, $method, &$result): void {
+            $result = $panel->{$method}();
+        });
+
+        $this->assertSame($panel->{$replacement}(), $result);
+        $this->assertCount(1, $messages);
+        $this->assertStringContainsString("{$replacement}()", $messages[0]);
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function deprecatedMethodsProvider(): iterable
+    {
+        yield 'CSRF token name' => ['getCsrfTokenName', 'csrfTokenName'];
+        yield 'root' => ['panelRoot', 'root'];
+        yield 'URI' => ['panelUri', 'uri'];
     }
 
     #[DataProvider('colorSchemeProvider')]
@@ -310,22 +343,146 @@ final class PanelTest extends TestCase
     public function testNavigationIsBuiltFromTheConfigAndDispatchedToListeners(): void
     {
         $events = new EventDispatcher();
-        $dispatched = null;
-        $events->on('panelNavigationLoaded', function (PanelNavigationLoadedEvent $event) use (&$dispatched): void {
-            $dispatched = $event->navigation();
+        $events->on('panelNavigationLoaded', function (PanelNavigationLoadedEvent $event): void {
+            $event->navigation()->set('second', new NavigationItem('second', ['label' => fn() => 'Second', 'uri' => '/second/']));
         });
 
         $navigationFile = TESTS_TMP_PATH . '/navigation.php';
-        FileSystem::write($navigationFile, "<?php\nreturn fn(\\Formwork\\Translations\\Translation \$translation) => ['home' => ['label' => 'Home', 'uri' => '/home/']];\n");
+        FileSystem::write($navigationFile, "<?php\nreturn fn(\\Formwork\\Translations\\Translation \$translation) => ['first' => ['label' => 'First', 'uri' => '/first/', 'badge' => fn() => '3']];\n");
 
         $panel = $this->panel(system: ['panel' => ['config' => ['navigation' => $navigationFile]]], events: $events);
 
         $navigation = $panel->navigation();
 
-        $this->assertSame($navigation, $dispatched);
-        $this->assertInstanceOf(NavigationItem::class, $home = $navigation->get('home'));
-        $this->assertSame('Home', $home->label());
+        $this->assertSame(['first', 'second'], $navigation->keys());
+        $this->assertSame('3', $navigation->get('first')?->badge());
+        $this->assertSame('Second', $navigation->get('second')?->label());
         $this->assertSame($navigation, $panel->navigation());
+    }
+
+    public function testActionsAreBuiltFromTheConfigAndDispatchedOncePerGroup(): void
+    {
+        $events = new EventDispatcher();
+        $groups = [];
+        $events->on('panelActionsLoaded', function (PanelActionsLoadedEvent $event) use (&$groups): void {
+            $groups[] = $event->group();
+            $event->actions()->remove('second');
+        });
+
+        $panel = $this->panelWithActions($events);
+
+        $this->assertSame(['first'], $panel->actions('foo.header', ['value' => 'foo'])->keys());
+        $this->assertSame(['first'], $panel->actions('foo.header', ['value' => 'bar'])->keys());
+        $this->assertSame([], $panel->actions('bar.header')->keys());
+        $this->assertSame(['foo.header', 'bar.header'], $groups);
+    }
+
+    public function testOnlyTheActionsOfTheSectionOfTheGroupAreLoaded(): void
+    {
+        $this->assertSame(['first'], $this->panelWithActions()->actions('foo.header', ['value' => 'foo'])->keys());
+    }
+
+    public function testActionsAreResolvedWithTheContext(): void
+    {
+        $panel = $this->panelWithActions();
+
+        $this->assertSame('foo', $panel->actions('foo.header', ['value' => 'foo'])->get('first')?->label());
+        $this->assertSame('bar', $panel->actions('foo.header', ['value' => 'bar'])->get('first')?->label());
+    }
+
+    public function testActionsWithoutTheNeededPermissionsAreRemoved(): void
+    {
+        $this->assertSame(['first'], $this->panelWithActions(permissions: [])->actions('foo.header', ['value' => 'foo'])->keys());
+        $this->assertSame(['first', 'second'], $this->panelWithActions(permissions: ['panel.foo' => true])->actions('foo.header', ['value' => 'foo'])->keys());
+    }
+
+    public function testDashboardLinksToToolsNeedTheirPermissionsOnly(): void
+    {
+        $user = $this->createStub(User::class);
+        $user->method('permissions')->willReturn(new Permissions(['panel.tools' => true, 'panel.options' => false]));
+
+        $actions = $this->panel(user: $user)->actions('dashboard.welcome.toolbar');
+
+        $this->assertSame(['backups', 'updates'], $actions->keys());
+    }
+
+    public function testSectionsAreBuiltFromTheConfigAndDispatchedOncePerGroup(): void
+    {
+        $events = new EventDispatcher();
+        $groups = [];
+        $events->on('panelSectionsLoaded', function (PanelSectionsLoadedEvent $event) use (&$groups): void {
+            $groups[] = $event->group();
+            $event->sections()->remove('second');
+        });
+
+        $panel = $this->panelWithSections($events, ['panel.foo' => true]);
+
+        $this->assertSame(['first'], $panel->sections('foo.index', ['value' => 'foo'])->keys());
+        $this->assertSame(['first'], $panel->sections('foo.index', ['value' => 'bar'])->keys());
+        $this->assertSame([], $panel->sections('bar.index')->keys());
+        $this->assertSame(['foo.index', 'bar.index'], $groups);
+    }
+
+    public function testOnlyTheSectionsOfTheAreaOfTheGroupAreLoaded(): void
+    {
+        $this->assertSame(['first'], $this->panelWithSections()->sections('foo.index', ['value' => 'foo'])->keys());
+    }
+
+    public function testSectionsAreResolvedWithTheContext(): void
+    {
+        $panel = $this->panelWithSections();
+
+        $this->assertSame('foo', $panel->sections('foo.index', ['value' => 'foo'])->get('first')?->title());
+        $this->assertSame(['value' => 'bar'], $panel->sections('foo.index', ['value' => 'bar'])->get('first')?->vars());
+    }
+
+    public function testSectionsWithoutTheNeededPermissionsAreRemoved(): void
+    {
+        $this->assertSame(['first'], $this->panelWithSections()->sections('foo.index', ['value' => 'foo'])->keys());
+        $this->assertSame(['first', 'second'], $this->panelWithSections(permissions: ['panel.foo' => true])->sections('foo.index', ['value' => 'foo'])->keys());
+    }
+
+    /**
+     * @param array<string, bool> $permissions
+     */
+    private function panelWithSections(?EventDispatcher $events = null, array $permissions = []): Panel
+    {
+        $sectionsPath = FileSystem::joinPaths(TESTS_TMP_PATH, 'sections');
+        if (!FileSystem::isDirectory($sectionsPath, assertExists: false)) {
+            FileSystem::createDirectory($sectionsPath);
+        }
+        FileSystem::write(FileSystem::joinPaths($sectionsPath, 'foo.php'), <<<'PHP'
+            <?php
+            return fn() => ['foo.index' => [
+                'first'  => ['view' => '@panel.first', 'title' => fn(string $value) => $value, 'vars' => fn(string $value) => ['value' => $value]],
+                'second' => ['view' => '@panel.second', 'permissions' => 'panel.foo', 'vars' => fn(string $value) => ['value' => $value]],
+                'third'  => ['view' => '@panel.third', 'visible' => false, 'vars' => fn() => throw new \RuntimeException('The variables of hidden sections are prepared')],
+            ]];
+            PHP);
+        FileSystem::write(FileSystem::joinPaths($sectionsPath, 'baz.php'), "<?php\nthrow new \\RuntimeException('The sections of other areas are loaded');\n");
+
+        $user = $this->createStub(User::class);
+        $user->method('permissions')->willReturn(new Permissions($permissions));
+
+        return $this->panel(system: ['panel' => ['config' => ['sections' => $sectionsPath]]], user: $user, events: $events);
+    }
+
+    /**
+     * @param array<string, bool> $permissions
+     */
+    private function panelWithActions(?EventDispatcher $events = null, array $permissions = []): Panel
+    {
+        $actionsPath = FileSystem::joinPaths(TESTS_TMP_PATH, 'actions');
+        if (!FileSystem::isDirectory($actionsPath, assertExists: false)) {
+            FileSystem::createDirectory($actionsPath);
+        }
+        FileSystem::write(FileSystem::joinPaths($actionsPath, 'foo.php'), "<?php\nreturn fn() => ['foo.header' => ['first' => ['label' => fn(string \$value) => \$value], 'second' => ['permissions' => 'panel.foo']]];\n");
+        FileSystem::write(FileSystem::joinPaths($actionsPath, 'baz.php'), "<?php\nthrow new \\RuntimeException('The actions of other sections are loaded');\n");
+
+        $user = $this->createStub(User::class);
+        $user->method('permissions')->willReturn(new Permissions($permissions));
+
+        return $this->panel(system: ['panel' => ['config' => ['actions' => $actionsPath]]], user: $user, events: $events);
     }
 
     /**
@@ -377,7 +534,7 @@ final class PanelTest extends TestCase
         $container->define(App::class, $app);
         $container->define(Site::class, $this->createStub(Site::class));
 
-        return new Panel(
+        $panel = new Panel(
             $container,
             $config,
             $request,
@@ -387,5 +544,10 @@ final class PanelTest extends TestCase
             $assets ?? $this->createStub(Assets::class),
             $events ?? new EventDispatcher(),
         );
+
+        // The config files of the panel ask for the panel, like in the application
+        $container->define(Panel::class, $panel);
+
+        return $panel;
     }
 }
