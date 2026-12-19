@@ -70,6 +70,13 @@ return [
             'types'   => ['XHR'],
         ],
 
+        'panel.pages.upload.lang' => [
+            'path'    => '/pages/{page:all}/edit/language/{language:alpha}/',
+            'action'  => 'Formwork\Panel\Controllers\PagesController@upload',
+            'methods' => ['POST'],
+            'types'   => ['XHR'],
+        ],
+
         'panel.pages.preview' => [
             'path'    => '/pages/{page:all}/preview/',
             'action'  => 'Formwork\Panel\Controllers\PagesController@preview',

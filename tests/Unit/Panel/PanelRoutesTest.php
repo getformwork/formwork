@@ -2,7 +2,12 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
+use Formwork\Events\EventDispatcher;
+use Formwork\Http\Request;
 use Formwork\Http\Response;
+use Formwork\Panel\Controllers\PagesController;
+use Formwork\Router\Router;
+use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\UsesApplication;
@@ -88,6 +93,46 @@ final class PanelRoutesTest extends TestCase
         $this->send('GET', '/panel/logout/');
 
         $this->assertSame('/panel/login/', $this->describe($this->send('GET', '/panel/dashboard/'))['to'] ?? null);
+    }
+
+    #[DataProvider('pageEditorPostProvider')]
+    public function testPageEditorPostsReachTheirActions(string $uri, bool $script, string $action): void
+    {
+        $router = new Router(new Container(), new Request(server: [
+            'REQUEST_METHOD' => 'POST',
+            'REQUEST_URI'    => $uri,
+            'SERVER_NAME'    => 'example.test',
+            ...($script ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : []),
+        ]), new EventDispatcher());
+
+        $router->loadFromFile(TestInstallation::rootPath() . '/panel/config/routes/routes.php', prefix: '/panel');
+
+        // Only the matched route matters: filters need the services of the panel and actions are replaced
+        foreach ($router->filters()->toArray() as $filter) {
+            $router->filters()->remove($filter->getName());
+        }
+
+        foreach ($router->routes() as $route) {
+            $routeAction = $route->getAction();
+            $route->action(static fn(): Response => new Response(is_string($routeAction) ? $routeAction : $route->getName()));
+        }
+
+        $this->assertSame(PagesController::class . "@{$action}", $router->dispatch()->content());
+    }
+
+    /**
+     * Files are uploaded with script requests to the URI of the editor, which saves the page with the other requests
+     *
+     * @return iterable<string, array{string, bool, string}>
+     */
+    public static function pageEditorPostProvider(): iterable
+    {
+        yield 'uploads to pages' => ['/panel/pages/about/edit/', true, 'upload'];
+        yield 'uploads to pages in a language' => ['/panel/pages/about/edit/language/it/', true, 'upload'];
+        yield 'uploads to child pages' => ['/panel/pages/blog/first/edit/', true, 'upload'];
+        yield 'uploads to child pages in a language' => ['/panel/pages/blog/first/edit/language/it/', true, 'upload'];
+        yield 'saving pages' => ['/panel/pages/about/edit/', false, 'edit'];
+        yield 'saving pages in a language' => ['/panel/pages/about/edit/language/it/', false, 'edit'];
     }
 
     /**
