@@ -36,12 +36,12 @@
         "ext-zlib": "*",
         "jaybizzle/crawler-detect": "^1.4.3",
         "league/climate": "^3.12.1",
-        "league/commonmark": "^2.10.11",
-        "masterminds/html5": "^2.12",
+        "league/commonmark": "^2.10.15",
+        "masterminds/html5": "^2.13",
         "mobiledetect/mobiledetectlib": "^4.11.0",
         "symfony/polyfill-ctype": "^1.37",
-        "symfony/process": "^7.4.24",
-        "symfony/yaml": "^7.4.25",
+        "symfony/process": "^7.4.27",
+        "symfony/yaml": "^7.4.27",
         "psr/container": "^2.0.2",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0.2",
@@ -50,9 +50,9 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.95.33",
         "phpstan/phpstan": "^2.4.0",
-        "rector/rector": "^2.9.3",
-        "phpunit/phpunit": "^12.5.47",
-        "phpstan/phpstan-phpunit": "^2.1.8"
+        "rector/rector": "^2.9.7",
+        "phpunit/phpunit": "^12.5.50",
+        "phpstan/phpstan-phpunit": "^2.1.11"
     },
     "scripts": {
         "fix": "php-cs-fixer fix --config=formwork/.php-cs-fixer.php --verbose",
