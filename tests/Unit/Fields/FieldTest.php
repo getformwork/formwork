@@ -176,6 +176,29 @@ final class FieldTest extends TestCase
         $this->assertSame('Static text', $field->placeholder());
     }
 
+    public function testNestedStringsAreInterpolatedWithTheCurrentTranslation(): void
+    {
+        $options = ['yes' => ['label' => '{{field.yes}}', 'icon' => 'check'], 'no' => '{{field.no}}'];
+
+        $field = new Field('name', ['type' => 'togglegroup', 'options' => $options]);
+        $field->setTranslation(new Translation('en', ['field.yes' => 'Yes', 'field.no' => 'No']));
+
+        $this->assertSame(['yes' => ['label' => 'Yes', 'icon' => 'check'], 'no' => 'No'], $field->get('options'));
+
+        // The original data is left untouched, so that the translation can change after
+        $field->setTranslation(new Translation('it', ['field.yes' => 'Sì', 'field.no' => 'No']));
+
+        $this->assertSame(['yes' => ['label' => 'Sì', 'icon' => 'check'], 'no' => 'No'], $field->get('options'));
+    }
+
+    public function testNestedLocalizedValuesAreNotSelectedByLanguage(): void
+    {
+        $field = new Field('name', ['type' => 'text', 'config' => ['labels' => ['en' => 'Name', 'it' => 'Nome']]]);
+        $field->setTranslation(new Translation('it', []));
+
+        $this->assertSame(['labels' => ['en' => 'Name', 'it' => 'Nome']], $field->get('config'));
+    }
+
     public function testLocalizedValuesAreSelectedByLanguage(): void
     {
         $field = new Field('name', ['type' => 'text', 'label' => ['en' => 'Name', 'it' => 'Nome']]);

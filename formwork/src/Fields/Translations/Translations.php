@@ -4,7 +4,6 @@ namespace Formwork\Fields\Translations;
 
 use Formwork\Translations\Translation;
 use Formwork\Translations\Translations as TranslationsService;
-use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
 
@@ -78,7 +77,10 @@ trait Translations
             : $value;
 
         if (is_array($value)) {
-            return Arr::map($value, $interpolate);
+            array_walk_recursive($value, function (&$item) use ($interpolate): void {
+                $item = $interpolate($item);
+            });
+            return $value;
         }
 
         return $interpolate($value);

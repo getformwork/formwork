@@ -156,10 +156,12 @@ final class FieldTypesTest extends TestCase
         $toggle = ['options' => [1 => 'Enabled', 0 => 'Disabled']];
         $schemes = ['options' => ['light' => 'Light', 'dark' => 'Dark']];
 
+        yield 'select: an option with an icon' => ['select', ['options' => ['dark' => ['label' => 'Dark', 'icon' => 'circle']]], 'dark', true];
         yield 'togglegroup: a submitted enabled option' => ['togglegroup', $toggle, '1', true];
         yield 'togglegroup: a submitted disabled option' => ['togglegroup', $toggle, '0', true];
         yield 'togglegroup: a boolean option' => ['togglegroup', $toggle, true, true];
         yield 'togglegroup: a string option' => ['togglegroup', $schemes, 'dark', true];
+        yield 'togglegroup: an option with an icon' => ['togglegroup', ['options' => ['dark' => ['label' => 'Dark', 'icon' => 'circle']]], 'dark', true];
         yield 'togglegroup: no value' => ['togglegroup', $schemes, null, true];
         yield 'togglegroup: a missing numeric option' => ['togglegroup', $toggle, '2', false];
         yield 'togglegroup: a missing string option' => ['togglegroup', $schemes, 'blue', false];

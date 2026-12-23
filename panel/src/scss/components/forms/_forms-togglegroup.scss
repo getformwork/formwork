@@ -43,6 +43,10 @@
         color var(--transition-time-sm);
 }
 
+.form-togglegroup .icon {
+    vertical-align: text-top;
+}
+
 .form-togglegroup .form-input[type="radio"]:hover + span {
     background-color: var(--color-base-800);
 }

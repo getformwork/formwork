@@ -8,17 +8,24 @@
                     'disabled'         => $field->isDisabled(),
                     'hidden'           => $field->isHidden(),
                 ]) ?>>
-        <?php foreach ($field->options() as $value => $label) : ?>
+        <?php foreach ($field->options() as $value => $option) : ?>
+            <?php $label = $option['label'] ?? $option ?>
+            <?php $iconOnly = isset($option['icon']) && !$field->is('showLabels', true) ?>
             <label class="form-label">
                 <input <?= $this->attr([
-                            'class'     => 'form-input',
-                            'type'      => 'radio',
-                            'name'      => $field->formName(),
-                            'value'     => $value,
-                            'checked'   => $value == $field->value(),
-                            'autofocus' => $field->hasAutofocus() && $value == ($field->isEmpty() ? array_key_first($field->options()) : $field->value()),
+                            'class'      => 'form-input',
+                            'type'       => 'radio',
+                            'name'       => $field->formName(),
+                            'value'      => $value,
+                            'checked'    => $value == $field->value(),
+                            'aria-label' => $iconOnly ? $label : null,
+                            'autofocus'  => $field->hasAutofocus() && $value == ($field->isEmpty() ? array_key_first($field->options()) : $field->value()),
                         ]) ?>>
-                <span><?= $this->escape($label) ?></span>
+                <?php if ($iconOnly) : ?>
+                    <span <?= $this->attr(['title' => $label]) ?>><?= $this->icon($option['icon']) ?></span>
+                <?php else : ?>
+                    <span><?php if (isset($option['icon'])) : ?><span class="mr-3"><?= $this->icon($option['icon']) ?></span><?php endif ?><?= $this->escape($label) ?></span>
+                <?php endif ?>
             </label>
         <?php endforeach ?>
     </fieldset>

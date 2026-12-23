@@ -11,8 +11,8 @@
                 'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
             ]) ?>>
-        <?php foreach ($field->options() as $value => $label) : ?>
-            <option <?= $this->attr(['value' => $value, 'selected' => $value == $field->value()]) ?>><?= $this->escape($label) ?></option>
+        <?php foreach ($field->options() as $value => $option) : ?>
+            <option <?= $this->attr(['value' => $value, 'selected' => $value == $field->value(), 'data-icon' => $option['icon'] ?? null]) ?>><?= $this->escape($option['label'] ?? $option) ?></option>
         <?php endforeach ?>
     </select>
 </div>

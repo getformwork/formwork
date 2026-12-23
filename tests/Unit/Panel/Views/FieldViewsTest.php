@@ -118,6 +118,75 @@ final class FieldViewsTest extends TestCase
         $this->assertSame('a', $domxPath->evaluate('string(//option/@value)'));
     }
 
+    public function testSelectOptionsCanHaveIcons(): void
+    {
+        $document = $this->document($this->render('select', ['options' => [
+            'plain' => 'Plain',
+            'icon'  => ['label' => self::HOSTILE, 'icon' => self::HOSTILE],
+        ], 'translate' => []], 'icon'));
+
+        $domxPath = new DOMXPath($document);
+
+        $this->assertSame('Plain', $domxPath->evaluate('string(//option[@value="plain"])'));
+        $this->assertSame(self::HOSTILE, $domxPath->evaluate('string(//option[@value="icon"])'));
+
+        $this->assertSame(self::HOSTILE, $domxPath->evaluate('string(//option[@value="icon"]/@data-icon)'));
+        $this->assertTrue($domxPath->evaluate('not(//option[@value="plain"]/@data-icon)'));
+        $this->assertTrue($domxPath->evaluate('boolean(//option[@value="icon"]/@selected)'));
+    }
+
+    public function testTogglegroupOptionsCanHaveIcons(): void
+    {
+        $document = $this->document($this->render('togglegroup', ['options' => [
+            'plain'   => 'Plain',
+            'icon'    => ['label' => self::HOSTILE, 'icon' => 'check'],
+            'no-icon' => ['label' => 'No icon'],
+        ], 'translate' => []], 'icon'));
+
+        $domxPath = new DOMXPath($document);
+
+        $this->assertSame('Plain', $domxPath->evaluate('string(//input[@value="plain"]/following-sibling::span)'));
+        $this->assertSame(self::HOSTILE, $domxPath->evaluate('string(//input[@value="icon"]/following-sibling::span)'));
+        $this->assertSame('No icon', $domxPath->evaluate('string(//input[@value="no-icon"]/following-sibling::span)'));
+
+        $this->assertSame('check', $domxPath->evaluate('string(//input[@value="icon"]/following-sibling::span//svg/@data-icon)'));
+        $this->assertEqualsWithDelta(1.0, $domxPath->evaluate('count(//svg)'), PHP_FLOAT_EPSILON);
+    }
+
+    public function testTogglegroupLabelsCanBeHidden(): void
+    {
+        $options = [
+            'plain'   => 'Plain',
+            'icon'    => ['label' => self::HOSTILE, 'icon' => 'check'],
+            'no-icon' => ['label' => 'No icon'],
+        ];
+
+        $document = $this->document($this->render('togglegroup', ['options' => $options, 'showLabels' => false, 'translate' => []], 'icon'));
+
+        $domxPath = new DOMXPath($document);
+
+        // The label is not displayed, but it is still available as accessible name and tooltip
+        $this->assertSame('', $domxPath->evaluate('string(//input[@value="icon"]/following-sibling::span)'));
+        $this->assertSame(self::HOSTILE, $domxPath->evaluate('string(//input[@value="icon"]/@aria-label)'));
+        $this->assertSame(self::HOSTILE, $domxPath->evaluate('string(//input[@value="icon"]/following-sibling::span/@title)'));
+        $this->assertSame('check', $domxPath->evaluate('string(//input[@value="icon"]/following-sibling::span/svg/@data-icon)'));
+
+        // Options without an icon keep their label
+        $this->assertSame('Plain', $domxPath->evaluate('string(//input[@value="plain"]/following-sibling::span)'));
+        $this->assertSame('No icon', $domxPath->evaluate('string(//input[@value="no-icon"]/following-sibling::span)'));
+        $this->assertEqualsWithDelta(1.0, $domxPath->evaluate('count(//input[@aria-label])'), PHP_FLOAT_EPSILON);
+    }
+
+    public function testTogglegroupLabelsAreShownByDefault(): void
+    {
+        $document = $this->document($this->render('togglegroup', ['options' => ['icon' => ['label' => 'Icon', 'icon' => 'check']], 'translate' => []], 'icon'));
+
+        $domxPath = new DOMXPath($document);
+
+        $this->assertSame('Icon', $domxPath->evaluate('string(//input/following-sibling::span)'));
+        $this->assertTrue($domxPath->evaluate('not(//input/@aria-label) and not(//span/@title)'));
+    }
+
     /**
      * @param array<string, mixed> $config
      */
@@ -179,7 +248,7 @@ final class FieldViewsTest extends TestCase
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($this->app),
             ...(require TestInstallation::rootPath() . '/panel/config/views/methods.php')($this->app, $panel),
             // Icons are loaded from the panel assets, which are not needed here
-            'icon' => static fn(string $icon): string => '',
+            'icon' => static fn(string $icon): string => '<svg data-icon="' . $icon . '"></svg>',
             // The translations of the panel are not loaded
             'translate' => static fn(string $key): string => $key,
         ];
