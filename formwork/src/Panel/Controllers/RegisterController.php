@@ -19,10 +19,10 @@ final class RegisterController extends AbstractController
     public function register(Schemes $schemes, UserFactory $userFactory, Users $users): Response
     {
         if (!$this->site->users()->isEmpty()) {
-            return $this->redirectToReferer(default: $this->generateRoute('panel.index'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.index'));
         }
 
-        $this->csrfToken->generate($this->panel->getCsrfTokenName());
+        $this->csrfToken->generate($this->panel->csrfTokenName());
 
         $fields = $schemes->get('forms.register')->fields();
 

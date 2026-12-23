@@ -5,13 +5,13 @@
 }
 
 .table-header {
-    padding: 0.5rem;
+    padding: var(--spacing-4);
     font-weight: 600;
     text-align: left;
 }
 
 .table-cell {
-    padding: 0.5rem;
+    padding: var(--spacing-4);
 }
 
 .table-bordered .table-cell {

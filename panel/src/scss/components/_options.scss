@@ -1,22 +1,23 @@
 .options-form .form-checkbox-label {
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--spacing-4);
     font-size: var(--font-size-md);
 }
 
 .info-data {
     width: 100%;
-    margin-bottom: 1rem;
+    margin-bottom: var(--spacing-8);
     table-layout: fixed;
 }
 
 .info-data td {
-    padding: 0.5rem;
+    padding: var(--spacing-4);
     overflow: hidden;
     vertical-align: top;
 }
 
 .info-data-key {
     width: 25%;
+    text-overflow: ellipsis;
 }
 
 .info-data-value {

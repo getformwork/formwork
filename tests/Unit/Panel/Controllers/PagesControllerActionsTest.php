@@ -484,8 +484,8 @@ final class PagesControllerActionsTest extends TestCase
         $data = array_values($this->outcome($response)['json']['data']);
 
         $this->assertSame(['photo.png', 'second.png'], array_column($data, 'name'));
-        $this->assertSame(['image/png', 'image/png'], array_column($data, 'mimeType'));
-        $this->assertSame(['info', 'rename', 'replace', 'delete'], array_keys($data[0]['actions']));
+        $this->assertSame(['image', 'image'], array_column($data, 'type'));
+        $this->assertIsString($data[0]['html']);
 
         clearstatcache();
         $this->assertGreaterThan(1000, filemtime($content));

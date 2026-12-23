@@ -6,6 +6,9 @@ use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Parsers\Yaml;
+use Formwork\Plugins\Events\PluginDisabledEvent;
+use Formwork\Plugins\Events\PluginEnabledEvent;
+use Formwork\Plugins\Events\PluginOptionsSavedEvent;
 use Formwork\Plugins\Exceptions\PluginInitializationException;
 use Formwork\Plugins\Plugin;
 use Formwork\Plugins\Plugins;
@@ -65,7 +68,8 @@ final class PluginsController extends AbstractController
             if (!$form->isValid()) {
                 $this->panel->notify($this->translate('panel.plugins.plugin.cannotSave.invalidFields'), 'error');
             } else {
-                $this->updatePluginsOptions($plugin, $form->data()->toArray());
+                $options = $this->updatePluginsOptions($plugin, $form->data()->toArray());
+                $this->events->dispatch(new PluginOptionsSavedEvent($plugin, $options));
                 $this->panel->notify($this->translate('panel.plugins.plugin.saved'), 'success');
                 return $this->redirect($this->generateRoute('panel.plugins.plugin', $routeParams->toArray()));
             }
@@ -108,6 +112,9 @@ final class PluginsController extends AbstractController
             return JsonResponse::error($this->translate('panel.plugins.plugin.cannotEnable.initializationError'), ResponseStatus::InternalServerError);
         }
 
+        // Dispatched after the initialization, so that the plugin receives it too
+        $this->events->dispatch(new PluginEnabledEvent($plugin));
+
         $this->panel->notify($this->translate('panel.plugins.plugin.enabled'), 'success');
         return JsonResponse::success($this->translate('panel.plugins.plugin.enabled'));
     }
@@ -126,6 +133,8 @@ final class PluginsController extends AbstractController
 
         $this->togglePluginStatus($plugin, false);
 
+        $this->events->dispatch(new PluginDisabledEvent($plugin));
+
         $this->panel->notify($this->translate('panel.plugins.plugin.disabled'), 'success');
         return JsonResponse::success($this->translate('panel.plugins.plugin.disabled'));
     }
@@ -136,11 +145,13 @@ final class PluginsController extends AbstractController
     }
 
     /**
-     * Update plugin options in its config file
+     * Update plugin options in its config file and return the saved ones
      *
      * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
      */
-    private function updatePluginsOptions(Plugin $plugin, array $data): void
+    private function updatePluginsOptions(Plugin $plugin, array $data): array
     {
         $options = $this->config->getArray("plugins.{$plugin->name()}", []);
 
@@ -164,6 +175,8 @@ final class PluginsController extends AbstractController
 
         $path = FileSystem::joinPaths($configPath, Path::resolve("{$plugin->id()}.yaml", '/', DIRECTORY_SEPARATOR));
         Yaml::encodeToFile($options, $path);
+
+        return $options;
     }
 
     /**

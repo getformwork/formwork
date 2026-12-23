@@ -16,7 +16,7 @@ import { debounce } from "../utils/events";
 import { serializeForm } from "../utils/forms";
 import { $, $$ } from "../utils/selectors";
 import { app } from "./app";
-import type { Modal } from "./modal";
+import { Modal } from "./modal";
 
 /**
  * Holds the options of a form
@@ -327,44 +327,21 @@ export class Form {
 
         this.element.addEventListener("submit", removeBeforeUnload);
 
-        const changesModal = app.modals.changesModal;
-
-        if (changesModal) {
-            this.confirmLinks(changesModal, removeBeforeUnload);
-        }
+        this.confirmLinks(removeBeforeUnload);
     }
 
     /**
      * Ask for confirmation with a modal when a link of the page is followed
      *
-     * @param modal        Modal asking for confirmation
      * @param allowLeaving Function called when the user confirms, before the link is followed
      */
-    private confirmLinks(modal: Modal, allowLeaving: () => void) {
-        let nextHref: string | undefined;
-
-        modal.onCommand("continue", (_, button) => {
-            allowLeaving();
-
-            if (button?.dataset.href) {
-                window.location.href = button.dataset.href;
-            }
-        });
-
-        modal.onOpen((openedModal) => {
-            const continueCommand = $("[data-command=continue]", openedModal.element);
-
-            if (continueCommand && nextHref) {
-                continueCommand.dataset.href = nextHref;
-            }
-        });
-
+    private confirmLinks(allowLeaving: () => void) {
         const links = Array.from($$<HTMLAnchorElement>('a[href]:not([href^="#"]):not([target="_blank"]):not([target^="formwork-"])'));
 
         links
             .filter((link) => !link.closest(".editor-wrap"))
             .forEach((link) => {
-                link.addEventListener("click", (event) => {
+                link.addEventListener("click", async (event) => {
                     // Links opened in a new tab or window, or downloaded, do not leave the page
                     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
                         return;
@@ -372,8 +349,17 @@ export class Form {
                     if (this.hasChanged()) {
                         event.preventDefault();
 
-                        nextHref = link.href;
-                        modal.open();
+                        const confirmed = await Modal.confirm({
+                            title: app.translation.get("panel.pages.changes.detected"),
+                            message: app.translation.get("panel.pages.changes.detected.prompt"),
+                            confirmIcon: "exclamationCircle",
+                            triggerElement: link,
+                        });
+
+                        if (confirmed) {
+                            allowLeaving();
+                            window.location.href = link.href;
+                        }
                     }
                 });
             });

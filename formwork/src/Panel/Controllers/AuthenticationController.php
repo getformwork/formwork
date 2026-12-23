@@ -10,9 +10,13 @@ use Formwork\Http\RedirectResponse;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
+use Formwork\Panel\Events\PanelLoginFailedEvent;
+use Formwork\Panel\PendingLogin;
 use Formwork\Schemes\Schemes;
+use Formwork\Users\User;
 
 final class AuthenticationController extends AbstractController
 {
@@ -24,10 +28,21 @@ final class AuthenticationController extends AbstractController
     /**
      * Authentication@login action
      */
-    public function login(Schemes $schemes, Authenticator $authenticator): Response
+    public function login(Schemes $schemes, Authenticator $authenticator, PendingLogin $pendingLogin): Response
     {
         if ($this->panel->isLoggedIn()) {
             return $this->redirect($this->generateRoute('panel.index'));
+        }
+
+        if ($pendingLogin->user() !== null) {
+            if (($step = $pendingLogin->step()) !== null) {
+                return $this->redirect($this->generateRoute($step));
+            }
+
+            $user = $pendingLogin->complete();
+            $authenticator->completeLogin($user);
+
+            return $this->loggedIn($user);
         }
 
         $fields = $schemes->get('forms.login')->fields();
@@ -44,22 +59,25 @@ final class AuthenticationController extends AbstractController
             }
 
             try {
-                $user = $authenticator->login($form->data()->get('login'), $form->data()->get('password'));
+                $user = $authenticator->verifyCredentials($form->data()->get('login'), $form->data()->get('password'));
 
-                // Regenerate CSRF token
-                $this->csrfToken->generate($this->panel->getCsrfTokenName());
+                $steps = $this->events->dispatch(new PanelBeforeLoginEvent($user, $this->request))->steps();
 
-                $this->events->dispatch(new PanelLoggedInEvent($user, $this->request));
+                if ($steps !== []) {
+                    $pendingLogin->start($user, $steps);
 
-                if (($destination = $this->request->session()->get(self::SESSION_REDIRECT_KEY)) !== null) {
-                    $this->request->session()->remove(self::SESSION_REDIRECT_KEY);
-                    return new RedirectResponse($this->panel->uri($destination));
+                    // Regenerate CSRF token
+                    $this->csrfToken->generate($this->panel->csrfTokenName());
+
+                    return $this->redirect($this->generateRoute($steps[0]));
                 }
 
-                return $this->redirect($this->generateRoute('panel.index'));
+                $authenticator->completeLogin($user);
+
+                return $this->loggedIn($user);
             } catch (RateLimitExceededException $e) {
                 // Regenerate CSRF token
-                $this->csrfToken->generate($this->panel->getCsrfTokenName());
+                $this->csrfToken->generate($this->panel->csrfTokenName());
 
                 return $this->error(
                     $this->translate('panel.login.attempt.tooMany', round($e->getResetTime() / 60)),
@@ -68,6 +86,8 @@ final class AuthenticationController extends AbstractController
                     ['Retry-After' => (string) $e->getResetTime()]
                 );
             } catch (AuthenticationFailedException) {
+                $this->events->dispatch(new PanelLoginFailedEvent($form->data()->get('login'), $this->request));
+
                 return $this->error(
                     $this->translate('panel.login.attempt.failed'),
                     ['fields' => $fields]
@@ -84,12 +104,14 @@ final class AuthenticationController extends AbstractController
     /**
      * Authentication@logout action
      */
-    public function logout(): RedirectResponse
+    public function logout(PendingLogin $pendingLogin): RedirectResponse
     {
+        $pendingLogin->cancel();
+
         try {
             $user = $this->panel->user();
             $user->logout();
-            $this->csrfToken->destroy($this->panel->getCsrfTokenName());
+            $this->csrfToken->destroy($this->panel->csrfTokenName());
 
             $this->events->dispatch(new PanelLoggedOutEvent($user));
 
@@ -100,6 +122,24 @@ final class AuthenticationController extends AbstractController
             $this->panel->notify($this->translate('panel.login.loggedOut'), 'info');
         } catch (UserNotLoggedException) {
             // Do nothing if user is not logged in, the user will be redirected to the login page
+        }
+
+        return $this->redirect($this->generateRoute('panel.index'));
+    }
+
+    /**
+     * Notify the login of the given user and redirect to the page requested before the login
+     */
+    private function loggedIn(User $user): RedirectResponse
+    {
+        // Regenerate CSRF token
+        $this->csrfToken->generate($this->panel->csrfTokenName());
+
+        $this->events->dispatch(new PanelLoggedInEvent($user, $this->request));
+
+        if (($destination = $this->request->session()->get(self::SESSION_REDIRECT_KEY)) !== null) {
+            $this->request->session()->remove(self::SESSION_REDIRECT_KEY);
+            return new RedirectResponse($this->panel->uri($destination));
         }
 
         return $this->redirect($this->generateRoute('panel.index'));

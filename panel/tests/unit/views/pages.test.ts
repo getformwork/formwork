@@ -5,9 +5,9 @@ import Sortable from "sortablejs";
 import { checkCircle, exclamationOctagon } from "../../../src/ts/components/ui/icons";
 import { app } from "../../../src/ts/services/app";
 import { Form } from "../../../src/ts/services/form";
-import { Modal } from "../../../src/ts/services/modal";
+import { createModal } from "../../../src/ts/services/modals";
 import { initDuplicatePageModal, initNewPageModal, initPagePreview, initPagesTree, initSortable } from "../../../src/ts/views/pages";
-import { iconMarkup, resetModals, setTranslation, shownNotifications } from "../../helpers/panel";
+import { answerConfirmation, confirmationMessage, confirmationStrings, iconMarkup, isConfirming, resetModals, setTranslation, shownNotifications } from "../../helpers/panel";
 import { installXMLHttpRequestStub, XMLHttpRequestStub } from "../../stubs/xhr";
 
 beforeEach(() => {
@@ -46,7 +46,7 @@ function pageItem({ route, title, children = [], expanded = false, orderable = t
                 </div>
                 <div class="pages-tree-item-cell page-actions">
                     <button type="button" class="dropdown-item" data-modal="duplicatePageModal" data-duplicate-title="${title} (copy)" ${children.length > 0 ? "disabled" : ""}>Duplicate</button>
-                    <button type="button" class="dropdown-item" data-modal="deletePageItemModal" data-action="/panel/pages${route}delete/" ${deletable ? "" : "disabled"}>Delete</button>
+                    <button type="button" class="dropdown-item" data-command="deletePageItem" data-action="/panel/pages${route}delete/" ${deletable ? "" : "disabled"}>Delete</button>
                 </div>
             </div>
             ${children.length > 0 ? `<ul class="pages-tree pages-tree-children" data-orderable-children="true" data-parent="${route}">${children.map(pageItem).join("")}</ul>` : ""}
@@ -70,18 +70,14 @@ const pages: PageFixture[] = [
  * Add the commands, the search and the tree of the pages, as the panel renders them, and
  * initialize the tree
  */
-function makeTree(fixture = pages, { reordering = false, deleteModal = false } = {}) {
+function makeTree(fixture = pages, { reordering = false } = {}) {
     document.body.innerHTML = `
         <input class="form-input page-search" type="search">
         <button type="button" data-command="expand-all-pages" disabled>Expand all</button>
         <button type="button" data-command="collapse-all-pages" disabled>Collapse all</button>
         <button type="button" data-command="reorder-pages" class="${reordering ? "active" : ""}" disabled>Reorder</button>
         <ul class="pages-tree pages-tree-root" data-orderable-children="true" data-parent=".">${fixture.map(pageItem).join("")}</ul>`;
-    if (deleteModal) {
-        document.body.insertAdjacentHTML("beforeend", '<div class="modal" id="deletePageItemModal"><div class="modal-container"><p class="modal-text"></p><button type="button" id="confirm-delete" data-command="delete-page">Delete</button></div></div>');
-        app.modals.deletePageItemModal = new Modal(document.getElementById("deletePageItemModal") as HTMLElement);
-    }
-    initPagesTree();
+    initPagesTree(document.querySelector(".pages-tree-root") as HTMLElement);
 }
 
 const page = (route: string) => document.querySelector(`[data-route="${route}"]`) as HTMLElement;
@@ -215,45 +211,58 @@ describe("Pages View", () => {
         });
 
         describe("delete", () => {
+            beforeEach(() => {
+                setTranslation({ ...confirmationStrings, "panel.pages.deletePage": "Delete page", "panel.pages.deletePage.prompt": "Delete the page?" });
+            });
+
             /**
-             * Delete a page with the modal and answer the request
+             * Delete a page after confirming it and answer the request
              */
-            function deletePage(route: string, status = "success", message = "Page deleted") {
-                (page(route).querySelector("[data-modal=deletePageItemModal]") as HTMLElement).click();
-                (document.getElementById("confirm-delete") as HTMLElement).click();
+            async function deletePage(route: string, status = "success", message = "Page deleted") {
+                (page(route).querySelector("[data-command=deletePageItem]") as HTMLElement).click();
+                await answerConfirmation();
                 XMLHttpRequestStub.last.respondJson(status, message);
             }
 
-            test("deletes a page, notifying the result", () => {
-                makeTree(pages, { deleteModal: true });
-                deletePage("/about/");
+            test("deletes a page, notifying the result", async () => {
+                makeTree(pages);
+                await deletePage("/about/");
                 assert.equal(XMLHttpRequestStub.last.url, "/panel/pages/about/delete/");
                 assert.equal(page("/about/"), null);
                 assert.deepEqual(shownNotifications(), ["success: Page deleted"]);
-                assert.equal(app.modals.deletePageItemModal.isClosed, true);
+                assert.equal(isConfirming(), false);
             });
 
-            test("keeps the page when the deletion fails", () => {
-                makeTree(pages, { deleteModal: true });
-                deletePage("/about/", "error", "Cannot delete the page");
+            test("keeps the page when the deletion fails", async () => {
+                makeTree(pages);
+                await deletePage("/about/", "error", "Cannot delete the page");
                 assert.notEqual(page("/about/"), null);
                 assert.deepEqual(shownNotifications(), ["danger: Cannot delete the page"]);
             });
 
-            test("enables the commands of a parent whose last child is deleted", () => {
-                makeTree([{ route: "/blog/", title: "Blog", children: [{ route: "/blog/first-post/", title: "First post" }] }], { deleteModal: true });
-                deletePage("/blog/first-post/");
+            test("keeps the page when the deletion is not confirmed", async () => {
+                makeTree(pages);
+                (page("/about/").querySelector("[data-command=deletePageItem]") as HTMLElement).click();
+                assert.equal(confirmationMessage(), "Delete the page?");
+                await answerConfirmation(false);
+                assert.equal(XMLHttpRequestStub.requests.length, 0);
+                assert.notEqual(page("/about/"), null);
+            });
+
+            test("enables the commands of a parent whose last child is deleted", async () => {
+                makeTree([{ route: "/blog/", title: "Blog", children: [{ route: "/blog/first-post/", title: "First post" }] }]);
+                await deletePage("/blog/first-post/");
                 const blog = page("/blog/");
                 assert.equal(blog.classList.contains("has-children"), false);
-                assert.equal((blog.querySelector("[data-modal=deletePageItemModal]") as HTMLButtonElement).disabled, false);
+                assert.equal((blog.querySelector("[data-command=deletePageItem]") as HTMLButtonElement).disabled, false);
                 assert.equal((blog.querySelector("[data-modal=duplicatePageModal]") as HTMLButtonElement).disabled, false);
             });
 
-            test("keeps the commands of a parent with other children disabled", () => {
-                makeTree(pages, { deleteModal: true });
-                deletePage("/blog/first-post/");
+            test("keeps the commands of a parent with other children disabled", async () => {
+                makeTree(pages);
+                await deletePage("/blog/first-post/");
                 assert.equal(page("/blog/").classList.contains("has-children"), true);
-                assert.equal((page("/blog/").querySelector("[data-modal=deletePageItemModal]") as HTMLButtonElement).disabled, true);
+                assert.equal((page("/blog/").querySelector("[data-command=deletePageItem]") as HTMLButtonElement).disabled, true);
             });
         });
     });
@@ -278,7 +287,7 @@ describe("Pages View", () => {
                 </form></div></div>`;
             // happy-dom selects the option before the one with `selected` when parsing, unlike browsers
             (document.querySelector('[name="newPageModal[template]"]') as HTMLSelectElement).value = "gallery";
-            const modal = new Modal(document.getElementById("newPageModal") as HTMLElement);
+            const modal = createModal(document.getElementById("newPageModal") as HTMLElement);
             initNewPageModal(modal);
             const form = modal.form as Form;
             return { parent: form.inputs["newPageModal[parent]"], template: form.inputs["newPageModal[template]"] };
@@ -343,7 +352,7 @@ describe("Pages View", () => {
                 <div class="modal" id="duplicatePageModal"><div class="modal-container"><form>
                     <input name="duplicatePageModal[title]"><input name="duplicatePageModal[slug]">
                 </form></div></div>`;
-            const modal = new Modal(document.getElementById("duplicatePageModal") as HTMLElement);
+            const modal = createModal(document.getElementById("duplicatePageModal") as HTMLElement);
             initDuplicatePageModal(modal);
             (document.getElementById("trigger") as HTMLElement).click();
             assert.equal((document.querySelector('[name="duplicatePageModal[title]"]') as HTMLInputElement).value, "Foo Bar (copy)");

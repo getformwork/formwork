@@ -2,7 +2,7 @@ import "../../environment/dom";
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { app } from "../../../src/ts/services/app";
-import { Modal } from "../../../src/ts/services/modal";
+import { createModal } from "../../../src/ts/services/modals";
 import { initFileForm } from "../../../src/ts/views/files";
 import { resetModals, setTranslation } from "../../helpers/panel";
 
@@ -30,7 +30,7 @@ function makeFileForm() {
             <input type="text" id="renameFileModal.filename" name="renameFileModal[filename]" required>
             <button type="submit">Rename</button>
         </form></div></div>`;
-    app.modals.renameFileModal = new Modal(document.getElementById("renameFileModal") as HTMLElement);
+    app.modals.renameFileModal = createModal(document.getElementById("renameFileModal") as HTMLElement);
     initFileForm();
 }
 

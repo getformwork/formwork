@@ -11,6 +11,7 @@ use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
+use Formwork\Languages\Languages;
 use Formwork\Log\Logger;
 use Formwork\Log\LoggerManager;
 use Formwork\Log\Registry;
@@ -20,6 +21,7 @@ use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Modals\ModalFactory;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Panel;
+use Formwork\Panel\PendingLogin;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Attributes\Service;
@@ -85,6 +87,8 @@ final class PanelServiceLoader implements DefinitionAwareServiceLoaderInterface,
 
         $container->define(ModalFactory::class);
         $container->define(Modals::class);
+        $container->define(PendingLogin::class)
+            ->parameter('duration', $this->config->getInt('system.authentication.pendingLogin.duration'));
 
         $this->eventDispatcher->on('routeActionResolved', $this->onRouteActionResolved(...));
 
@@ -110,8 +114,9 @@ final class PanelServiceLoader implements DefinitionAwareServiceLoaderInterface,
 
         $this->translations->loadFromPath($this->config->getString('system.translations.paths.panel'));
 
-        // Resolve site to avoid panel language to be changed after
+        // Resolve site and languages to avoid panel language to be changed after
         $container->get(Site::class);
+        $container->get(Languages::class);
 
         if ($service->isLoggedIn()) {
             $this->translations->setCurrent($service->user()->language());
@@ -154,6 +159,11 @@ final class PanelServiceLoader implements DefinitionAwareServiceLoaderInterface,
             // Redirect to login if user is not logged in
 
             if (in_array($route->getName(), ['panel.login', 'panel.logout', 'panel.assets'], true)) {
+                return;
+            }
+
+            // The current step of a pending login is reachable before the user is logged in
+            if ($route->getName() === (new PendingLogin($this->request->session(), $this->users, $this->config->getInt('system.authentication.pendingLogin.duration')))->step()) {
                 return;
             }
 

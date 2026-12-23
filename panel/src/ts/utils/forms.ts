@@ -57,9 +57,10 @@ function isDisabled(field: HTMLFormElement) {
 }
 
 /**
- * Download a file sent by the server in answer to a POST request
+ * Send a POST request with the CSRF token by submitting a form, so that the page follows the
+ * answer of the server, e.g. a redirect or a file to download
  */
-export function triggerDownload(uri: string, csrfToken: string) {
+export function submitPostForm(uri: string, csrfToken: string) {
     const form = document.createElement("form");
     form.action = uri;
     form.method = "post";

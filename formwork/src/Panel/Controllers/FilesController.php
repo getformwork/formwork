@@ -4,6 +4,8 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Cms\Site;
 use Formwork\Exceptions\TranslatedException;
+use Formwork\Files\Events\FileAfterDeleteEvent;
+use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
@@ -134,7 +136,7 @@ final class FilesController extends AbstractController
 
         if ($model === null || $files === null || $file === null) {
             $this->panel->notify($this->translate('panel.files.fileNotFound'), 'error');
-            return $this->redirectToReferer(base: $this->panel->panelRoot());
+            return $this->redirectToReferer();
         }
 
         $form = $this->form('file-metadata', $file->fields())
@@ -175,7 +177,7 @@ final class FilesController extends AbstractController
                 return JsonResponse::error($this->translate('panel.files.cannotDelete.fileNotFound'), ResponseStatus::InternalServerError);
             }
             $this->panel->notify($this->translate('panel.files.cannotDelete.fileNotFound'), 'error');
-            return $this->redirectToReferer(base: $this->panel->panelRoot());
+            return $this->redirectToReferer();
         }
 
         FileSystem::delete($file->path());
@@ -185,6 +187,8 @@ final class FilesController extends AbstractController
         if (FileSystem::exists($metadataFile)) {
             FileSystem::delete($metadataFile);
         }
+
+        $this->events->dispatch(new FileAfterDeleteEvent($file));
 
         $this->updateLastModifiedTime($model);
 
@@ -250,27 +254,27 @@ final class FilesController extends AbstractController
                     FileSystem::move($metadataFile, $destination . $this->config->getString('system.files.metadataExtension'));
                 }
 
+                $previousPath = $file->path();
+
                 $file = $fileFactory->make($destination);
+
+                $this->events->dispatch(new FileAfterRenameEvent($file, $previousPath));
 
                 $this->updateLastModifiedTime($model);
 
-                $this->panel->notify($this->translate('panel.files.renamed'), 'success');
+                // Script requests get the message with the response
+                if (!$this->request->isXmlHttpRequest()) {
+                    $this->panel->notify($this->translate('panel.files.renamed'), 'success');
+                }
             }
         }
 
         if ($this->request->isXmlHttpRequest()) {
             return JsonResponse::success($this->translate('panel.files.renamed'), data: [
-                'filename'         => $newName,
-                'uri'              => $file->uri(),
-                'size'             => $file->size(),
-                'lastModifiedTime' => Date::formatTimestamp(
-                    $file->lastModifiedTime(),
-                    $this->config->getString('system.date.datetimeFormat'),
-                    $this->translations->getCurrent()
-                ),
+                'filename'  => $newName,
                 'type'      => $file->type(),
                 'thumbnail' => $this->getThumbnailUri($file),
-                'actions'   => $this->getActionsUri($file, $model),
+                'html'      => $this->view('@panel._files.file.item', ['file' => $file, 'model' => $model, 'columns' => (array) $this->request->input()->get('columns', ['date', 'size'])]),
             ]);
         }
 
@@ -294,13 +298,16 @@ final class FilesController extends AbstractController
                 return JsonResponse::error($this->translate('panel.files.cannotReplace.fileNotFound'), ResponseStatus::InternalServerError);
             }
             $this->panel->notify($this->translate('panel.files.cannotReplace.fileNotFound'), 'error');
-            return $this->redirectToReferer(base: $this->panel->panelRoot());
+            return $this->redirectToReferer();
         }
 
         if (!$this->request->files()->isEmpty()) {
             $files = $this->request->files()->getAll();
 
             if (count($files) > 1) {
+                if ($this->request->isXmlHttpRequest()) {
+                    return JsonResponse::error($this->translate('panel.files.cannotReplace.multipleFiles'), ResponseStatus::BadRequest);
+                }
                 $this->panel->notify($this->translate('panel.files.cannotReplace.multipleFiles'), 'error');
                 return $this->redirect($this->generateRoute('panel.files.edit', $routeParams->toArray()));
             }
@@ -320,17 +327,8 @@ final class FilesController extends AbstractController
 
         if ($this->request->isXmlHttpRequest()) {
             return JsonResponse::success($this->translate('panel.uploader.uploaded'), data: [
-                'filename'         => $file->name(),
-                'uri'              => $file->uri(),
-                'size'             => $file->size(),
-                'lastModifiedTime' => Date::formatTimestamp(
-                    $file->lastModifiedTime(),
-                    $this->config->getString('system.date.datetimeFormat'),
-                    $this->translations->getCurrent()
-                ),
-                'type'      => $file->type(),
-                'thumbnail' => $this->getThumbnailUri($file),
-                'actions'   => $this->getActionsUri($file, $model),
+                'filename' => $file->name(),
+                'html'     => $this->view('@panel._files.file.item', ['file' => $file, 'model' => $model, 'columns' => (array) $this->request->input()->get('columns', ['date', 'size'])]),
             ]);
         }
         $this->panel->notify($this->translate('panel.uploader.uploaded'), 'success');

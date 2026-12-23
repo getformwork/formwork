@@ -4,8 +4,11 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
+use Formwork\Events\EventDispatcher;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
+use Formwork\Files\Events\FileAfterDeleteEvent;
+use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
 use Formwork\Files\Services\FileUploader;
@@ -27,6 +30,8 @@ use Formwork\Tests\Unit\Panel\BuildsUploads;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
+use Formwork\View\View;
+use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -171,12 +176,47 @@ final class FilesControllerActionsTest extends TestCase
         yield 'keeps the extension' => ['b.txt', 'Report.pdf', [], [], ['report.txt' => true]];
         yield 'to the same name' => ['b.txt', 'b', [], [], ['b.txt' => true]];
         yield 'to an existing name' => ['b.txt', 'c', [], ['notices' => ['error']], ['b.txt' => true, 'c.txt' => true]];
-        yield 'with a script request' => ['b.txt', 'New name', $ajax, ['json' => ['data' => ['filename' => 'new-name.txt', 'size' => '3 B']]], ['new-name.txt' => true]];
+        yield 'with a script request' => ['b.txt', 'New name', $ajax, ['json' => ['data' => ['filename' => 'new-name.txt']], 'notices' => []], ['new-name.txt' => true]];
         yield 'of an unknown file with a script request' => ['missing.txt', 'New name', $ajax, ['status' => 500], []];
         yield 'of an unknown file' => ['missing.txt', 'New name', [], ['notices' => ['error']], []];
         yield 'to an existing name with a script request' => ['b.txt', 'c', $ajax, ['status' => 500], ['b.txt' => true, 'c.txt' => true]];
         yield 'with an invalid form' => ['b.txt', '', [], ['notices' => ['error']], ['b.txt' => true]];
         yield 'with an invalid form and a script request' => ['b.txt', '', $ajax, ['status' => 400], ['b.txt' => true]];
+    }
+
+    /**
+     * @param array<string, string> $input
+     * @param list<string>          $columns
+     */
+    #[DataProvider('renamedItemProvider')]
+    public function testRenamedFilesAreSentWithTheirItem(array $input, array $columns): void
+    {
+        $rendered = [];
+
+        $viewFactory = $this->createStub(ViewFactory::class);
+        $viewFactory->method('make')->willReturnCallback(function (string $name, array $data = []) use (&$rendered): View {
+            $rendered[] = [$name, $data['file']?->name(), $data['columns'] ?? null];
+
+            $view = $this->createStub(View::class);
+            $view->method('render')->willReturn('<div>item</div>');
+
+            return $view;
+        });
+
+        $response = $this->rename('b.txt', 'New name', ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'], [ViewFactory::class => $viewFactory], $input);
+
+        $this->assertOutcome(['json' => ['data' => ['html' => '<div>item</div>']]], $response);
+        $this->assertSame(['@panel._files.file.item', 'new-name.txt', $columns], $rendered[0]);
+    }
+
+    /**
+     * @return iterable<string, array<mixed>>
+     */
+    public static function renamedItemProvider(): iterable
+    {
+        yield 'with the columns of the list' => [['columns' => ['parent', 'size']], ['parent', 'size']];
+        yield 'with a single column' => [['columns' => 'parent'], ['parent']];
+        yield 'with the default columns' => [[], ['date', 'size']];
     }
 
     public function testMetadataIsDeletedWithTheFileAndInvalidNamesAreRejected(): void
@@ -186,6 +226,26 @@ final class FilesControllerActionsTest extends TestCase
 
         $this->rename('b.txt', '!!!');
         $this->assertPaths(['b.txt' => true, '.txt' => false]);
+    }
+
+    public function testDeletedAndRenamedFilesDispatchEvents(): void
+    {
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('fileAfterDelete', function (FileAfterDeleteEvent $event) use (&$dispatched): void {
+            $dispatched[] = [$event->name(), $event->file()->path(), FileSystem::exists($event->file()->path())];
+        });
+        $events->on('fileAfterRename', function (FileAfterRenameEvent $event) use (&$dispatched): void {
+            $dispatched[] = [$event->name(), $event->file()->path(), $event->previousPath()];
+        });
+
+        $this->call($this->controller(services: [EventDispatcher::class => $events]), 'delete', $this->params('a.txt'));
+        $this->rename('b.txt', 'Second', services: [EventDispatcher::class => $events]);
+
+        $this->assertSame([
+            ['fileAfterDelete', $this->contentPath . '/a.txt', false],
+            ['fileAfterRename', $this->contentPath . '/second.txt', $this->contentPath . '/b.txt'],
+        ], $dispatched);
     }
 
     public function testRenamingPreservesTheMetadataOfTheFile(): void
@@ -216,6 +276,7 @@ final class FilesControllerActionsTest extends TestCase
 
         yield 'with a file of another type' => ['b.txt', ['png'], [], ['notices' => ['error']], 'bee'];
         yield 'with more than one file' => ['b.txt', ['text', 'text'], [], ['notices' => ['error']], 'bee'];
+        yield 'with more than one file and a script request' => ['b.txt', ['text', 'text'], $ajax, ['status' => 400, 'json' => ['message' => 'Cannot replace file, multiple file given']], 'bee'];
         yield 'with a file' => ['b.txt', ['text'], [], ['notices' => ['success']], 'plain text'];
         yield 'with a file and a script request' => ['b.txt', ['text'], $ajax, ['status' => 200, 'json' => ['data' => ['filename' => 'b.txt']]], 'plain text'];
 
@@ -377,8 +438,10 @@ final class FilesControllerActionsTest extends TestCase
 
     /**
      * @param array<string, string> $server
+     * @param array<string, object> $services
+     * @param array<string, string> $input
      */
-    private function rename(string $filename, string $newName, array $server = []): Response
+    private function rename(string $filename, string $newName, array $server = [], array $services = [], array $input = []): Response
     {
         $fieldFactory = App::instance()->getService(FieldFactory::class);
 
@@ -389,8 +452,8 @@ final class FilesControllerActionsTest extends TestCase
         $modals->method('get')->willReturn($modal);
 
         $controller = $this->controller(
-            services: [Modals::class => $modals],
-            input: ['renameFileModal' => ['filename' => $newName]],
+            services: [Modals::class => $modals, ...$services],
+            input: ['renameFileModal' => ['filename' => $newName], ...$input],
             server: $server,
         );
 

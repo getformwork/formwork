@@ -16,6 +16,10 @@ use Formwork\Images\Image;
 use Formwork\Model\Model;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
+use Formwork\Users\Events\UserAfterDeleteEvent;
+use Formwork\Users\Events\UserAfterSaveEvent;
+use Formwork\Users\Events\UserBeforeDeleteEvent;
+use Formwork\Users\Events\UserBeforeSaveEvent;
 use Formwork\Users\Exceptions\UserImageNotFoundException;
 use Formwork\Users\Utils\Password;
 use Formwork\Utils\Arr;
@@ -249,7 +253,11 @@ class User extends Model
             throw new LogicException('Cannot save a user with no username assigned');
         }
 
+        $this->app()->events()->dispatch(new UserBeforeSaveEvent($this));
+
         Yaml::encodeToFile($this->data, FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml'));
+
+        $this->app()->events()->dispatch(new UserAfterSaveEvent($this));
     }
 
     /**
@@ -261,6 +269,8 @@ class User extends Model
             throw new LogicException('Cannot delete a user with no username assigned');
         }
 
+        $this->app()->events()->dispatch(new UserBeforeDeleteEvent($this));
+
         // Delete user file
         FileSystem::delete(FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml'));
 
@@ -268,6 +278,8 @@ class User extends Model
         if ($this->image() !== null) {
             $this->deleteImageFile();
         }
+
+        $this->app()->events()->dispatch(new UserAfterDeleteEvent($this));
     }
 
     /**

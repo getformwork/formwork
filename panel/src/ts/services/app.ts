@@ -35,6 +35,13 @@ interface Component {
 }
 
 /**
+ * Represents a function called when an element with a `data-command` is clicked
+ *
+ * @since 2.5.0
+ */
+type CommandHandler = (element: HTMLElement, event: MouseEvent) => void;
+
+/**
  * Describes the services available as properties of the application after `load()`
  */
 interface Services {
@@ -67,6 +74,10 @@ class App implements Services {
 
     private readonly initializers: (() => void)[] = [];
 
+    private readonly commands: { [name: string]: CommandHandler[] } = {};
+
+    private commandsDocument?: Document;
+
     /**
      * Register a service
      *
@@ -75,6 +86,8 @@ class App implements Services {
      *
      * @param name    Name of the property of the application
      * @param service Class of the service
+     *
+     * @since 2.4.0
      */
     service<Name extends keyof Services>(name: Name, service: new (app: App) => Services[Name]) {
         this.initializers.push(() => {
@@ -84,6 +97,8 @@ class App implements Services {
 
     /**
      * Register a component
+     *
+     * @since 2.4.0
      */
     component(component: Component) {
         this.initializers.push(() => this.loadComponent(component));
@@ -94,6 +109,8 @@ class App implements Services {
      *
      * @param selector Selector of the element
      * @param init     Function called with the element
+     *
+     * @since 2.4.0
      */
     view<Element extends HTMLElement = HTMLElement>(selector: string, init: (element: Element) => void) {
         this.initializers.push(() => {
@@ -109,6 +126,8 @@ class App implements Services {
      *
      * @param selector Selector of the elements
      * @param init     Function called with each element
+     *
+     * @since 2.4.0
      */
     views<Element extends HTMLElement = HTMLElement>(selector: string, init: (element: Element) => void) {
         this.initializers.push(() => {
@@ -123,6 +142,8 @@ class App implements Services {
      *
      * @param id   Id of the modal
      * @param init Function called with the modal
+     *
+     * @since 2.4.0
      */
     modal(id: string, init: (modal: Modal) => void) {
         this.initializers.push(() => {
@@ -131,6 +152,28 @@ class App implements Services {
                 init(modal);
             }
         });
+    }
+
+    /**
+     * Register a function called when an element with `data-command` set to the given name is clicked
+     *
+     * The clicks are listened on the whole document, so the elements added after the page is loaded
+     * are handled too. Disabled elements and the ones inside modals, which handle their own commands,
+     * are ignored. More functions can be registered for the same command, they are called in order
+     *
+     * @param name    Value of the `data-command` attribute
+     * @param handler Function called with the clicked element and the event
+     *
+     * @since 2.5.0
+     */
+    command(name: string, handler: CommandHandler) {
+        if (this.commandsDocument !== document) {
+            document.addEventListener("click", (event) => this.handleCommand(event));
+            this.commandsDocument = document;
+        }
+
+        this.commands[name] ??= [];
+        this.commands[name].push(handler);
     }
 
     /**
@@ -157,9 +200,30 @@ class App implements Services {
     loadComponent(component: Component) {
         new component(this);
     }
+
+    /**
+     * Call the functions of the command of the clicked element, if any
+     */
+    private handleCommand(event: MouseEvent) {
+        const element = (event.target as HTMLElement).closest<HTMLElement>("[data-command]");
+
+        if (!element || element.closest(".modal") || element.getAttribute("aria-disabled") === "true" || (element as HTMLButtonElement).disabled) {
+            return;
+        }
+
+        const handlers = this.commands[element.dataset.command as string];
+
+        if (handlers) {
+            event.preventDefault();
+
+            for (const handler of handlers) {
+                handler(element, event);
+            }
+        }
+    }
 }
 
-export type { App };
+export type { App, CommandHandler };
 /**
  * Panel application instance
  */

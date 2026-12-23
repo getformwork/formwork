@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Nu se poate încărca fișierul, unele c
 panel.files.cannotUpload.pageNotFound: Nu se poate încărca fișierul, pagina nu a fost găsită
 panel.files.deleted: Fișier șters
 panel.files.deleted.multiple: '%d fișiere șterse'
+panel.files.deleteFile: Șterge fișier
+panel.files.deleteFile.multiple.prompt: Ești sigur că vrei să ștergi aceste %d fișiere? Această acțiune nu poate fi anulată.
+panel.files.deleteFile.prompt: Ești sigur că vrei să ștergi acest fișier? Această acțiune nu poate fi anulată.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Nu se pot obține informații despre fișier, fișierul nu a fost găsit
 panel.files.files: Fișiere
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Nu se pot obține informații despre fișier, pagina n
 panel.files.parent: Părinte
 panel.files.position: Poziție
 panel.files.preview: Previzualizare
+panel.files.previewFile: Previzualizare
 panel.files.previous: Fișierul anterior
 panel.files.renamed: Fișierul a fost redenumit
+panel.files.renameFile: Redenumește fișier
+panel.files.renameFile.name: Nume
+panel.files.replaceFile: Înlocuiește fișier
 panel.files.search: Caută fișiere...
 panel.files.upload: Încarcă fișiere
 panel.files.uploaded: Fișiere încărcate
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Redirecționare după logout
 panel.options.system.adminPanel.logoutRedirectsTo.home: Acasă
 panel.options.system.adminPanel.logoutRedirectsTo.login: Pagina de autentificare
 panel.options.system.authentication.maxAttempts: Numărul maxim de încercări de autentificare
+panel.options.system.authentication.pendingLogin.duration: Timp pentru finalizarea pașilor de autentificare
 panel.options.system.authentication.resetTime: Timpul de resetare a numărului maxim de încercări de autentificare
 panel.options.system.backup: Backup
 panel.options.system.backup.backupFilesToKeep: Backup-uri de păstrat pe server
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Modificări detectate
 panel.pages.changes.detected.prompt: Ai modificări care nu au fost salvate. Ești sigur că vrei să părăsești această pagină?
 panel.pages.changeSlug: Editează slug
 panel.pages.changeSlug.generate: Generează din titlu
-panel.pages.deleteFile: Șterge fișier
-panel.pages.deleteFile.multiple.prompt: Ești sigur că vrei să ștergi aceste %d fișiere? Această acțiune nu poate fi anulată.
-panel.pages.deleteFile.prompt: Ești sigur că vrei să ștergi acest fișier? Această acțiune nu poate fi anulată.
 panel.pages.deletePage: Șterge pagină
 panel.pages.deletePage.prompt: Ești sigur că vrei să ștergi această pagină? Această acțiune nu poate fi anulată.
 panel.pages.duplicatePage: Duplică pagina
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Extinde tot
 panel.pages.pages.reorder: Reordonează
 panel.pages.pages.search: Caută pagini...
 panel.pages.preview: Previzualizare
-panel.pages.previewFile: Previzualizare
 panel.pages.previous: Pagina anterioară
 panel.pages.publish: Publică
-panel.pages.renameFile: Redenumește fișier
-panel.pages.renameFile.name: Nume
-panel.pages.replaceFile: Înlocuiește fișier
 panel.pages.save: Salvează
 panel.pages.saveAndCreateNew: Salvează și creează una nouă
 panel.pages.saveOnly: Salvează fără a publica

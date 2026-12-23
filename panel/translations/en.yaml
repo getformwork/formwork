@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Cannot upload file, some fields are inva
 panel.files.cannotUpload.pageNotFound: Cannot upload file, page not found
 panel.files.deleted: File deleted
 panel.files.deleted.multiple: '%d files deleted'
+panel.files.deleteFile: Delete file
+panel.files.deleteFile.multiple.prompt: Are you sure you want to delete these %d files? This action can’t be undone.
+panel.files.deleteFile.prompt: Are you sure you want to delete this file? This action can’t be undone.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Cannot get file info, file not found
 panel.files.files: Files
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Cannot get file info, page not found
 panel.files.parent: Parent
 panel.files.position: Position
 panel.files.preview: Preview
+panel.files.previewFile: Preview
 panel.files.previous: Previous file
 panel.files.renamed: File renamed
+panel.files.renameFile: Rename file
+panel.files.renameFile.name: Name
+panel.files.replaceFile: Replace file
 panel.files.search: Search files...
 panel.files.upload: Upload files
 panel.files.uploaded: Files uploaded
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Logout redirects to
 panel.options.system.adminPanel.logoutRedirectsTo.home: Home
 panel.options.system.adminPanel.logoutRedirectsTo.login: Login
 panel.options.system.authentication.maxAttempts: Maximum authentication attempts
+panel.options.system.authentication.pendingLogin.duration: Time to complete the login steps
 panel.options.system.authentication.resetTime: Maximum authentication attempts reset time
 panel.options.system.backup: Backup
 panel.options.system.backup.backupFilesToKeep: Backups to keep on the server
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Changes detected
 panel.pages.changes.detected.prompt: You have some changes that have not been saved. Are you sure you want to leave this page?
 panel.pages.changeSlug: Edit slug
 panel.pages.changeSlug.generate: Generate from title
-panel.pages.deleteFile: Delete file
-panel.pages.deleteFile.multiple.prompt: Are you sure you want to delete these %d files? This action can’t be undone.
-panel.pages.deleteFile.prompt: Are you sure you want to delete this file? This action can’t be undone.
 panel.pages.deletePage: Delete page
 panel.pages.deletePage.prompt: Are you sure you want to delete this page? This action can’t be undone.
 panel.pages.duplicatePage: Duplicate page
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Expand all
 panel.pages.pages.reorder: Reorder
 panel.pages.pages.search: Search pages...
 panel.pages.preview: Preview
-panel.pages.previewFile: Preview
 panel.pages.previous: Previous page
 panel.pages.publish: Publish
-panel.pages.renameFile: Rename file
-panel.pages.renameFile.name: Name
-panel.pages.replaceFile: Replace file
 panel.pages.save: Save
 panel.pages.saveAndCreateNew: Save and create new
 panel.pages.saveOnly: Save without publishing

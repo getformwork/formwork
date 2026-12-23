@@ -4,8 +4,8 @@
 @use "sass:map";
 
 .section {
-    padding: 1.5rem 1.25rem;
-    margin-bottom: 1rem;
+    padding: var(--spacing-12) var(--spacing-10);
+    margin-bottom: var(--spacing-8);
     background-color: var(--color-base-900);
     box-shadow:
         var(--box-shadow-sm),
@@ -21,7 +21,7 @@
     }
 
     @media (min-width: map.get($breakpoints, "sm")) {
-        padding: 1.5rem 1.75rem;
+        padding: var(--spacing-12) var(--spacing-14);
         border-radius: var(--border-radius);
         box-shadow:
             var(--box-shadow-sm),
@@ -36,7 +36,7 @@
 }
 
 .section-header {
-    margin-bottom: 1rem;
+    margin-bottom: var(--spacing-8);
     font-size: var(--font-size-md);
     font-weight: 600;
     @include user-select-none;

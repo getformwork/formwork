@@ -4,6 +4,7 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Exceptions\TranslatedException;
+use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
@@ -11,7 +12,6 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Router\RouteParams;
 use Formwork\Users\Attributes\Permission;
-use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use RuntimeException;
@@ -32,15 +32,11 @@ final class BackupController extends AbstractController
             // Errors without a translation (e.g. an invalid backup name or path) are reported with their message
             return JsonResponse::error($this->translate('panel.backup.error.cannotMake', rtrim($e->getMessage(), '.')), ResponseStatus::InternalServerError);
         }
-        $filename = Path::basename($file);
-        $uriName = rawurlencode(base64_encode($filename));
+        $uriName = rawurlencode(base64_encode(Path::basename($file)));
         return JsonResponse::success($this->translate('panel.backup.ready'), data: [
-            'filename'  => $filename,
-            'uri'       => $this->app->uri()->route('panel.backup.download', ['backup' => $uriName]),
-            'date'      => Date::formatTimestamp(FileSystem::lastModifiedTime($file), $this->config->getString('system.date.datetimeFormat'), $this->translations->getCurrent()),
-            'size'      => FileSystem::formatSize(FileSystem::size($file)),
-            'deleteUri' => $this->app->uri()->route('panel.backup.delete', ['backup' => $uriName]),
-            'maxFiles'  => $this->config->getInt('system.backup.maxFiles'),
+            'uri'      => $this->app->uri()->route('panel.backup.download', ['backup' => $uriName]),
+            'maxFiles' => $this->config->getInt('system.backup.maxFiles'),
+            'html'     => $this->view('@panel._tools.backups.row', ['backup' => new File($file)]),
         ]);
     }
 
@@ -59,7 +55,7 @@ final class BackupController extends AbstractController
             throw new TranslatedException('Invalid backup filename', 'panel.backup.error.cannotDownload.invalidFilename');
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate('panel.backup.error.cannotDownload', $this->translate($e->getLanguageString())), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'));
         }
     }
 
@@ -75,12 +71,12 @@ final class BackupController extends AbstractController
             if (Path::dirname($file) === $backupPath && FileSystem::isFile($file, assertExists: false)) {
                 FileSystem::delete($file);
                 $this->panel->notify($this->translate('panel.backup.deleted'), 'success');
-                return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'), base: $this->generateRoute('panel.index'));
+                return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'));
             }
             throw new TranslatedException('Invalid backup filename', 'panel.backup.error.cannotDelete.invalidFilename');
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate('panel.backup.error.cannotDelete', $this->translate($e->getLanguageString())), 'error');
-            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'), base: $this->panel->panelRoot());
+            return $this->redirectToReferer(default: $this->generateRoute('panel.tools.backups'));
         }
     }
 }

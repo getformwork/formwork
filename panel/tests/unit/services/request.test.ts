@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, mock, test } from "node:test";
 import { app } from "../../../src/ts/services/app";
-import { post, Request } from "../../../src/ts/services/request";
+import { Request } from "../../../src/ts/services/request";
 import { installXMLHttpRequestStub, XMLHttpRequestStub } from "../../stubs/xhr";
 
 installXMLHttpRequestStub();
@@ -28,7 +28,7 @@ describe("Request Service", () => {
             const request = XMLHttpRequestStub.last;
             assert.equal(request.method, "POST");
             assert.equal(request.url, "/panel/foo/");
-            assert.deepEqual(request.headers, { "X-Foo": "bar", "X-Requested-With": "XMLHttpRequest" });
+            assert.deepEqual(request.headers, { Accept: "application/json", "X-Foo": "bar", "X-Requested-With": "XMLHttpRequest" });
         });
 
         test("preserves the given X-Requested-With header", () => {
@@ -36,11 +36,16 @@ describe("Request Service", () => {
             assert.equal(XMLHttpRequestStub.last.headers["X-Requested-With"], "foo");
         });
 
+        test("preserves the given Accept header", () => {
+            new Request({ headers: { Accept: "text/html" } }, ignoreResponse);
+            assert.equal(XMLHttpRequestStub.last.headers.Accept, "text/html");
+        });
+
         test("does not change the default headers", () => {
             new Request({}, ignoreResponse);
             new Request({ headers: { "X-Foo": "bar" } }, ignoreResponse);
             new Request({}, ignoreResponse);
-            assert.deepEqual(XMLHttpRequestStub.last.headers, { "X-Requested-With": "XMLHttpRequest" });
+            assert.deepEqual(XMLHttpRequestStub.last.headers, { Accept: "application/json", "X-Requested-With": "XMLHttpRequest" });
         });
 
         test("sends objects as URL encoded data", () => {
@@ -96,13 +101,39 @@ describe("Request Service", () => {
         });
     });
 
+    describe("get", () => {
+        test("sends a GET request with the data as query parameters", () => {
+            Request.get("/panel/foo/", { foo: "bar", baz: "Hello world" }, ignoreResponse);
+            const request = XMLHttpRequestStub.last;
+            assert.equal(request.method, "GET");
+            assert.equal(request.url, "/panel/foo/?foo=bar&baz=Hello+world");
+        });
+
+        test("adds the query parameters to the ones of the URL", () => {
+            Request.get("/panel/foo/?foo=bar", { baz: "qux" }, ignoreResponse);
+            assert.equal(XMLHttpRequestStub.last.url, "/panel/foo/?foo=bar&baz=qux");
+        });
+
+        test("leaves the URL as it is without data", () => {
+            Request.get("/panel/foo/", { foo: undefined }, ignoreResponse);
+            assert.equal(XMLHttpRequestStub.last.url, "/panel/foo/");
+        });
+
+        test("passes the response to the callback", () => {
+            const callback = mock.fn();
+            Request.get("/panel/foo/", {}, callback);
+            XMLHttpRequestStub.last.respond(200, json("success", "Done"));
+            assert.equal(callback.mock.calls[0].arguments[0].message, "Done");
+        });
+    });
+
     describe("post", () => {
         beforeEach(() => {
             app.config.csrfToken = "token";
         });
 
         test("sends a POST request with the CSRF token", () => {
-            post("/panel/foo/", { foo: "bar" }, ignoreResponse);
+            Request.post("/panel/foo/", { foo: "bar" }, ignoreResponse);
             const request = XMLHttpRequestStub.last;
             assert.equal(request.method, "POST");
             assert.equal(request.url, "/panel/foo/");
@@ -112,7 +143,7 @@ describe("Request Service", () => {
         test("adds the CSRF token to form data", () => {
             const data = new FormData();
             data.append("foo", "bar");
-            post("/panel/foo/", data, ignoreResponse);
+            Request.post("/panel/foo/", data, ignoreResponse);
             assert.equal(XMLHttpRequestStub.last.body, data);
             assert.deepEqual(
                 [...data.entries()],
@@ -125,13 +156,13 @@ describe("Request Service", () => {
 
         test("does not change the given object", () => {
             const data = { foo: "bar" };
-            post("/panel/foo/", data, ignoreResponse);
+            Request.post("/panel/foo/", data, ignoreResponse);
             assert.deepEqual(data, { foo: "bar" });
         });
 
         test("passes the response to the callback", () => {
             const callback = mock.fn();
-            post("/panel/foo/", {}, callback);
+            Request.post("/panel/foo/", {}, callback);
             XMLHttpRequestStub.last.respond(200, json("success", "Done"));
             assert.equal(callback.mock.calls[0].arguments[0].message, "Done");
         });

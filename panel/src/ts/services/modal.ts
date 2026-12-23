@@ -1,5 +1,7 @@
+import * as icons from "../components/ui/icons";
 import { $, $$ } from "../utils/selectors";
-import { Form } from "./form";
+import { app } from "./app";
+import type { Form } from "./form";
 
 /**
  * Holds the options to open a modal
@@ -16,6 +18,26 @@ interface ModalHideOptions {
     triggerElement?: HTMLElement;
 }
 
+/**
+ * Holds the options of a confirmation asked with `Modal.confirm()`
+ *
+ * @since 2.5.0
+ */
+interface ModalConfirmOptions {
+    title: string;
+    message: string;
+    /**
+     * Label of the button that confirms, "Continue" by default
+     */
+    confirmLabel?: string;
+    confirmIcon?: keyof typeof icons;
+    variant?: "accent" | "danger";
+    /**
+     * Element that receives the focus back when the modal is closed
+     */
+    triggerElement?: HTMLElement;
+}
+
 type ModalCallback = (modal: Modal, triggerElement?: HTMLElement) => void;
 
 type ModalState = "open" | "closed";
@@ -26,10 +48,15 @@ const focusableSelector = ["a[href]", "button:not([disabled])", "input:not([disa
  * Represents a dialog rendered by PHP, opened by the elements with `data-modal` set to its id
  *
  * Elements with `data-command` trigger the commands registered with `onCommand()`. While the modal
- * is the topmost one it keeps the focus inside and gives it back to the opener when closed
+ * is the topmost one it keeps the focus inside and gives it back to the opener when closed.
+ *
+ * The dialogs that only ask for a confirmation are not rendered by PHP: they are created with
+ * `Modal.confirm()`
  */
 export class Modal {
     private static readonly openModals: Modal[] = [];
+
+    private static confirmModal?: Modal;
 
     private static readonly handledEvents = new WeakSet<Event>();
 
@@ -45,22 +72,88 @@ export class Modal {
 
     private returnFocusElement: HTMLElement | null = null;
 
-    constructor(element: HTMLElement) {
+    /**
+     * @param element Element of the modal
+     * @param form    Form of the modal, if any: see `createModal()` of the modals service
+     */
+    constructor(element: HTMLElement, form: Form | null = null) {
         this.element = element;
-
-        const formElement = $<HTMLFormElement>("form", this.element);
-
-        this.form = formElement
-            ? new Form(formElement, {
-                  preventUnloadOnChanges: false,
-              })
-            : null;
+        this.form = form;
 
         this.registerEvents();
 
         if (element.classList.contains("open")) {
             this.open();
         }
+    }
+
+    /**
+     * Ask for a confirmation with a modal showing a message
+     *
+     * The same modal is used for all the confirmations, created the first time it is needed
+     *
+     * @returns Promise resolved with `true` if confirmed, or `false` if the modal is closed otherwise
+     *
+     * @since 2.5.0
+     */
+    static confirm(options: ModalConfirmOptions): Promise<boolean> {
+        if (!Modal.confirmModal?.element.isConnected) {
+            Modal.confirmModal = Modal.createConfirmModal();
+        }
+
+        const modal = Modal.confirmModal;
+
+        ($(".caption", modal.element) as HTMLElement).textContent = options.title;
+        modal.setMessage(options.message);
+
+        const confirmButton = $<HTMLButtonElement>("[data-command=confirm]", modal.element) as HTMLButtonElement;
+        confirmButton.className = `button button-${options.variant ?? "accent"} button-right`;
+        // biome-ignore lint/performance/noDynamicNamespaceImportAccess: Accessing the icon dynamically from the imported icons object is necessary for flexibility
+        confirmButton.innerHTML = icons[options.confirmIcon ?? "checkCircle"];
+        confirmButton.append(` ${options.confirmLabel ?? app.translation.get("panel.modal.action.continue")}`);
+
+        return new Promise((resolve) => {
+            let confirmed = false;
+
+            modal.onCommand("confirm", () => {
+                confirmed = true;
+                modal.close();
+            });
+
+            modal.onClose(() => resolve(confirmed));
+
+            modal.open({ triggerElement: options.triggerElement });
+        });
+    }
+
+    /**
+     * Create the modal used by `Modal.confirm()`
+     */
+    private static createConfirmModal() {
+        const element = document.createElement("div");
+        element.id = "confirmModal";
+        element.className = "modal";
+        element.setAttribute("aria-labelledby", "confirmModalLabel");
+        element.setAttribute("aria-describedby", "confirmModalMessage");
+        element.innerHTML = `
+            <div class="modal-container">
+                <div class="modal-header">
+                    <div class="caption" id="confirmModalLabel"></div>
+                </div>
+                <div class="modal-content">
+                    <p class="modal-text" id="confirmModalMessage"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="button button-secondary" data-dismiss="confirmModal">${icons.timesCircle}</button>
+                    <button type="button" class="button button-accent button-right" data-command="confirm"></button>
+                </div>
+            </div>`;
+
+        ($("[data-dismiss]", element) as HTMLElement).append(` ${app.translation.get("panel.modal.action.cancel")}`);
+
+        document.body.appendChild(element);
+
+        return new Modal(element);
     }
 
     /**
@@ -79,6 +172,8 @@ export class Modal {
 
     /**
      * Set the text of the modal
+     *
+     * @since 2.4.0
      */
     setMessage(message: string) {
         const messageElement = $(".modal-text", this.element);

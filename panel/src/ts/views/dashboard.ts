@@ -1,7 +1,7 @@
 import { Notification } from "../components/ui/notification";
 import { initStatisticsChart } from "../components/ui/statistics-chart";
 import { app } from "../services/app";
-import { post } from "../services/request";
+import { Request } from "../services/request";
 import { $ } from "../utils/selectors";
 
 /**
@@ -21,7 +21,7 @@ const clearCacheCommands: Record<string, string | undefined> = {
  * @param type Type of cache to clear: `pages`, `images`, `config` or `all`
  */
 function clearCache(type?: string) {
-    post(`${app.config.baseUri}cache/clear/${type ?? ""}/`.replace(/\/+$/, "/"), {}, (response) => {
+    Request.post(`${app.config.baseUri}cache/clear/${type ?? ""}/`.replace(/\/+$/, "/"), {}, (response) => {
         const icon = response.status === "error" ? "exclamationOctagon" : "checkCircle";
         const notification = new Notification(response.message, response.status, { icon });
         notification.show();

@@ -2,7 +2,14 @@
  * Entry point of the panel script, loaded by the PHP views
  *
  * It registers the services, the components acting on the whole page and the views, which are
- * started by `app.load()` in this order
+ * started by `app.load()` in this order.
+ *
+ * The page maps this module to `formwork/panel`, so that the scripts of the plugins can import
+ * the same instance of the application and the classes exported below, e.g.
+ * `import { app, Notification } from "formwork/panel"`. The scripts added to the page run before
+ * `app.load()`, so they can register their own components and views
+ *
+ * @since 2.5.0
  */
 
 import { ColorScheme } from "./components/ui/color-scheme";
@@ -19,6 +26,7 @@ import { Modals } from "./services/modals";
 import { Translation } from "./services/translation";
 import { initBackups } from "./views/backups";
 import { initDashboard } from "./views/dashboard";
+import { confirmDeletion } from "./views/deletions";
 import { initFileForm, initFilesView } from "./views/files";
 import { initLogin } from "./views/login";
 import { initLogs } from "./views/logs";
@@ -56,4 +64,14 @@ app.view("[data-view=logs]", initLogs);
 app.view("#updater-component", initUpdates);
 app.views<HTMLInputElement>(".plugin-status-toggle", initPluginToggle);
 
+// Commands of the actions that delete something, asking for a confirmation before
+app.command("deleteFile", confirmDeletion("panel.files.deleteFile"));
+app.command("deletePage", confirmDeletion("panel.pages.deletePage"));
+app.command("deleteUser", confirmDeletion("panel.users.deleteUser"));
+app.command("deleteUserImage", confirmDeletion("panel.user.image.delete"));
+app.command("clearLog", confirmDeletion("panel.tools.logs.clear"));
+
+export { Notification, type NotificationType } from "./components/ui/notification";
+export { Modal } from "./services/modal";
+export { type PanelResponse, Request } from "./services/request";
 export { app };

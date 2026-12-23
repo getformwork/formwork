@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Nem lehet feltölteni a fájlt, egyes me
 panel.files.cannotUpload.pageNotFound: Nem lehet feltölteni a fájlt, az oldal nem található
 panel.files.deleted: Fájl törölve
 panel.files.deleted.multiple: '%d fájl törölve'
+panel.files.deleteFile: Fájl törlése
+panel.files.deleteFile.multiple.prompt: Biztosan törli ezt a(z) %d fájlt? A művelet nem vonható vissza.
+panel.files.deleteFile.prompt: Biztosan törli ezt a fájlt? A művelet nem vonható vissza.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Nem lehet lekérni a fájl adatait, a fájl nem található
 panel.files.files: Fájlok
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Nem lehet lekérni a fájl adatait, az oldal nem talá
 panel.files.parent: Szülő
 panel.files.position: Pozíció
 panel.files.preview: Előnézet
+panel.files.previewFile: Előnézet
 panel.files.previous: Előző fájl
 panel.files.renamed: Fájl átnevezve
+panel.files.renameFile: Fájl átnevezése
+panel.files.renameFile.name: Név
+panel.files.replaceFile: Fájl cseréje
 panel.files.search: Fájlok keresése...
 panel.files.upload: Fájlok feltöltése
 panel.files.uploaded: Fájlok feltöltve
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Kijelentkezés utáni átirá
 panel.options.system.adminPanel.logoutRedirectsTo.home: Kezdőlap
 panel.options.system.adminPanel.logoutRedirectsTo.login: Bejelentkezés
 panel.options.system.authentication.maxAttempts: Hitelesítési kísérletek maximális száma
+panel.options.system.authentication.pendingLogin.duration: A bejelentkezési lépések befejezésére rendelkezésre álló idő
 panel.options.system.authentication.resetTime: A hitelesítési kísérletek maximális számának visszaállítási ideje
 panel.options.system.backup: Biztonsági mentés
 panel.options.system.backup.backupFilesToKeep: Megtartandó biztonsági mentések száma
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Változások észlelve
 panel.pages.changes.detected.prompt: Nem mentett módosítások vannak. Biztosan elhagyja az oldalt?
 panel.pages.changeSlug: Slug szerkesztése
 panel.pages.changeSlug.generate: Generálás a címből
-panel.pages.deleteFile: Fájl törlése
-panel.pages.deleteFile.multiple.prompt: Biztosan törli ezt a(z) %d fájlt? A művelet nem vonható vissza.
-panel.pages.deleteFile.prompt: Biztosan törli ezt a fájlt? A művelet nem vonható vissza.
 panel.pages.deletePage: Oldal törlése
 panel.pages.deletePage.prompt: Biztosan törli ezt az oldalt? A művelet nem vonható vissza.
 panel.pages.duplicatePage: Oldal duplikálása
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Összes kibontása
 panel.pages.pages.reorder: Átrendezés
 panel.pages.pages.search: Oldalak keresése...
 panel.pages.preview: Előnézet
-panel.pages.previewFile: Előnézet
 panel.pages.previous: Előző oldal
 panel.pages.publish: Közzététel
-panel.pages.renameFile: Fájl átnevezése
-panel.pages.renameFile.name: Név
-panel.pages.replaceFile: Fájl cseréje
 panel.pages.save: Mentés
 panel.pages.saveAndCreateNew: Mentés és új létrehozása
 panel.pages.saveOnly: Mentés közzététel nélkül

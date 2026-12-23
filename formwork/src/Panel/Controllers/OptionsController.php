@@ -5,6 +5,7 @@ namespace Formwork\Panel\Controllers;
 use Formwork\Config\Config;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
+use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
 use Formwork\Users\Attributes\Permission;
@@ -159,6 +160,7 @@ final class OptionsController extends AbstractController
         // Update config file if options differ
         if ($options !== $old) {
             Yaml::encodeToFile($options, $this->app->rootPath() . "/site/config/{$type}.yaml");
+            $this->events->dispatch(new PanelOptionsSavedEvent($type, $options));
             return true;
         }
 

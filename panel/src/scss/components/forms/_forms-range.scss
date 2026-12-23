@@ -9,7 +9,7 @@
 
     position: relative;
     z-index: 1;
-    padding: 0.875rem 0;
+    padding: var(--spacing-7) 0;
     margin-bottom: 0;
     background-color: transparent;
     border: 0;
@@ -95,7 +95,7 @@
 
 .form-input-range-value {
     min-width: 3rem;
-    padding: 0.25rem 0.5rem;
+    padding: var(--spacing-2) var(--spacing-4);
     font-size: var(--font-size-sm);
     @include user-select-none;
 }
@@ -103,7 +103,7 @@
 .form-input-range {
     position: relative;
     width: 100%;
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--spacing-4);
 }
 
 .form-input-range-ticks {

@@ -13,8 +13,11 @@ use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Panel\Controllers\AuthenticationController;
+use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Panel\Events\PanelLoggedOutEvent;
+use Formwork\Panel\Events\PanelLoginFailedEvent;
+use Formwork\Panel\PendingLogin;
 use Formwork\Schemes\Schemes;
 use Formwork\Security\CsrfToken;
 use Formwork\Tests\TestCase;
@@ -23,6 +26,7 @@ use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\User;
+use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -50,7 +54,7 @@ final class AuthenticationControllerTest extends TestCase
     public function testInvalidFormsAreReportedWithoutAuthenticating(): void
     {
         $authenticator = $this->createMock(Authenticator::class);
-        $authenticator->expects($this->never())->method('login');
+        $authenticator->expects($this->never())->method('verifyCredentials');
 
         $this->login(['login' => '', 'password' => ''], authenticator: $authenticator);
 
@@ -60,7 +64,9 @@ final class AuthenticationControllerTest extends TestCase
     public function testCredentialsAreVerifiedByTheAuthenticator(): void
     {
         $authenticator = $this->createMock(Authenticator::class);
-        $authenticator->expects($this->once())->method('login')->with('admin', 'secret')->willReturn($this->createStub(User::class));
+        $user = $this->createStub(User::class);
+        $authenticator->expects($this->once())->method('verifyCredentials')->with('admin', 'secret')->willReturn($user);
+        $authenticator->expects($this->once())->method('completeLogin')->with($user);
 
         $response = $this->login(['login' => 'admin', 'password' => 'secret'], authenticator: $authenticator);
 
@@ -71,7 +77,7 @@ final class AuthenticationControllerTest extends TestCase
     {
         $user = $this->createStub(User::class);
         $authenticator = $this->createStub(Authenticator::class);
-        $authenticator->method('login')->willReturn($user);
+        $authenticator->method('verifyCredentials')->willReturn($user);
         $events = new EventDispatcher();
         $dispatched = [];
         $events->on('panelLoggedIn', function (PanelLoggedInEvent $event) use (&$dispatched): void {
@@ -83,15 +89,81 @@ final class AuthenticationControllerTest extends TestCase
         $this->assertSame([$user], $dispatched);
     }
 
+    public function testLoginStepsSuspendTheLogin(): void
+    {
+        $authenticator = $this->createMock(Authenticator::class);
+        $authenticator->method('verifyCredentials')->willReturn($this->createStub(User::class));
+        $authenticator->expects($this->never())->method('completeLogin');
+        $events = new EventDispatcher();
+        $loggedIn = 0;
+        $events->on('panelBeforeLogin', fn(PanelBeforeLoginEvent $event) => $event->addStep('panel.pages'));
+        $events->on('panelLoggedIn', function () use (&$loggedIn): void {
+            ++$loggedIn;
+        });
+
+        $response = $this->login(['login' => 'admin', 'password' => 'secret'], authenticator: $authenticator, services: [EventDispatcher::class => $events]);
+
+        $this->assertOutcome(['to' => 'panel.pages'], $response);
+        $this->assertSame(0, $loggedIn);
+        $this->assertTrue($this->panelRequest?->session()->has(PendingLogin::SESSION_PENDING_LOGIN_KEY));
+    }
+
+    public function testPendingLoginsAreSentToTheirCurrentStep(): void
+    {
+        $user = $this->user();
+        $authenticator = $this->createMock(Authenticator::class);
+        $authenticator->expects($this->never())->method('completeLogin');
+
+        $controller = $this->makeController(AuthenticationController::class, server: ['REQUEST_METHOD' => 'GET']);
+        $pendingLogin = $this->pendingLogin($user);
+        $pendingLogin->start($user, ['panel.pages', 'panel.files']);
+        $pendingLogin->completeStep('panel.pages');
+
+        $this->assertOutcome(['to' => 'panel.files'], $controller->login($this->schemes(), $authenticator, $pendingLogin));
+    }
+
+    public function testPendingLoginsAreCompletedOnceAllStepsAreCompleted(): void
+    {
+        $user = $this->user();
+        $authenticator = $this->createMock(Authenticator::class);
+        $authenticator->expects($this->once())->method('completeLogin')->with($user);
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('panelLoggedIn', function (PanelLoggedInEvent $event) use (&$dispatched): void {
+            $dispatched[] = $event->user();
+        });
+
+        $controller = $this->makeController(AuthenticationController::class, services: [EventDispatcher::class => $events], server: ['REQUEST_METHOD' => 'GET']);
+        $pendingLogin = $this->pendingLogin($user);
+        $pendingLogin->start($user, ['panel.pages']);
+        $pendingLogin->completeStep('panel.pages');
+
+        $this->assertOutcome(['to' => 'panel.index'], $controller->login($this->schemes(), $authenticator, $pendingLogin));
+        $this->assertSame([$user], $dispatched);
+        $this->assertFalse($this->panelRequest?->session()->has(PendingLogin::SESSION_PENDING_LOGIN_KEY));
+    }
+
+    public function testLogoutCancelsThePendingLogin(): void
+    {
+        $user = $this->user();
+        $controller = $this->controller($user);
+        $pendingLogin = $this->pendingLogin($user);
+        $pendingLogin->start($user, ['panel.pages']);
+
+        $controller->logout($pendingLogin);
+
+        $this->assertFalse($this->panelRequest?->session()->has(PendingLogin::SESSION_PENDING_LOGIN_KEY));
+    }
+
     public function testLoginRedirectsToTheRequestedPageOnce(): void
     {
         $authenticator = $this->createStub(Authenticator::class);
-        $authenticator->method('login')->willReturn($this->createStub(User::class));
+        $authenticator->method('verifyCredentials')->willReturn($this->createStub(User::class));
 
         $controller = $this->makeController(AuthenticationController::class, input: ['login' => 'admin', 'password' => 'secret']);
         $this->panelRequest?->session()->set(AuthenticationController::SESSION_REDIRECT_KEY, '/pages/');
 
-        $response = $controller->login($this->schemes(), $authenticator);
+        $response = $controller->login($this->schemes(), $authenticator, $this->pendingLogin());
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertSame('/panel/pages/', $response->headers()->get('Location'));
@@ -101,7 +173,7 @@ final class AuthenticationControllerTest extends TestCase
     public function testFailedAuthenticationIsReported(): void
     {
         $authenticator = $this->createStub(Authenticator::class);
-        $authenticator->method('login')->willThrowException(new AuthenticationFailedException('Failed'));
+        $authenticator->method('verifyCredentials')->willThrowException(new AuthenticationFailedException('Failed'));
 
         $response = $this->login(['login' => 'admin', 'password' => 'wrong'], authenticator: $authenticator);
 
@@ -109,10 +181,25 @@ final class AuthenticationControllerTest extends TestCase
         $this->assertSame('error', $this->firstNotificationType());
     }
 
+    public function testFailedAuthenticationDispatchesAnEvent(): void
+    {
+        $authenticator = $this->createStub(Authenticator::class);
+        $authenticator->method('verifyCredentials')->willThrowException(new AuthenticationFailedException('Failed'));
+        $events = new EventDispatcher();
+        $dispatched = [];
+        $events->on('panelLoginFailed', function (PanelLoginFailedEvent $event) use (&$dispatched): void {
+            $dispatched[] = $event->login();
+        });
+
+        $this->login(['login' => 'admin', 'password' => 'wrong'], authenticator: $authenticator, services: [EventDispatcher::class => $events]);
+
+        $this->assertSame(['admin'], $dispatched);
+    }
+
     public function testRateLimitedLoginsGetAStatusAndARetryHeader(): void
     {
         $authenticator = $this->createStub(Authenticator::class);
-        $authenticator->method('login')->willThrowException(new RateLimitExceededException('Too many', 630));
+        $authenticator->method('verifyCredentials')->willThrowException(new RateLimitExceededException('Too many', 630));
 
         $response = $this->login(['login' => 'admin', 'password' => 'secret'], authenticator: $authenticator);
 
@@ -127,9 +214,9 @@ final class AuthenticationControllerTest extends TestCase
     {
         $authenticator = $this->createStub(Authenticator::class);
         if ($rateLimited) {
-            $authenticator->method('login')->willThrowException(new RateLimitExceededException('Too many', 600));
+            $authenticator->method('verifyCredentials')->willThrowException(new RateLimitExceededException('Too many', 600));
         } else {
-            $authenticator->method('login')->willReturn($this->createStub(User::class));
+            $authenticator->method('verifyCredentials')->willReturn($this->createStub(User::class));
         }
 
         $controller = $this->makeController(AuthenticationController::class, input: ['login' => 'admin', 'password' => 'secret']);
@@ -137,7 +224,7 @@ final class AuthenticationControllerTest extends TestCase
         $csrfToken = new CsrfToken($this->panelRequest);
         $previous = $csrfToken->generate('panel');
 
-        $controller->login($this->schemes(), $authenticator);
+        $controller->login($this->schemes(), $authenticator, $this->pendingLogin());
 
         $this->assertNotNull($csrfToken->get('panel'));
         $this->assertNotSame($previous, $csrfToken->get('panel'));
@@ -159,7 +246,7 @@ final class AuthenticationControllerTest extends TestCase
         $csrfToken = new CsrfToken($this->panelRequest);
         $csrfToken->generate('panel');
 
-        $controller->logout();
+        $controller->logout($this->pendingLogin());
 
         $this->assertFalse($csrfToken->has('panel'));
     }
@@ -169,7 +256,7 @@ final class AuthenticationControllerTest extends TestCase
         $user = $this->createMock(User::class);
         $user->expects($this->once())->method('logout');
 
-        $response = $this->controller($user)->logout();
+        $response = $this->controller($user)->logout($this->pendingLogin());
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertSame(ResponseStatus::Found, $response->status());
@@ -180,7 +267,7 @@ final class AuthenticationControllerTest extends TestCase
     {
         $controller = $this->controller();
 
-        $controller->logout();
+        $controller->logout($this->pendingLogin());
 
         $notifications = $this->panelRequest?->session()->messages()->getAll() ?? [];
 
@@ -196,14 +283,14 @@ final class AuthenticationControllerTest extends TestCase
             $dispatched[] = $event->user();
         });
 
-        $this->controller($user, services: [EventDispatcher::class => $events])->logout();
+        $this->controller($user, services: [EventDispatcher::class => $events])->logout($this->pendingLogin());
 
         $this->assertSame([$user], $dispatched);
     }
 
     public function testLogoutCanRedirectToTheHomePage(): void
     {
-        $response = $this->controller(system: ['panel' => ['logoutRedirect' => 'home']])->logout();
+        $response = $this->controller(system: ['panel' => ['logoutRedirect' => 'home']])->logout($this->pendingLogin());
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertStringEndsWith('/', $response->headers()->get('Location', ''));
@@ -215,7 +302,7 @@ final class AuthenticationControllerTest extends TestCase
         $users = $this->createStub(Users::class);
         $users->method('loggedIn')->willReturn(null);
 
-        $response = $this->makeController(AuthenticationController::class, users: $users)->logout();
+        $response = $this->makeController(AuthenticationController::class, users: $users)->logout($this->pendingLogin());
 
         $this->assertOutcome(['to' => 'panel.index'], $response);
     }
@@ -225,7 +312,7 @@ final class AuthenticationControllerTest extends TestCase
         $user = $this->createStub(User::class);
         $user->method('logout')->willThrowException(new UserNotLoggedException('Not logged'));
 
-        $response = $this->controller($user)->logout();
+        $response = $this->controller($user)->logout($this->pendingLogin());
 
         $this->assertOutcome(['to' => 'panel.index'], $response);
     }
@@ -240,7 +327,7 @@ final class AuthenticationControllerTest extends TestCase
             ++$dispatched;
         });
 
-        $this->controller($user, services: [EventDispatcher::class => $events])->logout();
+        $this->controller($user, services: [EventDispatcher::class => $events])->logout($this->pendingLogin());
 
         $this->assertSame(0, $dispatched);
     }
@@ -285,7 +372,24 @@ final class AuthenticationControllerTest extends TestCase
             previousSession: $previousSession,
         );
 
-        return $controller->login($this->schemes(), $authenticator ?? $this->createStub(Authenticator::class));
+        $authenticator ??= $this->createStub(Authenticator::class);
+
+        return $controller->login($this->schemes(), $authenticator, $this->pendingLogin());
+    }
+
+    private function pendingLogin(?User $user = null): PendingLogin
+    {
+        $this->assertInstanceOf(Request::class, $this->panelRequest);
+
+        $users = $this->createStub(Users::class);
+        $users->method('get')->willReturn($user);
+
+        return new PendingLogin($this->panelRequest->session(), $users, 600);
+    }
+
+    private function user(): User
+    {
+        return App::instance()->getService(UserFactory::class)->make(['username' => 'admin', 'role' => 'admin']);
     }
 
     private function firstNotificationType(): ?string

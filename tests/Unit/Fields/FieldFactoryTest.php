@@ -52,6 +52,15 @@ final class FieldFactoryTest extends TestCase
         $this->assertSame('Ciao', $field->label());
     }
 
+    public function testFieldFollowsTheCurrentTranslationAfterItIsCreated(): void
+    {
+        $field = $this->fieldFactory->make('title', ['type' => 'text', 'label' => '{{greeting}}']);
+
+        $this->translations->setCurrent('it');
+
+        $this->assertSame('Ciao', $field->label());
+    }
+
     public function testDefaultValueComesFromTheTypeConfig(): void
     {
         $this->assertSame('Untitled', $this->fieldFactory->make('title', ['type' => 'title'])->value());

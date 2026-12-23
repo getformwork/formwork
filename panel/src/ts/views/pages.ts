@@ -5,8 +5,8 @@ import { Notification } from "../components/ui/notification";
 import { type PagesTree, PagesTreeModel } from "../models/pages-tree";
 import { app } from "../services/app";
 import type { Form } from "../services/form";
-import type { Modal } from "../services/modal";
-import { post } from "../services/request";
+import { Modal } from "../services/modal";
+import { Request } from "../services/request";
 import { debounce } from "../utils/events";
 import { highlightMatches, initSearchInput } from "../utils/search";
 import { $, $$ } from "../utils/selectors";
@@ -15,14 +15,14 @@ import { escapeHtml, makeSlug } from "../utils/validation";
 /**
  * Initialize the tree of the pages
  */
-export function initPagesTree() {
+export function initPagesTree(element: HTMLElement) {
     const tree = new PagesTreeModel($("[data-command=reorder-pages]")?.classList.contains("active") ?? false);
 
     renderTree(tree);
     initTreeToggles(tree);
     initTreeCommands(tree);
     initSearch(tree);
-    initDeletePageModal(tree);
+    initDeletePageCommand(element, tree);
 }
 
 /**
@@ -233,36 +233,36 @@ function limitTemplates(parentSelect: SelectInput, templateSelect: SelectInput) 
 }
 
 /**
- * Initialize the modal to delete a page
+ * Delete a page of the tree with the `deletePageItem` command, after a confirmation
  */
-function initDeletePageModal(tree: PagesTree) {
-    const deletePageItemModal = app.modals.deletePageItemModal;
-
-    if (!deletePageItemModal) {
-        return;
-    }
-
-    deletePageItemModal.onOpen((modal, trigger) => {
-        if (trigger) {
-            Object.assign(modal.data, {
-                action: trigger.dataset.action,
-                pageItem: trigger.closest(".pages-tree-item"),
-            });
+function initDeletePageCommand(element: HTMLElement, tree: PagesTree) {
+    app.command("deletePageItem", async (trigger) => {
+        if (!element.contains(trigger)) {
+            return;
         }
-    });
 
-    deletePageItemModal.onCommand("delete-page", (modal) => {
-        const { action, pageItem } = modal.data as { action: string; pageItem: HTMLElement };
+        const pageItem = trigger.closest<HTMLElement>(".pages-tree-item");
 
-        post(action, {}, (response) => {
+        const confirmed = await Modal.confirm({
+            title: app.translation.get("panel.pages.deletePage"),
+            message: app.translation.get("panel.pages.deletePage.prompt"),
+            confirmLabel: app.translation.get("panel.modal.action.delete"),
+            confirmIcon: "trash",
+            variant: "danger",
+            triggerElement: trigger,
+        });
+
+        if (!confirmed) {
+            return;
+        }
+
+        Request.post(trigger.dataset.action as string, {}, (response) => {
             if (response.status === "success" && pageItem) {
                 removePage(tree, pageItem);
             }
 
             const notification = new Notification(response.message, response.status);
             notification.show();
-
-            modal.close();
         });
     });
 }
@@ -278,8 +278,8 @@ function removePage(tree: PagesTree, pageItem: HTMLElement) {
     const emptiedParent = tree.remove(pageItem, parentItem);
 
     if (emptiedParent) {
-        for (const modalId of ["deletePageItemModal", "duplicatePageModal"]) {
-            const button = $<HTMLButtonElement>(`[data-modal=${modalId}]`, emptiedParent);
+        for (const selector of ["[data-command=deletePageItem]", "[data-modal=duplicatePageModal]"]) {
+            const button = $<HTMLButtonElement>(selector, emptiedParent);
 
             if (button) {
                 button.disabled = false;
@@ -399,7 +399,7 @@ async function createSortable(element: HTMLElement) {
                 parent: element.dataset.parent,
             };
 
-            post(`${app.config.baseUri}pages/reorder/`, data, (response) => {
+            Request.post(`${app.config.baseUri}pages/reorder/`, data, (response) => {
                 if (response.status) {
                     const notification = new Notification(response.message, response.status);
                     notification.show();

@@ -2,8 +2,8 @@
 
 .error-container {
     max-width: 32rem;
-    padding: 1rem;
-    margin: 4rem auto;
+    padding: var(--spacing-8);
+    margin: var(--spacing-32) auto;
     text-align: center;
 }
 
@@ -13,7 +13,7 @@
 }
 
 .error-container h2 {
-    margin-bottom: 1rem;
+    margin-bottom: var(--spacing-8);
     font-size: 2rem;
 }
 
@@ -35,7 +35,7 @@
 .error-container .logo {
     width: 3.5rem;
     height: 3.5rem;
-    margin: 2rem auto;
+    margin: var(--spacing-16) auto;
 }
 
 .error-debug-details .__formwork-code {
@@ -45,8 +45,8 @@
 
 .error-debug-details {
     max-width: 87.5rem;
-    padding: 1.5rem 2rem;
-    margin: 0 auto 2rem;
+    padding: var(--spacing-12) var(--spacing-16);
+    margin: 0 auto var(--spacing-16);
     text-align: left;
     background-color: var(--color-base-900);
     border-radius: var(--border-radius);

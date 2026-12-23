@@ -1,5 +1,5 @@
 import { app } from "../../services/app";
-import { post } from "../../services/request";
+import { Request } from "../../services/request";
 import { $, $$ } from "../../utils/selectors";
 import { Input } from "./input";
 
@@ -45,7 +45,7 @@ export class ImagePicker extends Input<HTMLInputElement> {
             }
         };
 
-        post<Record<string, ImagePickerFile>>(this.element.dataset.src as string, {}, (response) => {
+        Request.post<Record<string, ImagePickerFile>>(this.element.dataset.src as string, {}, (response) => {
             const images = Object.values(response.data ?? {}).filter((file) => file.type === "image");
 
             if (images.length > 0) {

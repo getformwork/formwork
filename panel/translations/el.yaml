@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Δεν είναι δυνατή η μετ
 panel.files.cannotUpload.pageNotFound: Δεν είναι δυνατή η μεταφόρτωση, η σελίδα δεν βρέθηκε
 panel.files.deleted: Το αρχείο διαγράφηκε
 panel.files.deleted.multiple: Διαγράφηκαν %d αρχεία
+panel.files.deleteFile: Διαγραφή αρχείου
+panel.files.deleteFile.multiple.prompt: Θέλεις σίγουρα να διαγράψεις αυτά τα %d αρχεία; Η ενέργεια δεν μπορεί να αναιρεθεί.
+panel.files.deleteFile.prompt: Θέλεις σίγουρα να διαγράψεις αυτό το αρχείο; Η ενέργεια δεν μπορεί να αναιρεθεί.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Δεν είναι δυνατή η ανάκτηση πληροφοριών, το αρχείο δεν βρέθηκε
 panel.files.files: Αρχεία
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Δεν είναι δυνατή η ανάκτηση π�
 panel.files.parent: Γονικό στοιχείο
 panel.files.position: Θέση
 panel.files.preview: Προεπισκόπηση
+panel.files.previewFile: Προεπισκόπηση
 panel.files.previous: Προηγούμενο αρχείο
 panel.files.renamed: Το αρχείο μετονομάστηκε
+panel.files.renameFile: Μετονομασία αρχείου
+panel.files.renameFile.name: Όνομα
+panel.files.replaceFile: Αντικατάσταση αρχείου
 panel.files.search: Αναζήτηση αρχείων...
 panel.files.upload: Μεταφόρτωση αρχείων
 panel.files.uploaded: Τα αρχεία μεταφορτώθηκαν
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Μετά την αποσύν�
 panel.options.system.adminPanel.logoutRedirectsTo.home: Αρχική
 panel.options.system.adminPanel.logoutRedirectsTo.login: Σύνδεση
 panel.options.system.authentication.maxAttempts: Μέγιστος αριθμός προσπαθειών ελέγχου ταυτότητας
+panel.options.system.authentication.pendingLogin.duration: Χρόνος ολοκλήρωσης των βημάτων σύνδεσης
 panel.options.system.authentication.resetTime: Χρόνος επαναφοράς των μέγιστων προσπαθειών ελέγχου ταυτότητας
 panel.options.system.backup: Αντίγραφα ασφαλείας
 panel.options.system.backup.backupFilesToKeep: Αντίγραφα ασφαλείας που θα παραμείνουν στον διακομιστή
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Εντοπίστηκαν αλλαγές
 panel.pages.changes.detected.prompt: Υπάρχουν μη αποθηκευμένες αλλαγές. Είσαι σίγουρος ότι θέλεις να φύγεις από τη σελίδα;
 panel.pages.changeSlug: Επεξεργασία slug
 panel.pages.changeSlug.generate: Δημιουργία από τον τίτλο
-panel.pages.deleteFile: Διαγραφή αρχείου
-panel.pages.deleteFile.multiple.prompt: Θέλεις σίγουρα να διαγράψεις αυτά τα %d αρχεία; Η ενέργεια δεν μπορεί να αναιρεθεί.
-panel.pages.deleteFile.prompt: Θέλεις σίγουρα να διαγράψεις αυτό το αρχείο; Η ενέργεια δεν μπορεί να αναιρεθεί.
 panel.pages.deletePage: Διαγραφή σελίδας
 panel.pages.deletePage.prompt: Θέλεις σίγουρα να διαγράψεις αυτή τη σελίδα; Η ενέργεια δεν μπορεί να αναιρεθεί.
 panel.pages.duplicatePage: Διπλασιασμός σελίδας
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Ανάπτυξη όλων
 panel.pages.pages.reorder: Αλλαγή σειράς
 panel.pages.pages.search: Αναζήτηση σελίδων...
 panel.pages.preview: Προεπισκόπηση
-panel.pages.previewFile: Προεπισκόπηση
 panel.pages.previous: Προηγούμενη σελίδα
 panel.pages.publish: Δημοσίευση
-panel.pages.renameFile: Μετονομασία αρχείου
-panel.pages.renameFile.name: Όνομα
-panel.pages.replaceFile: Αντικατάσταση αρχείου
 panel.pages.save: Αποθήκευση
 panel.pages.saveAndCreateNew: Αποθήκευση και δημιουργία νέας
 panel.pages.saveOnly: Αποθήκευση χωρίς δημοσίευση

@@ -8,8 +8,8 @@
 .notification {
     position: relative;
     width: 350px;
-    padding: 1.5rem 2.5rem;
-    margin-bottom: 0.5rem;
+    padding: var(--spacing-12) var(--spacing-20);
+    margin-bottom: var(--spacing-4);
     overflow: hidden;
     text-overflow: ellipsis;
     cursor: default;
@@ -46,7 +46,7 @@
 .notification-success,
 .notification-warning,
 .notification-danger {
-    padding-left: 2.5rem + 0.75rem;
+    padding-left: calc(var(--spacing-20) + var(--spacing-6));
 }
 
 .notification-info {

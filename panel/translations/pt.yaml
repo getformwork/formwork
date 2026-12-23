@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Não é possível carregar o ficheiro, a
 panel.files.cannotUpload.pageNotFound: Não é possível efectuar envio do ficheiro, página não encontrada
 panel.files.deleted: Ficheiro removido
 panel.files.deleted.multiple: '%d ficheiros removidos'
+panel.files.deleteFile: Remover ficheiro
+panel.files.deleteFile.multiple.prompt: Tem certeza de que deseja remover estes %d ficheiros? Esta acção não pode ser desfeita.
+panel.files.deleteFile.prompt: Tem certeza de que deseja remover este ficheiro? Esta acção não pode ser desfeita.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Não é possível obter informações do arquivo, arquivo não encontrado
 panel.files.files: Ficheiros
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Não é possível obter informações do arquivo, pág
 panel.files.parent: Elemento pai
 panel.files.position: Posição
 panel.files.preview: Pré-visualização
+panel.files.previewFile: Preview
 panel.files.previous: Ficheiro anterior
 panel.files.renamed: Arquivo renomeado
+panel.files.renameFile: Renomear arquivo
+panel.files.renameFile.name: Nome
+panel.files.replaceFile: Substituir ficheiro
 panel.files.search: Procurar ficheiros...
 panel.files.upload: Carregar ficheiros
 panel.files.uploaded: Ficheiros carregados
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Logout redireciona para
 panel.options.system.adminPanel.logoutRedirectsTo.home: Principal
 panel.options.system.adminPanel.logoutRedirectsTo.login: Login
 panel.options.system.authentication.maxAttempts: Número máximo de tentativas de autenticação
+panel.options.system.authentication.pendingLogin.duration: Tempo para concluir os passos de início de sessão
 panel.options.system.authentication.resetTime: Tempo de reposição do número máximo de tentativas de autenticação
 panel.options.system.backup: Cópia de segurança
 panel.options.system.backup.backupFilesToKeep: Backups para manter no servidor
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Alterações encontradas
 panel.pages.changes.detected.prompt: Tem algumas alterações que não foram guardadas. Tem a certeza que deseja sair desta página?
 panel.pages.changeSlug: Editar slug
 panel.pages.changeSlug.generate: Criar a partir do título
-panel.pages.deleteFile: Remover ficheiro
-panel.pages.deleteFile.multiple.prompt: Tem certeza de que deseja remover estes %d ficheiros? Esta acção não pode ser desfeita.
-panel.pages.deleteFile.prompt: Tem certeza de que deseja remover este ficheiro? Esta acção não pode ser desfeita.
 panel.pages.deletePage: Remover página
 panel.pages.deletePage.prompt: Tem certeza que deseja remover esta página? Esta ação não pode ser desfeita.
 panel.pages.duplicatePage: Duplicar página
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Expandir todas
 panel.pages.pages.reorder: Reordenar
 panel.pages.pages.search: Procurar páginas...
 panel.pages.preview: Preview
-panel.pages.previewFile: Preview
 panel.pages.previous: Página anterior
 panel.pages.publish: Publicar
-panel.pages.renameFile: Renomear arquivo
-panel.pages.renameFile.name: Nome
-panel.pages.replaceFile: Substituir ficheiro
 panel.pages.save: Guardar
 panel.pages.saveAndCreateNew: Guardar e criar nova
 panel.pages.saveOnly: Guardar sem publicar

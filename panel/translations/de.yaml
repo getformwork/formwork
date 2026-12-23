@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Datei kann nicht hochgeladen werden, ein
 panel.files.cannotUpload.pageNotFound: Datei kann nicht hochgeladen werden, Seite nicht gefunden
 panel.files.deleted: Datei gelöscht
 panel.files.deleted.multiple: '%d Dateien gelöscht'
+panel.files.deleteFile: Datei löschen
+panel.files.deleteFile.multiple.prompt: Möchten Sie diese %d Dateien wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
+panel.files.deleteFile.prompt: Möchten Sie diese Datei wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Dateiinfo kann nicht abgerufen werden, Datei nicht gefunden
 panel.files.files: Dateien
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Dateiinfo kann nicht abgerufen werden, Seite nicht gef
 panel.files.parent: Übergeordnetes Element
 panel.files.position: Position
 panel.files.preview: Vorschau
+panel.files.previewFile: Vorschau
 panel.files.previous: Vorherige Datei
 panel.files.renamed: Datei umbenannt
+panel.files.renameFile: Datei umbenennen
+panel.files.renameFile.name: Name
+panel.files.replaceFile: Datei ersetzen
 panel.files.search: Dateien suchen...
 panel.files.upload: Dateien hochladen
 panel.files.uploaded: Dateien hochgeladen
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Abmelden leitet weiter zu
 panel.options.system.adminPanel.logoutRedirectsTo.home: Startseite
 panel.options.system.adminPanel.logoutRedirectsTo.login: Anmeldung
 panel.options.system.authentication.maxAttempts: Maximale Anzahl an Authentifizierungsversuchen
+panel.options.system.authentication.pendingLogin.duration: Zeit zum Abschließen der Anmeldeschritte
 panel.options.system.authentication.resetTime: Zurücksetzungszeit für maximale Authentifizierungsversuche
 panel.options.system.backup: Sicherung
 panel.options.system.backup.backupFilesToKeep: Auf dem Server zu behaltende Sicherungen
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Änderungen erkannt
 panel.pages.changes.detected.prompt: Es gibt einige ungespeicherte Änderungen. Möchten Sie diese Seite wirklich verlassen?
 panel.pages.changeSlug: Slug bearbeiten
 panel.pages.changeSlug.generate: Aus Titel generieren
-panel.pages.deleteFile: Datei löschen
-panel.pages.deleteFile.multiple.prompt: Möchten Sie diese %d Dateien wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
-panel.pages.deleteFile.prompt: Möchten Sie diese Datei wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
 panel.pages.deletePage: Seite löschen
 panel.pages.deletePage.prompt: Möchten Sie diese Seite wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
 panel.pages.duplicatePage: Seite duplizieren
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Alle ausklappen
 panel.pages.pages.reorder: Neu anordnen
 panel.pages.pages.search: Seiten durchsuchen...
 panel.pages.preview: Vorschau
-panel.pages.previewFile: Vorschau
 panel.pages.previous: Vorherige Seite
 panel.pages.publish: Veröffentlichen
-panel.pages.renameFile: Datei umbenennen
-panel.pages.renameFile.name: Name
-panel.pages.replaceFile: Datei ersetzen
 panel.pages.save: Speichern
 panel.pages.saveAndCreateNew: Speichern und neu erstellen
 panel.pages.saveOnly: Speichern ohne zu veröffentlichen

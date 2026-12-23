@@ -35,6 +35,26 @@ class Authenticator
         #[SensitiveParameter]
         string $password
     ): User {
+        $user = $this->verifyCredentials($login, $password);
+
+        $this->completeLogin($user);
+
+        return $user;
+    }
+
+    /**
+     * Return the user matching the given credentials, without logging them in
+     *
+     * @throws AuthenticationFailedException If authentication fails
+     * @throws RateLimitExceededException    If rate limit is exceeded
+     *
+     * @since 2.5.0
+     */
+    public function verifyCredentials(
+        string $login,
+        #[SensitiveParameter]
+        string $password
+    ): User {
         try {
             $this->rateLimiter->assertAllowed();
 
@@ -56,13 +76,21 @@ class Authenticator
 
         $this->rateLimiter->resetAttempts();
 
+        return $user;
+    }
+
+    /**
+     * Log in a user whose credentials have already been verified
+     *
+     * @since 2.5.0
+     */
+    public function completeLogin(User $user): void
+    {
         $this->session->regenerate();
         $this->session->set(self::SESSION_LOGGED_USER_KEY, $user->username());
 
         $user->set('lastAccess', time());
         $user->save();
-
-        return $user;
     }
 
     /**

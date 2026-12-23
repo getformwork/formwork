@@ -4,6 +4,7 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Data\Collection;
+use Formwork\Files\File;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
 use Formwork\Log\Logger;
@@ -45,12 +46,7 @@ final class ToolsController extends AbstractController
     #[Permission('panel.tools.backups')]
     public function backups(Backupper $backupper): Response
     {
-        $backups = Arr::map($backupper->getBackups(), fn(string $path, int $timestamp): array => [
-            'name'        => basename($path),
-            'encodedName' => rawurlencode(base64_encode(basename($path))),
-            'timestamp'   => $timestamp,
-            'size'        => FileSystem::formatSize(FileSystem::size($path)),
-        ]);
+        $backups = Arr::map($backupper->getBackups(), fn(string $path): File => new File($path));
 
         return new Response($this->view('@panel.tools.backups', [
             'title'   => $this->translate('panel.tools.backups'),

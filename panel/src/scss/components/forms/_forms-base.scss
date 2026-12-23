@@ -5,9 +5,9 @@
 
 .form-input {
     width: 100%;
-    padding: 0.25rem 0.5rem;
+    padding: var(--spacing-2) var(--spacing-4);
     margin: 0;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--spacing-6);
     font-family: var(--font-family-sans);
     font-size: var(--font-size-sm);
     line-height: var(--line-height-text);
@@ -74,7 +74,7 @@
 }
 
 .form-select {
-    padding: 0.25rem 1.5rem 0.25rem 0.5rem;
+    padding: var(--spacing-2) var(--spacing-12) var(--spacing-2) var(--spacing-4);
     background: var(--color-base-900) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'><path fill='#{urlencode-color($color-gray-300)}' d='M0 0h32L16 24z'/></svg>") no-repeat right 0.75rem center;
     background-size: 8px 6px;
     @extend .form-input;
@@ -138,14 +138,14 @@
 
 .form-input-wrap {
     position: relative;
-    margin-bottom: 0.75rem;
+    margin-bottom: var(--spacing-6);
 }
 
 .form-input-action {
     position: absolute;
     top: 50%;
     right: 0.25rem;
-    padding: 0 0.25rem;
+    padding: 0 var(--spacing-2);
     font: inherit;
     line-height: inherit;
     color: var(--color-base-100);
@@ -187,30 +187,30 @@
 }
 
 .form-input-wrap .form-input-icon + .form-input {
-    padding-left: 1.875rem;
+    padding-left: var(--spacing-15);
 }
 
 .form-input-wrap .form-input:has(+ .form-input-action) {
-    padding-right: 1.875rem;
+    padding-right: var(--spacing-15);
 }
 
 .form-input-description {
-    margin-top: -0.5rem;
-    margin-bottom: 0.75rem;
+    margin-top: calc(var(--spacing-4) * -1);
+    margin-bottom: var(--spacing-6);
     font-size: var(--font-size-sm);
     color: var(--color-base-300);
 }
 
 .form-input-errors {
-    margin-top: -0.5rem;
-    margin-bottom: 0.75rem;
+    margin-top: calc(var(--spacing-4) * -1);
+    margin-bottom: var(--spacing-6);
     font-size: var(--font-size-sm);
     color: var(--color-danger-500);
 }
 
 .form-label {
     display: inline-block;
-    margin-bottom: 0.25rem;
+    margin-bottom: var(--spacing-2);
     font-size: var(--font-size-sm);
     @include user-select-none;
     @include appearance-none;
@@ -224,7 +224,7 @@
 
 .form-label-required::after {
     display: inline-block;
-    margin-left: 0.125rem;
+    margin-left: var(--spacing-1);
     color: var(--color-danger-500);
     content: "*";
 }

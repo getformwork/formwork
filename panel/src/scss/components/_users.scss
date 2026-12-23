@@ -9,7 +9,7 @@
     position: relative;
     width: 12rem;
     height: 12rem;
-    margin: -7.5rem auto 0.5rem;
+    margin: -7.5rem auto var(--spacing-4);
     background-color: var(--color-base-400);
     border-radius: 50%;
     box-shadow: var(--box-shadow-sm);
@@ -39,7 +39,7 @@
 .users-list-headers {
     display: flex;
     align-items: center;
-    padding: 0.25rem 0;
+    padding: var(--spacing-2) 0;
     font-size: var(--font-size-sm);
     font-weight: 600;
     @include user-select-none;
@@ -48,7 +48,7 @@
 .users-item {
     display: flex;
     align-items: center;
-    padding: 0.25rem 0;
+    padding: var(--spacing-2) 0;
     font-size: var(--font-size-sm);
     border-bottom: 1px solid var(--color-base-600);
 
@@ -67,7 +67,7 @@
 
 .users-item-cell,
 .users-headers-cell {
-    padding: 0.25rem 0.5rem;
+    padding: var(--spacing-2) var(--spacing-4);
 }
 
 .user-image {
@@ -82,7 +82,7 @@
 .user-fullname {
     display: flex;
     flex: 1.5;
-    gap: 0.5rem;
+    gap: var(--spacing-4);
     align-items: center;
 }
 

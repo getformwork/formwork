@@ -94,6 +94,9 @@ panel.files.cannotUpload.invalidFields: Dosya yüklenemiyor, bazı alanlar geçe
 panel.files.cannotUpload.pageNotFound: Dosya yüklenemiyor, sayfa bulunamadı
 panel.files.deleted: Dosya silindi
 panel.files.deleted.multiple: '%d dosya silindi'
+panel.files.deleteFile: Dosyayı sil
+panel.files.deleteFile.multiple.prompt: Bu %d dosyayı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
+panel.files.deleteFile.prompt: Bu dosyayı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
 panel.files.exif: EXIF
 panel.files.fileNotFound: Dosya bilgisi alınamıyor, dosya bulunamadı
 panel.files.files: Dosyalar
@@ -133,8 +136,12 @@ panel.files.pageNotFound: Dosya bilgisi alınamıyor, sayfa bulunamadı
 panel.files.parent: Üst
 panel.files.position: Konum
 panel.files.preview: Önizleme
+panel.files.previewFile: Önizleme
 panel.files.previous: Önceki dosya
 panel.files.renamed: Dosya yeniden adlandırıldı
+panel.files.renameFile: Dosyayı yeniden adlandır
+panel.files.renameFile.name: Ad
+panel.files.replaceFile: Dosyayı değiştir
 panel.files.search: Dosya ara...
 panel.files.upload: Dosya yükle
 panel.files.uploaded: Dosyalar yüklendi
@@ -178,6 +185,7 @@ panel.options.system.adminPanel.logoutRedirectsTo: Çıkış sonrası yönlendir
 panel.options.system.adminPanel.logoutRedirectsTo.home: Ana sayfa
 panel.options.system.adminPanel.logoutRedirectsTo.login: Giriş sayfası
 panel.options.system.authentication.maxAttempts: Maksimum kimlik doğrulama denemesi sayısı
+panel.options.system.authentication.pendingLogin.duration: Giriş adımlarını tamamlama süresi
 panel.options.system.authentication.resetTime: Maksimum kimlik doğrulama denemesi sayısının sıfırlanma süresi
 panel.options.system.backup: Yedekleme
 panel.options.system.backup.backupFilesToKeep: Sunucuda tutulacak yedek sayısı
@@ -259,9 +267,6 @@ panel.pages.changes.detected: Değişiklik algılandı
 panel.pages.changes.detected.prompt: Kaydedilmemiş değişiklikleriniz var. Bu sayfadan ayrılmak istediğinize emin misiniz?
 panel.pages.changeSlug: Slug’ı düzenle
 panel.pages.changeSlug.generate: Başlıktan oluştur
-panel.pages.deleteFile: Dosyayı sil
-panel.pages.deleteFile.multiple.prompt: Bu %d dosyayı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
-panel.pages.deleteFile.prompt: Bu dosyayı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
 panel.pages.deletePage: Sayfayı sil
 panel.pages.deletePage.prompt: Bu sayfayı silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
 panel.pages.duplicatePage: Sayfayı çoğalt
@@ -318,12 +323,8 @@ panel.pages.pages.expandAll: Tümünü genişlet
 panel.pages.pages.reorder: Yeniden sırala
 panel.pages.pages.search: Sayfa ara...
 panel.pages.preview: Önizleme
-panel.pages.previewFile: Önizleme
 panel.pages.previous: Önceki sayfa
 panel.pages.publish: Yayınla
-panel.pages.renameFile: Dosyayı yeniden adlandır
-panel.pages.renameFile.name: Ad
-panel.pages.replaceFile: Dosyayı değiştir
 panel.pages.save: Kaydet
 panel.pages.saveAndCreateNew: Kaydet ve yeni oluştur
 panel.pages.saveOnly: Yayınlamadan kaydet
