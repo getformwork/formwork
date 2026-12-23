@@ -15,6 +15,7 @@
                 'rows'             => $field->rows(),
                 'required'         => $field->isRequired(),
                 'disabled'         => $field->isDisabled(),
+                'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
                 'data-base-uri'    => $field?->parent()?->model()?->uri(),
             ]) ?>><?= $this->escape($field->value() ?? '') ?></textarea>

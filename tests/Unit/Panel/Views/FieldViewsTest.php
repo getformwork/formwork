@@ -121,6 +121,53 @@ final class FieldViewsTest extends TestCase
     /**
      * @param array<string, mixed> $config
      */
+    #[DataProvider('autofocusProvider')]
+    public function testOnlyOneElementHasAutofocus(string $type, array $config, mixed $value, string $expected): void
+    {
+        $domxPath = new DOMXPath($this->document($this->render($type, ['autofocus' => true, ...$config], $value)));
+
+        $this->assertEqualsWithDelta(1.0, $domxPath->evaluate('count(//*[@autofocus])'), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(1.0, $domxPath->evaluate("count({$expected}[@autofocus])"), PHP_FLOAT_EPSILON);
+
+        $domxPath = new DOMXPath($this->document($this->render($type, $config, $value)));
+
+        $this->assertEqualsWithDelta(0.0, $domxPath->evaluate('count(//*[@autofocus])'), PHP_FLOAT_EPSILON);
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, mixed>, mixed, string}>
+     */
+    public static function autofocusProvider(): iterable
+    {
+        $options = ['options' => ['a' => 'A', 'b' => 'B'], 'translate' => []];
+
+        yield 'checkbox' => ['checkbox', [], false, '//input'];
+        yield 'color' => ['color', [], '#ffffff', '//input'];
+        yield 'date' => ['date', [], '', '//input'];
+        yield 'duration' => ['duration', [], 60, '//input'];
+        yield 'email' => ['email', [], '', '//input'];
+        yield 'number' => ['number', [], 1, '//input'];
+        yield 'password' => ['password', [], '', '//input'];
+        yield 'range' => ['range', [], 1, '//input'];
+        yield 'select' => ['select', $options, 'b', '//select'];
+        yield 'slug' => ['slug', [], '', '//input'];
+        yield 'tags' => ['tags', [], [], '//input'];
+        yield 'template' => ['template', [], 'default', '//select'];
+        yield 'text' => ['text', [], '', '//input'];
+        yield 'textarea' => ['textarea', [], '', '//textarea'];
+        yield 'togglegroup, checked option' => ['togglegroup', $options, 'b', '//input[@value="b"]'];
+        yield 'togglegroup, boolean value' => ['togglegroup', ['options' => [1 => 'Yes', 0 => 'No'], 'translate' => []], false, '//input[@value="0"]'];
+        yield 'togglegroup, empty value' => ['togglegroup', $options, '', '//input[@value="a"]'];
+        yield 'togglegroup, no checked option' => ['togglegroup', $options, null, '//input[@value="a"]'];
+        yield 'upload' => ['upload', [], null, '//label[@tabindex="0"]'];
+        yield 'array' => ['array', [], ['x', 'y'], '//input[@value="x"]'];
+        yield 'empty array' => ['array', [], [], '//input'];
+        yield 'associative array' => ['array', ['associative' => true], ['k' => 'x', 'l' => 'y'], '//input[@value="k"]'];
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
     private function render(string $type, array $config, mixed $value): string
     {
         $field = $this->app->getService(FieldFactory::class)->make('field', ['type' => $type, ...$config]);
@@ -133,11 +180,13 @@ final class FieldViewsTest extends TestCase
             ...(require TestInstallation::rootPath() . '/panel/config/views/methods.php')($this->app, $panel),
             // Icons are loaded from the panel assets, which are not needed here
             'icon' => static fn(string $icon): string => '',
+            // The translations of the panel are not loaded
+            'translate' => static fn(string $key): string => $key,
         ];
 
         $view = new View(
             "@panel.fields.{$type}",
-            ['field' => $field, 'app' => $this->app],
+            ['field' => $field, 'app' => $this->app, 'site' => $this->app->site()],
             ['' => TestInstallation::rootPath() . '/site/templates', 'panel' => TestInstallation::rootPath() . '/panel/views'],
             $methods,
         );

@@ -186,6 +186,9 @@ export class SelectInput extends InputBase<HTMLSelectElement> {
             input.disabled = true;
         }
 
+        input.toggleAttribute("autofocus", this.element.hasAttribute("autofocus"));
+        this.element.removeAttribute("autofocus");
+
         for (const key in this.element.dataset) {
             input.dataset[key] = this.element.dataset[key];
         }

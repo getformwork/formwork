@@ -1,6 +1,7 @@
 import { effect, signal } from "@preact/signals-core";
 import { app } from "../../services/app";
 import { debounce } from "../../utils/events";
+import { focusIfIdle } from "../../utils/forms";
 import { $ } from "../../utils/selectors";
 import { readStorage, writeStorage } from "../../utils/storage";
 import { Toolbar } from "../editor/toolbar";
@@ -105,6 +106,11 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
     readonly options: EditorInputOptions;
 
     /**
+     * Whether the editor gets the focus when its form is shown
+     */
+    private readonly autofocus: boolean;
+
+    /**
      * Element wrapping toolbar and editor
      */
     private container: HTMLElement;
@@ -137,6 +143,10 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
 
         this.id = textarea.id;
 
+        // The attribute is given to the editors, as the textarea is hidden
+        this.autofocus = textarea.hasAttribute("autofocus");
+        textarea.removeAttribute("autofocus");
+
         // The changes are notified once the user stops typing
         const notifyChange = debounce(() => this.dispatchChange(), 500);
 
@@ -157,6 +167,17 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
 
         this.bindModeToggle();
         this.bindLabel();
+
+        if (this.autofocus) {
+            void this.editorPromise.then(() => {
+                // The browser may have focused the textarea while the editor was loading
+                this.element.blur();
+
+                if (this.editor) {
+                    focusIfIdle(this.editor.view);
+                }
+            });
+        }
 
         // The cursor is placed again when the page is reloaded
         window.addEventListener("pagehide", () => this.saveCursor());
@@ -320,6 +341,7 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
                 attributes: {
                     spellcheck: this.options.spellcheck ? "true" : "false",
                     ...this.accessibilityAttributes(),
+                    ...this.autofocusAttributes(),
                 },
             });
         });
@@ -336,6 +358,7 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
                 editable: !(this.element.disabled || this.element.readOnly),
                 placeholder: this.element.placeholder,
                 toolbar: this.toolbar,
+                attributes: this.autofocusAttributes(),
             });
         });
     }
@@ -376,6 +399,13 @@ export class EditorInput extends InputBase<HTMLTextAreaElement> {
         } else {
             this.restoreCursor();
         }
+    }
+
+    /**
+     * Get the attributes that let a modal find the element of the editor to focus
+     */
+    private autofocusAttributes(): Record<string, string> {
+        return this.autofocus ? { autofocus: "" } : {};
     }
 
     /**

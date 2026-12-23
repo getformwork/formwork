@@ -162,6 +162,9 @@ export class TagsInput extends InputBase<HTMLInputElement> {
             this.innerInput.setAttribute("aria-describedby", describedBy);
         }
 
+        this.innerInput.toggleAttribute("autofocus", this.element.hasAttribute("autofocus"));
+        this.element.removeAttribute("autofocus");
+
         this.element.classList.remove("form-input");
         this.element.removeAttribute("id");
         this.element.removeAttribute("placeholder");

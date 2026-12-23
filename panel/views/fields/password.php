@@ -15,6 +15,7 @@
                 'autocomplete'     => $field->autocomplete(),
                 'required'         => $field->isRequired() && !$field->ignoreEmpty(),
                 'disabled'         => $field->isDisabled(),
+                'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
             ]) ?>>
 </div>

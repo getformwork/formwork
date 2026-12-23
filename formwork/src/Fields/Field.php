@@ -191,6 +191,16 @@ class Field implements Arrayable, Stringable
     }
 
     /**
+     * Return whether the field should get the focus when its form or modal is shown
+     *
+     * @since 2.5.0
+     */
+    public function hasAutofocus(): bool
+    {
+        return $this->is('autofocus');
+    }
+
+    /**
      * Validate field value
      *
      * @throws RecursionException  If there is recursion in field validation

@@ -11,6 +11,7 @@
                 'placeholder'      => $field->placeholder(),
                 'required'         => $field->isRequired(),
                 'disabled'         => $field->isDisabled(),
+                'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
                 'data-limit'       => $field->limit(),
                 'data-options'     => $field->options() ? Formwork\Parsers\Json::encode($field->options()) : null,

@@ -17,6 +17,10 @@ interface CodeViewOptions {
      * Toolbar to which the buttons of the editor are added
      */
     toolbar?: Toolbar;
+    /**
+     * Attributes of the editable element
+     */
+    attributes?: Record<string, string>;
 }
 
 /**
@@ -126,6 +130,7 @@ export class CodeView {
                 }),
                 editable.of(EditorView.editable.of(options.editable ?? true)),
                 placeholder(options.placeholder ?? ""),
+                EditorView.contentAttributes.of(options.attributes ?? {}),
             ],
             parent: target,
         });

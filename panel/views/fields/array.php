@@ -1,4 +1,5 @@
 <?php $this->layout('@panel.fields.field') ?>
+<?php $autofocus = $field->hasAutofocus() ?>
 <fieldset <?= $this->attr([
                 'class'            => $this->classes(['form-input-array', 'form-input-array-associative' => $field->isAssociative()]),
                 'id'               => $field->name(),
@@ -17,14 +18,17 @@
                                 'value'       => $items->get('itemKey'),
                                 'placeholder' => $field->get('placeholderKey'),
                                 'required'    => !empty($items->value()),
+                                'autofocus'   => $autofocus,
                             ]) ?>>
                 <?php endif ?>
                 <div class="form-input-array-value">
+                    <?php $items->set('autofocus', $autofocus && !$field->isAssociative()) ?>
                     <?php $this->insert("@panel.fields.{$items->type()}", ['field' => $items]) ?>
                 </div>
             </div>
             <button type="button" class="button button-link form-input-array-remove" title="<?= $this->translate('fields.array.remove') ?>" aria-label="<?= $this->translate('fields.array.remove') ?>"><?= $this->icon('minus-circle') ?></button>
             <button type="button" class="button button-link form-input-array-add" title="<?= $this->translate('fields.array.add') ?>" aria-label="<?= $this->translate('fields.array.add') ?>"><?= $this->icon('plus-circle') ?></button>
         </div>
+        <?php $autofocus = false // Only the first row gets the focus ?>
     <?php endforeach ?>
 </fieldset>

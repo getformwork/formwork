@@ -15,6 +15,7 @@
                     'pattern'          => $field->get('pattern'),
                     'required'         => $field->isRequired(),
                     'disabled'         => $field->isDisabled(),
+                    'autofocus'        => $field->hasAutofocus(),
                     'hidden'           => $field->isHidden(),
                     'readonly'         => $field->isReadonly(),
                     'data-source'      => $field->source()?->name(),

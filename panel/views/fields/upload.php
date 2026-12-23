@@ -5,7 +5,7 @@
     <label class="<?= $this->classes(['form-label', 'form-label-required' => $field->isRequired()]) ?>" for="<?= $field->name() ?>"><?= $this->escape($this->append($field->label(), ':')) ?></label>
     <?php if ($field->has('suggestion')) : ?><span class="form-label-suggestion">(<?= $this->escape($field->get('suggestion')) ?>)</span><?php endif ?>
 <?php endif ?>
-<label class="form-upload-drop-target" tabindex="0">
+<label <?= $this->attr(['class' => 'form-upload-drop-target', 'tabindex' => '0', 'autofocus' => $field->hasAutofocus()]) ?>>
     <input <?= $this->attr([
                 'type'             => 'file',
                 'class'            => $this->classes(['form-input', 'form-input-upload', 'is-invalid' => ($field->isValidated() && !$field->isValid()), $field->get('class')]),

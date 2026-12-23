@@ -11,6 +11,7 @@
                     'placeholder'      => $field->placeholder(),
                     'required'         => $field->isRequired(),
                     'disabled'         => $field->isDisabled(),
+                    'autofocus'        => $field->hasAutofocus(),
                     'hidden'           => $field->isHidden(),
                 ]) ?>>
         <output class="form-input-color-value" for="<?= $field->name() ?>"><?= $this->escape((string) $field->value()) ?></output>

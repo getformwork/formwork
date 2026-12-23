@@ -123,7 +123,7 @@ describe("Markdown Commands", () => {
             document.body.insertAdjacentHTML(
                 "beforeend",
                 `<div class="modal" id="linkModal"><div class="modal-container">
-                    <input id="linkModal.text"><textarea id="linkModal.uri"></textarea>
+                    <input id="linkModal.text"><textarea id="linkModal.uri" autofocus></textarea>
                     <button type="button" id="remove-link" data-command="remove-link">Delete</button>
                     <button type="button" id="insert-link" data-command="insert-link">Continue</button>
                 </div></div>`,

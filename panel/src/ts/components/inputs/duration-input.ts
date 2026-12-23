@@ -269,6 +269,9 @@ export class DurationInput extends Input<HTMLInputElement> {
         const valueSeconds = parseInt(this.element.value, 10) * TIME_INTERVALS[this.options.unit];
         const stepSeconds = parseInt(this.element.step, 10) * TIME_INTERVALS[this.options.unit];
         const field = this.createInnerInputs(secondsToIntervals(valueSeconds || 0, this.options.intervals), secondsToIntervals(stepSeconds || 1, this.options.intervals));
+        $("input", field)?.toggleAttribute("autofocus", this.element.hasAttribute("autofocus"));
+        this.element.removeAttribute("autofocus");
+
         (this.element.parentNode as ParentNode).replaceChild(field, this.element);
         field.appendChild(this.element);
         $(`label[for="${this.element.id}"]`)?.addEventListener("click", () => $(".form-input", field)?.focus());

@@ -5,6 +5,7 @@ fields:
         type: text
         label: '{{panel.login.usernameOrEmail}}'
         required: true
+        autofocus: true
         autocomplete: username
         icon: user
 

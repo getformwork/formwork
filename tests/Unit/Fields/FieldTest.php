@@ -97,6 +97,7 @@ final class FieldTest extends TestCase
         $this->assertFalse($field->isDisabled());
         $this->assertFalse($field->isReadonly());
         $this->assertFalse($field->isRequired());
+        $this->assertFalse($field->hasAutofocus());
     }
 
     public function testFieldsCannotContainOtherFields(): void
@@ -109,13 +110,14 @@ final class FieldTest extends TestCase
 
     public function testStateFlagsCanBeSetThroughTheFieldData(): void
     {
-        $field = new Field('name', ['type' => 'text', 'visible' => false, 'disabled' => true, 'readonly' => true, 'required' => true]);
+        $field = new Field('name', ['type' => 'text', 'visible' => false, 'disabled' => true, 'readonly' => true, 'required' => true, 'autofocus' => true]);
 
         $this->assertFalse($field->isVisible());
         $this->assertTrue($field->isHidden());
         $this->assertTrue($field->isDisabled());
         $this->assertTrue($field->isReadonly());
         $this->assertTrue($field->isRequired());
+        $this->assertTrue($field->hasAutofocus());
     }
 
     public function testFormNameUsesBracketNotationForDottedNames(): void

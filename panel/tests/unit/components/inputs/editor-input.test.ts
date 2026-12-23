@@ -51,6 +51,34 @@ const proseMirror = (input: EditorInput) => internals(input).editor?.view as Pro
 const codeMirror = (input: EditorInput) => internals(input).editor?.view as CodeMirrorView;
 
 describe("EditorInput", () => {
+    describe("autofocus", () => {
+        test("focuses the Markdown editor once loaded", async () => {
+            const { input, textarea } = await makeEditor("foo", "autofocus");
+            assert.ok(document.activeElement === proseMirror(input).dom);
+            assert.equal(proseMirror(input).dom.hasAttribute("autofocus"), true);
+            assert.equal(textarea.hasAttribute("autofocus"), false);
+        });
+
+        test("focuses the code editor once loaded", async () => {
+            localStorage.setItem("formwork.editorMode[page-editor-form.content]", "code");
+            const { input } = await makeEditor("foo", "autofocus");
+            assert.ok(document.activeElement === codeMirror(input).contentDOM);
+            assert.equal(codeMirror(input).contentDOM.hasAttribute("autofocus"), true);
+        });
+
+        test("focuses the editor if the browser focused the textarea while loading", async () => {
+            const editor = makeEditor("foo", "autofocus");
+            document.getElementById("content")?.focus();
+            const { input } = await editor;
+            assert.ok(document.activeElement === proseMirror(input).dom);
+        });
+
+        test("does not focus the editor without the attribute", async () => {
+            await makeEditor("foo");
+            assert.ok(document.activeElement === document.body);
+        });
+    });
+
     describe("Markdown editor", () => {
         test("replaces the textarea with the Markdown editor and its toolbar", async () => {
             const { textarea } = await makeEditor("**foo**");

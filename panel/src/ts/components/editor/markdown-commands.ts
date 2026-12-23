@@ -62,10 +62,6 @@ export const insertLink: Command = (state, dispatch, view) => {
         uriInput.setSelectionRange(8, 8);
     }
 
-    linkModal.onOpen(() => {
-        uriInput.focus();
-    });
-
     linkModal.onCommand("insert-link", (modal) => {
         if (uriInput.value) {
             const text = textInput.value || uriInput.value;

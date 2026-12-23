@@ -42,6 +42,59 @@ describe("Form", () => {
         });
     });
 
+    describe("autofocus", () => {
+        const wrap = (html: string) => `<div class="form-input-wrap">${html}</div>`;
+
+        test("focuses the input with the attribute", () => {
+            makeForm('<input name="foo"><input id="bar" name="bar" autofocus>');
+            assert.ok(document.activeElement === input("bar"));
+        });
+
+        test("does not focus any input without the attribute", () => {
+            makeForm('<input name="foo">');
+            assert.ok(document.activeElement === document.body);
+        });
+
+        test("does not focus disabled inputs", () => {
+            makeForm('<input name="foo" autofocus disabled>');
+            assert.ok(document.activeElement === document.body);
+        });
+
+        test("keeps the focus on the element that already has it", () => {
+            document.body.innerHTML = '<input id="other">';
+            input("other").focus();
+            makeForm('<input name="foo" autofocus>');
+            assert.ok(document.activeElement === input("other"));
+        });
+
+        test("focuses the text field replacing a select", () => {
+            makeForm(wrap('<select class="form-select" id="foo" name="foo" autofocus><option value="a">A</option></select>'));
+            assert.equal(input("foo").getAttribute("role"), "combobox");
+            assert.ok(document.activeElement === input("foo"));
+            assert.equal(document.querySelectorAll("[autofocus]").length, 1);
+        });
+
+        test("focuses the text field of the tags", () => {
+            makeForm(wrap('<input class="form-input form-input-tags" id="foo" name="foo" autofocus>'));
+            assert.ok(input("foo").closest(".form-input-tags-wrap"));
+            assert.ok(document.activeElement === input("foo"));
+            assert.equal(document.querySelectorAll("[autofocus]").length, 1);
+        });
+
+        test("focuses the first interval of a duration", () => {
+            makeForm(wrap('<input class="form-input form-input-duration" type="number" id="foo" name="foo" data-intervals="hours, minutes" autofocus>'));
+            assert.ok(document.activeElement === input("foo.hours"));
+            assert.equal(document.querySelectorAll("[autofocus]").length, 1);
+        });
+
+        test("does not copy the attribute to duplicated inputs", () => {
+            const form = makeForm(`${wrap('<input id="foo" name="foo" autofocus>')}<div id="target"></div>`);
+            form.duplicateInput(input("foo"), document.getElementById("target") as HTMLElement);
+            assert.equal(document.querySelectorAll("#target input").length, 1);
+            assert.equal(document.querySelectorAll("[autofocus]").length, 1);
+        });
+    });
+
     describe("changes", () => {
         test("is unchanged when loaded", () => {
             assert.equal(makeForm('<input name="foo" value="bar">').hasChanged(), false);

@@ -12,5 +12,6 @@
                 'rows'             => $field->rows(),
                 'required'         => $field->isRequired(),
                 'disabled'         => $field->isDisabled(),
+                'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
             ]) ?>><?= $this->escape((string) $field->value()) ?></textarea>

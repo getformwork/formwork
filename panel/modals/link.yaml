@@ -12,6 +12,7 @@ fields:
         type: textarea
         label: '{{panel.modal.link.uri}}'
         required: true
+        autofocus: true
         rows: 3
 
 buttons:

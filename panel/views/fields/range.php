@@ -13,6 +13,7 @@
                     'value'            => $field->value(),
                     'required'         => $field->isRequired(),
                     'disabled'         => $field->isDisabled(),
+                    'autofocus'        => $field->hasAutofocus(),
                     'hidden'           => $field->isHidden(),
                     'data-ticks'       => $field->ticks(),
                 ]) ?>>

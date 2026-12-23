@@ -126,6 +126,9 @@ export class ArrayInput extends InputBase<HTMLFieldSetElement> {
 
         $(".form-input-array-value", newItem)?.replaceChildren();
 
+        // Only the original row gets the focus when the form is shown
+        $(".form-input-array-key", newItem)?.removeAttribute("autofocus");
+
         this.form.duplicateInput(valueInput, $(".form-input-array-value", newItem) as HTMLElement);
 
         const parent = item.parentNode as ParentNode;

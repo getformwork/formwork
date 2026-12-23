@@ -5,6 +5,7 @@ fields:
         type: text
         label: '{{user.fullname}}'
         required: true
+        autofocus: true
 
     username:
         type: text

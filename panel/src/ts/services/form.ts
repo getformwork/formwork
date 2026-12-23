@@ -13,7 +13,7 @@ import { TagsInput } from "../components/inputs/tags-input";
 import { TogglegroupInput } from "../components/inputs/togglegroup-input";
 import { UploadInput } from "../components/inputs/upload-input";
 import { debounce } from "../utils/events";
-import { serializeForm } from "../utils/forms";
+import { focusIfIdle, serializeForm } from "../utils/forms";
 import { $, $$ } from "../utils/selectors";
 import { app } from "./app";
 import { Modal } from "./modal";
@@ -133,6 +133,8 @@ export class Form {
         // Serialize after inputs are loaded
         this.originalData = serializeForm(form);
 
+        this.focusAutofocusInput();
+
         form.addEventListener(
             "input",
             debounce(() => {
@@ -192,6 +194,19 @@ export class Form {
      */
     private loadInputs(parent: HTMLElement = this.element) {
         this.load((selector) => $$(selector, parent));
+    }
+
+    /**
+     * Focus the input with the `autofocus` attribute
+     *
+     * The browser does it only for the elements of the page, which some inputs replace with others
+     */
+    private focusAutofocusInput() {
+        const element = $("[autofocus]:not(:disabled)", this.element);
+
+        if (element) {
+            focusIfIdle(element);
+        }
     }
 
     /**
@@ -256,6 +271,8 @@ export class Form {
      */
     private cloneEmpty(element: HTMLInputLike) {
         const copy = element.cloneNode(true) as HTMLInputLike;
+
+        copy.removeAttribute("autofocus");
 
         if (copy instanceof HTMLInputElement && (copy.type === "checkbox" || copy.type === "radio")) {
             copy.checked = false;

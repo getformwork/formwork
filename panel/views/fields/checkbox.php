@@ -9,6 +9,7 @@
                     'checked'          => $field->value() == true,
                     'required'         => $field->isRequired(),
                     'disabled'         => $field->isDisabled(),
+                    'autofocus'        => $field->hasAutofocus(),
                     'hidden'           => $field->isHidden(),
                 ]) ?>>
         <span class="form-checkbox-text"><?= $this->escape($field->label()) ?></span>

@@ -8,6 +8,7 @@
                 'name'             => $field->formName(),
                 'required'         => $field->isRequired(),
                 'disabled'         => $field->isDisabled(),
+                'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
             ]) ?>>
         <?php foreach ($site->templates() as $template) : ?>

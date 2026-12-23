@@ -75,3 +75,12 @@ export function submitPostForm(uri: string, csrfToken: string) {
     form.submit();
     document.body.removeChild(form);
 }
+
+/**
+ * Focus an element, or an editor, unless another element already has the focus
+ */
+export function focusIfIdle(element: { focus(): void }) {
+    if (!document.activeElement || document.activeElement === document.body) {
+        element.focus();
+    }
+}
