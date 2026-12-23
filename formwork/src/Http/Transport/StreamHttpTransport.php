@@ -29,6 +29,12 @@ class StreamHttpTransport implements HttpTransportInterface
             return true;
         });
 
+        // Headers are kept until the next HTTP request, so those of a previous one must not be taken as the headers of this stream
+        // @todo use the function directly when we drop support for PHP < 8.4
+        if (function_exists('http_clear_last_response_headers')) {
+            http_clear_last_response_headers();
+        }
+
         try {
             if (($handle = @fopen($uri, 'r', false, $context)) === false) {
                 $messages = implode("\n", array_map(
