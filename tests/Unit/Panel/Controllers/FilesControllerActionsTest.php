@@ -342,6 +342,14 @@ final class FilesControllerActionsTest extends TestCase
         }
     }
 
+    #[DataProvider('uploadErrorProvider')]
+    public function testFailedUploadsReportTheirError(int $error, string $languageString): void
+    {
+        $this->upload(['parent' => '.'], [$this->failedUpload($error)], TESTS_TMP_PATH . '/site-files');
+
+        $this->assertSame(['error' => [$this->uploadErrorText($languageString)]], $this->panelRequest?->session()->messages()->getAll());
+    }
+
     public function testExistingFilesAreNotOverwrittenByUploads(): void
     {
         $destination = TESTS_TMP_PATH . '/site-files';

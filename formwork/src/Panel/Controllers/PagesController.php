@@ -7,6 +7,7 @@ use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Exceptions\TranslatedException;
 use Formwork\Files\File;
 use Formwork\Forms\FormData;
+use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\RequestData;
@@ -450,7 +451,14 @@ final class PagesController extends AbstractController
         }
 
         if (!$form->isSubmitted() || !$form->isValid() || $form->uploadedFiles() === []) {
-            return JsonResponse::error($this->translate('panel.files.cannotUpload.invalidFields'), ResponseStatus::InternalServerError);
+            // Files that PHP failed to upload are discarded by the field, so their error is reported here
+            $failedFile = Arr::find($this->request->files()->getAll(), fn(UploadedFile $file) => !$file->isUploaded() && !$file->isEmpty());
+
+            $message = $failedFile !== null
+                ? $this->translate('upload.error', $this->translate($failedFile->getErrorTranslationString()))
+                : $this->translate('panel.files.cannotUpload.invalidFields');
+
+            return JsonResponse::error($message, ResponseStatus::InternalServerError);
         }
 
         $this->updateLastModifiedTime($page);

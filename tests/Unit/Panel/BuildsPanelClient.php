@@ -38,9 +38,10 @@ trait BuildsPanelClient
     /**
      * Send a request to the application. Panel URIs start with `/panel/`
      *
-     * @param array<string, mixed> $input Query string for GET requests, form data otherwise
+     * @param array<string, mixed>  $input  Query string for GET requests, form data otherwise
+     * @param array<string, string> $server Additional server data
      */
-    protected function send(string $method, string $uri, array $input = [], bool $script = false): Response
+    protected function send(string $method, string $uri, array $input = [], bool $script = false, array $server = []): Response
     {
         $request = new Request($method === 'GET' ? [] : $input, $method === 'GET' ? $input : [], $this->panelCookies, server: [
             'REQUEST_METHOD' => $method,
@@ -50,6 +51,7 @@ trait BuildsPanelClient
             'SERVER_PORT'    => '80',
             'REMOTE_ADDR'    => '203.0.113.7',
             ...($script ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : []),
+            ...$server,
         ]);
 
         $app = App::instance();

@@ -341,10 +341,15 @@ return [
                     $maxSize = FileSystem::shorthandToBytes(ini_get('post_max_size') ?: '0');
 
                     if ($request->contentLength() > $maxSize && $maxSize > 0) {
-                        $panel->notify(
-                            $translations->getCurrent()->translate('panel.request.error.postMaxSize'),
-                            'error'
-                        );
+                        $message = $translations->getCurrent()->translate('panel.request.error.postMaxSize');
+
+                        if ($request->isXmlHttpRequest()) {
+                            // Discard the warning displayed by PHP, which would make the JSON response invalid
+                            Response::cleanOutputBuffers();
+                            return JsonResponse::error($message, ResponseStatus::PayloadTooLarge);
+                        }
+
+                        $panel->notify($message, 'error');
                         return new RedirectResponse($app->uri()->route('panel.dashboard'));
                     }
                 }

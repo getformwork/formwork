@@ -6,6 +6,7 @@ use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Panel\Controllers\PagesController;
+use Formwork\Parsers\Json;
 use Formwork\Router\Router;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -93,6 +94,23 @@ final class PanelRoutesTest extends TestCase
         $this->send('GET', '/panel/logout/');
 
         $this->assertSame('/panel/login/', $this->describe($this->send('GET', '/panel/dashboard/'))['to'] ?? null);
+    }
+
+    public function testTooLargeRequestsAreRejected(): void
+    {
+        $this->logIn('user');
+
+        $server = ['CONTENT_LENGTH' => (string) PHP_INT_MAX];
+
+        // Scripts would follow a redirect without finding a route, showing its error instead of the actual one
+        $response = $this->send('POST', '/panel/pages/index/edit/', script: true, server: $server);
+
+        $this->assertSame(413, $response->status()->code());
+        $this->assertSame('The HTTP POST request exceeds the maximum allowed size', Json::parse($response->content())['message']);
+
+        $response = $this->send('POST', '/panel/pages/index/edit/', server: $server);
+
+        $this->assertSame(['status' => 302, 'to' => '/panel/dashboard/'], $this->describe($response));
     }
 
     #[DataProvider('pageEditorPostProvider')]

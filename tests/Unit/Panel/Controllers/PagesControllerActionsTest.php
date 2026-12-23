@@ -491,6 +491,15 @@ final class PagesControllerActionsTest extends TestCase
         $this->assertGreaterThan(1000, filemtime($content));
     }
 
+    #[DataProvider('uploadErrorProvider')]
+    public function testFailedUploadsReportTheirError(int $error, string $languageString): void
+    {
+        $uploads = $this->uploadedFiles([$error]);
+        $response = $this->call($this->controller(server: ['REQUEST_METHOD' => 'POST'], files: ['files' => $uploads]), 'upload', ['page' => 'about']);
+
+        $this->assertOutcome(['status' => 500, 'json' => ['message' => $this->uploadErrorText($languageString)]], $response);
+    }
+
     public function testFailedUploadsDoNotPreventTheOtherOnes(): void
     {
         $uploads = $this->uploadedFiles([UPLOAD_ERR_INI_SIZE, 'png2']);

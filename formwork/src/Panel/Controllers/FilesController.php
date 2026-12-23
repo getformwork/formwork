@@ -10,6 +10,7 @@ use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
 use Formwork\Files\Services\FileUploader;
+use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
@@ -86,7 +87,14 @@ final class FilesController extends AbstractController
         }
 
         if (!$form->isSubmitted() || !$form->isValid() || $filesField->isEmpty()) {
-            $this->panel->notify($this->translate('panel.files.cannotUpload.invalidFields'), 'error');
+            // Files that PHP failed to upload are discarded by the field, so their error is reported here
+            $failedFile = Arr::find($this->request->files()->getAll(), fn(UploadedFile $file) => !$file->isUploaded() && !$file->isEmpty());
+
+            $message = $failedFile !== null
+                ? $this->translate('upload.error', $this->translate($failedFile->getErrorTranslationString()))
+                : $this->translate('panel.files.cannotUpload.invalidFields');
+
+            $this->panel->notify($message, 'error');
             return $this->redirect($this->generateRoute('panel.files.index'));
         }
 
