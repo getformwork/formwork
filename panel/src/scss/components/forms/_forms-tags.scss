@@ -77,6 +77,21 @@
     }
 }
 
+.form-input-tags-wrap .tag > .icon {
+    margin-right: var(--spacing-2);
+}
+
+.form-input-tags-wrap .tag > .tag-thumb {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    margin-right: var(--spacing-2);
+    margin-left: calc(var(--spacing-1) * -1);
+    vertical-align: text-bottom;
+    object-fit: scale-down;
+    border-radius: var(--border-radius-sm);
+}
+
 .form-input-tags-wrap.disabled,
 .form-input-tags-wrap.disabled .form-input {
     background-color: transparent;

@@ -140,5 +140,13 @@ describe("File Inputs", () => {
             assert.equal(attachments.value, "renamed.jpg, document.pdf");
             assert.equal(gallery.value, "renamed.jpg");
         });
+
+        test("shows the thumbnail of a renamed file in its tag", () => {
+            const { form } = makeForm({ gallery: "image.jpg" });
+            replaceInFileInputs(form, "image.jpg", { name: "renamed.jpg", type: "image", thumbnail: "/site/blog/renamed.jpg/thumbnail" });
+            const thumbnails = document.querySelectorAll(".tag img");
+            assert.equal(thumbnails.length, 1);
+            assert.equal(thumbnails[0].getAttribute("src"), "/site/blog/renamed.jpg/thumbnail");
+        });
     });
 });

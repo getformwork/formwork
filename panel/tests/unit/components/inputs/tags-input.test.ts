@@ -238,6 +238,16 @@ describe("TagsInput", () => {
             assert.notEqual(pdf.querySelector("svg"), null);
         });
 
+        test("shows the thumbnails and the icons of the suggestions in the tags", () => {
+            makeTags("a.jpg, b.pdf, c", `${options({ "a.jpg": { value: "a.jpg", icon: "file-image", thumb: "/a.jpg" }, "b.pdf": { value: "b.pdf", icon: "file-pdf" } })} data-accept="any"`);
+            const [image, file, other] = Array.from(document.querySelectorAll(".tag"));
+            assert.equal(image.querySelector("img.tag-thumb")?.getAttribute("src"), "/a.jpg");
+            assert.equal(image.querySelector(".icon"), null);
+            assert.equal(file.firstElementChild?.classList.contains("icon"), true);
+            assert.equal(other.querySelector("img, .icon"), null);
+            assert.deepEqual(tags(), ["a.jpg", "b.pdf", "c"]);
+        });
+
         test("ignores unknown icons", () => {
             makeTags("", options({ "file.xyz": { value: "file.xyz", icon: "file-xyz" } }));
             assert.equal(suggestions()[0].textContent, "file.xyz");

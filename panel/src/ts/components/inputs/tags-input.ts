@@ -3,7 +3,7 @@ import type { SortableEvent } from "sortablejs";
 import { app } from "../../services/app";
 import { debounce } from "../../utils/events";
 import { makeSearchRegExp } from "../../utils/search";
-import { $$ } from "../../utils/selectors";
+import { $, $$ } from "../../utils/selectors";
 import { toCamelCase } from "../../utils/strings";
 import * as icons from "../ui/icons";
 import { DropdownList } from "./dropdown-list";
@@ -79,6 +79,9 @@ export class TagsInput extends InputBase<HTMLInputElement> {
         this.createField();
         this.createDropdown();
 
+        // Tags show the icons of the suggestions, so they are rendered after these are created
+        effect(() => this.renderTags(this.tags.value));
+
         this.registerInputEvents();
     }
 
@@ -108,8 +111,6 @@ export class TagsInput extends InputBase<HTMLInputElement> {
         this.replaceElement();
 
         this.tags.value = parseTags(this.element.value);
-
-        effect(() => this.renderTags(this.tags.value));
 
         if (this.innerInput.placeholder) {
             this.placeholder = this.innerInput.placeholder;
@@ -270,6 +271,13 @@ export class TagsInput extends InputBase<HTMLInputElement> {
         });
 
         this.dropdown.element.appendChild(item);
+
+        // The suggestion of a tag can be added after it, e.g. when a file is renamed
+        for (const tag of Array.from(this.list.children) as HTMLElement[]) {
+            if (this.tagValues.get(tag) === option.value) {
+                this.updateTagIcon(tag);
+            }
+        }
     }
 
     /**
@@ -559,7 +567,27 @@ export class TagsInput extends InputBase<HTMLInputElement> {
         });
         tag.appendChild(tagRemove);
 
+        this.updateTagIcon(tag);
+
         return tag;
+    }
+
+    /**
+     * Show in a tag the thumbnail or the icon of its suggestion, if any
+     */
+    private updateTagIcon(tag: HTMLElement) {
+        const selector = ":scope > img, :scope > .icon";
+        const item = this.dropdown?.find(this.tagValues.get(tag) as string);
+        const icon = item && $(selector, item)?.cloneNode(true);
+
+        $(selector, tag)?.remove();
+
+        if (icon) {
+            if (icon instanceof HTMLImageElement) {
+                icon.className = "tag-thumb";
+            }
+            tag.prepend(icon);
+        }
     }
 
     /**
