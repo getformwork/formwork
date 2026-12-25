@@ -6,7 +6,7 @@ use Formwork\Cache\CacheManager;
 use Formwork\Cache\CountableCache;
 use Formwork\Cache\FilesCache;
 use Formwork\Cms\App;
-use Formwork\Services\Loaders\ConfigServiceLoader;
+use Formwork\Config\ConfigLoader;
 use Formwork\Utils\FileSystem;
 use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;
@@ -316,7 +316,7 @@ final class CacheCommand implements CommandInterface
      */
     private function clearConfigCache(): void
     {
-        ConfigServiceLoader::clearCache($this->app->rootPath());
+        ConfigLoader::clearCache($this->app->rootPath());
     }
 
     /**

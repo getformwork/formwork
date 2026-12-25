@@ -18,6 +18,17 @@ use Formwork\Plugins\Plugins;
 use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Services\Providers\BackupServiceProvider;
+use Formwork\Services\Providers\CacheServiceProvider;
+use Formwork\Services\Providers\ContentServiceProvider;
+use Formwork\Services\Providers\CoreServiceProvider;
+use Formwork\Services\Providers\FilesServiceProvider;
+use Formwork\Services\Providers\LogServiceProvider;
+use Formwork\Services\Providers\PanelServiceProvider;
+use Formwork\Services\Providers\StatisticsServiceProvider;
+use Formwork\Services\Providers\UpdaterServiceProvider;
+use Formwork\Services\Providers\UsersServiceProvider;
+use Formwork\Services\ServiceProviderInterface;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
 use Formwork\Users\Users;
@@ -33,6 +44,24 @@ final class App
      * Current Formwork version
      */
     public const string VERSION = '2.4.3';
+
+    /**
+     * Service providers of the core
+     *
+     * @var list<class-string<ServiceProviderInterface>>
+     */
+    private const array SERVICE_PROVIDERS = [
+        CoreServiceProvider::class,
+        LogServiceProvider::class,
+        CacheServiceProvider::class,
+        ContentServiceProvider::class,
+        FilesServiceProvider::class,
+        UsersServiceProvider::class,
+        PanelServiceProvider::class,
+        StatisticsServiceProvider::class,
+        BackupServiceProvider::class,
+        UpdaterServiceProvider::class,
+    ];
 
     /**
      * Application instance
@@ -257,7 +286,7 @@ final class App
             return;
         }
 
-        $this->loadServices($this->container);
+        $this->loadServices();
         $this->plugins()->initializeEnabled();
         $this->loadRoutes();
         $this->loaded = true;
@@ -327,20 +356,23 @@ final class App
     }
 
     /**
-     * Define app services
+     * Load app services
      */
-    private function loadServices(Container $container): void
+    private function loadServices(): void
     {
-        $container->define(Container::class, $container)
-            ->lazy(false);
+        $this->container->define(Container::class, $this->container);
 
-        $container->define(self::class, $this)
-            ->lazy(false);
+        $this->container->define(self::class, $this);
 
-        $definitions = require $this->systemPath() . '/config/services/services.php';
-        $definitions($container);
+        $serviceProviders = array_map(static fn(string $class): ServiceProviderInterface => new $class(), self::SERVICE_PROVIDERS);
 
-        $container->resolveEagerServices();
+        foreach ($serviceProviders as $serviceProvider) {
+            $serviceProvider->register($this->container);
+        }
+
+        foreach ($serviceProviders as $serviceProvider) {
+            $serviceProvider->boot($this);
+        }
     }
 
     /**

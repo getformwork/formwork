@@ -38,6 +38,13 @@ class Container implements ContainerInterface
     protected array $aliases = [];
 
     /**
+     * Callbacks to run after services are resolved
+     *
+     * @var array<string, list<Closure>>
+     */
+    private array $resolvedCallbacks = [];
+
+    /**
      * Stack of services being resolved
      *
      * @var list<string>
@@ -214,24 +221,7 @@ class Container implements ContainerInterface
 
             $object = $definition->getObject();
 
-            $loader = $definition->getLoader();
-
-            if ($loader !== null) {
-                if ($object !== null) {
-                    throw new ServiceResolutionException('Instantiated object cannot have loaders');
-                }
-
-                if (!is_subclass_of($loader, ServiceLoaderInterface::class)) {
-                    throw new ServiceResolutionException('Invalid loader');
-                }
-
-                /**
-                 * @var ServiceLoaderInterface
-                 */
-                $loaderInstance = $this->build($loader, $parameters);
-
-                $service = $loaderInstance->load($this);
-            } elseif ($object === null) {
+            if ($object === null) {
                 $service = $this->build($name, $parameters);
             } elseif ($object instanceof Closure) {
                 $service = $this->call($object, $parameters);
@@ -249,8 +239,8 @@ class Container implements ContainerInterface
         }
 
         try {
-            if (isset($loaderInstance) && $loaderInstance instanceof ResolutionAwareServiceLoaderInterface) {
-                $loaderInstance->onResolved($service, $this);
+            foreach ([...$definition->getResolvedCallbacks(), ...$this->resolvedCallbacks[$name] ?? []] as $callback) {
+                $this->call($callback);
             }
         } catch (Throwable $throwable) {
             unset($this->resolved[$name]);
@@ -261,24 +251,23 @@ class Container implements ContainerInterface
     }
 
     /**
-     * Resolve all eager (non-lazy) services in the container
+     * Run a callback after a service is resolved, or immediately if it already is
      *
-     * @since 2.4.0
+     * The arguments of the callback are resolved from the container. The service is not resolved if nothing else needs it,
+     * and the callback is kept if the service is defined again
      *
-     * @internal
+     * @since 3.0.0
      */
-    public function resolveEagerServices(): void
+    public function onResolved(string $name, Closure $callback): void
     {
-        // Resolving a service may define new eager services, so repeat until none are left
-        do {
-            $resolved = false;
-            foreach ($this->defined as $name => $definition) {
-                if (!$definition->isLazy() && !$this->isResolved($name)) {
-                    $this->resolve($name);
-                    $resolved = true;
-                }
-            }
-        } while ($resolved);
+        $name = $this->resolveAlias($name);
+
+        if (isset($this->resolved[$name])) {
+            $this->call($callback);
+            return;
+        }
+
+        $this->resolvedCallbacks[$name][] = $callback;
     }
 
     /**

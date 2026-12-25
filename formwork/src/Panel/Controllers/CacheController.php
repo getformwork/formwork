@@ -3,12 +3,12 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Cache\CacheManager;
+use Formwork\Config\ConfigLoader;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\ConfigServiceLoader;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\FileSystem;
 use Psr\Log\LoggerInterface;
@@ -113,6 +113,6 @@ final class CacheController extends AbstractController
      */
     private function clearConfigCache(): void
     {
-        ConfigServiceLoader::clearCache($this->app->rootPath());
+        ConfigLoader::clearCache($this->app->rootPath());
     }
 }

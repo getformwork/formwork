@@ -22,9 +22,9 @@ use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Services\Exceptions\ServiceNotFoundException;
+use Formwork\Services\ServiceProviderInterface;
 use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Log\Fixtures\RecordingHandlerFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Translations\Translations;
@@ -36,6 +36,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionClassConstant;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -109,7 +110,7 @@ final class AppTest extends TestCase
     public function testSystemPathIsTheDirectoryOfFormwork(): void
     {
         $this->assertSame(dirname(__DIR__, 3) . '/formwork', App::instance()->systemPath());
-        $this->assertFileExists(App::instance()->systemPath() . '/config/services/services.php');
+        $this->assertDirectoryExists(App::instance()->systemPath() . '/config');
     }
 
     public function testLoadingTwiceDoesNothing(): void
@@ -420,7 +421,12 @@ final class AppTest extends TestCase
                 return array_keys($this->defined);
             }
         };
-        (require TestInstallation::systemPath() . '/config/services/services.php')($container);
+        /** @var list<class-string<ServiceProviderInterface>> */
+        $serviceProviders = new ReflectionClassConstant(App::class, 'SERVICE_PROVIDERS')->getValue();
+
+        foreach ($serviceProviders as $serviceProvider) {
+            new $serviceProvider()->register($container);
+        }
 
         foreach ($container->names() as $name) {
             if (in_array($name, [Updater::class, Backupper::class], true)) {

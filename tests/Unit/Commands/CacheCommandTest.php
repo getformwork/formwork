@@ -5,7 +5,7 @@ namespace Formwork\Tests\Unit\Commands;
 use Formwork\Cache\CacheManager;
 use Formwork\Cms\App;
 use Formwork\Commands\CacheCommand;
-use Formwork\Services\Loaders\ConfigServiceLoader;
+use Formwork\Config\ConfigLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Utils\FileSystem;
@@ -158,7 +158,7 @@ final class CacheCommandTest extends TestCase
         $app = App::instance();
         $app->load();
 
-        ConfigServiceLoader::clearCache($app->rootPath());
+        ConfigLoader::clearCache($app->rootPath());
         $config = $app->rootPath() . '/cache/config/config.test.php';
         FileSystem::write($config, '<?php return [];');
 

@@ -2,8 +2,8 @@
 
 namespace Formwork\Services;
 
+use Closure;
 use Formwork\Utils\Arr;
-use LogicException;
 
 class ServiceDefinition
 {
@@ -15,14 +15,11 @@ class ServiceDefinition
     protected array $parameters = [];
 
     /**
-     * Optional loader class name
+     * Callbacks to run after the service is resolved
+     *
+     * @var list<Closure>
      */
-    protected ?string $loader = null;
-
-    /**
-     * Whether the service is lazy
-     */
-    protected bool $lazy = true;
+    protected array $resolvedCallbacks = [];
 
     public function __construct(
         protected string $name,
@@ -66,28 +63,28 @@ class ServiceDefinition
     }
 
     /**
-     * Set a loader for the service
+     * Run a callback after the service is resolved, to complete it
+     *
+     * The arguments of the callback are resolved from the container. The callback is dropped if the service is defined again
+     *
+     * @since 3.0.0
      */
-    public function loader(string $className): self
+    public function onResolved(Closure $callback): self
     {
-        if (isset($this->object)) {
-            throw new LogicException('Instantiated object cannot have loaders');
-        }
-        $this->loader = $className;
-
-        if (is_subclass_of($className, DefinitionAwareServiceLoaderInterface::class)) {
-            $className::onDefined($this->container);
-        }
-
+        $this->resolvedCallbacks[] = $callback;
         return $this;
     }
 
     /**
-     * Get service loader
+     * Get the callbacks to run after the service is resolved
+     *
+     * @since 3.0.0
+     *
+     * @return list<Closure>
      */
-    public function getLoader(): ?string
+    public function getResolvedCallbacks(): array
     {
-        return $this->loader;
+        return $this->resolvedCallbacks;
     }
 
     /**
@@ -97,24 +94,5 @@ class ServiceDefinition
     {
         $this->container->alias($alias, $this->name);
         return $this;
-    }
-
-    /**
-     * Set service laziness
-     */
-    public function lazy(bool $lazy): self
-    {
-        $this->lazy = $lazy;
-        return $this;
-    }
-
-    /**
-     * Get service laziness
-     *
-     * @since 2.4.0
-     */
-    public function isLazy(): bool
-    {
-        return $this->lazy;
     }
 }

@@ -14,32 +14,23 @@ use Formwork\Tests\Unit\Services\Fixtures\ArrayOptionsServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\AttributeDependentServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\CircularAFixture;
 use Formwork\Tests\Unit\Services\Fixtures\CircularBFixture;
-use Formwork\Tests\Unit\Services\Fixtures\ContainerAwareLoaderFixture;
 use Formwork\Tests\Unit\Services\Fixtures\DependencyContractFixture;
-use Formwork\Tests\Unit\Services\Fixtures\DependencyResolvingLoaderFixture;
 use Formwork\Tests\Unit\Services\Fixtures\DependentOnContractFixture;
 use Formwork\Tests\Unit\Services\Fixtures\DependentOnMissingServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\DependentOnSharedDependencyFixture;
 use Formwork\Tests\Unit\Services\Fixtures\DependentServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\FactoryProductFixture;
-use Formwork\Tests\Unit\Services\Fixtures\FailingResolutionAwareLoaderFixture;
-use Formwork\Tests\Unit\Services\Fixtures\LoadedServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\MultipleAttributesDependentServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\NestedDependentServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\OptionalAttributeDependentServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\OptionalDependencyServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\OptionalIntegerServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\OptionalStringServiceFixture;
-use Formwork\Tests\Unit\Services\Fixtures\ParameterizedLoaderFixture;
 use Formwork\Tests\Unit\Services\Fixtures\PrivateConstructorServiceFixture;
-use Formwork\Tests\Unit\Services\Fixtures\RecursiveLoaderFixture;
 use Formwork\Tests\Unit\Services\Fixtures\ScalarDependentServiceFixture;
 use Formwork\Tests\Unit\Services\Fixtures\SharedDependencyFixture;
 use Formwork\Tests\Unit\Services\Fixtures\SimpleServiceFixture;
-use Formwork\Tests\Unit\Services\Fixtures\TestServiceLoaderFixture;
-use Formwork\Tests\Unit\Services\Fixtures\ThrowingLoaderFixture;
 use Formwork\Tests\Unit\Services\Fixtures\VariadicServiceFixture;
-use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerExceptionInterface;
@@ -48,14 +39,6 @@ use RuntimeException;
 #[CoversClass(Container::class)]
 final class ContainerTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-        TestServiceLoaderFixture::$loadCount = 0;
-        TestServiceLoaderFixture::$resolvedCount = 0;
-        FailingResolutionAwareLoaderFixture::$loadCount = 0;
-    }
-
     public function testDefineExposesAServiceDefinitionWithoutResolvingIt(): void
     {
         $container = new Container();
@@ -326,174 +309,6 @@ final class ContainerTest extends TestCase
         }
     }
 
-    public function testEagerServicesAreResolvedExplicitly(): void
-    {
-        $container = new Container();
-        $container->define(SimpleServiceFixture::class)->lazy(false);
-        $container->define(SharedDependencyFixture::class);
-
-        $container->resolveEagerServices();
-
-        $this->assertTrue($container->isResolved(SimpleServiceFixture::class));
-        $this->assertFalse($container->isResolved(SharedDependencyFixture::class));
-    }
-
-    public function testResolvingEagerServicesOnAnEmptyContainerDoesNothing(): void
-    {
-        $container = new Container();
-
-        $container->resolveEagerServices();
-
-        $this->assertFalse($container->has(SimpleServiceFixture::class));
-    }
-
-    public function testResolvingEagerServicesTwicePreservesTheSharedInstances(): void
-    {
-        $container = new Container();
-        $container->define(SimpleServiceFixture::class)->lazy(false);
-
-        $container->resolveEagerServices();
-        $simpleService = $container->get(SimpleServiceFixture::class);
-        $container->resolveEagerServices();
-
-        $this->assertSame($simpleService, $container->get(SimpleServiceFixture::class));
-    }
-
-    public function testEagerServicesAlreadyResolvedAreNotResolvedAgain(): void
-    {
-        $container = new Container();
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-        $container->define('loaded')->loader(TestServiceLoaderFixture::class)->lazy(false);
-        $container->get('loaded');
-
-        $container->resolveEagerServices();
-
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
-        $this->assertSame(1, TestServiceLoaderFixture::$resolvedCount);
-    }
-
-    public function testEagerServicesUseTheConfigDefinedAfterLazyFalse(): void
-    {
-        $container = new Container();
-        $container->define(ArrayOptionsServiceFixture::class)
-            ->lazy(false)
-            ->parameter('options', ['configured' => true]);
-
-        $container->resolveEagerServices();
-
-        $this->assertTrue($container->isResolved(ArrayOptionsServiceFixture::class));
-        $this->assertSame(['configured' => true], $container->get(ArrayOptionsServiceFixture::class)->options);
-    }
-
-    public function testEagerLoaderServicesAreLoadedOnce(): void
-    {
-        $container = new Container();
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-        $container->define('loaded')->loader(TestServiceLoaderFixture::class)->lazy(false);
-
-        $container->resolveEagerServices();
-        $container->resolveEagerServices();
-
-        $this->assertInstanceOf(LoadedServiceFixture::class, $container->get('loaded'));
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
-        $this->assertSame(1, TestServiceLoaderFixture::$resolvedCount);
-    }
-
-    public function testEagerServicesResolveTheirLazyDependencies(): void
-    {
-        $container = new Container();
-        $container->define(SharedDependencyFixture::class);
-        $container->define(DependentOnSharedDependencyFixture::class)->lazy(false);
-
-        $container->resolveEagerServices();
-
-        $this->assertTrue($container->isResolved(SharedDependencyFixture::class));
-    }
-
-    public function testEagerServicesCanBeReachedThroughTheirAliases(): void
-    {
-        $container = new Container();
-        $container->define(SimpleServiceFixture::class)->alias('simple')->lazy(false);
-
-        $container->resolveEagerServices();
-
-        $this->assertTrue($container->isResolved('simple'));
-    }
-
-    public function testEagerServicesDefinedWhileResolvingEagerServicesAreResolvedToo(): void
-    {
-        $container = new Container();
-        $container->define('first', static function () use ($container): SimpleServiceFixture {
-            $container->define('second', static fn(): SharedDependencyFixture => new SharedDependencyFixture())->lazy(false);
-            return new SimpleServiceFixture();
-        })->lazy(false);
-
-        $container->resolveEagerServices();
-
-        $this->assertTrue($container->isResolved('second'));
-    }
-
-    public function testFailingEagerServicesPropagateTheirException(): void
-    {
-        $container = new Container();
-        $container->define('failing', static function (): never {
-            throw new RuntimeException('eager failure');
-        })->lazy(false);
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessageIsOrContains('eager failure');
-        $container->resolveEagerServices();
-    }
-
-    public function testFailingEagerServicesAreNotMarkedAsResolved(): void
-    {
-        $container = new Container();
-        $container->define('failing', static function (): never {
-            throw new RuntimeException('eager failure');
-        })->lazy(false);
-
-        $this->captureException(RuntimeException::class, static fn() => $container->resolveEagerServices());
-
-        $this->assertFalse($container->isResolved('failing'));
-    }
-
-    public function testParametersSetAfterLazyFalseAreApplied(): void
-    {
-        $container = new Container();
-        $container->define(ArrayOptionsServiceFixture::class)
-            ->lazy(false)
-            ->parameter('options', ['configured' => true]);
-
-        $this->assertSame(['configured' => true], $container->get(ArrayOptionsServiceFixture::class)->options);
-    }
-
-    public function testLoaderSetAfterLazyFalseIsApplied(): void
-    {
-        $container = new Container();
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-        $container->define('loaded')
-            ->lazy(false)
-            ->loader(TestServiceLoaderFixture::class);
-
-        $this->assertInstanceOf(LoadedServiceFixture::class, $container->get('loaded'));
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
-    }
-
-    public function testLazyFalseServicesAreResolvedOnlyOnce(): void
-    {
-        $container = new Container();
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-        $container->define('loaded')
-            ->loader(TestServiceLoaderFixture::class)
-            ->lazy(false);
-
-        $first = $container->get('loaded');
-
-        $this->assertSame($first, $container->get('loaded'));
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
-        $this->assertSame(1, TestServiceLoaderFixture::$resolvedCount);
-    }
-
     public function testAliasesResolveToTheTargetAndPreserveItsIdentity(): void
     {
         $container = new Container();
@@ -611,148 +426,123 @@ final class ContainerTest extends TestCase
         $this->assertSame($simpleService, $container->get('name'));
     }
 
-    public function testLoaderIsConstructedWithDependenciesAndCalledOnlyOnce(): void
+    // onResolved()
+
+    public function testCallbacksRunOnceAfterTheServiceIsResolved(): void
     {
         $container = new Container();
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-        $container->define('loaded')->loader(TestServiceLoaderFixture::class);
-        $container->define(TestServiceLoaderFixture::class);
+        $calls = [];
+        $container->define(SimpleServiceFixture::class)->onResolved(static function () use ($container, &$calls): void {
+            $calls[] = $container->isResolved(SimpleServiceFixture::class);
+        });
 
-        $first = $container->get('loaded');
-        $second = $container->get('loaded');
+        $simpleService = $container->get(SimpleServiceFixture::class);
 
-        $this->assertInstanceOf(LoadedServiceFixture::class, $first);
-        $this->assertSame($first, $second);
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
-        $this->assertSame(1, TestServiceLoaderFixture::$resolvedCount);
+        $this->assertSame($simpleService, $container->get(SimpleServiceFixture::class));
+        $this->assertSame([true], $calls);
     }
 
-    public function testResolvingAnAlreadyResolvedServicePreservesTheSharedInstance(): void
+    public function testCallbacksReceiveServicesFromTheContainer(): void
     {
         $container = new Container();
-        $container->define('loaded')->loader(TestServiceLoaderFixture::class);
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
+        $received = [];
+        $container->define(SharedDependencyFixture::class);
+        $container->define(SimpleServiceFixture::class)->onResolved(static function (SimpleServiceFixture $simpleService, SharedDependencyFixture $sharedDependency) use (&$received): void {
+            $received = [$simpleService, $sharedDependency];
+        });
 
-        $first = $container->get('loaded');
-        $second = $container->resolve('loaded');
+        $simpleService = $container->get(SimpleServiceFixture::class);
 
-        $this->assertSame($first, $second);
-        $this->assertSame($first, $container->get('loaded'));
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
-        $this->assertSame(1, TestServiceLoaderFixture::$resolvedCount);
+        $this->assertSame([$simpleService, $container->get(SharedDependencyFixture::class)], $received);
     }
 
-    public function testAliasesResolveLoaderBackedServicesToTheSharedInstance(): void
+    public function testCallbacksOfTheDefinitionRunBeforeTheOnesOfTheContainer(): void
     {
         $container = new Container();
-        $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-        $container->define('loaded')->loader(TestServiceLoaderFixture::class)->alias('loaded.alias');
-        $container->define(TestServiceLoaderFixture::class);
+        $calls = [];
+        $container->onResolved('service', static function () use (&$calls): void {
+            $calls[] = 'container';
+        });
+        $container->define('service', new SimpleServiceFixture())
+            ->onResolved(static function () use (&$calls): void {
+                $calls[] = 'first';
+            })
+            ->onResolved(static function () use (&$calls): void {
+                $calls[] = 'second';
+            });
 
-        $this->assertSame($container->get('loaded'), $container->get('loaded.alias'));
-        $this->assertSame(1, TestServiceLoaderFixture::$loadCount);
+        $container->get('service');
+
+        $this->assertSame(['first', 'second', 'container'], $calls);
     }
 
-    public function testLoaderCanReturnAServiceThatDependsOnTheContainer(): void
+    public function testOnlyTheCallbacksOfTheContainerAreKeptWhenAServiceIsDefinedAgain(): void
     {
         $container = new Container();
-        $container->define(Container::class, $container);
-        $container->define('loaded')->loader(ContainerAwareLoaderFixture::class);
-        $container->define(ContainerAwareLoaderFixture::class);
+        $calls = [];
+        $container->define('service', new SimpleServiceFixture())->onResolved(static function () use (&$calls): void {
+            $calls[] = 'definition';
+        });
+        $container->onResolved('service', static function () use (&$calls): void {
+            $calls[] = 'container';
+        });
+        $container->define('service', new SimpleServiceFixture());
 
-        $service = $container->get('loaded');
-        $this->assertInstanceOf(LoadedServiceFixture::class, $service);
+        $container->get('service');
 
-        $this->assertSame('container-aware', $service->name);
+        $this->assertSame(['container'], $calls);
     }
 
-    public function testLoaderReceivesExplicitConstructorParameters(): void
+    public function testCallbacksDoNotResolveTheService(): void
     {
         $container = new Container();
-        $container->define('loaded')->loader(ParameterizedLoaderFixture::class)->parameter('label', 'configured');
+        $container->define(SimpleServiceFixture::class);
+        $container->onResolved(SimpleServiceFixture::class, fn() => $this->fail('The service has not been resolved'));
 
-        $service = $container->get('loaded');
-        $this->assertInstanceOf(LoadedServiceFixture::class, $service);
-
-        $this->assertSame('configured', $service->name);
+        $this->assertFalse($container->isResolved(SimpleServiceFixture::class));
     }
 
-    public function testLoaderCanResolveAnotherRegisteredService(): void
+    public function testCallbacksOfResolvedServicesRunImmediately(): void
     {
         $container = new Container();
-        $sharedDependency = new SharedDependencyFixture();
-        $container->define(SharedDependencyFixture::class, $sharedDependency);
-        $container->define('loaded')->loader(DependencyResolvingLoaderFixture::class);
-        $container->define(DependencyResolvingLoaderFixture::class);
+        $container->define('service', new SimpleServiceFixture())->alias('alias');
+        $container->get('service');
+        $calls = 0;
 
-        $service = $container->get('loaded');
+        $container->onResolved('alias', static function () use (&$calls): void {
+            ++$calls;
+        });
 
-        $this->assertSame($sharedDependency, get_object_vars($service)['dependency']);
+        $this->assertSame(1, $calls);
     }
 
-    public function testRecursiveLoaderResolutionIsRejected(): void
+    public function testFailingCallbacksLeaveTheServiceUnresolvedSoThatItCanBeRetried(): void
     {
         $container = new Container();
-        $container->define('first')->loader(RecursiveLoaderFixture::class)->parameter('other', 'second');
-        $container->define('second')->loader(RecursiveLoaderFixture::class)->parameter('other', 'first');
+        $attempts = 0;
+        $container->define(SimpleServiceFixture::class)->onResolved(static function () use (&$attempts): void {
+            if (++$attempts === 1) {
+                throw new RuntimeException('callback failed');
+            }
+        });
+
+        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $container->get(SimpleServiceFixture::class));
+
+        $this->assertSame('callback failed', $runtimeException->getMessage());
+        $this->assertFalse($container->isResolved(SimpleServiceFixture::class));
+        $this->assertInstanceOf(SimpleServiceFixture::class, $container->get(SimpleServiceFixture::class));
+        $this->assertSame(2, $attempts);
+    }
+
+    public function testRecursiveFactoriesAreRejected(): void
+    {
+        $container = new Container();
+        $container->define('first', static fn() => $container->get('second'));
+        $container->define('second', static fn() => $container->get('first'));
 
         $this->expectException(ServiceResolutionException::class);
         $this->expectExceptionMessageIsOrContains('Already resolving "first". Resolution stack: "first", "second"');
         $container->get('first');
-    }
-
-    public function testLoaderExceptionsArePropagatedAndTheServiceRemainsUnresolved(): void
-    {
-        $container = new Container();
-        $container->define('loaded')->loader(ThrowingLoaderFixture::class);
-
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $container->get('loaded'));
-        $this->assertSame('loader failed', $runtimeException->getMessage());
-
-        $this->assertTrue($container->has('loaded'));
-        $this->assertFalse($container->isResolved('loaded'));
-    }
-
-    public function testObjectDefinitionsCannotAlsoHaveLoaders(): void
-    {
-        $serviceDefinition = new Container()->define('service', new SimpleServiceFixture());
-
-        $this->expectException(LogicException::class);
-        $this->expectExceptionMessageIsOrContains('Instantiated object cannot have loaders');
-        $serviceDefinition->loader(TestServiceLoaderFixture::class);
-    }
-
-    public function testInvalidLoaderIsRejectedDuringResolution(): void
-    {
-        $container = new Container();
-        $container->define('loaded')->loader(SimpleServiceFixture::class);
-
-        $this->expectException(ServiceResolutionException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid loader');
-        $container->get('loaded');
-    }
-
-    public function testResolutionAwareLoaderFailureDoesNotLeaveAResolvedService(): void
-    {
-        $container = new Container();
-        $container->define('loaded')->loader(FailingResolutionAwareLoaderFixture::class);
-        $container->define(FailingResolutionAwareLoaderFixture::class);
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessageIsOrContains('resolution callback failed');
-        $container->get('loaded');
-    }
-
-    public function testResolutionAwareLoaderFailureCanBeRetried(): void
-    {
-        $container = new Container();
-        $container->define('loaded')->loader(FailingResolutionAwareLoaderFixture::class);
-        $container->define(FailingResolutionAwareLoaderFixture::class);
-
-        $this->captureException(RuntimeException::class, static fn() => $container->get('loaded'));
-
-        $this->assertFalse($container->isResolved('loaded'));
-        $this->assertSame(1, FailingResolutionAwareLoaderFixture::$loadCount);
     }
 
     public function testUnknownServicesHaveThePsrNotFoundException(): void
@@ -937,9 +727,8 @@ final class ContainerTest extends TestCase
         yield 'factory' => ['service', static function (Container $container): void {
             $container->define('service', static fn(): SimpleServiceFixture => new SimpleServiceFixture());
         }];
-        yield 'loader' => ['service', static function (Container $container): void {
-            $container->define(SharedDependencyFixture::class, new SharedDependencyFixture());
-            $container->define('service')->loader(TestServiceLoaderFixture::class);
+        yield 'callback' => ['service', static function (Container $container): void {
+            $container->define('service', new SimpleServiceFixture())->onResolved(static function (): void {});
         }];
     }
 
