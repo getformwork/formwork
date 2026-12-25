@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel\Fixtures;
 
-use Formwork\Exceptions\TranslatedException;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Utils\FileSystem;
 

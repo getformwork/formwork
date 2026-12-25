@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Fields;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldFactory;
 use Formwork\Schemes\Schemes;

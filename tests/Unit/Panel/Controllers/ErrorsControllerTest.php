@@ -3,7 +3,7 @@
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use ErrorException;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\ResponseStatus;
 use Formwork\Panel\Controllers\ErrorsController;

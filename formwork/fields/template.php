@@ -1,8 +1,8 @@
 <?php
 
-use Formwork\Cms\Site;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
+use Formwork\Site;
 use Formwork\Utils\Constraint;
 
 return function (Site $site) {

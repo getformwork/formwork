@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Router\Router;
 use Formwork\Translations\Translation;
 

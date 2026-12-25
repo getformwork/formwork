@@ -1,9 +1,9 @@
 <?php
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Fields\Field;
 use Formwork\Parsers\Markdown;
+use Formwork\Site;
 use Formwork\Utils\Str;
 
 return function (App $app, Site $site) {

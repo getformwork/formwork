@@ -3,7 +3,6 @@
 namespace Formwork\Controllers;
 
 use Formwork\Cache\AbstractCache;
-use Formwork\Cms\Site;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
@@ -13,6 +12,7 @@ use Formwork\Pages\Page;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
+use Formwork\Site;
 use Formwork\Statistics\Statistics;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;

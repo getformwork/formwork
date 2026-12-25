@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Panel\Panel;
 
 return function (App $app, Panel $panel) {

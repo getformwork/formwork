@@ -4,10 +4,10 @@ namespace Formwork\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Cache\CacheManager;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Updater\Updater;
 use Formwork\Users\Attributes\Permission;
 use RuntimeException;

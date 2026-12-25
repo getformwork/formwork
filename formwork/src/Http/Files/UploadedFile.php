@@ -2,7 +2,7 @@
 
 namespace Formwork\Http\Files;
 
-use Formwork\Exceptions\TranslatedException;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\FileSystem;
 
 class UploadedFile

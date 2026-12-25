@@ -3,7 +3,6 @@
 namespace Formwork\Utils;
 
 use Closure;
-use Formwork\Traits\StaticClass;
 use RuntimeException;
 use UnexpectedValueException;
 

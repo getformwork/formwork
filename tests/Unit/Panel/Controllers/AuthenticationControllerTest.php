@@ -2,16 +2,17 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
+use Formwork\App;
 use Formwork\Authentication\Authenticator;
 use Formwork\Authentication\Exceptions\AuthenticationFailedException;
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
-use Formwork\Cms\App;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Panel\Controllers\AuthenticationController;
 use Formwork\Panel\Events\PanelBeforeLoginEvent;
 use Formwork\Panel\Events\PanelLoggedInEvent;
@@ -19,7 +20,6 @@ use Formwork\Panel\Events\PanelLoggedOutEvent;
 use Formwork\Panel\Events\PanelLoginFailedEvent;
 use Formwork\Panel\PendingLogin;
 use Formwork\Schemes\Schemes;
-use Formwork\Security\CsrfToken;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;

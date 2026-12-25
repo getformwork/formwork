@@ -3,9 +3,9 @@
 namespace Formwork\Tests\Unit\Parsers\Extensions\CommonMark;
 
 use DOMDocument;
-use Formwork\Cms\Site;
 use Formwork\Parsers\Extensions\CommonMark\ImageRenderer;
 use Formwork\Parsers\Markdown;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Node\Inline\Text;

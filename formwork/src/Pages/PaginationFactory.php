@@ -2,7 +2,7 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Router\Router;
 
 final class PaginationFactory

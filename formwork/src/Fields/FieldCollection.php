@@ -2,10 +2,10 @@
 
 namespace Formwork\Fields;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Content\Model;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Http\Request;
-use Formwork\Model\Model;
 use Formwork\Utils\Arr;
 
 /**

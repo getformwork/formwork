@@ -2,17 +2,17 @@
 
 namespace Formwork\Tests\Unit\Users;
 
+use Formwork\App;
 use Formwork\Authentication\Authenticator;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
-use Formwork\Cms\App;
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Files\FileFactory;
 use Formwork\Images\Image;
 use Formwork\Parsers\Yaml;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\ColorScheme;
 use Formwork\Users\Events\UserAfterDeleteEvent;
 use Formwork\Users\Events\UserAfterSaveEvent;

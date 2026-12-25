@@ -3,7 +3,7 @@
 namespace Formwork\Panel\Sections;
 
 use Closure;
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 use Formwork\Data\Contracts\ArraySerializable;
 use Formwork\Utils\Arr;
 

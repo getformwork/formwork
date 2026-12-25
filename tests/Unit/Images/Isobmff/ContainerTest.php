@@ -3,7 +3,7 @@
 namespace Formwork\Tests\Unit\Images\Isobmff;
 
 use Formwork\Images\Decoder\AvifDecoder;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Isobmff\Container;
 use Formwork\Images\Isobmff\DataArea;
 use Formwork\Images\Isobmff\ImageSequence;

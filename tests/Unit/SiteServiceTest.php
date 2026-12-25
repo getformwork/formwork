@@ -1,0 +1,76 @@
+<?php
+
+namespace Formwork\Tests\Unit;
+
+use Formwork\App;
+use Formwork\Config\Config;
+use Formwork\Content\ContentServiceProvider;
+use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\PageFactory;
+use Formwork\Services\Container;
+use Formwork\Site;
+use Formwork\Tests\TestCase;
+use Formwork\Tests\UsesApplication;
+use Formwork\Tests\UsesTempDirectory;
+use Formwork\Utils\FileSystem;
+use PHPUnit\Framework\Attributes\CoversClass;
+
+#[CoversClass(ContentServiceProvider::class)]
+#[UsesApplication]
+#[UsesTempDirectory]
+final class SiteServiceTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        FileSystem::createDirectory(TESTS_TMP_PATH . '/content/about', recursive: true);
+        FileSystem::write(TESTS_TMP_PATH . '/content/about/page.md', "---\ntitle: About\n---\nAbout content\n");
+    }
+
+    public function testSiteIsBuiltFromTheSiteConfigAndTheContentPath(): void
+    {
+        $site = $this->container(['title' => 'My site', 'routeAliases' => ['/old/' => '/about/']])->get(Site::class);
+
+        $this->assertSame('My site', $site->get('title'));
+        $this->assertSame('/about/', $site->resolveRouteAlias('old'));
+        $this->assertSame(TESTS_TMP_PATH . '/content', rtrim((string) $site->contentPath(), '/'));
+    }
+
+    public function testContentPathCannotBeOverriddenByTheSiteConfig(): void
+    {
+        $site = $this->container(['title' => 'My site', 'contentPath' => '/etc'])->get(Site::class);
+
+        $this->assertSame(TESTS_TMP_PATH . '/content', rtrim((string) $site->contentPath(), '/'));
+    }
+
+    public function testPagesOfTheContentPathAreAvailable(): void
+    {
+        $site = $this->container(['title' => 'My site'])->get(Site::class);
+
+        $this->assertSame('/about/', $site->findPage('/about')?->route());
+    }
+
+    public function testSiteIsResolvedOnlyOnce(): void
+    {
+        $container = $this->container(['title' => 'My site']);
+
+        $this->assertSame($container->get(Site::class), $container->get(Site::class));
+    }
+
+    /**
+     * @param array<string, mixed> $site
+     */
+    private function container(array $site): Container
+    {
+        $config = new Config(['system' => ['charset' => 'utf-8', 'pages' => ['path' => TESTS_TMP_PATH . '/content']], 'site' => $site], resolved: true);
+
+        $container = new Container();
+        new ContentServiceProvider()->register($container);
+        $container->define(Container::class, $container);
+        $container->define(Config::class, $config);
+        $container->define(PageFactory::class, App::instance()->getService(PageFactory::class));
+        $container->define(PageCollectionFactory::class, App::instance()->getService(PageCollectionFactory::class));
+
+        return $container;
+    }
+}

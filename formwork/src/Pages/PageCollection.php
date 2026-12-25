@@ -2,9 +2,9 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\Site;
-use Formwork\Data\AbstractCollection;
-use Formwork\Data\Contracts\Paginable;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Paginable;
+use Formwork\Site;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 use RuntimeException;

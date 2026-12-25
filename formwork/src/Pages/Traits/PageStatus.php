@@ -2,7 +2,7 @@
 
 namespace Formwork\Pages\Traits;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
 use Formwork\Utils\Constraint;

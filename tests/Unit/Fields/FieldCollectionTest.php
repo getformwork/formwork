@@ -2,13 +2,13 @@
 
 namespace Formwork\Tests\Unit\Fields;
 
+use Formwork\Content\Model;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
-use Formwork\Model\Model;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;

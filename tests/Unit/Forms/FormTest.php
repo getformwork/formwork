@@ -2,12 +2,12 @@
 
 namespace Formwork\Tests\Unit\Forms;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Files\File;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Forms\Form;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Request;

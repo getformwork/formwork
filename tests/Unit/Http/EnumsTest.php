@@ -6,7 +6,7 @@ use Formwork\Http\RequestType;
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\ResponseStatusType;
 use Formwork\Http\Session\MessageType;
-use Formwork\Http\Utils\DeviceType;
+use Formwork\Statistics\DeviceType;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

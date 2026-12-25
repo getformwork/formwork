@@ -2,11 +2,10 @@
 
 namespace Formwork\Tests\Unit\Controllers;
 
+use Formwork\App;
 use Formwork\Cache\AbstractCache;
 use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheItem;
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
 use Formwork\Controllers\PageController;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\FileResponse;
@@ -18,6 +17,7 @@ use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
+use Formwork\Site;
 use Formwork\Statistics\Statistics;
 use Formwork\Templates\Template;
 use Formwork\Templates\Templates;

@@ -2,7 +2,7 @@
 
 namespace Formwork\Panel\ContentHistory;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<ContentHistoryItem>

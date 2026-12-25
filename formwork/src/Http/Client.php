@@ -2,7 +2,7 @@
 
 namespace Formwork\Http;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Http\Transport\HttpTransportInterface;
 use Formwork\Http\Transport\StreamHttpTransport;
 use Formwork\Utils\Arr;

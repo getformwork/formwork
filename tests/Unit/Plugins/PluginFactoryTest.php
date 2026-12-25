@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Plugins;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Plugins\Plugin;
 use Formwork\Plugins\PluginFactory;
 use Formwork\Services\Container;

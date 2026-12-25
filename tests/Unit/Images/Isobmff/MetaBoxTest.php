@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Images\Isobmff;
 
 use Closure;
 use Formwork\Images\Binary\Bytes;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Isobmff\Box;
 use Formwork\Images\Isobmff\Extent;
 use Formwork\Images\Isobmff\ItemInfoBox;

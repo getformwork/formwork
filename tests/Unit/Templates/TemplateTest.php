@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Templates;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Schemes\Scheme;
+use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Tests\TestCase;
 use Formwork\View\Exceptions\RenderingException;

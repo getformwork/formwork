@@ -2,7 +2,7 @@
 
 namespace Formwork\Parsers\Extensions\CommonMark;
 
-use Formwork\Cms\Site;
+use Formwork\Site;
 use Formwork\Utils\Uri;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;

@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Panel\Views;
 
 use DOMDocument;
 use DOMXPath;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Http\Session\MessageType;
 use Formwork\Panel\Notifications\Notification;
 use Formwork\Panel\Notifications\NotificationCollection;

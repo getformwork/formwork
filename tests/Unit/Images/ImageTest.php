@@ -2,13 +2,13 @@
 
 namespace Formwork\Tests\Unit\Images;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Files\FileFactory;
 use Formwork\Images\ColorProfile\ColorProfile;
-use Formwork\Images\Exception\UnsupportedConversionException;
-use Formwork\Images\Exception\UnsupportedTransformsException;
-use Formwork\Images\Exception\UnsupportedTypeException;
+use Formwork\Images\Exceptions\UnsupportedConversionException;
+use Formwork\Images\Exceptions\UnsupportedTransformsException;
+use Formwork\Images\Exceptions\UnsupportedTypeException;
 use Formwork\Images\Exif\ExifData;
 use Formwork\Images\Image;
 use Formwork\Images\ImageFactory;

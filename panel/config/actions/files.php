@@ -1,10 +1,10 @@
 <?php
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Files\File;
 use Formwork\Pages\Page;
 use Formwork\Router\Router;
+use Formwork\Site;
 use Formwork\Translations\Translation;
 
 return function (App $app, Router $router, Translation $translation) {

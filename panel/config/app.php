@@ -1,9 +1,9 @@
 <?php
 
-use Formwork\Cms\Site;
 use Formwork\Config\Config;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Panel\Panel;
-use Formwork\Security\CsrfToken;
+use Formwork\Site;
 use Formwork\Translations\Translation;
 use Formwork\Utils\Date;
 

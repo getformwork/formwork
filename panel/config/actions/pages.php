@@ -1,9 +1,9 @@
 <?php
 
-use Formwork\Cms\Site;
 use Formwork\Pages\Page;
 use Formwork\Panel\ContentHistory\ContentHistory;
 use Formwork\Panel\Panel;
+use Formwork\Site;
 use Formwork\Translations\Translation;
 
 return function (Panel $panel, Site $site, Translation $translation) {

@@ -4,12 +4,12 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheManager;
-use Formwork\Cms\Site;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\ResponseStatus;
 use Formwork\Panel\Controllers\CacheController;
 use Formwork\Parsers\Json;
 use Formwork\Router\RouteParams;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;

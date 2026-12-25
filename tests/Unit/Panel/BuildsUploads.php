@@ -2,15 +2,15 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
-use Formwork\Cms\App;
-use Formwork\Cms\UriGenerator;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Files\FileFactory;
+use Formwork\Files\FileUploader;
 use Formwork\Files\FileUriGenerator;
-use Formwork\Files\Services\FileUploader;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Request;
 use Formwork\Parsers\Yaml;
+use Formwork\Router\UriGenerator;
 use Formwork\Services\Container;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\Fixtures\MovableUploadedFileFixture;

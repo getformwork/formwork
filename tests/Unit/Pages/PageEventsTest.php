@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Pages\ContentFile;
 use Formwork\Pages\Events\PageAfterDeleteEvent;
 use Formwork\Pages\Events\PageAfterDuplicateEvent;

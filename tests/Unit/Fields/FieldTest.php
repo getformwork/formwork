@@ -2,8 +2,8 @@
 
 namespace Formwork\Tests\Unit\Fields;
 
-use Formwork\Exceptions\RecursionException;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;

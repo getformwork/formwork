@@ -2,11 +2,11 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Utils\FileSystem;
 

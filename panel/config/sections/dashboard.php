@@ -1,7 +1,7 @@
 <?php
 
-use Formwork\Cms\Site;
 use Formwork\Parsers\Json;
+use Formwork\Site;
 use Formwork\Statistics\Statistics;
 use Formwork\Translations\Translation;
 

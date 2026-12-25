@@ -2,7 +2,6 @@
 
 namespace Formwork\Utils;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\Exceptions\FileSystemException;
 use Generator;

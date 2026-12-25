@@ -2,8 +2,8 @@
 
 namespace Formwork\Debug;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use PhpToken;
 use ReflectionException;

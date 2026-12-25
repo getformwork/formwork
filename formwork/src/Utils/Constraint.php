@@ -3,7 +3,6 @@
 namespace Formwork\Utils;
 
 use Error;
-use Formwork\Traits\StaticClass;
 use InvalidArgumentException;
 
 final class Constraint

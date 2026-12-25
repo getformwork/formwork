@@ -3,8 +3,8 @@
 namespace Formwork\Updater;
 
 use DateTimeImmutable;
-use Formwork\Backup\Utils\ZipErrors;
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Backup\ZipErrors;
 use Formwork\Http\Client;
 use Formwork\Log\Registry;
 use Formwork\Parsers\Json;

@@ -2,8 +2,8 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
+use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
@@ -13,8 +13,6 @@ use Formwork\Files\FileFactory;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Language;
 use Formwork\Languages\Languages;
-use Formwork\Metadata\MetadataCollection;
-use Formwork\Model\Model;
 use Formwork\Pages\Events\PageAfterDeleteEvent;
 use Formwork\Pages\Events\PageAfterDuplicateEvent;
 use Formwork\Pages\Events\PageAfterSaveEvent;
@@ -28,6 +26,7 @@ use Formwork\Pages\Traits\PageTraversal;
 use Formwork\Pages\Traits\PageUid;
 use Formwork\Pages\Traits\PageUri;
 use Formwork\Parsers\Yaml;
+use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Date;

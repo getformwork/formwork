@@ -1,7 +1,7 @@
 <?php
 
-use Formwork\Cms\App;
-use Formwork\Data\Collection;
+use Formwork\App;
+use Formwork\Collections\Collection;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Utils\Arr;

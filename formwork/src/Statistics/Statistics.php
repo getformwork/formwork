@@ -3,8 +3,6 @@
 namespace Formwork\Statistics;
 
 use Formwork\Http\Request;
-use Formwork\Http\Utils\IpAnonymizer;
-use Formwork\Http\Utils\Visitor;
 use Formwork\Log\Registry;
 use Formwork\Translations\Translation;
 use Formwork\Utils\Arr;

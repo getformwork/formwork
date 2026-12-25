@@ -3,13 +3,10 @@
 namespace Formwork\Tests\Unit\Pages;
 
 use BadMethodCallException;
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Languages;
-use Formwork\Metadata\Metadata;
-use Formwork\Metadata\MetadataCollection;
 use Formwork\Pages\Events\PageAfterDeleteEvent;
 use Formwork\Pages\Events\PageAfterDuplicateEvent;
 use Formwork\Pages\Events\PageAfterSaveEvent;
@@ -18,8 +15,11 @@ use Formwork\Pages\Events\PageBeforeDuplicateEvent;
 use Formwork\Pages\Events\PageBeforeSaveEvent;
 use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Events\PageRenderEvent;
+use Formwork\Pages\Metadata;
+use Formwork\Pages\MetadataCollection;
 use Formwork\Pages\Page;
 use Formwork\Schemes\SchemeFactory;
+use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;

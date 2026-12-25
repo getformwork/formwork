@@ -4,9 +4,8 @@ namespace Formwork\Tests\Unit\Plugins;
 
 use ArrayObject;
 use Composer\Autoload\ClassLoader;
+use Formwork\App;
 use Formwork\Assets\Assets;
-use Formwork\Cms\App;
-use Formwork\Cms\UriGenerator;
 use Formwork\Config\Config;
 use Formwork\Events\Event;
 use Formwork\Events\EventDispatcher;
@@ -18,6 +17,7 @@ use Formwork\Plugins\Plugin;
 use Formwork\Plugins\PluginFactory;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Router;
+use Formwork\Router\UriGenerator;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -248,7 +248,7 @@ final class PluginsTest extends TestCase
                     $container->define('demo.' . $this->id(), $this);
                 }
 
-                public function boot(\Formwork\Cms\App $app): void
+                public function boot(\Formwork\App $app): void
                 {
                     \Formwork\Tests\Unit\Plugins\PluginsTest::$calls[] = 'boot ' . $this->id();
                 }
@@ -272,7 +272,7 @@ final class PluginsTest extends TestCase
     public function testBootErrorsAreWrapped(): void
     {
         $this->plugins->load('brokenBoot', $this->makePluginDirectory('broken-boot', <<<'PHP'
-                public function boot(\Formwork\Cms\App $app): void
+                public function boot(\Formwork\App $app): void
                 {
                     throw new \RuntimeException('cannot boot');
                 }

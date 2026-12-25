@@ -2,7 +2,7 @@
 
 namespace Formwork\Files;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 use Formwork\Utils\Arr;
 
 /**

@@ -2,8 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Events\EventDispatcher;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
@@ -11,7 +10,7 @@ use Formwork\Files\Events\FileAfterDeleteEvent;
 use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Response;
 use Formwork\Pages\ContentFile;
@@ -24,6 +23,7 @@ use Formwork\Panel\Modals\Modals;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsUploads;

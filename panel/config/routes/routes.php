@@ -1,14 +1,14 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Panel\Panel;
-use Formwork\Security\CsrfToken;
 use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
 use Formwork\View\ViewFactory;

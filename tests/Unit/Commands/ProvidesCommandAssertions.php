@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Commands;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Commands\CommandInterface;
 use Formwork\Services\Container;
 use Formwork\Tests\Unit\Commands\Fixtures\OfflineClientFixture;

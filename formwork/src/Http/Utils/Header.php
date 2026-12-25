@@ -4,7 +4,7 @@ namespace Formwork\Http\Utils;
 
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\ResponseStatusType;
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use RuntimeException;
 

@@ -2,7 +2,7 @@
 
 namespace Formwork\Assets;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<Asset>

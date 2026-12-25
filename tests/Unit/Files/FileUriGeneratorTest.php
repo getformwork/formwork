@@ -2,12 +2,12 @@
 
 namespace Formwork\Tests\Unit\Files;
 
-use Formwork\Cms\UriGenerator;
 use Formwork\Config\Config;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Files\File;
 use Formwork\Files\FileUriGenerator;
 use Formwork\Http\Request;
+use Formwork\Router\UriGenerator;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

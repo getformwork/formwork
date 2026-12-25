@@ -2,8 +2,8 @@
 
 namespace Formwork\Tests\Unit\Parsers;
 
-use Formwork\Cms\Site;
 use Formwork\Parsers\Markdown;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Parsers\Fixtures\CommonMarkExtensionFixture;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;

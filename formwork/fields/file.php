@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;

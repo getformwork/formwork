@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;

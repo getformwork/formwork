@@ -3,7 +3,6 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\JsonResponse;
@@ -11,6 +10,7 @@ use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Router\RouteParams;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;

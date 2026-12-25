@@ -2,8 +2,8 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
+use Formwork\App;
 use Formwork\Backup\Backupper;
-use Formwork\Cms\App;
 use Formwork\Http\Request;
 use Formwork\Panel\Controllers\ToolsController;
 use Formwork\Parsers\Json;

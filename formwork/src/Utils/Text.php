@@ -2,7 +2,6 @@
 
 namespace Formwork\Utils;
 
-use Formwork\Traits\StaticClass;
 use RuntimeException;
 
 final class Text

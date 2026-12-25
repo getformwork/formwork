@@ -2,11 +2,11 @@
 
 namespace Formwork\Panel\Modals;
 
+use Formwork\Content\Model;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
-use Formwork\Model\Model;
 use Formwork\Translations\Translation;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Str;

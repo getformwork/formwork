@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 use Formwork\Images\Decoder\DecoderInterface;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use UnexpectedValueException;
 
 /**

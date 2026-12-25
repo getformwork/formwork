@@ -5,8 +5,8 @@ namespace Formwork\Images\Handler;
 use Formwork\Images\ColorProfile\ColorProfile;
 use Formwork\Images\ColorProfile\ColorSpace;
 use Formwork\Images\Decoder\SvgDecoder;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Exif\ExifData;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\ImageInfo;
 use GdImage;
 

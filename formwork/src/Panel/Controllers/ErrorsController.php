@@ -4,7 +4,7 @@ namespace Formwork\Panel\Controllers;
 
 use Error;
 use ErrorException;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;

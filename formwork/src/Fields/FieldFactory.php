@@ -4,7 +4,7 @@ namespace Formwork\Fields;
 
 use Closure;
 use Formwork\Config\Config;
-use Formwork\Exceptions\RecursionException;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Services\Container;
 use Formwork\Translations\Translations;
 use Formwork\Utils\Arr;

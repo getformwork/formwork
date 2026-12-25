@@ -1,7 +1,7 @@
 #!/usr/bin/env php
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Commands\ServeCommand;
 
 require dirname(__DIR__) . '/vendor/autoload.php';

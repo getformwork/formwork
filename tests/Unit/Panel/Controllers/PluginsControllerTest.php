@@ -2,9 +2,9 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Collections\AbstractCollection;
 use Formwork\Config\Config;
-use Formwork\Data\AbstractCollection;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;

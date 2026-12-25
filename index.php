@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 
 require __DIR__ . '/vendor/autoload.php';
 

@@ -2,12 +2,11 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Page;
 use Formwork\Panel\ContentHistory\ContentHistory;
@@ -20,6 +19,7 @@ use Formwork\Parsers\Json;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsUploads;

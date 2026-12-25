@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Config;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Config\ConfigLoader;
 use Formwork\Http\Request;

@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 use Formwork\Images\Binary\ByteReader;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 
 /**
  * Meta box (meta)

@@ -2,10 +2,10 @@
 
 namespace Formwork\Files;
 
-use Formwork\Cms\UriGenerator;
 use Formwork\Config\Config;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Http\Request;
+use Formwork\Router\UriGenerator;
 use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
 use RuntimeException;

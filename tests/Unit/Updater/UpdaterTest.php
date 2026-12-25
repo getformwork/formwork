@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Updater;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Http\Client;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseHeaders;

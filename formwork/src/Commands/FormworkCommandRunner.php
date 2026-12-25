@@ -2,7 +2,7 @@
 
 namespace Formwork\Commands;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Services\Container;
 use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;

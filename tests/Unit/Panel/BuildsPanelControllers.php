@@ -2,25 +2,25 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
+use Formwork\App;
 use Formwork\Assets\Assets;
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Files\FileFactory;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Pages\PageFactory;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Panel;
 use Formwork\Parsers\Json;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
-use Formwork\Security\CsrfToken;
 use Formwork\Services\Container;
+use Formwork\Site;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\Fixtures\ControllerContainerFixture;
 use Formwork\Tests\Unit\Panel\Fixtures\PanelRequestFixture;

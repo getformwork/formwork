@@ -3,13 +3,13 @@
 namespace Formwork\Tests\Unit\Parsers\Extensions\CommonMark;
 
 use DOMDocument;
-use Formwork\Cms\Site;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Images\Image;
 use Formwork\Pages\Page;
 use Formwork\Parsers\Extensions\CommonMark\ImageAltProcessor;
 use Formwork\Parsers\Markdown;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

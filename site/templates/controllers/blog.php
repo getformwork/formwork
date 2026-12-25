@@ -1,7 +1,7 @@
 <?php
 
-use Formwork\Http\ResponseStatus;
 use Formwork\Http\Utils\Header;
+use Formwork\Http\ResponseStatus;
 use Formwork\Utils\Str;
 
 // Posts are the published children of the blog page, from the most recent as defined in the scheme

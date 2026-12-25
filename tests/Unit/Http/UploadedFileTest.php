@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Http;
 
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

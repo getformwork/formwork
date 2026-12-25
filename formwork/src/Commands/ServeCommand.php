@@ -3,7 +3,7 @@
 namespace Formwork\Commands;
 
 use DateTimeImmutable;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Utils\Constraint;
 use League\CLImate\CLImate;
 use RuntimeException;

@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Backup;
 
-use Formwork\Backup\Utils\ZipErrors;
+use Formwork\Backup\ZipErrors;
 use Formwork\Parsers\Yaml;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;

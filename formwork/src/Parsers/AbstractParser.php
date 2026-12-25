@@ -2,8 +2,8 @@
 
 namespace Formwork\Parsers;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\StaticClass;
 
 abstract class AbstractParser
 {

@@ -2,9 +2,8 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
-use Formwork\Files\Services\FileUploader;
+use Formwork\App;
+use Formwork\Files\FileUploader;
 use Formwork\Http\FileResponse;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Response;
@@ -12,6 +11,7 @@ use Formwork\Panel\Controllers\UsersController;
 use Formwork\Parsers\Yaml;
 use Formwork\Router\RouteParams;
 use Formwork\Schemes\Schemes;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsUploads;

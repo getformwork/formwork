@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Users;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Files\FileFactory;
 use Formwork\Http\Request;

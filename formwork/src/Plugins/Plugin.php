@@ -3,7 +3,7 @@
 namespace Formwork\Plugins;
 
 use Composer\Autoload\ClassLoader;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;

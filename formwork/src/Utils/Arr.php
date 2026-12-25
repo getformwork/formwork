@@ -3,7 +3,6 @@
 namespace Formwork\Utils;
 
 use Formwork\Data\Contracts\Arrayable;
-use Formwork\Traits\StaticClass;
 use Stringable;
 use Traversable;
 use UnexpectedValueException;

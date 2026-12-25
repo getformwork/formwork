@@ -2,8 +2,8 @@
 
 namespace Formwork\Tests\Unit\Commands;
 
+use Formwork\App;
 use Formwork\Cache\CacheManager;
-use Formwork\Cms\App;
 use Formwork\Commands\CacheCommand;
 use Formwork\Config\ConfigLoader;
 use Formwork\Tests\TestCase;

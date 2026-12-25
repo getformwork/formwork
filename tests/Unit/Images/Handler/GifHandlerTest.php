@@ -4,8 +4,8 @@ namespace Formwork\Tests\Unit\Images\Handler;
 
 use Formwork\Images\ColorProfile\ColorProfile;
 use Formwork\Images\ColorProfile\ColorSpace;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Exif\ExifData;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Handler\GifHandler;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Images\Fixtures\GdImagesFixture;

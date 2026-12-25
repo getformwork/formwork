@@ -2,11 +2,11 @@
 
 namespace Formwork\Tests\Unit\Templates;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
-use Formwork\Security\CsrfToken;
 use Formwork\Services\Container;
 use Formwork\Templates\Template;
 use Formwork\Templates\TemplateFactory;

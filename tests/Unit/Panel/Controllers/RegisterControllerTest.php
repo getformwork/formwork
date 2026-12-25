@@ -2,16 +2,16 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Panel\Controllers\RegisterController;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Schemes\Schemes;
-use Formwork\Security\CsrfToken;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;

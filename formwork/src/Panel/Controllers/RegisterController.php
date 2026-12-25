@@ -3,11 +3,11 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Schemes\Schemes;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
 

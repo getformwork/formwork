@@ -3,7 +3,7 @@
 namespace Formwork\View;
 
 use Closure;
-use Formwork\Cms\App;
+use Formwork\App;
 
 class ViewFactory
 {

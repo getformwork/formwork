@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;

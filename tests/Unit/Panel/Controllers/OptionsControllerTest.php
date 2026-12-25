@@ -2,13 +2,13 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Events\EventDispatcher;
 use Formwork\Panel\Controllers\OptionsController;
 use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;

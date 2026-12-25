@@ -2,7 +2,7 @@
 
 namespace Formwork\Router;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<Route>

@@ -45,6 +45,7 @@ return RectorConfig::configure()
     ])
     ->reportUnusedSkips()
     ->withSkip([
+        __DIR__ . '/rector',
         __DIR__ . '/views',
         dirname(__DIR__) . '/cache',
         dirname(__DIR__) . '/panel/node_modules/*',
@@ -64,7 +65,7 @@ return RectorConfig::configure()
         ExplicitNullableObjectInstanceRector::class,
         ReadOnlyPropertyRector::class,
         RemoveAlwaysTrueIfConditionRector::class => [
-            dirname(__DIR__) . '/formwork/src/Users/Utils/Password.php',
+            dirname(__DIR__) . '/formwork/src/Users/Password.php',
         ],
         RemoveDefaultValueFromAssignedPropertyRector::class,
         RemovePhpVersionIdCheckRector::class,

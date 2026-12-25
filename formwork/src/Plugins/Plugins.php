@@ -2,9 +2,8 @@
 
 namespace Formwork\Plugins;
 
+use Formwork\App;
 use Formwork\Assets\Assets;
-use Formwork\Cms\App;
-use Formwork\Cms\UriGenerator;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Fields\Dynamic\DynamicFieldVars;
@@ -12,6 +11,7 @@ use Formwork\Plugins\Controllers\AssetsController;
 use Formwork\Plugins\Events\PluginsInitializedEvent;
 use Formwork\Plugins\Exceptions\PluginInitializationException;
 use Formwork\Router\Router;
+use Formwork\Router\UriGenerator;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Translations\Translations;

@@ -1,7 +1,7 @@
 <?php
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
+use Formwork\Site;
 use Formwork\Translations\Translation;
 
 return fn(App $app, Site $site, Translation $translation) => [

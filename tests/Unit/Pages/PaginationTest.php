@@ -2,14 +2,14 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pagination;
 use Formwork\Router\Route;
 use Formwork\Router\RouteCollection;
 use Formwork\Router\Router;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;

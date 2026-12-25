@@ -2,7 +2,7 @@
 
 namespace Formwork\Controllers;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Fields\FieldCollection;

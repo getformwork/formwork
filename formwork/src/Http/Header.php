@@ -2,8 +2,8 @@
 
 namespace Formwork\Http;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\Arr;
+use Formwork\Utils\StaticClass;
 use RuntimeException;
 use UnexpectedValueException;
 

@@ -2,7 +2,7 @@
 
 namespace Formwork\Panel\Modals;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<Modal>

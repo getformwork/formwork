@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
+use Formwork\App;
 use Formwork\Backup\Backupper;
 use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheManager;
-use Formwork\Cms\App;
 use Formwork\Http\Client;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Request;

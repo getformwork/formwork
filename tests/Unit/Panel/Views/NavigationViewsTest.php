@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Panel\Views;
 
 use DOMDocument;
 use DOMXPath;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Panel\Navigation\NavigationItemCollection;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;

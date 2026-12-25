@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Data\Collection;
+use Formwork\Collections\Collection;
 use Formwork\Translations\Translation;
 
 return fn(Translation $translation) => [

@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests;
 
-use Formwork\Cms\App;
+use Formwork\App;
 
 final class TestApplication
 {

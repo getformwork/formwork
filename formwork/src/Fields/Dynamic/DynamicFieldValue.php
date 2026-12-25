@@ -3,7 +3,7 @@
 namespace Formwork\Fields\Dynamic;
 
 use Closure;
-use Formwork\Exceptions\RecursionException;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Field;
 use Formwork\Interpolator\Interpolator;
 use UnexpectedValueException;

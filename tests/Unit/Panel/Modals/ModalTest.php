@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Panel\Modals;
 
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Content\Model;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldFactory;
-use Formwork\Model\Model;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\ModalButton;
 use Formwork\Schemes\Schemes;

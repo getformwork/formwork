@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Parsers\Yaml;

@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Controllers;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Controllers\AbstractController;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;

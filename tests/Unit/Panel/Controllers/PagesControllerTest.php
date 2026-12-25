@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Content\Model;
 use Formwork\Fields\FieldFactory;
 use Formwork\Http\RequestData;
-use Formwork\Model\Model;
 use Formwork\Pages\ContentFile;
 use Formwork\Pages\Page;
 use Formwork\Panel\Controllers\PagesController;

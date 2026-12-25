@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\View;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Tests\TestCase;
 use Formwork\Utils\Str;
 use Formwork\View\View;

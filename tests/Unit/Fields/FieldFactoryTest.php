@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Fields;
 
-use Formwork\Exceptions\RecursionException;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Tests\TestCase;

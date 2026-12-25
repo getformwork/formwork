@@ -2,7 +2,7 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\Site;
+use Formwork\Site;
 
 final class PageCollectionFactory
 {

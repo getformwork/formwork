@@ -2,8 +2,8 @@
 
 namespace Formwork\Tests\Unit\Backup;
 
+use Formwork\App;
 use Formwork\Backup\Backupper;
-use Formwork\Cms\App;
 use Formwork\Http\Request;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;

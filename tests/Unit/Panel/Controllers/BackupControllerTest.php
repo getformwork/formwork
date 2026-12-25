@@ -2,8 +2,8 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
+use Formwork\App;
 use Formwork\Backup\Backupper;
-use Formwork\Cms\App;
 use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RedirectResponse;

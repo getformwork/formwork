@@ -2,7 +2,7 @@
 
 namespace Formwork\Images\Transform;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<AbstractTransform>

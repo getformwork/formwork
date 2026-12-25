@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Files;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Files\Exceptions\FileUriGenerationException;

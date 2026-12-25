@@ -2,11 +2,11 @@
 
 namespace Formwork\Files;
 
+use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Files\Exceptions\FileUriGenerationException;
-use Formwork\Model\Model;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;

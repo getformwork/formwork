@@ -2,8 +2,8 @@
 
 namespace Formwork\Parsers\Extensions\CommonMark;
 
-use Formwork\Cms\Site;
 use Formwork\Images\Image;
+use Formwork\Site;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image as CommonMarkImage;
 use League\Config\ConfigurationInterface;

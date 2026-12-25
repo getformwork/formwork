@@ -2,7 +2,7 @@
 
 namespace Formwork\Users;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<User>

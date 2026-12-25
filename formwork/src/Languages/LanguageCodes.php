@@ -2,7 +2,7 @@
 
 namespace Formwork\Languages;
 
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 
 final class LanguageCodes

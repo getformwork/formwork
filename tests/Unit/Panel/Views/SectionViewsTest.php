@@ -5,7 +5,7 @@ namespace Formwork\Tests\Unit\Panel\Views;
 use Closure;
 use DOMDocument;
 use DOMXPath;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Panel\Sections\SectionCollection;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;

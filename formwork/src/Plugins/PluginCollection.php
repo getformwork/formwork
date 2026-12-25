@@ -2,7 +2,7 @@
 
 namespace Formwork\Plugins;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
 
 /**
  * @extends AbstractCollection<Plugin>

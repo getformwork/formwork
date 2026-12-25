@@ -5,7 +5,6 @@ namespace Formwork\Utils;
 use DOMDocument;
 use DOMElement;
 use finfo;
-use Formwork\Traits\StaticClass;
 use RuntimeException;
 
 final class MimeType

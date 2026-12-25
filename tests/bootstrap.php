@@ -1,6 +1,6 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Tests\TestInstallation;
 
 const TESTS_PATH = __DIR__;

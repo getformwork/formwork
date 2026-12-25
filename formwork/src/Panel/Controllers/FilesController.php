@@ -2,14 +2,12 @@
 
 namespace Formwork\Panel\Controllers;
 
-use Formwork\Cms\Site;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Files\Events\FileAfterDeleteEvent;
 use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
@@ -18,6 +16,8 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Images\Image;
 use Formwork\Pages\Page;
 use Formwork\Router\RouteParams;
+use Formwork\Site;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Date;

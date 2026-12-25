@@ -2,17 +2,16 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Config\Config;
+use Formwork\Content\Model;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Files\FileFactory;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Forms\FormData;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
-use Formwork\Model\Model;
 use Formwork\Panel\Controllers\AbstractController;
 use Formwork\Panel\Controllers\UsersController;
 use Formwork\Panel\Modals\Modal;
@@ -21,6 +20,7 @@ use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;

@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Panel\PendingLogin;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;

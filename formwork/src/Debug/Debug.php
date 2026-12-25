@@ -3,7 +3,7 @@
 namespace Formwork\Debug;
 
 use Closure;
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 use Formwork\Utils\Str;
 use ReflectionFunction;
 use ReflectionReference;

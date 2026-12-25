@@ -2,8 +2,8 @@
 
 namespace Formwork\Http\Utils;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\Arr;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 
 final class Cookie

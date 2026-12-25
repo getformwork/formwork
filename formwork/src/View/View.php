@@ -3,7 +3,7 @@
 namespace Formwork\View;
 
 use Closure;
-use Formwork\Traits\Methods;
+use Formwork\Data\Traits\Methods;
 use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;

@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Images;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Images\Image;
 use Formwork\Images\ImageFactory;

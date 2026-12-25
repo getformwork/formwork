@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Schemes;
 
-use Formwork\Exceptions\RecursionException;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;

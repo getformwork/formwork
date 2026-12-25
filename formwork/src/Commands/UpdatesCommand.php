@@ -2,10 +2,10 @@
 
 namespace Formwork\Commands;
 
+use Formwork\App;
 use Formwork\Backup\Backupper;
 use Formwork\Cache\CacheManager;
-use Formwork\Cms\App;
-use Formwork\Exceptions\TranslatedException;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Updater\Updater;
 use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;

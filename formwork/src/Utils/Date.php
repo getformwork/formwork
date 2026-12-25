@@ -5,7 +5,6 @@ namespace Formwork\Utils;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
-use Formwork\Traits\StaticClass;
 use Formwork\Translations\Translation;
 use InvalidArgumentException;
 use RuntimeException;

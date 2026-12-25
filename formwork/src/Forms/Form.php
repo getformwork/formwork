@@ -4,7 +4,7 @@ namespace Formwork\Forms;
 
 use Formwork\Fields\FieldCollection;
 use Formwork\Files\File;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\ResponseStatus;

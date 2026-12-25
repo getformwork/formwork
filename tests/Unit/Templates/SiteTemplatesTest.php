@@ -4,11 +4,11 @@ namespace Formwork\Tests\Unit\Templates;
 
 use DOMDocument;
 use DOMXPath;
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\UsesApplication;

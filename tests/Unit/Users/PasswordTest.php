@@ -3,7 +3,7 @@
 namespace Formwork\Tests\Unit\Users;
 
 use Formwork\Tests\TestCase;
-use Formwork\Users\Utils\Password;
+use Formwork\Users\Password;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

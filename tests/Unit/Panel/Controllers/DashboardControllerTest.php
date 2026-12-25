@@ -2,8 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PaginationFactory;
@@ -11,6 +10,7 @@ use Formwork\Panel\Controllers\DashboardController;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Router\Router;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;

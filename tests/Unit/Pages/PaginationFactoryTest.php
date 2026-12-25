@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\Pagination;

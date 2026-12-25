@@ -3,15 +3,15 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Fields\Field;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Forms\FormData;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
 use Formwork\Images\Image;
 use Formwork\Router\RouteParams;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Users\User;
 use Formwork\Users\UserFactory;

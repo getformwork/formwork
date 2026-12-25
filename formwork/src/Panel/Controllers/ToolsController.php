@@ -3,7 +3,7 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Backup\Backupper;
-use Formwork\Data\Collection;
+use Formwork\Collections\Collection;
 use Formwork\Files\File;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;

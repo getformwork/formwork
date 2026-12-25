@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Pages\Traits;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Traits\PageUri;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Pages\BuildsPageSites;
 use Formwork\Tests\UsesApplication;

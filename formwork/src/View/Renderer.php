@@ -3,7 +3,7 @@
 namespace Formwork\View;
 
 use Closure;
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 
 class Renderer
 {

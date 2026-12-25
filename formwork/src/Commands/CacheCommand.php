@@ -2,10 +2,10 @@
 
 namespace Formwork\Commands;
 
+use Formwork\App;
 use Formwork\Cache\CacheManager;
 use Formwork\Cache\CountableCache;
 use Formwork\Cache\FilesCache;
-use Formwork\Cms\App;
 use Formwork\Config\ConfigLoader;
 use Formwork\Utils\FileSystem;
 use League\CLImate\CLImate;

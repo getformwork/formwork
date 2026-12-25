@@ -2,9 +2,8 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
+use Formwork\App;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
@@ -18,6 +17,7 @@ use Formwork\Panel\Notifications\Notification;
 use Formwork\Panel\Notifications\NotificationCollection;
 use Formwork\Panel\Panel;
 use Formwork\Services\Container;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\Fixtures\PanelRequestFixture;

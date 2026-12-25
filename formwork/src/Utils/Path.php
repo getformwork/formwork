@@ -2,7 +2,6 @@
 
 namespace Formwork\Utils;
 
-use Formwork\Traits\StaticClass;
 use InvalidArgumentException;
 
 final class Path

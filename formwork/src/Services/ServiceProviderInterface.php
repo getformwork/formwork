@@ -2,7 +2,7 @@
 
 namespace Formwork\Services;
 
-use Formwork\Cms\App;
+use Formwork\App;
 
 /**
  * @since 3.0.0

@@ -1,0 +1,95 @@
+<?php
+
+namespace Formwork\Content;
+
+use Formwork\App;
+use Formwork\Config\Config;
+use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
+use Formwork\Fields\FieldFactory;
+use Formwork\Languages\Languages;
+use Formwork\Languages\LanguagesFactory;
+use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\PageFactory;
+use Formwork\Pages\PaginationFactory;
+use Formwork\Schemes\SchemeFactory;
+use Formwork\Schemes\Schemes;
+use Formwork\Services\Container;
+use Formwork\Services\ServiceProviderInterface;
+use Formwork\Site;
+use Formwork\Templates\TemplateFactory;
+use Formwork\Templates\Templates;
+use Formwork\Translations\Translations;
+use Formwork\Utils\FileSystem;
+
+/**
+ * @since 3.0.0
+ */
+final class ContentServiceProvider implements ServiceProviderInterface
+{
+    public function register(Container $container): void
+    {
+        $container->define(SchemeFactory::class);
+
+        $container->define(FieldFactory::class);
+
+        $container->define(DynamicFieldVars::class)
+            ->parameter('loaders', static fn(Config $config) => [require $config->getString('system.fields.dynamic.vars.file')]);
+
+        $container->define(Schemes::class)
+            ->onResolved($this->loadSchemes(...));
+
+        $container->define(PageFactory::class);
+
+        $container->define(PaginationFactory::class);
+
+        $container->define(PageCollectionFactory::class);
+
+        $container->define(LanguagesFactory::class);
+
+        $container->define(Languages::class, $this->languages(...));
+
+        $container->define(Site::class)
+            ->parameter('data', static fn(Config $config) => [...$config->getArray('site'), 'contentPath' => $config->getString('system.pages.path')])
+            ->onResolved(static fn(Site $site) => $site->load());
+
+        $container->define(TemplateFactory::class);
+
+        $container->define(Templates::class, $this->templates(...));
+    }
+
+    public function boot(App $app): void {}
+
+    private function loadSchemes(Schemes $schemes, Config $config, Container $container): void
+    {
+        DynamicFieldValue::$varsLoader = static fn(): array => $container->get(DynamicFieldVars::class)->all();
+
+        $schemes->loadFromPath($config->getString('system.schemes.paths.system'));
+        $schemes->loadFromPath($config->getString('system.schemes.paths.site'));
+    }
+
+    private function languages(Config $config, Translations $translations, LanguagesFactory $languagesFactory): Languages
+    {
+        $languages = $languagesFactory->make($config->get('site.languages'));
+
+        if (($currentTranslation = $languages->current() ?? $languages->default()) !== null) {
+            $translations->setCurrent($currentTranslation->code());
+        }
+
+        return $languages;
+    }
+
+    private function templates(Config $config, TemplateFactory $templateFactory): Templates
+    {
+        $templates = [];
+
+        foreach (FileSystem::listFiles($config->getString('system.templates.path')) as $file) {
+            if (FileSystem::extension($file) === 'php') {
+                $name = FileSystem::name($file);
+                $templates[$name] = $templateFactory->make($name);
+            }
+        }
+
+        return new Templates($templates);
+    }
+}

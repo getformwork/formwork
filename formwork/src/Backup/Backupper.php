@@ -2,10 +2,9 @@
 
 namespace Formwork\Backup;
 
-use Formwork\Backup\Utils\ZipErrors;
-use Formwork\Cms\App;
-use Formwork\Exceptions\TranslatedException;
+use Formwork\App;
 use Formwork\Http\Request;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use RuntimeException;

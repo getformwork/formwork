@@ -2,13 +2,13 @@
 
 namespace Formwork\Tests\Unit\Backup;
 
+use Formwork\App;
 use Formwork\Backup\Backupper;
-use Formwork\Cms\App;
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Http\Request;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

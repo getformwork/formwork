@@ -2,13 +2,13 @@
 
 namespace Formwork\Pages\Traits;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Schemes\Scheme;
+use Formwork\Site;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use RuntimeException;

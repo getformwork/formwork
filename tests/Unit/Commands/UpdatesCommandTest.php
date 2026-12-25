@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Commands;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Commands\UpdatesCommand;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
