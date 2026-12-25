@@ -2,6 +2,8 @@
 
 namespace Formwork\Panel\Controllers;
 
+use Formwork\Fields\Types\PageField;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Files\Events\FileAfterDeleteEvent;
 use Formwork\Files\Events\FileAfterRenameEvent;
 use Formwork\Files\File;
@@ -82,7 +84,9 @@ final class FilesController extends AbstractController
         $form = $this->form('upload-file', $this->modal('uploadFile')->fields())
             ->processRequest($this->request, uploadFiles: false);
 
-        if (($filesField = $form->fields()->get('files')) === null) {
+        $filesField = $form->fields()->get('files');
+
+        if (!$filesField instanceof UploadField) {
             throw new UnexpectedValueException('Missing "files" field in upload file form');
         }
 
@@ -100,7 +104,8 @@ final class FilesController extends AbstractController
 
         $files = $filesField->isMultiple() ? $filesField->value() : [$filesField->value()];
 
-        $parent = $form->fields()->get('parent')?->return();
+        $parentField = $form->fields()->get('parent');
+        $parent = $parentField instanceof PageField ? $parentField->return() : null;
 
         if ($parent === null) {
             throw new UnexpectedValueException('Missing "parent" field in upload file form');
@@ -109,6 +114,10 @@ final class FilesController extends AbstractController
         $destination = $parent instanceof Site
             ? $this->config->getString('system.files.paths.site')
             : $parent->contentPath();
+
+        if ($destination === null) {
+            throw new UnexpectedValueException('Missing destination path in upload file form');
+        }
 
         try {
             foreach ($files as $file) {

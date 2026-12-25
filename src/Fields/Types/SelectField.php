@@ -1,0 +1,47 @@
+<?php
+
+namespace Formwork\Fields\Types;
+
+use Formwork\Fields\Field;
+use Formwork\Utils\Arr;
+use Formwork\Utils\Constraint;
+
+/**
+ * @since 3.0.0
+ */
+class SelectField extends Field
+{
+    /**
+     * Get the field dropdown options
+     *
+     * @return array<array-key, mixed>
+     */
+    public function options(): array
+    {
+        return Arr::from($this->get('options', []));
+    }
+
+    protected function validateValue(mixed $value): int|float|string
+    {
+        if (Constraint::isEmpty($value)) {
+            return '';
+        }
+
+        // Ensure the value is a valid key in the options array
+        if ((!is_string($value) && !is_int($value)) || !array_key_exists($value, $this->options())) {
+            throw $this->invalidValue();
+        }
+
+        // This reliably casts numeric values to int or float
+        return is_numeric($value) ? $value + 0 : $value;
+    }
+
+    protected function defaults(): array
+    {
+        return [
+            ...parent::defaults(),
+            'default'   => '',
+            'translate' => ['label', 'description', 'suggestion', 'options'],
+        ];
+    }
+}

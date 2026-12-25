@@ -85,6 +85,19 @@ final class FieldViewsTest extends TestCase
         $this->assertEqualsWithDelta(1.0, $domxPath->evaluate('count(//section//input[@name="first"])'), PHP_FLOAT_EPSILON);
     }
 
+    public function testLayoutsCanNameFieldsWhoseTypeDoesNotExist(): void
+    {
+        $scheme = $this->app->getService(SchemeFactory::class)->make('demo', [
+            'title'  => 'Demo',
+            'fields' => ['first' => ['type' => 'gallery'], 'second' => ['type' => 'text']],
+            'layout' => ['sections' => ['main' => ['fields' => ['first', 'second']]]],
+        ]);
+
+        $domxPath = new DOMXPath($this->document($this->renderView('@panel.fields', ['fields' => $scheme->fields()])));
+
+        $this->assertEqualsWithDelta(1.0, $domxPath->evaluate('count(//section//input)'), PHP_FLOAT_EPSILON);
+    }
+
     public function testTextValueIsRenderedAsAnAttributeValue(): void
     {
         $document = $this->document($this->render('text', [], self::HOSTILE));
@@ -256,7 +269,7 @@ final class FieldViewsTest extends TestCase
         $field = $this->app->getService(FieldFactory::class)->make('field', ['type' => $type, ...$config]);
         $field->set('value', $value);
 
-        return $this->renderView("@panel.fields.{$type}", ['field' => $field]);
+        return $this->renderView($field->view(), ['field' => $field]);
     }
 
     /**

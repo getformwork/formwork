@@ -2,13 +2,11 @@
 
 namespace Formwork\Fields;
 
-use Closure;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
-use Formwork\Data\Traits\Methods;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Exceptions\ValidationException;
@@ -19,7 +17,7 @@ use Formwork\Utils\Str;
 use Stringable;
 use UnexpectedValueException;
 
-class Field implements Arrayable, Stringable
+abstract class Field implements Arrayable, Stringable
 {
     use DataArrayable;
     use DataMultipleGetter {
@@ -29,7 +27,6 @@ class Field implements Arrayable, Stringable
         set as protected baseSet;
         remove as protected baseRemove;
     }
-    use Methods;
     use Translations;
 
     /**
@@ -70,10 +67,6 @@ class Field implements Arrayable, Stringable
 
     public function __toString(): string
     {
-        if ($this->hasMethod('toString')) {
-            return (string) $this->callMethod('toString');
-        }
-
         return (string) $this->value();
     }
 
@@ -111,6 +104,16 @@ class Field implements Arrayable, Stringable
     }
 
     /**
+     * Get the name of the view used to display the field in the panel
+     *
+     * @since 3.0.0
+     */
+    public function view(): string
+    {
+        return "@panel.fields.{$this->type()}";
+    }
+
+    /**
      * Get field label
      */
     public function label(): string
@@ -132,6 +135,16 @@ class Field implements Arrayable, Stringable
     public function value(): mixed
     {
         return $this->get('value', $this->defaultValue());
+    }
+
+    /**
+     * Get the value returned when the field is read from its model
+     *
+     * @since 3.0.0
+     */
+    public function return(): mixed
+    {
+        return $this->value();
     }
 
     /**
@@ -224,18 +237,16 @@ class Field implements Arrayable, Stringable
 
         try {
             if ($this->isRequired() && Constraint::isEmpty($value)) {
-                throw new ValidationException(sprintf('Required field "%s" of type "%s" cannot be empty', $this->name(), $this->type()), 'requiredValue');
+                throw $this->missingValue();
             }
 
-            if ($this->hasMethod('validate')) {
-                $value = $this->callMethod('validate', [$value]);
+            $value = $this->validateValue($value);
 
-                if ($dynamic !== null) {
-                    $value = DynamicFieldValue::withComputed($value, $dynamic);
-                }
-
-                $this->set('value', $value);
+            if ($dynamic !== null) {
+                $value = DynamicFieldValue::withComputed($value, $dynamic);
             }
+
+            $this->set('value', $value);
         } finally {
             $this->validated = true;
 
@@ -316,8 +327,9 @@ class Field implements Arrayable, Stringable
         }
 
         if ($key === 'value') {
-            if ($this->hasMethod('setValue')) {
-                $value = $this->callMethod('setValue', [$value]);
+            // Dynamic values are not known until they are computed
+            if (!$value instanceof DynamicFieldValue) {
+                $value = $this->normalizeValue($value);
             }
             $this->validated = false;
         }
@@ -335,13 +347,47 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Load field methods
+     * Validate a value and return it as it should be saved
      *
-     * @param array<string, Closure> $methods
+     * The value may be empty, in which case the field is not required
+     *
+     * @throws ValidationException If the value is not valid
+     *
+     * @since 3.0.0
      */
-    public function setMethods(array $methods): void
+    protected function validateValue(mixed $value): mixed
     {
-        $this->methods = $methods;
+        return $value;
+    }
+
+    /**
+     * Convert a value when it is set, without validating it
+     *
+     * @since 3.0.0
+     */
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value;
+    }
+
+    /**
+     * Create the exception to throw when a value is not valid
+     *
+     * @since 3.0.0
+     */
+    protected function invalidValue(): ValidationException
+    {
+        return new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
+    }
+
+    /**
+     * Create the exception to throw when the field is required but empty
+     *
+     * @since 3.0.0
+     */
+    protected function missingValue(): ValidationException
+    {
+        return new ValidationException(sprintf('Required field "%s" of type "%s" cannot be empty', $this->name(), $this->type()), 'requiredValue');
     }
 
     /**
@@ -360,14 +406,6 @@ class Field implements Arrayable, Stringable
         }
 
         return $translatable;
-    }
-
-    /**
-     * @param list<mixed> $arguments
-     */
-    protected function callMethod(string $method, array $arguments = []): mixed
-    {
-        return $this->methods[$method](...[$this, ...$arguments]);
     }
 
     /**

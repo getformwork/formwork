@@ -51,7 +51,6 @@ debug:
     contextLines: 5
 
 fields:
-    path: '${%SYSTEM_PATH%}/fields'
     dynamic:
         vars:
             file: '${%SYSTEM_PATH%}/fields/dynamic/vars.php'

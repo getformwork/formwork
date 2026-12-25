@@ -17,7 +17,7 @@
                 <?php endif ?>
                 <?php foreach ($modal->fields() as $field) : ?>
                     <?php if ($field->isVisible()) : ?>
-                        <?php $this->insert("@panel.fields.{$field->type()}", ['field' => $field]) ?>
+                        <?php $this->insert($field->view(), ['field' => $field]) ?>
                     <?php endif ?>
                 <?php endforeach ?>
                 <input type="hidden" name="csrf-token" value="<?= $csrfToken ?>">

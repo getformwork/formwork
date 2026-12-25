@@ -16,9 +16,9 @@
                 <div class="section-content">
                     <div class="row">
                         <?php foreach ($fields->getMultiple($section->get('fields', [])) as $field) : ?>
-                            <?php if ($field->isVisible()) : ?>
+                            <?php if ($field?->isVisible()) : ?>
                                 <div class="<?= $this->classes(["col-md-{$field->get('width', '12-12')}"]) ?>">
-                                    <?php $this->insert("@panel.fields.{$field->type()}", ['field' => $field]) ?>
+                                    <?php $this->insert($field->view(), ['field' => $field]) ?>
                                 </div>
                             <?php endif ?>
                         <?php endforeach ?>

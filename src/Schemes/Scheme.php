@@ -135,14 +135,20 @@ class Scheme implements Arrayable
     /**
      * Create a field collection from the scheme definition
      *
-     * The returned collection is a new instance on each call
+     * The returned collection is a new instance on each call. Fields whose type does not exist, for example
+     * because the plugin defining it has been removed, are skipped, so their values are read as raw data
      */
     public function fields(): FieldCollection
     {
         $fieldCollection = new FieldCollection();
 
-        $fieldCollection->setMultiple(Arr::map(
+        $fields = Arr::filter(
             $this->data['fields'] ?? [],
+            fn($data, $name) => $this->fieldFactory->supports($name, $data),
+        );
+
+        $fieldCollection->setMultiple(Arr::map(
+            $fields,
             fn($data, $name) => $this->fieldFactory->make($name, $data, $fieldCollection),
         ));
 

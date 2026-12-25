@@ -5,12 +5,12 @@ namespace Formwork\Tests\Unit\Content;
 use BadMethodCallException;
 use Formwork\App;
 use Formwork\Content\Model;
-use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Content\Fixtures\ModelFixture;
 use Formwork\Tests\Unit\Content\Fixtures\UninitializedModelFixture;
+use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -136,8 +136,8 @@ final class ModelTest extends TestCase
     public function testGetPrefersTheReturnMethodOfAFieldToItsValue(): void
     {
         $scheme = $this->scheme(function (): FieldCollection {
-            $field = new Field('title', ['type' => 'text', 'value' => 'raw']);
-            $field->setMethods(['return' => static fn(Field $field): string => 'returned:' . $field->value()]);
+            $field = new FieldFixture('title', ['type' => 'text', 'value' => 'raw']);
+            $field->return = static fn(FieldFixture $field): string => 'returned:' . $field->value();
             return new FieldCollection(['title' => $field]);
         });
 
@@ -397,8 +397,8 @@ final class ModelTest extends TestCase
     private function trimmingModel(): ModelFixture
     {
         return new ModelFixture([], $this->scheme(function (): FieldCollection {
-            $field = new Field('title', ['type' => 'text']);
-            $field->setMethods(['validate' => static fn(Field $field, mixed $value): string => trim((string) $value)]);
+            $field = new FieldFixture('title', ['type' => 'text']);
+            $field->validateValue = static fn(FieldFixture $field, mixed $value): string => trim((string) $value);
             return new FieldCollection(['title' => $field]);
         }));
     }
@@ -409,7 +409,7 @@ final class ModelTest extends TestCase
     private function scheme(?callable $fields = null): Scheme
     {
         $fields ??= static fn(): FieldCollection => new FieldCollection([
-            'title' => new Field('title', ['type' => 'text']),
+            'title' => new FieldFixture('title', ['type' => 'text']),
         ]);
 
         $scheme = $this->createStub(Scheme::class);

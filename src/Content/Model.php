@@ -135,12 +135,7 @@ class Model implements Arrayable
             /** @var Field */
             $field = $this->fields()->get($key);
 
-            // If defined use the value returned by `return()`
-            if ($field->hasMethod('return')) {
-                return $field->return();
-            }
-
-            return $field->value();
+            return $field->return();
         }
 
         // Get values from data

@@ -103,7 +103,6 @@ final class SchemesServiceTest extends TestCase
     {
         $config = new Config(['system' => [
             'schemes'      => ['paths' => ['system' => TESTS_TMP_PATH . '/schemes/system', 'site' => TESTS_TMP_PATH . '/schemes/site']],
-            'fields'       => ['path' => TESTS_TMP_PATH . '/fields'],
             'translations' => ['fallback' => 'en'],
         ]], resolved: true);
 

@@ -3,6 +3,7 @@
 namespace Formwork\Forms;
 
 use Formwork\Fields\FieldCollection;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Files\File;
 use Formwork\Files\FileUploader;
 use Formwork\Http\Request;
@@ -76,7 +77,7 @@ class Form
 
             // Set form data (must be done after validation and uploads)
             $this->formData = new FormData($this->fields
-                ->filter(fn($field) => $field->type() !== 'upload' && ($preserveEmpty || !$field->isEmpty()))
+                ->filter(fn($field) => !$field instanceof UploadField && ($preserveEmpty || !$field->isEmpty()))
                 ->extract('value'));
         }
 
@@ -164,8 +165,8 @@ class Form
      */
     private function processUploads(): void
     {
-        foreach ($this->fields->filterBy('type', 'upload') as $field) {
-            if ($field->isEmpty()) {
+        foreach ($this->fields as $field) {
+            if (!$field instanceof UploadField || $field->isEmpty()) {
                 continue;
             }
 

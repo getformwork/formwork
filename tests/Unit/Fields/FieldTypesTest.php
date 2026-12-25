@@ -5,6 +5,8 @@ namespace Formwork\Tests\Unit\Fields;
 use Formwork\App;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldFactory;
+use Formwork\Fields\Types\DateField;
+use Formwork\Fields\Types\EmailField;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -238,6 +240,7 @@ final class FieldTypesTest extends TestCase
         // Page values are not validated when read from the frontmatter
         $field->set('value', 946729800);
 
+        $this->assertInstanceOf(DateField::class, $field);
         $this->assertSame(946729800, $field->toTimestamp());
     }
 
@@ -249,5 +252,44 @@ final class FieldTypesTest extends TestCase
         yield 'email' => ['email'];
         yield 'color' => ['color'];
         yield 'date' => ['date'];
+        yield 'page' => ['page'];
+        yield 'template' => ['template'];
+        yield 'text' => ['text'];
+        yield 'textarea' => ['textarea'];
+        yield 'slug' => ['slug'];
+        yield 'select' => ['select'];
+    }
+
+    #[DataProvider('fieldTypeProvider')]
+    public function testEveryTypeCanBeCreatedAndReadWithoutAValue(string $type): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => $type, 'options' => null]);
+
+        $this->assertSame($type, $field->type());
+        $this->assertInstanceOf(App::instance()->fieldTypes()->get($type), $field);
+        $this->assertTrue($field->isValid());
+        $this->assertTrue($field->isEmpty() || $field->value() === false);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function fieldTypeProvider(): iterable
+    {
+        foreach (['array', 'checkbox', 'color', 'date', 'duration', 'email', 'file', 'files', 'image', 'images', 'markdown', 'number', 'page', 'page.imagepicker', 'password', 'range', 'select', 'slug', 'tags', 'template', 'text', 'textarea', 'togglegroup', 'upload'] as $type) {
+            yield $type => [$type];
+        }
+    }
+
+    public function testEmailFieldsHaveTheLimitsOfTextFields(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'email', 'maxLength' => 15, 'pattern' => '.+@example\.com']);
+
+        $this->assertInstanceOf(EmailField::class, $field);
+
+        foreach (['me@example.com' => true, 'me@example.org' => false, 'someone.else@example.com' => false, 'me' => false] as $value => $expected) {
+            $field->set('value', $value);
+            $this->assertSame($expected, $field->isValid(), $value);
+        }
     }
 }

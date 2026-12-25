@@ -4,12 +4,12 @@ namespace Formwork\Tests\Unit\Fields;
 
 use Formwork\Content\Model;
 use Formwork\Fields\Exceptions\ValidationException;
-use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -251,25 +251,21 @@ final class FieldCollectionTest extends TestCase
             'value' => 'first',
         ]);
 
-        $first->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): mixed {
-                $validated[] = $field->name();
-                return $value;
-            },
-        ]);
+        $first->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): mixed {
+            $validated[] = $field->name();
+            return $value;
+        };
 
         $second = $this->createField('second', [
             'type'  => 'text',
             'value' => 'second',
         ]);
 
-        $second->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): mixed {
-                $validated[] = $field->name();
+        $second->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): mixed {
+            $validated[] = $field->name();
 
-                return $value;
-            },
-        ]);
+            return $value;
+        };
 
         $fieldCollection = new FieldCollection([
             'first'  => $first,
@@ -306,11 +302,9 @@ final class FieldCollectionTest extends TestCase
             'value' => '',
         ]);
 
-        $field->setMethods([
-            'validate' => static function (): never {
-                throw new ValidationException('Invalid value');
-            },
-        ]);
+        $field->validateValue = static function (): never {
+            throw new ValidationException('Invalid value');
+        };
 
         $valid = $this->createField('valid', [
             'type'  => 'text',
@@ -336,26 +330,22 @@ final class FieldCollectionTest extends TestCase
             'value' => '',
         ]);
 
-        $invalid->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): never {
-                $validated[] = $field->name();
+        $invalid->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): never {
+            $validated[] = $field->name();
 
-                throw new ValidationException('Invalid value');
-            },
-        ]);
+            throw new ValidationException('Invalid value');
+        };
 
         $valid = $this->createField('valid', [
             'type'  => 'text',
             'value' => 'valid',
         ]);
 
-        $valid->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): mixed {
-                $validated[] = $field->name();
+        $valid->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): mixed {
+            $validated[] = $field->name();
 
-                return $value;
-            },
-        ]);
+            return $value;
+        };
 
         $fieldCollection = new FieldCollection([
             'invalid' => $invalid,
@@ -393,9 +383,9 @@ final class FieldCollectionTest extends TestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function createField(string $name, array $data): Field
+    private function createField(string $name, array $data): FieldFixture
     {
-        return new Field($name, $data);
+        return new FieldFixture($name, $data);
     }
 
     /**

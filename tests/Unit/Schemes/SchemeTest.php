@@ -5,8 +5,8 @@ namespace Formwork\Tests\Unit\Schemes;
 use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\CountedFieldFixture;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -164,7 +164,7 @@ final class SchemeTest extends TestCase
     public function testFieldDefaultsComeFromTheFieldTypeConfig(): void
     {
         $fields = $this->makeScheme('post', ['fields' => [
-            'headline' => ['type' => 'headline'],
+            'headline' => ['type' => 'title'],
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
         ]])->fields();
 
@@ -242,7 +242,7 @@ final class SchemeTest extends TestCase
     public function testDefaultsAreTheFieldDefaultsKeyedByName(): void
     {
         $scheme = $this->makeScheme('post', ['fields' => [
-            'headline' => ['type' => 'headline'],
+            'headline' => ['type' => 'title'],
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
             'plain'    => ['type' => 'text'],
         ]]);
@@ -256,11 +256,22 @@ final class SchemeTest extends TestCase
     public function testDefaultsMatchTheExtractedFieldDefaults(): void
     {
         $scheme = $this->makeScheme('post', ['fields' => [
-            'headline' => ['type' => 'headline'],
+            'headline' => ['type' => 'title'],
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
         ]]);
 
         $this->assertSame($scheme->fields()->extract('default'), $scheme->defaults());
+    }
+
+    public function testFieldsWhoseTypeDoesNotExistAreSkipped(): void
+    {
+        $scheme = $this->makeScheme('post', ['fields' => [
+            'title'   => ['type' => 'title'],
+            'gallery' => ['type' => 'gallery', 'required' => true],
+        ]]);
+
+        $this->assertSame(['title'], $scheme->fields()->keys());
+        $this->assertSame(['title' => 'Untitled'], $scheme->defaults());
     }
 
     public function testDefaultsOfASchemeWithoutFieldsAreEmpty(): void
@@ -279,20 +290,16 @@ final class SchemeTest extends TestCase
 
     public function testDefaultsAreBuiltOnlyOnce(): void
     {
-        // The field type definition is evaluated every time a field of that type is created,
-        // so each evaluation appends a byte to a file
-        $counter = $this->fieldsPath . '/counted.count';
-        FileSystem::write($this->fieldsPath . '/counted.php', "<?php\nreturn function () {\n    file_put_contents(" . var_export($counter, true) . ", '.', FILE_APPEND);\n    return ['default' => 'Counted'];\n};\n");
-        FileSystem::write($counter, '');
+        CountedFieldFixture::$instances = 0;
 
         $scheme = $this->makeScheme('post', ['fields' => ['title' => ['type' => 'counted']]]);
 
         $this->assertSame(['title' => 'Counted'], $scheme->defaults());
         $this->assertSame(['title' => 'Counted'], $scheme->defaults());
-        $this->assertSame(1, strlen(FileSystem::read($counter)));
+        $this->assertSame(1, CountedFieldFixture::$instances);
 
         $scheme->fields();
-        $this->assertSame(2, strlen(FileSystem::read($counter)), 'fields() is not cached.');
+        $this->assertSame(2, CountedFieldFixture::$instances, 'fields() is not cached.');
     }
 
     public function testDefaultsAreRefreshedWhenTheSchemeIsExtendedWithData(): void

@@ -7,6 +7,7 @@ use Formwork\Config\Config;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Fields\FieldFactory;
+use Formwork\Fields\FieldTypes;
 use Formwork\Languages\Languages;
 use Formwork\Languages\LanguagesFactory;
 use Formwork\Pages\PageCollectionFactory;
@@ -30,6 +31,8 @@ final class ContentServiceProvider implements ServiceProviderInterface
     public function register(Container $container): void
     {
         $container->define(SchemeFactory::class);
+
+        $container->define(FieldTypes::class);
 
         $container->define(FieldFactory::class);
 

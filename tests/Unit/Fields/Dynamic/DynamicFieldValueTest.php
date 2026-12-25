@@ -8,10 +8,10 @@ use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Fields\Exceptions\RecursionException;
-use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Interpolator\Exceptions\InterpolationException;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use ReflectionProperty;
@@ -44,7 +44,7 @@ final class DynamicFieldValueTest extends TestCase
             $arrayObject[] = true;
             return ['answer' => 42];
         };
-        $dynamicFieldValue = new DynamicFieldValue('value', 'answer', new Field('f', []));
+        $dynamicFieldValue = new DynamicFieldValue('value', 'answer', new FieldFixture('f', []));
 
         $this->assertFalse($dynamicFieldValue->isComputed());
         $this->assertCount(0, $arrayObject);
@@ -56,7 +56,7 @@ final class DynamicFieldValueTest extends TestCase
 
     public function testKeyAndFieldAreExposed(): void
     {
-        $field = new Field('f', []);
+        $field = new FieldFixture('f', []);
         $dynamicFieldValue = new DynamicFieldValue('label', 'x', $field);
 
         $this->assertSame('label', $dynamicFieldValue->key());
@@ -74,7 +74,7 @@ final class DynamicFieldValueTest extends TestCase
             }
         };
         $this->useVars(['counter' => $counter]);
-        $dynamicFieldValue = new DynamicFieldValue('value', 'counter.next()', new Field('f', []));
+        $dynamicFieldValue = new DynamicFieldValue('value', 'counter.next()', new FieldFixture('f', []));
 
         $this->assertSame(1, $dynamicFieldValue->value());
         $this->assertSame(1, $dynamicFieldValue->value());
@@ -86,12 +86,12 @@ final class DynamicFieldValueTest extends TestCase
     public function testVarsAreTakenFromTheCurrentLoader(): void
     {
         $this->useVars(['x' => 'first']);
-        $first = new DynamicFieldValue('value', 'x', new Field('a', []));
+        $first = new DynamicFieldValue('value', 'x', new FieldFixture('a', []));
 
         $this->assertSame('first', $first->value());
 
         $this->useVars(['x' => 'second']);
-        $second = new DynamicFieldValue('value', 'x', new Field('b', []));
+        $second = new DynamicFieldValue('value', 'x', new FieldFixture('b', []));
 
         $this->assertSame('second', $second->value());
         $this->assertSame('first', $first->value());
@@ -100,7 +100,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testThisRefersToTheOwningField(): void
     {
         $this->useVars(['x' => 1]);
-        $field = new Field('title', ['label' => 'My label']);
+        $field = new FieldFixture('title', ['label' => 'My label']);
 
         $this->assertSame('title', new DynamicFieldValue('value', 'this.name', $field)->value());
     }
@@ -108,7 +108,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testThisCannotBeReplacedByLoadedVars(): void
     {
         $this->useVars(['this' => 'hijacked']);
-        $field = new Field('title', []);
+        $field = new FieldFixture('title', []);
 
         $this->assertSame('title', new DynamicFieldValue('value', 'this.name', $field)->value());
     }
@@ -127,7 +127,7 @@ final class DynamicFieldValueTest extends TestCase
         };
         $fieldCollection = new FieldCollection();
         $fieldCollection->setModel($model);
-        $field = new Field('f', [], $fieldCollection);
+        $field = new FieldFixture('f', [], $fieldCollection);
 
         $this->assertSame('From model', new DynamicFieldValue('value', 'widget.title', $field)->value());
         $this->assertSame('From model', new DynamicFieldValue('value', 'model.title', $field)->value());
@@ -136,7 +136,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testModelVariablesAreUndefinedWithoutAModel(): void
     {
         $this->useVars(['x' => 1]);
-        $field = new Field('f', [], new FieldCollection());
+        $field = new FieldFixture('f', [], new FieldCollection());
 
         $this->expectException(InterpolationException::class);
 
@@ -146,7 +146,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testRecursiveComputationIsDetected(): void
     {
         $this->useVars(['x' => 1]);
-        $field = new Field('f', []);
+        $field = new FieldFixture('f', []);
         $dynamicFieldValue = new DynamicFieldValue('label', 'this.label', $field);
         $field->set('label', $dynamicFieldValue);
 
@@ -158,7 +158,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testFailedComputationCanBeReportedAgainInTheSameWay(): void
     {
         $this->useVars(['x' => 1]);
-        $dynamicFieldValue = new DynamicFieldValue('value', 'x.unknownMethod()', new Field('f', []));
+        $dynamicFieldValue = new DynamicFieldValue('value', 'x.unknownMethod()', new FieldFixture('f', []));
 
         $exceptions = [];
         for ($i = 0; $i < 2; ++$i) {
@@ -172,7 +172,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testWithComputedProducesAnAlreadyComputedCopy(): void
     {
         $this->useVars(['x' => 'original']);
-        $field = new Field('f', []);
+        $field = new FieldFixture('f', []);
         $dynamicFieldValue = new DynamicFieldValue('value', 'x', $field);
 
         $copy = DynamicFieldValue::withComputed('forced', $dynamicFieldValue);
@@ -193,7 +193,7 @@ final class DynamicFieldValueTest extends TestCase
             $this->markTestSkipped('The application already registered a vars loader.');
         }
 
-        $dynamicFieldValue = new DynamicFieldValue('value', 'x', new Field('f', []));
+        $dynamicFieldValue = new DynamicFieldValue('value', 'x', new FieldFixture('f', []));
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('must be set to a valid Closure');

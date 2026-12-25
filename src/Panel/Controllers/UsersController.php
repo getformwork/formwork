@@ -3,7 +3,7 @@
 namespace Formwork\Panel\Controllers;
 
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Fields\Field;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Files\FileUploader;
 use Formwork\Forms\FormData;
 use Formwork\Http\FileResponse;
@@ -174,7 +174,8 @@ final class UsersController extends AbstractController
                 try {
                     // Handle image upload
                     $image = null;
-                    if (($imageField = $form->fields()->get('image')) && !$imageField->isEmpty()) {
+                    $imageField = $form->fields()->get('image');
+                    if ($imageField instanceof UploadField && !$imageField->isEmpty()) {
                         $image = $this->uploadUserImage($imageField, $fileUploader);
                     }
 
@@ -218,11 +219,11 @@ final class UsersController extends AbstractController
     /**
      * Upload a new image for a user
      */
-    private function uploadUserImage(Field $field, FileUploader $fileUploader): ?Image
+    private function uploadUserImage(UploadField $uploadField, FileUploader $fileUploader): ?Image
     {
         $imagesPath = FileSystem::joinPaths($this->config->getString('system.users.paths.images'));
 
-        $files = $field->isMultiple() ? $field->value() : [$field->value()];
+        $files = $uploadField->isMultiple() ? $uploadField->value() : [$uploadField->value()];
 
         if ($files === []) {
             return null;
@@ -232,7 +233,7 @@ final class UsersController extends AbstractController
             $files[0],
             $imagesPath,
             FileSystem::randomName(),
-            $field->acceptMimeTypes(),
+            $uploadField->acceptMimeTypes(),
         );
 
         if (!($file instanceof Image)) {

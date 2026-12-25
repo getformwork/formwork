@@ -12,6 +12,7 @@ use Formwork\Content\ContentServiceProvider;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Events\ExceptionThrownEvent;
+use Formwork\Fields\FieldTypes;
 use Formwork\Files\FilesServiceProvider;
 use Formwork\Http\Events\ResponseBeforeSendEvent;
 use Formwork\Http\Request;
@@ -255,6 +256,16 @@ final class App
     public function commands(): Commands
     {
         return $this->container->get(Commands::class);
+    }
+
+    /**
+     * Get the types of fields available in schemes
+     *
+     * @since 3.0.0
+     */
+    public function fieldTypes(): FieldTypes
+    {
+        return $this->container->get(FieldTypes::class);
     }
 
     /**

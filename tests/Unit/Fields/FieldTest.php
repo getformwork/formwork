@@ -8,6 +8,7 @@ use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use Formwork\Translations\Translation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionProperty;
@@ -18,7 +19,7 @@ final class FieldTest extends TestCase
 {
     public function testSettingAValueInvalidatesPreviousValidation(): void
     {
-        $field = new Field('name', ['required' => true, 'value' => 'foo']);
+        $field = new FieldFixture('name', ['required' => true, 'value' => 'foo']);
         $field->validate();
         $this->assertTrue($field->isValidated());
 
@@ -30,7 +31,7 @@ final class FieldTest extends TestCase
 
     public function testRemovingAValueInvalidatesPreviousValidation(): void
     {
-        $field = new Field('name', ['type' => 'text', 'required' => true, 'value' => 'foo']);
+        $field = new FieldFixture('name', ['type' => 'text', 'required' => true, 'value' => 'foo']);
         $field->validate();
         $field->remove('value');
 
@@ -40,7 +41,7 @@ final class FieldTest extends TestCase
 
     public function testRequiredFieldCanTransitionFromValidToInvalidAndBackToValid(): void
     {
-        $field = new Field('name', ['type' => 'text', 'required' => true, 'value' => 'foo']);
+        $field = new FieldFixture('name', ['type' => 'text', 'required' => true, 'value' => 'foo']);
 
         $this->assertTrue($field->isValid());
         $field->set('value', '');
@@ -52,10 +53,8 @@ final class FieldTest extends TestCase
 
     public function testValidationMethodCanNormalizeTheValue(): void
     {
-        $field = new Field('name', ['type' => 'text', 'value' => '  foo  ']);
-        $field->setMethods([
-            'validate' => static fn(Field $field, string $value): string => trim($value),
-        ]);
+        $field = new FieldFixture('name', ['type' => 'text', 'value' => '  foo  ']);
+        $field->validateValue = static fn(FieldFixture $field, string $value): string => trim($value);
 
         $field->validate();
 
@@ -65,7 +64,7 @@ final class FieldTest extends TestCase
 
     public function testValidationExceptionStillMarksTheFieldAsValidated(): void
     {
-        $field = new Field('name', ['type' => 'text', 'required' => true]);
+        $field = new FieldFixture('name', ['type' => 'text', 'required' => true]);
 
         $this->captureException(ValidationException::class, static fn() => $field->validate());
 
@@ -75,14 +74,12 @@ final class FieldTest extends TestCase
 
     public function testValidationOfAFieldDependingOnItselfIsDetected(): void
     {
-        $field = new Field('name', ['type' => 'text']);
-        $field->setMethods([
-            'validate' => static function (Field $field, mixed $value): mixed {
-                $field->validate();
+        $field = new FieldFixture('name', ['type' => 'text']);
+        $field->validateValue = static function (FieldFixture $field, mixed $value): mixed {
+            $field->validate();
 
-                return $value;
-            },
-        ]);
+            return $value;
+        };
 
         $this->expectException(RecursionException::class);
         $field->validate();
@@ -90,7 +87,7 @@ final class FieldTest extends TestCase
 
     public function testFieldsAreVisibleEnabledEditableAndOptionalByDefault(): void
     {
-        $field = new Field('name', ['type' => 'text']);
+        $field = new FieldFixture('name', ['type' => 'text']);
 
         $this->assertTrue($field->isVisible());
         $this->assertFalse($field->isHidden());
@@ -105,12 +102,12 @@ final class FieldTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('Fields may not have other fields inside');
 
-        new Field('group', ['type' => 'text', 'fields' => []]);
+        new FieldFixture('group', ['type' => 'text', 'fields' => []]);
     }
 
     public function testStateFlagsCanBeSetThroughTheFieldData(): void
     {
-        $field = new Field('name', ['type' => 'text', 'visible' => false, 'disabled' => true, 'readonly' => true, 'required' => true, 'autofocus' => true]);
+        $field = new FieldFixture('name', ['type' => 'text', 'visible' => false, 'disabled' => true, 'readonly' => true, 'required' => true, 'autofocus' => true]);
 
         $this->assertFalse($field->isVisible());
         $this->assertTrue($field->isHidden());
@@ -122,20 +119,20 @@ final class FieldTest extends TestCase
 
     public function testFormNameUsesBracketNotationForDottedNames(): void
     {
-        $this->assertSame('name', new Field('name', ['type' => 'text'])->formName());
-        $this->assertSame('user[address][city]', new Field('user.address.city', ['type' => 'text'])->formName());
-        $this->assertSame('custom', new Field('name', ['type' => 'text', 'formName' => 'custom'])->formName());
+        $this->assertSame('name', new FieldFixture('name', ['type' => 'text'])->formName());
+        $this->assertSame('user[address][city]', new FieldFixture('user.address.city', ['type' => 'text'])->formName());
+        $this->assertSame('custom', new FieldFixture('name', ['type' => 'text', 'formName' => 'custom'])->formName());
     }
 
     public function testLabelFallsBackToTheFieldName(): void
     {
-        $this->assertSame('name', new Field('name', ['type' => 'text'])->label());
-        $this->assertSame('Full name', new Field('name', ['type' => 'text', 'label' => 'Full name'])->label());
+        $this->assertSame('name', new FieldFixture('name', ['type' => 'text'])->label());
+        $this->assertSame('Full name', new FieldFixture('name', ['type' => 'text', 'label' => 'Full name'])->label());
     }
 
     public function testValueFallsBackToTheDefaultValue(): void
     {
-        $field = new Field('name', ['type' => 'text', 'default' => 'Anonymous']);
+        $field = new FieldFixture('name', ['type' => 'text', 'default' => 'Anonymous']);
 
         $this->assertSame('Anonymous', $field->value());
         $this->assertSame('Anonymous', $field->defaultValue());
@@ -148,7 +145,7 @@ final class FieldTest extends TestCase
 
     public function testFieldWithoutValueIsEmptyAndStringConversionUsesTheValue(): void
     {
-        $field = new Field('name', ['type' => 'text']);
+        $field = new FieldFixture('name', ['type' => 'text']);
 
         $this->assertTrue($field->isEmpty());
         $this->assertSame('', (string) $field);
@@ -163,13 +160,13 @@ final class FieldTest extends TestCase
     {
         $fieldCollection = new FieldCollection();
 
-        $this->assertSame($fieldCollection, new Field('name', ['type' => 'text'], $fieldCollection)->parent());
-        $this->assertNull(new Field('name', ['type' => 'text'])->parent());
+        $this->assertSame($fieldCollection, new FieldFixture('name', ['type' => 'text'], $fieldCollection)->parent());
+        $this->assertNull(new FieldFixture('name', ['type' => 'text'])->parent());
     }
 
     public function testTranslatableKeysAreInterpolatedWithTheCurrentTranslation(): void
     {
-        $field = new Field('name', ['type' => 'text', 'label' => '{{field.name}}', 'placeholder' => 'Static text']);
+        $field = new FieldFixture('name', ['type' => 'text', 'label' => '{{field.name}}', 'placeholder' => 'Static text']);
         $field->setTranslation(new Translation('en', ['field.name' => 'Name']));
 
         $this->assertSame('Name', $field->label());
@@ -180,7 +177,7 @@ final class FieldTest extends TestCase
     {
         $options = ['yes' => ['label' => '{{field.yes}}', 'icon' => 'check'], 'no' => '{{field.no}}'];
 
-        $field = new Field('name', ['type' => 'togglegroup', 'options' => $options]);
+        $field = new FieldFixture('name', ['type' => 'togglegroup', 'options' => $options]);
         $field->setTranslation(new Translation('en', ['field.yes' => 'Yes', 'field.no' => 'No']));
 
         $this->assertSame(['yes' => ['label' => 'Yes', 'icon' => 'check'], 'no' => 'No'], $field->get('options'));
@@ -193,7 +190,7 @@ final class FieldTest extends TestCase
 
     public function testNestedLocalizedValuesAreNotSelectedByLanguage(): void
     {
-        $field = new Field('name', ['type' => 'text', 'config' => ['labels' => ['en' => 'Name', 'it' => 'Nome']]]);
+        $field = new FieldFixture('name', ['type' => 'text', 'config' => ['labels' => ['en' => 'Name', 'it' => 'Nome']]]);
         $field->setTranslation(new Translation('it', []));
 
         $this->assertSame(['labels' => ['en' => 'Name', 'it' => 'Nome']], $field->get('config'));
@@ -201,7 +198,7 @@ final class FieldTest extends TestCase
 
     public function testLocalizedValuesAreSelectedByLanguage(): void
     {
-        $field = new Field('name', ['type' => 'text', 'label' => ['en' => 'Name', 'it' => 'Nome']]);
+        $field = new FieldFixture('name', ['type' => 'text', 'label' => ['en' => 'Name', 'it' => 'Nome']]);
 
         $field->setTranslation(new Translation('it', []));
 
@@ -210,7 +207,7 @@ final class FieldTest extends TestCase
 
     public function testValuesAndDefaultsAreNeverTranslated(): void
     {
-        $field = new Field('name', ['type' => 'text', 'value' => '{{field.name}}', 'default' => '{{field.name}}']);
+        $field = new FieldFixture('name', ['type' => 'text', 'value' => '{{field.name}}', 'default' => '{{field.name}}']);
         $field->setTranslation(new Translation('en', ['field.name' => 'Name']));
 
         $this->assertSame('{{field.name}}', $field->value());
@@ -221,28 +218,20 @@ final class FieldTest extends TestCase
     {
         $translation = new Translation('en', ['field.name' => 'Name']);
 
-        $disabled = new Field('name', ['type' => 'text', 'label' => '{{field.name}}', 'translate' => false]);
+        $disabled = new FieldFixture('name', ['type' => 'text', 'label' => '{{field.name}}', 'translate' => false]);
         $disabled->setTranslation($translation);
         $this->assertSame('{{field.name}}', $disabled->label());
 
-        $limited = new Field('name', ['type' => 'text', 'label' => '{{field.name}}', 'placeholder' => '{{field.name}}', 'translate' => ['placeholder']]);
+        $limited = new FieldFixture('name', ['type' => 'text', 'label' => '{{field.name}}', 'placeholder' => '{{field.name}}', 'translate' => ['placeholder']]);
         $limited->setTranslation($translation);
         $this->assertSame('{{field.name}}', $limited->label());
         $this->assertSame('Name', $limited->placeholder());
     }
 
-    public function testStringConversionUsesTheToStringMethodOfTheType(): void
+    public function testValueIsNormalizedWhenItIsSet(): void
     {
-        $field = new Field('tags', ['type' => 'tags', 'value' => ['a', 'b']]);
-        $field->setMethods(['toString' => static fn(Field $field): string => implode(', ', $field->value())]);
-
-        $this->assertSame('a, b', (string) $field);
-    }
-
-    public function testSetValueMethodNormalizesTheValueWhenItIsSet(): void
-    {
-        $field = new Field('name', ['type' => 'text']);
-        $field->setMethods(['setValue' => static fn(Field $field, string $value): string => strtolower($value)]);
+        $field = new FieldFixture('name', ['type' => 'text']);
+        $field->normalizeValue = static fn(FieldFixture $field, string $value): string => strtolower($value);
 
         $field->set('value', 'FOO');
 
@@ -255,7 +244,7 @@ final class FieldTest extends TestCase
         DynamicFieldValue::$varsLoader = static fn(): array => ['site' => ['title' => 'Formwork']];
 
         try {
-            $field = new Field('name', ['type' => 'text']);
+            $field = new FieldFixture('name', ['type' => 'text']);
             $field->set('placeholder@', 'site.title');
             $field->set('value@', 'site.title');
 
@@ -271,9 +260,14 @@ final class FieldTest extends TestCase
         }
     }
 
+    public function testViewIsNamedAfterTheType(): void
+    {
+        $this->assertSame('@panel.fields.text', new FieldFixture('name', ['type' => 'text'])->view());
+    }
+
     public function testValuesThatAreNotStringsAreNotTranslated(): void
     {
-        $field = new Field('name', ['type' => 'text', 'limit' => 10]);
+        $field = new FieldFixture('name', ['type' => 'text', 'limit' => 10]);
         $field->setTranslation(new Translation('en', ['field.name' => 'Name']));
 
         $this->assertSame(10, $field->get('limit'));
