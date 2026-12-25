@@ -49,16 +49,7 @@ class HtmlSanitizer extends DomSanitizer
 
         $sources = explode(',', (string) $domAttr->nodeValue);
 
-        foreach ($sources as $source) {
-            if (
-                preg_match('/^\s*+(\S++)(\s*+\d+[wx])?+/', $source, $matches)
-                && !$this->isSafeUri($matches[1])
-            ) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($sources, fn($source) => !preg_match('/^\s*+(\S++)(\s*+\d+[wx])?+/', $source, $matches) || $this->isSafeUri($matches[1]));
     }
 
     /**

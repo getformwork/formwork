@@ -17,13 +17,7 @@ trait DataMultipleGetter
      */
     public function hasMultiple(array $keys): bool
     {
-        foreach ($keys as $key) {
-            if (!$this->has($key)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($keys, fn(string $key) => $this->has($key));
     }
 
     /**

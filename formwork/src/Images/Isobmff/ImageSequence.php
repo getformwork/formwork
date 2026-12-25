@@ -80,14 +80,7 @@ final readonly class ImageSequence
     private static function find(Box $box, array $path): ?Box
     {
         foreach ($path as $type) {
-            $found = null;
-
-            foreach (Box::parseAll($box->payload) as $child) {
-                if ($child->type === $type) {
-                    $found = $child;
-                    break;
-                }
-            }
+            $found = array_find(Box::parseAll($box->payload), fn($child) => $child->type === $type);
 
             if ($found === null) {
                 return null;

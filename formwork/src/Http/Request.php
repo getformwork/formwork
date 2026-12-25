@@ -396,13 +396,7 @@ class Request
      */
     public function isForwarded(): bool
     {
-        foreach (self::FORWARDING_HEADERS as $header) {
-            if ($this->headers->has($header)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::FORWARDING_HEADERS, fn(string $header) => $this->headers->has($header));
     }
 
     /**

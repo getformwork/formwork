@@ -211,12 +211,7 @@ final class Constraint
      */
     public static function hasKeys(array $value, array $keys): bool
     {
-        foreach ($keys as $key) {
-            if (!array_key_exists($key, $value)) {
-                return false;
-            }
-        }
-        return true;
+        return array_all($keys, fn(string $key) => array_key_exists($key, $value));
     }
 
     /**
