@@ -41,7 +41,7 @@ final class ClientTest extends TestCase
         $this->assertSame('gzip', $options['headers']['Accept-Encoding']);
         $this->assertSame(['follow' => true, 'limit' => 2], $options['redirects']);
         $this->assertSame(['verify' => true, 'cabundle' => null], $options['ssl']);
-        $this->assertSame(-1, $testClient->defaults()['timeout']);
+        $this->assertSame(-1, new ExposedClientFixture()->options()['timeout']);
     }
 
     public function testResponseHeaderParserHandlesRedirectChains(): void

@@ -359,10 +359,19 @@ class Site extends Model implements Stringable
 
     /**
      * Retrieve page from the storage creating a new one if not existing
+     *
+     * @param string|null $language Code of the language to retrieve the page in, or `null` for the one already loaded or the current one
      */
-    public function retrievePage(string $path): Page
+    public function retrievePage(string $path, ?string $language = null): Page
     {
-        return $this->storage[$path] ?? ($this->storage[$path] = $this->pageFactory->make(['site' => $this, 'path' => $path]));
+        $page = $this->storage[$path] ?? null;
+
+        // A page has the content of a single language, so it takes the place of the one already loaded in another language
+        if ($page === null || ($language !== null && (string) $page->language() !== $language)) {
+            $page = $this->pageFactory->make(['site' => $this, 'path' => $path, 'language' => $language]);
+        }
+
+        return $this->storage[$path] = $page;
     }
 
     /**

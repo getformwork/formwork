@@ -26,7 +26,7 @@ class ViewFactory
      */
     public function make(string $name, array $vars = [], array|string|null $resolutionPaths = null, array $methods = []): View
     {
-        $vars = [...$this->defaults(), ...$vars];
+        $vars = [...$this->sharedVars(), ...$vars];
         $methods = [...$this->methods, ...$methods];
         return new View($name, $vars, $resolutionPaths ?? $this->resolutionPaths, $methods);
     }
@@ -54,11 +54,11 @@ class ViewFactory
     }
 
     /**
-     * Get default view variables
+     * Get the variables available in every view
      *
      * @return array<string, mixed>
      */
-    public function defaults(): array
+    protected function sharedVars(): array
     {
         return [
             'app' => $this->app,

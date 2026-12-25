@@ -59,20 +59,6 @@ abstract class AbstractHandler implements HandlerInterface
         FileSystem::write($path, $this->data);
     }
 
-    public function defaults(): array
-    {
-        return [
-            'jpegQuality'          => -1,
-            'jpegProgressive'      => false,
-            'pngCompression'       => -1,
-            'webpQuality'          => -1,
-            'avifQuality'          => -1,
-            'gifColors'            => 256,
-            'preserveColorProfile' => true,
-            'preserveExifData'     => true,
-        ];
-    }
-
     public function process(?TransformCollection $transformCollection = null, ?string $handler = null): AbstractHandler
     {
         if (!$this->supportsTransforms()) {
@@ -127,6 +113,34 @@ abstract class AbstractHandler implements HandlerInterface
         }
 
         return $instance;
+    }
+
+    /**
+     * Get handler default options
+     *
+     * @return array{
+     *     jpegQuality: int,
+     *     jpegProgressive: bool,
+     *     pngCompression: int,
+     *     webpQuality: int,
+     *     avifQuality: int,
+     *     gifColors: int,
+     *     preserveColorProfile: bool,
+     *     preserveExifData: bool
+     * }
+     */
+    protected function defaults(): array
+    {
+        return [
+            'jpegQuality'          => -1,
+            'jpegProgressive'      => false,
+            'pngCompression'       => -1,
+            'webpQuality'          => -1,
+            'avifQuality'          => -1,
+            'gifColors'            => 256,
+            'preserveColorProfile' => true,
+            'preserveExifData'     => true,
+        ];
     }
 
     /**

@@ -198,7 +198,7 @@ final class PagesController extends AbstractController
             }
 
             if ($page->languages()->available()->has($language)) {
-                $page->set('language', $language);
+                $page = $this->site->retrievePage((string) $page->path(), $language);
             }
         } elseif ($this->site->languages()->hasMultiple() && $page->language() !== null) {
             if ($page->route() === null) {
@@ -286,12 +286,13 @@ final class PagesController extends AbstractController
         // Store original page values
         $originalValues = $page->getMultiple(['published', 'cacheable']);
 
-        // Validate fields against data
-        // (explicitly use a `null` default to correctly handle fields missing from the request)
-        $page->fields()->setValues($requestData, null)->validate();
-
         if (($requestTemplate = $requestData->get('template')) !== null && $page->template()->name() !== $requestTemplate) {
-            $page->reload(['template' => $this->site->templates()->get($requestTemplate)]);
+            // Fields not present in the submitted form keep the values of the page
+            $page->set('template', $requestTemplate);
+            $page->fields()->setValues($requestData)->validate();
+        } else {
+            // (explicitly use a `null` default to correctly handle fields missing from the request)
+            $page->fields()->setValues($requestData, null)->validate();
         }
 
         if ((($requestParent = $requestData->get('parent')) !== null) && $page->parent() !== ($this->resolveParent($requestParent))) {
@@ -395,7 +396,7 @@ final class PagesController extends AbstractController
         if ($routeParams->has('language')) {
             $language = $routeParams->get('language');
             if ($page->languages()->available()->has($language)) {
-                $page->set('language', $language);
+                $page = $this->site->retrievePage((string) $page->path(), $language);
             } else {
                 if ($this->request->isXmlHttpRequest()) {
                     return JsonResponse::error($this->translate('panel.pages.page.cannotDelete.invalidLanguage', $language), ResponseStatus::InternalServerError);
@@ -529,7 +530,7 @@ final class PagesController extends AbstractController
      */
     private function updatePage(Page $page, array $formData, RequestData $requestData, bool $force = false): Page
     {
-        $previousData = $page->data();
+        $previousFile = $page->contentFile();
 
         $page->setMultiple([...$formData, 'slug' => $requestData->get('slug')]);
 
@@ -543,7 +544,7 @@ final class PagesController extends AbstractController
             throw new UnexpectedValueException('Unexpected missing content file');
         }
 
-        if ($previousData !== $page->data() || $force) {
+        if ($previousFile !== $page->contentFile() || $force) {
             $contentHistory = new ContentHistory($page->contentPath());
             $contentHistory->update(ContentHistoryEvent::Edited, $this->panel->user()->username(), time());
             $contentHistory->save();

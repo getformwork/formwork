@@ -27,9 +27,9 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionClass;
 use ReflectionProperty;
 use RuntimeException;
 use Throwable;
@@ -73,32 +73,30 @@ final class PageTest extends TestCase
         $this->assertSame($page, $page->site()->findPage('/about'));
     }
 
-    public function testDefaultsContainStablePageDefaults(): void
+    public function testValuesMissingFromTheFileAndTheSchemeHaveADefaultValue(): void
     {
-        $defaults = $this->fixturePage('/about')->defaults();
+        $page = $this->fixturePage('/about');
 
-        $this->assertTrue($defaults['published']);
-        $this->assertTrue($defaults['routable']);
-        $this->assertTrue($defaults['searchable']);
-        $this->assertTrue($defaults['cacheable']);
-        $this->assertSame(200, $defaults['responseStatus']);
-        $this->assertSame([], $defaults['metadata']);
-        $this->assertSame([], $defaults['taxonomy']);
-        $this->assertSame('', $defaults['content']);
-        $this->assertSame([], $defaults['headers']);
-        $this->assertNull($defaults['canonicalRoute']);
-        $this->assertNull($defaults['publishDate']);
-        $this->assertNull($defaults['unpublishDate']);
+        foreach (['routable', 'listed', 'cacheable'] as $key) {
+            $this->assertTrue($page->get($key));
+        }
+
+        $this->assertSame([], $page->get('headers'));
+        $this->assertSame([], $page->taxonomy());
+        $this->assertSame(ResponseStatus::OK, $page->responseStatus());
+
+        // Default values are not part of the data of the page
+        $this->assertArrayNotHasKey('routable', $page->data());
+        $this->assertArrayNotHasKey('headers', $page->data());
     }
 
-    public function testDefaultsDependOnlyOnTheScheme(): void
+    public function testNewPagesHaveNoPosition(): void
     {
         $page = new Page(['site' => $this->siteFromFixture()], $this->app);
         $page->set('template', 'page');
 
         $this->assertNull($page->path());
         $this->assertNull($page->route());
-        $this->assertSame($this->fixturePage('/about')->defaults(), $page->defaults());
         $this->assertFalse($page->isOrderable());
         $this->assertTrue($page->isEmpty());
     }
@@ -226,24 +224,13 @@ final class PageTest extends TestCase
         $this->assertSame('en-us', $page->language()?->code());
     }
 
-    public function testInvalidLanguageIsRejectedAfterLoading(): void
+    public function testLanguageCannotBeChangedAfterLoading(): void
     {
         $site = $this->siteFromFixture();
         $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
         $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
 
-        $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid page language "fr"');
-        $page->set('language', 'fr');
-    }
-
-    public function testInvalidLanguageChangeLeavesTheCurrentLanguageUntouched(): void
-    {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
-        $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
-
-        $this->captureException(InvalidValueException::class, static fn() => $page->set('language', 'fr'));
+        $this->captureException(LogicException::class, static fn() => $page->set('language', 'en'));
 
         $this->assertSame('it', $page->language()?->code());
         $this->assertSame('Italiano', $page->title());
@@ -518,7 +505,7 @@ final class PageTest extends TestCase
         $this->assertTrue($withoutContentFile->isEmpty());
     }
 
-    public function testSaveMovesAndReloadsThePageFromDisk(): void
+    public function testSaveMovesAndUpdatesThePage(): void
     {
         $page = $this->temporaryPage('about');
         $previousPath = (string) $page->contentPath();
@@ -636,6 +623,37 @@ final class PageTest extends TestCase
         $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
     }
 
+    public function testDefaultValuesOfTheSchemeAreUsedForMissingValues(): void
+    {
+        $page = $this->temporaryPage('about');
+        $this->useScheme($page, [], [
+            'published'            => ['type' => 'checkbox', 'default' => false],
+            'canonicalRoute'       => ['type' => 'text', 'default' => '/canonical/'],
+            'metadata.description' => ['type' => 'text', 'default' => 'Description'],
+        ]);
+
+        $this->assertFalse($page->published());
+        $this->assertFalse($page->isPublished());
+        $this->assertSame('/canonical/', $page->canonicalRoute());
+        $this->assertSame('Description', $page->metadata()->get('description')?->content());
+
+        // The change is written also if it corresponds to the value used when the scheme has no default one
+        $page->set('published', true);
+        $page->save();
+        $this->assertTrue($page->contentFile()?->frontmatter()['published']);
+    }
+
+    public function testUnchangedPagesAreNotWritten(): void
+    {
+        $page = $this->temporaryPage('about');
+        $contentFile = $page->contentFile();
+
+        $page->setMultiple($page->getMultiple(['title', 'content', 'published']));
+        $page->save();
+
+        $this->assertSame($contentFile, $page->contentFile());
+    }
+
     public function testThePublishedStateIsAlwaysWritten(): void
     {
         $page = $this->temporaryPage('about');
@@ -702,7 +720,7 @@ final class PageTest extends TestCase
         $page->save();
     }
 
-    public function testSaveReloadRoundTripPreservesTheSavedState(): void
+    public function testSavedPagesCanBeReadAgain(): void
     {
         $page = $this->temporaryPage('about');
         $page->setMultiple([
@@ -711,7 +729,7 @@ final class PageTest extends TestCase
             'content' => 'Persisted content',
         ]);
         $page->save();
-        $page->reload();
+        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
 
         $this->assertSame('renamed', $page->slug());
         $this->assertSame('/renamed/', $page->route());
@@ -719,22 +737,7 @@ final class PageTest extends TestCase
         $this->assertSame('Persisted content', $page->contentFile()?->content());
     }
 
-    public function testReloadRejectsAnUnloadedPage(): void
-    {
-        $page = $this->temporaryPage('about');
-        $page->reload();
-        $this->assertTrue($page->hasLoaded());
-
-        $reflectionClass = new ReflectionClass($page);
-        $reflectionProperty = $reflectionClass->getProperty('loaded');
-        $reflectionProperty->setValue($page, false);
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessageIsOrContains('Unable to reload, the page has not been loaded yet');
-        $page->reload();
-    }
-
-    public function testReloadReconstructsAllDerivedAndCachedStateFromDisk(): void
+    public function testPagesAreReadFromTheirCurrentFile(): void
     {
         $page = $this->temporaryPage('about');
         $page->metadata();
@@ -743,14 +746,14 @@ final class PageTest extends TestCase
 
         FileSystem::write($path, "---\ntitle: Reloaded\nmetadata:\n  description: Fresh\n---\nFresh content\n");
 
-        $page->reload();
+        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
 
         $this->assertSame('Reloaded', $page->title());
         $this->assertSame('Fresh content', $page->contentFile()?->content());
         $this->assertSame('Fresh', $page->metadata()->get('description')?->content());
     }
 
-    public function testReloadDiscardsLazilyCachedStatusAndModificationTime(): void
+    public function testStatusAndModificationTimeAreTheOnesOfTheCurrentFile(): void
     {
         $page = $this->temporaryPage('about');
         $file = (string) $page->contentFile()?->path();
@@ -761,7 +764,7 @@ final class PageTest extends TestCase
 
         FileSystem::write($file, "---\ntitle: About\npublished: false\n---\nContent\n");
         touch($file, $modifiedBefore + 1000);
-        $page->reload();
+        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
 
         $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $page->status());
         $this->assertSame($modifiedBefore + 1000, $page->lastModifiedTime());
@@ -908,7 +911,7 @@ final class PageTest extends TestCase
         $pagesPath = $config->getString('system.pages.path');
         $config->set('system.pages.path', TESTS_TMP_PATH);
         try {
-            $page->reload();
+            $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
 
             $this->assertCount(3, $page->files());
             $this->assertCount(1, $page->images());
@@ -934,7 +937,7 @@ final class PageTest extends TestCase
         $this->assertFalse($error->isDeletable());
     }
 
-    public function testContentAndFilePredicatesRemainCoherentAfterReload(): void
+    public function testContentAndFilePredicatesAreCoherent(): void
     {
         $page = $this->temporaryPage('about');
 
@@ -1050,17 +1053,44 @@ final class PageTest extends TestCase
         $this->assertSame('renamed', $page->slug());
     }
 
-    public function testChangingLanguageReloadsTheCorrespondingContentVersion(): void
+    public function testPagesCanBeRetrievedInAnotherLanguage(): void
     {
         $site = $this->siteFromFixture();
         $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
-        $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
 
+        $page = $site->retrievePage($path, 'it');
         $this->assertSame('it', $page->language()?->code());
-        $page->set('language', 'en');
+        $this->assertSame($page, $site->retrievePage($path));
+        $this->assertSame($page, $site->retrievePage($path, 'it'));
 
-        $this->assertSame('en', $page->language()?->code());
-        $this->assertSame('English', $page->title());
+        $englishPage = $site->retrievePage($path, 'en');
+        $this->assertSame('en', $englishPage->language()?->code());
+        $this->assertSame('English', $englishPage->title());
+
+        // The page is the one found from now on, so that it is the same also among its siblings
+        $this->assertSame($englishPage, $site->retrievePage($path));
+        $this->assertTrue($englishPage->inclusiveSiblings()->contains($englishPage));
+    }
+
+    public function testMovedPagesUpdateTheirFilesAndChildren(): void
+    {
+        $page = $this->temporaryPage('about');
+        FileSystem::createDirectory($page->path() . 'child');
+        FileSystem::write($page->path() . 'child/page.md', "---\ntitle: Child\n---\n");
+
+        $this->assertCount(1, $page->children());
+        $this->assertNotEmpty($page->files()->toArray());
+
+        $page->set('slug', 'moved');
+        $page->save();
+
+        $this->assertSame('/moved/', $page->route());
+        $this->assertSame(['/moved/child/'], $page->children()->everyItem()->route()->values());
+
+        foreach ($page->files() as $file) {
+            $this->assertStringContainsString('/moved/', $file->path());
+            $this->assertFileExists($file->path());
+        }
     }
 
     public function testProtectedSettersCannotBeCalledDirectly(): void
@@ -1145,7 +1175,7 @@ final class PageTest extends TestCase
         $config->set('system.pages.path', TESTS_TMP_PATH);
 
         try {
-            $page->reload();
+            $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
 
             $this->assertCount(3, $page->files());
             $this->assertSame('Image', $page->files()->get('image.svg')?->get('alt'));

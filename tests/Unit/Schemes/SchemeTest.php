@@ -238,7 +238,7 @@ final class SchemeTest extends TestCase
         $this->assertCount(0, $fields);
     }
 
-    // defaults()
+    // defaultValues()
 
     public function testDefaultsAreTheFieldDefaultsKeyedByName(): void
     {
@@ -250,7 +250,7 @@ final class SchemeTest extends TestCase
 
         $this->assertSame(
             ['headline' => 'Untitled', 'explicit' => 'Mine', 'plain' => ''],
-            $scheme->defaults(),
+            $scheme->defaultValues(),
         );
     }
 
@@ -261,7 +261,7 @@ final class SchemeTest extends TestCase
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
         ]]);
 
-        $this->assertSame($scheme->fields()->extract('default'), $scheme->defaults());
+        $this->assertSame($scheme->fields()->extract('default'), $scheme->defaultValues());
     }
 
     public function testFieldsWhoseTypeDoesNotExistAreSkipped(): void
@@ -272,7 +272,7 @@ final class SchemeTest extends TestCase
         ]]);
 
         $this->assertSame(['title'], $scheme->fields()->keys());
-        $this->assertSame(['title' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['title' => 'Untitled'], $scheme->defaultValues());
         $this->assertSame(['title'], $scheme->fieldNames());
         $this->assertFalse($scheme->hasField('gallery'));
     }
@@ -326,13 +326,13 @@ final class SchemeTest extends TestCase
             'summary'  => ['type' => 'title', 'default' => 'Summary'],
         ]]);
 
-        $this->assertSame(['title' => 'Untitled', 'subtitle' => 'Subtitle', 'summary' => 'Summary'], $scheme->defaults());
+        $this->assertSame(['title' => 'Untitled', 'subtitle' => 'Subtitle', 'summary' => 'Summary'], $scheme->defaultValues());
         $this->assertSame(['title', 'subtitle'], $scheme->initialValueNames());
     }
 
     public function testDefaultsOfASchemeWithoutFieldsAreEmpty(): void
     {
-        $this->assertSame([], $this->makeScheme('post', [])->defaults());
+        $this->assertSame([], $this->makeScheme('post', [])->defaultValues());
     }
 
     public function testDefaultsAreNotAffectedByFieldValues(): void
@@ -341,7 +341,7 @@ final class SchemeTest extends TestCase
 
         $scheme->fields()->get('title')?->set('value', 'changed');
 
-        $this->assertSame(['title' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['title' => 'Untitled'], $scheme->defaultValues());
     }
 
     public function testDefaultsAreBuiltOnlyOnce(): void
@@ -350,8 +350,8 @@ final class SchemeTest extends TestCase
 
         $scheme = $this->makeScheme('post', ['fields' => ['title' => ['type' => 'counted']]]);
 
-        $this->assertSame(['title' => 'Counted'], $scheme->defaults());
-        $this->assertSame(['title' => 'Counted'], $scheme->defaults());
+        $this->assertSame(['title' => 'Counted'], $scheme->defaultValues());
+        $this->assertSame(['title' => 'Counted'], $scheme->defaultValues());
         $this->assertSame(1, CountedFieldFixture::$instances);
 
         $scheme->fields();
@@ -362,11 +362,11 @@ final class SchemeTest extends TestCase
     {
         $scheme = $this->makeScheme('child', ['fields' => ['own' => ['type' => 'title']]]);
 
-        $this->assertSame(['own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['own' => 'Untitled'], $scheme->defaultValues());
 
         $scheme->extendWith(['fields' => ['inherited' => ['type' => 'text', 'default' => 'Base']]]);
 
-        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaultValues());
     }
 
     public function testDefaultsAreRefreshedWhenTheSchemeExtendsAnotherScheme(): void
@@ -374,11 +374,11 @@ final class SchemeTest extends TestCase
         $base = $this->makeScheme('base', ['fields' => ['inherited' => ['type' => 'text', 'default' => 'Base']]]);
         $scheme = $this->makeScheme('child', ['fields' => ['own' => ['type' => 'title']]]);
 
-        $this->assertSame(['own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['own' => 'Untitled'], $scheme->defaultValues());
 
         $scheme->extend($base);
 
-        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaultValues());
     }
 
     public function testOwnDefaultsWinOverTheExtendedOnes(): void
@@ -386,8 +386,8 @@ final class SchemeTest extends TestCase
         $this->writeScheme('base', "fields:\n  title:\n    type: text\n    default: Base\n");
         $this->writeScheme('child', "extend: base\nfields:\n  title:\n    default: Child\n");
 
-        $this->assertSame(['title' => 'Child'], $this->schemes->get('child')->defaults());
-        $this->assertSame(['title' => 'Base'], $this->schemes->get('base')->defaults());
+        $this->assertSame(['title' => 'Child'], $this->schemes->get('child')->defaultValues());
+        $this->assertSame(['title' => 'Base'], $this->schemes->get('base')->defaultValues());
     }
 
     public function testExtendingDoesNotChangeTheBaseDefaults(): void
@@ -395,11 +395,11 @@ final class SchemeTest extends TestCase
         $base = $this->makeScheme('base', ['fields' => ['inherited' => ['type' => 'text', 'default' => 'Base']]]);
         $scheme = $this->makeScheme('child', ['fields' => ['own' => ['type' => 'title']]]);
 
-        $this->assertSame(['inherited' => 'Base'], $base->defaults());
+        $this->assertSame(['inherited' => 'Base'], $base->defaultValues());
 
         $scheme->extend($base);
 
-        $this->assertSame(['inherited' => 'Base'], $base->defaults());
+        $this->assertSame(['inherited' => 'Base'], $base->defaultValues());
     }
 
     // Extension

@@ -159,7 +159,7 @@ final class PageEventsTest extends TestCase
         $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
         $this->assertSame('blocked', $runtimeException->getMessage());
 
-        $page->reload();
+        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
         $this->assertSame('About', $page->title());
         $this->assertFalse($afterCalled);
     }
@@ -208,7 +208,7 @@ final class PageEventsTest extends TestCase
         $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
         $this->assertSame('after failure', $runtimeException->getMessage());
 
-        $page->reload();
+        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
         $this->assertSame('Persisted', $page->title());
     }
 

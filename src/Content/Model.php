@@ -14,6 +14,7 @@ use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Types\UploadField;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
+use Formwork\Utils\Constraint;
 use LogicException;
 
 /**
@@ -35,6 +36,13 @@ class Model implements Arrayable
      * Identifier used to reference the model
      */
     protected const string MODEL_IDENTIFIER = 'model';
+
+    /**
+     * Values of the keys missing from the data, unless the corresponding scheme field has a default value which is not empty
+     *
+     * @var array<string, mixed>
+     */
+    protected const array DEFAULTS = [];
 
     /**
      * Model data
@@ -127,6 +135,10 @@ class Model implements Arrayable
         $this->fields->setModel($this);
         $this->fields->setValues($this->data);
 
+        foreach ($this->fields as $field) {
+            $this->setMissingValue($field);
+        }
+
         $this->singleFields = [];
 
         return $this->fields;
@@ -143,7 +155,7 @@ class Model implements Arrayable
         if ($this->hasField($key)) {
             return true;
         }
-        return Arr::has($this->data, $key);
+        return Arr::has($this->data, $key) || array_key_exists($key, static::DEFAULTS);
     }
 
     /**
@@ -166,7 +178,7 @@ class Model implements Arrayable
         }
 
         // Get values from data
-        return Arr::get($this->data, $key, $default);
+        return Arr::get($this->data, $key, static::DEFAULTS[$key] ?? $default);
     }
 
     /**
@@ -280,6 +292,40 @@ class Model implements Arrayable
     }
 
     /**
+     * Get the values of the keys missing from the data
+     *
+     * They are the default values of the scheme fields, unless these are empty, and the ones defined by the model
+     *
+     * @return array<string, mixed>
+     */
+    protected function defaultValues(): array
+    {
+        $values = Arr::undot($this->scheme()->defaultValues());
+
+        foreach (static::DEFAULTS as $key => $value) {
+            if (Constraint::isEmpty($values[$key] ?? null)) {
+                $values[$key] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * Get a value as it would be written in the data, without using getters and fields
+     */
+    protected function rawValue(string $key): mixed
+    {
+        if (Arr::has($this->data, $key)) {
+            return Arr::get($this->data, $key);
+        }
+
+        $value = $this->scheme()->defaultValues()[$key] ?? null;
+
+        return Constraint::isEmpty($value) ? static::DEFAULTS[$key] ?? $value : $value;
+    }
+
+    /**
      * Return whether the scheme has a field with the given name
      */
     protected function hasField(string $name): bool
@@ -311,6 +357,8 @@ class Model implements Arrayable
         if (Arr::has($this->data, $name)) {
             $field->set('value', Arr::get($this->data, $name));
         }
+
+        $this->setMissingValue($field);
 
         return $this->singleFields[$name] = $field;
     }
@@ -346,6 +394,18 @@ class Model implements Arrayable
     {
         return isset($this->modifiedKeys[$name])
             || array_any(array_keys($this->modifiedKeys), static fn(string $key): bool => str_starts_with($name, "{$key}.") || str_starts_with($key, "{$name}."));
+    }
+
+    /**
+     * Set the value defined by the model to a field missing from the data and without a default value
+     */
+    private function setMissingValue(Field $field): void
+    {
+        $value = static::DEFAULTS[$field->name()] ?? null;
+
+        if ($value !== null && !Arr::has($this->data, $field->name()) && Constraint::isEmpty($field->defaultValue())) {
+            $field->set('value', $value);
+        }
     }
 
     /**

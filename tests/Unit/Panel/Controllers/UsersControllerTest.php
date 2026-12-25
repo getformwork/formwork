@@ -180,15 +180,15 @@ final class UsersControllerTest extends TestCase
     }
 
     /**
-     * Documents the current behavior of user saving: arrays are replaced (as in the other controllers),
-     * but, unlike pages, files and options, defaults are NOT excluded from the saved account file.
+     * Documents the current behavior of user saving: arrays are replaced (as in the other controllers), but, unlike pages,
+     * files and options, the submitted values equal to the default ones are NOT excluded from the saved account file.
      *
      * @param array<string, mixed> $existing
      * @param array<string, mixed> $submitted
      * @param array<string, mixed> $expected  Expected subset of the saved data
      */
     #[DataProvider('userSaveProvider')]
-    public function testUpdatingUsersReplacesArraysButSavesDefaultsToo(array $existing, array $submitted, array $expected): void
+    public function testUpdatingUsersReplacesArraysAndSavesTheSubmittedDefaultsToo(array $existing, array $submitted, array $expected): void
     {
         $app = App::instance();
         $config = new Config(['system' => ['users' => ['paths' => ['accounts' => $this->accountsPath, 'images' => $this->accountsPath]]]], resolved: true);
@@ -226,10 +226,11 @@ final class UsersControllerTest extends TestCase
         $saved = $this->savedUser('subject');
 
         $this->assertSame($expected, array_intersect_key($saved, $expected));
-        // Defaults are persisted, unlike in pages, files and options
-        $this->assertSame('en', $saved['language']);
-        $this->assertSame('auto', $saved['colorScheme']);
+        // Submitted values equal to the default ones are persisted, unlike in pages, files and options
         $this->assertArrayHasKey('title', $saved);
+        // Values which have never been set are not
+        $this->assertArrayNotHasKey('language', $saved);
+        $this->assertSame('en', $user->language());
     }
 
     /**

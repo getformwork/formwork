@@ -8,7 +8,6 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Fields\Exceptions\ValidationException;
-use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
 use Formwork\Http\ResponseStatus;
@@ -36,7 +35,7 @@ use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
 use InvalidArgumentException;
-use ReflectionClass;
+use LogicException;
 use RuntimeException;
 use Stringable;
 use UnexpectedValueException;
@@ -64,6 +63,21 @@ class Page extends Model implements Stringable
     public const string NUM_REGEX = '/^(\d+)-/';
 
     protected const string MODEL_IDENTIFIER = 'page';
+
+    protected const array DEFAULTS = [
+        'published'      => true,
+        'publishDate'    => null,
+        'unpublishDate'  => null,
+        'routable'       => true,
+        'listed'         => true,
+        'cacheable'      => true,
+        'canonicalRoute' => null,
+        'headers'        => [],
+        'responseStatus' => 200,
+        'metadata'       => [],
+        'taxonomy'       => [],
+        'content'        => '',
+    ];
 
     /**
      * Ignored field names on frontmatter generation
@@ -116,6 +130,8 @@ class Page extends Model implements Stringable
 
     /**
      * Page last modified time
+     *
+     * @final
      */
     protected int $lastModifiedTime;
 
@@ -143,6 +159,8 @@ class Page extends Model implements Stringable
 
     /**
      * Page files
+     *
+     * @final
      */
     protected FileCollection $files;
 
@@ -203,35 +221,6 @@ class Page extends Model implements Stringable
             throw new RuntimeException('Site already set for the page');
         }
         $this->site = $site;
-    }
-
-    /**
-     * Return page default data
-     *
-     * The values depend only on the page scheme, not on the page
-     *
-     * @return array<string, mixed>
-     */
-    public function defaults(): array
-    {
-        $defaults = [
-            'published'      => true,
-            'publishDate'    => null,
-            'unpublishDate'  => null,
-            'routable'       => true,
-            'listed'         => true,
-            'searchable'     => true,
-            'cacheable'      => true,
-            'canonicalRoute' => null,
-            'headers'        => [],
-            'responseStatus' => 200,
-            'metadata'       => [],
-            'taxonomy'       => [],
-            'content'        => '',
-        ];
-
-        // Merge with scheme default field values
-        return Arr::override($defaults, Arr::undot($this->scheme()->defaults()));
     }
 
     /**
@@ -348,40 +337,6 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Reload the page from disk
-     *
-     * This method completely resets all page properties and reconstructs
-     * the page by re-reading from disk. This ensures the page state matches
-     * the file system after external changes (e.g., file uploads).
-     *
-     * After calling reload(), the page's internal fields ($this->fields) are
-     * recreated and populated with fresh data from disk.
-     *
-     * @param array<string, mixed> $data Additional data to merge during reconstruction
-     *
-     * @throws RuntimeException If the page has not been loaded yet
-     *
-     * @internal
-     */
-    public function reload(array $data = []): void
-    {
-        if (!$this->hasLoaded()) {
-            throw new RuntimeException('Unable to reload, the page has not been loaded yet');
-        }
-
-        $app = $this->app ?? null;
-
-        $path = $this->path;
-        $site = $this->site ?? null;
-
-        $data = [...compact('site', 'path'), ...$data];
-
-        $this->resetProperties();
-
-        $this->__construct($data, $app);
-    }
-
-    /**
      * Get page path
      */
     #[Getter]
@@ -430,9 +385,9 @@ class Page extends Model implements Stringable
     #[Getter]
     public function canonicalRoute(): ?string
     {
-        return empty($this->data['canonicalRoute'])
-            ? null
-            : Path::normalize($this->data['canonicalRoute']);
+        $canonicalRoute = $this->rawValue('canonicalRoute');
+
+        return empty($canonicalRoute) ? null : Path::normalize($canonicalRoute);
     }
 
     /**
@@ -464,7 +419,7 @@ class Page extends Model implements Stringable
     #[Getter]
     public function icon(): string
     {
-        return $this->data['icon'] ?? $this->scheme()->options()->get('icon', 'page');
+        return $this->rawValue('icon') ?? $this->scheme()->options()->get('icon', 'page');
     }
 
     /**
@@ -531,7 +486,7 @@ class Page extends Model implements Stringable
         }
 
         $metadata = $this->site()->metadata()->clone();
-        $metadata->setMultiple($this->data['metadata']);
+        $metadata->setMultiple(Arr::override($this->defaultValues()['metadata'], $this->data['metadata'] ?? []));
         return $this->metadata = $metadata;
     }
 
@@ -545,7 +500,7 @@ class Page extends Model implements Stringable
     #[Getter]
     public function taxonomy(): array
     {
-        return $this->data['taxonomy'];
+        return Arr::override($this->defaultValues()['taxonomy'], $this->data['taxonomy'] ?? []);
     }
 
     /**
@@ -559,7 +514,7 @@ class Page extends Model implements Stringable
         }
 
         // Normalize response status
-        $this->responseStatus = ResponseStatus::fromCode((int) $this->data['responseStatus']);
+        $this->responseStatus = ResponseStatus::fromCode((int) $this->rawValue('responseStatus'));
 
         // Get a default 404 Not Found status for the error page
         if (
@@ -578,7 +533,32 @@ class Page extends Model implements Stringable
     #[Getter]
     public function files(): FileCollection
     {
-        return $this->files;
+        if (isset($this->files)) {
+            return $this->files;
+        }
+
+        $files = [];
+
+        if ($this->path !== null && FileSystem::isDirectory($this->path, assertExists: false)) {
+            $fileFactory = $this->app()->getService(FileFactory::class);
+            $contentExtension = $this->app()->config()->getString('system.pages.content.extension');
+            $metadataExtension = $this->app()->config()->getString('system.files.metadataExtension');
+            $allowedExtensions = $this->app()->config()->getArray('system.files.allowedExtensions', []);
+
+            foreach (FileSystem::listFiles($this->path) as $file) {
+                $extension = '.' . FileSystem::extension($file);
+
+                if (
+                    $extension !== $contentExtension
+                    && !str_ends_with($file, $metadataExtension)
+                    && in_array($extension, $allowedExtensions, true)
+                ) {
+                    $files[] = $fileFactory->make(FileSystem::joinPaths($this->path, $file));
+                }
+            }
+        }
+
+        return $this->files = new FileCollection($files)->sort();
     }
 
     /**
@@ -733,7 +713,7 @@ class Page extends Model implements Stringable
             return $this->get($key);
         }
 
-        $publishDate = $this->data['publishDate'] ?? null;
+        $publishDate = $this->rawValue('publishDate');
 
         // Integers are accepted as timestamps, since YAML parses unquoted dates as such
         if (is_int($publishDate)) {
@@ -773,10 +753,11 @@ class Page extends Model implements Stringable
      * Load page from disk and initialize fields
      *
      * Data loading order (later sources override earlier ones):
-     * 1. Page defaults (includes field defaults)
-     * 2. Data passed to constructor
-     * 3. Content file frontmatter
-     * 4. Transient runtime keys (content, slug, template, parent)
+     * 1. Data passed to constructor
+     * 2. Content file frontmatter
+     * 3. Transient runtime keys (content, slug, template, parent)
+     *
+     * Default values are not part of the data, they are used by `get()` in place of the missing ones
      *
      * No validation occurs during load to allow loading pages with invalid data.
      * Validation happens when saving through `Page::write()`
@@ -787,11 +768,6 @@ class Page extends Model implements Stringable
          * @var array<string, array{path: string, filename: string, template: string}>
          */
         $contentFiles = [];
-
-        /**
-         * @var list<File>
-         */
-        $files = [];
 
         /**
          * @var list<string>
@@ -830,13 +806,6 @@ class Page extends Model implements Stringable
                             $languages[] = $language;
                         }
                     }
-                } else {
-                    if (str_ends_with($file, $config->getString('system.files.metadataExtension'))) {
-                        continue;
-                    }
-                    if (in_array($extension, $config->getArray('system.files.allowedExtensions', []), true)) {
-                        $files[] = $this->app()->getService(FileFactory::class)->make(FileSystem::joinPaths($this->path, $file));
-                    }
                 }
             }
         }
@@ -873,31 +842,9 @@ class Page extends Model implements Stringable
             $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
         }
 
-        $defaultLanguage = in_array((string) $site->languages()->default(), $languages, true)
-            ? $site->languages()->default()
-            : null;
-
-        $this->languages ??= new Languages([
-            'available' => $languages,
-            'default'   => $defaultLanguage,
-            'current'   => $this->language,
-            'requested' => $site->languages()->requested(),
-            'preferred' => $site->languages()->preferred(),
-        ]);
-
-        $this->files ??= new FileCollection($files)->sort();
-
-        $defaults = $this->defaults();
-
-        if ($this->path === null) {
-            // The initial values of new pages can depend on data not yet available, so they are computed when they are needed
-            foreach ($this->scheme->initialValueNames() as $name) {
-                Arr::remove($defaults, $name);
-            }
-        }
+        $this->languages ??= $this->resolveLanguages($languages);
 
         $this->data = Arr::override(
-            $defaults,
             Arr::undot($this->data),
             Arr::undot($this->contentFile()?->frontmatter() ?? []),
             [
@@ -979,7 +926,9 @@ class Page extends Model implements Stringable
 
         $differ = $contentPath !== $this->contentPath()
             || $contentTemplate !== $this->template->name()
-            || $frontmatter !== $this->contentFile()?->frontmatter()
+            || $this->contentFile() === null
+            // The published state may be missing from files not written by the page, which then have its default value
+            || $frontmatter !== $this->contentFile()->frontmatter() + ['published' => $this->defaultValues()['published']]
             || $content !== $this->contentFile()->content()
             || (string) $language !== (string) $this->language();
 
@@ -1011,7 +960,7 @@ class Page extends Model implements Stringable
 
             FileSystem::write($contentPath . $filename, $fileContent);
 
-            $this->reload(['path' => $contentPath]);
+            $this->updateAfterWriting($contentPath, $filename, $language !== null ? (string) $language : null);
 
             if ($this->site()->contentPath() !== null) {
                 FileSystem::touch($this->site()->contentPath());
@@ -1032,6 +981,7 @@ class Page extends Model implements Stringable
         // we just use the previous frontmatter to retain the key order and minimize the diff when saving
         $frontmatter = Arr::override(
             Arr::undot(array_fill_keys(array_keys($this->contentFile()?->frontmatter() ?? []), null)),
+            ['published' => $this->get('published')],
             Arr::undot($this->data),
         );
 
@@ -1045,13 +995,12 @@ class Page extends Model implements Stringable
             }
         }
 
-        $defaults = $this->defaults();
+        $defaultValues = $this->defaultValues();
 
         // The value deciding whether the page is public is always written, so that it doesn't change with the scheme
-        unset($defaults['published']);
+        unset($defaultValues['published']);
 
-        // Remove default values
-        return Arr::exclude($frontmatter, $defaults);
+        return Arr::exclude($frontmatter, $defaultValues);
     }
 
     /**
@@ -1178,35 +1127,27 @@ class Page extends Model implements Stringable
         $this->template = $this->resolveTemplate($template);
         $this->scheme = $this->site()->schemes()->get("pages.{$template}");
         $this->data['template'] = $this->template;
+
+        // Fields depend on the scheme, so they are created again when needed
+        unset($this->fields);
+        $this->singleFields = [];
     }
 
     /**
      * Set page language
      *
-     * @throws InvalidValueException If the language is invalid
+     * The language determines the content file to load. To get the page in another language use `Site::retrievePage()`
+     *
+     * @throws LogicException If the page is already loaded
      */
     #[Setter]
     protected function setLanguage(Language|string|null $language): void
     {
-        if ($language === null) {
-            $this->language = null;
+        if ($this->hasLoaded()) {
+            throw new LogicException('Cannot change the language of a page already loaded');
         }
 
-        if (is_string($language)) {
-            $language = new Language($language);
-        }
-
-        if (!$this->hasLoaded()) {
-            $this->language = $language;
-            return;
-        }
-
-        if ($this->languages()->current()?->code() !== ($code = $language?->code())) {
-            if ($code !== null && !$this->languages()->available()->has($code)) {
-                throw new InvalidValueException(sprintf('Invalid page language "%s"', $code), 'invalidLanguage');
-            }
-            $this->reload(['language' => $language]);
-        }
+        $this->language = is_string($language) ? new Language($language) : $language;
     }
 
     /**
@@ -1255,8 +1196,7 @@ class Page extends Model implements Stringable
     {
         if ($responseStatus === null) {
             // The default response status is restored, so that it is resolved again (e.g. as Not Found for the error page)
-            unset($this->responseStatus);
-            $this->data['responseStatus'] = $this->defaults()['responseStatus'];
+            unset($this->responseStatus, $this->data['responseStatus']);
             return;
         }
 
@@ -1266,22 +1206,6 @@ class Page extends Model implements Stringable
 
         $this->responseStatus = $responseStatus;
         $this->data['responseStatus'] = $responseStatus->code();
-    }
-
-    /**
-     * Reset page properties
-     */
-    protected function resetProperties(): void
-    {
-        $reflectionClass = new ReflectionClass($this);
-
-        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
-            unset($this->{$reflectionProperty->getName()});
-
-            if ($reflectionProperty->hasDefaultValue()) {
-                $this->{$reflectionProperty->getName()} = $reflectionProperty->getDefaultValue();
-            }
-        }
     }
 
     /**
@@ -1306,5 +1230,71 @@ class Page extends Model implements Stringable
         }
 
         return $template;
+    }
+
+    /**
+     * Update the page so that it corresponds to the content file just written
+     */
+    private function updateAfterWriting(string $path, string $filename, ?string $language): void
+    {
+        $this->route = null;
+        $this->setPath($path);
+
+        $this->contentFile = new ContentFile(FileSystem::joinPaths($path, $filename));
+
+        $languages = array_map(strval(...), $this->languages->available()->keys());
+
+        if ($language !== null && !in_array($language, $languages, true)) {
+            $languages[] = $language;
+        }
+
+        $this->language = $language !== null ? new Language($language) : null;
+        $this->languages = $this->resolveLanguages($languages);
+
+        $this->data = [
+            ...Arr::undot($this->contentFile->frontmatter()),
+            'content'  => $this->contentFile->content(),
+            'slug'     => $this->slug,
+            'template' => $this->template,
+            'parent'   => $this->parent(),
+        ];
+
+        $this->singleFields = [];
+
+        // These values are determined again when needed
+        unset(
+            $this->fields,
+            $this->files,
+            $this->metadata,
+            $this->responseStatus,
+            $this->lastModifiedTime,
+            $this->status,
+            $this->uid,
+            $this->children,
+            $this->descendants,
+            $this->ancestors,
+            $this->siblings,
+            $this->inclusiveSiblings,
+        );
+    }
+
+    /**
+     * Get the page languages from the available ones
+     *
+     * @param list<string> $languages
+     */
+    private function resolveLanguages(array $languages): Languages
+    {
+        $defaultLanguage = in_array((string) $this->site()->languages()->default(), $languages, true)
+            ? $this->site()->languages()->default()
+            : null;
+
+        return new Languages([
+            'available' => $languages,
+            'default'   => $defaultLanguage,
+            'current'   => $this->language,
+            'requested' => $this->site()->languages()->requested(),
+            'preferred' => $this->site()->languages()->preferred(),
+        ]);
     }
 }

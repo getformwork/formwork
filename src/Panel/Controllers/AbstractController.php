@@ -73,15 +73,15 @@ abstract class AbstractController extends BaseAbstractController
      */
     protected function view(string $name, array $data = []): string
     {
-        return parent::view($name, [...$this->defaults(), ...$data]);
+        return parent::view($name, [...$this->sharedVars(), ...$data]);
     }
 
     /**
-     * Return default data passed to views
+     * Return the variables available in every panel view
      *
      * @return array<string, mixed>
      */
-    protected function defaults(): array
+    protected function sharedVars(): array
     {
         return [
             'location'  => $this->name,

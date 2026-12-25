@@ -9,6 +9,8 @@ trait PageUid
 {
     /**
      * Page uid (unique identifier)
+     *
+     * @final
      */
     protected string $uid;
 

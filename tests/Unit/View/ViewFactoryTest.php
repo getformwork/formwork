@@ -25,17 +25,15 @@ final class ViewFactoryTest extends TestCase
         $this->assertSame('Hello World', $view->render());
     }
 
-    public function testDefaultsExposeTheApplication(): void
+    public function testViewsShareTheApplication(): void
     {
-        $this->assertSame(['app' => App::instance()], $this->factory()->defaults());
+        $this->assertSame(App::instance(), $this->factoryVars($this->factory()->make('empty')));
     }
 
-    public function testDefaultVariablesCanBeOverridden(): void
+    public function testSharedVariablesCanBeOverridden(): void
     {
         $factory = $this->factory();
-        $app = $factory->defaults()['app'];
 
-        $this->assertSame($app, $this->factoryVars($factory->make('empty')));
         $this->assertSame('overridden', $this->factoryVars($factory->make('empty', ['app' => 'overridden'])));
     }
 

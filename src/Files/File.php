@@ -287,10 +287,7 @@ class File extends Model implements Arrayable, Stringable
      */
     protected function writeMetadata(string $path): void
     {
-        $data = Arr::exclude(
-            $this->data,
-            Arr::undot($this->scheme()->defaults()),
-        );
+        $data = Arr::exclude($this->data, $this->defaultValues());
 
         $metaFile = $path . $this->app()->config()->getString('system.files.metadataExtension');
 

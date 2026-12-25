@@ -54,6 +54,10 @@ final class UserTest extends TestCase
         $this->assertSame('user', $testableUser->get('role'));
         $this->assertSame('auto', $testableUser->get('colorScheme'));
         $this->assertNull($testableUser->get('lastAccess'));
+        $this->assertSame(['username' => 'user'], $testableUser->data());
+
+        // The fields of the scheme have the same values
+        $this->assertSame('en', $testableUser->fields()->get('language')?->value());
     }
 
     public function testGivenDataOverridesTheDefaults(): void

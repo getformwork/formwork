@@ -42,27 +42,6 @@ class Client
     }
 
     /**
-     * Default client options
-     *
-     * @return array<string, mixed>
-     */
-    public function defaults(): array
-    {
-        return [
-            'version' => 1.1,
-            'method'  => 'GET',
-            'timeout' => -1,
-            'headers' => [
-                'User-Agent'      => ini_get('user_agent') ?: self::DEFAULT_USER_AGENT,
-                'Accept-Encoding' => 'gzip', // Avoid potentially broken "deflate" responses
-            ],
-            'content'   => '',
-            'redirects' => ['follow' => true, 'limit' => 5],
-            'ssl'       => ['verify' => true, 'cabundle' => null],
-        ];
-    }
-
-    /**
      * Fetch contents from a URI
      *
      * @param array<string, mixed> $options
@@ -144,6 +123,27 @@ class Client
         } finally {
             @fclose($connection['handle']);
         }
+    }
+
+    /**
+     * Default client options
+     *
+     * @return array<string, mixed>
+     */
+    protected function defaults(): array
+    {
+        return [
+            'version' => 1.1,
+            'method'  => 'GET',
+            'timeout' => -1,
+            'headers' => [
+                'User-Agent'      => ini_get('user_agent') ?: self::DEFAULT_USER_AGENT,
+                'Accept-Encoding' => 'gzip', // Avoid potentially broken "deflate" responses
+            ],
+            'content'   => '',
+            'redirects' => ['follow' => true, 'limit' => 5],
+            'ssl'       => ['verify' => true, 'cabundle' => null],
+        ];
     }
 
     /**

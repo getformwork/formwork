@@ -23,26 +23,36 @@ trait PageTraversal
 
     /**
      * Collection of page children
+     *
+     * @final
      */
     protected PageCollection $children;
 
     /**
      * Collection of page descendants
+     *
+     * @final
      */
     protected PageCollection $descendants;
 
     /**
      * Collection of page ancestors
+     *
+     * @final
      */
     protected PageCollection $ancestors;
 
     /**
      * Collection of page siblings
+     *
+     * @final
      */
     protected PageCollection $siblings;
 
     /**
      * Collection of page siblings containing the page itself
+     *
+     * @final
      */
     protected PageCollection $inclusiveSiblings;
 

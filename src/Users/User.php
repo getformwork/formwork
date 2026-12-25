@@ -43,12 +43,7 @@ class User extends Model
 
     protected const string MODEL_IDENTIFIER = 'user';
 
-    /**
-     * Default data of the user
-     *
-     * @var array<string, mixed>
-     */
-    protected array $defaults = [
+    protected const array DEFAULTS = [
         'username'    => null,
         'fullname'    => null,
         'hash'        => null,
@@ -75,7 +70,7 @@ class User extends Model
         protected FileFactory $fileFactory,
         protected Users $users,
     ) {
-        $this->data = Arr::override($this->defaults, Arr::undot($data));
+        $this->data = Arr::undot($data);
     }
 
     public function __debugInfo(): array
@@ -104,7 +99,7 @@ class User extends Model
             return $this->image;
         }
 
-        $path = FileSystem::joinPaths($this->config->getString('system.users.paths.images'), (string) ($this->data['image'] ?? null));
+        $path = FileSystem::joinPaths($this->config->getString('system.users.paths.images'), (string) $this->rawValue('image'));
 
         if (!FileSystem::isFile($path, assertExists: false)) {
             return $this->image = null;
@@ -124,11 +119,11 @@ class User extends Model
      */
     public function role(): Role
     {
-        if (!isset($this->data['role'])) {
+        $role = $this->rawValue('role');
+
+        if ($role === null) {
             throw new LogicException(sprintf('User "%s" has no role assigned', $this->username()));
         }
-
-        $role = $this->data['role'];
 
         if (!$this->users->roles()->has($role)) {
             throw new LogicException(sprintf('User "%s" has an invalid role assigned: "%s"', $this->username(), $role));
@@ -143,7 +138,7 @@ class User extends Model
      */
     public function colorScheme(): ColorScheme
     {
-        return ColorScheme::from($this->data['colorScheme']);
+        return ColorScheme::from($this->rawValue('colorScheme'));
     }
 
     /**

@@ -14,6 +14,8 @@ trait PageStatus
 {
     /**
      * Page status
+     *
+     * @final
      */
     protected string $status;
 
@@ -27,7 +29,7 @@ trait PageStatus
             return $this->status;
         }
 
-        $published = Constraint::isTruthy($this->data['published'] ?? true);
+        $published = Constraint::isTruthy($this->rawValue('published'));
 
         $now = time();
 
@@ -37,7 +39,7 @@ trait PageStatus
         ];
 
         // Integers are accepted as timestamps, since YAML parses unquoted dates as such
-        if ($publishDate = ($this->data['publishDate'] ?? null)) {
+        if ($publishDate = $this->rawValue('publishDate')) {
             if (!is_int($publishDate) && !is_string($publishDate)) {
                 throw new UnexpectedValueException('Invalid publish date');
             }
@@ -50,7 +52,7 @@ trait PageStatus
             }
         }
 
-        if ($unpublishDate = ($this->data['unpublishDate'] ?? null)) {
+        if ($unpublishDate = $this->rawValue('unpublishDate')) {
             if (!is_int($unpublishDate) && !is_string($unpublishDate)) {
                 throw new UnexpectedValueException('Invalid unpublish date');
             }
@@ -74,4 +76,9 @@ trait PageStatus
      * Get the application instance
      */
     abstract protected function app(): App;
+
+    /**
+     * Get a value as it would be written in the data, without using getters and fields
+     */
+    abstract protected function rawValue(string $key): mixed;
 }

@@ -46,7 +46,7 @@ class Scheme implements Arrayable
      *
      * @final
      */
-    protected array $defaults;
+    protected array $defaultValues;
 
     /**
      * Scheme IDs currently being extended.
@@ -220,9 +220,9 @@ class Scheme implements Arrayable
      *
      * @since 2.4.0
      */
-    public function defaults(): array
+    public function defaultValues(): array
     {
-        return $this->defaults ??= Arr::map($this->fieldDefinitions(), function (array $data, string $name): mixed {
+        return $this->defaultValues ??= Arr::map($this->fieldDefinitions(), function (array $data, string $name): mixed {
             Arr::remove($data, 'default@');
             return $this->fieldFactory->make($name, $data)->defaultValue();
         });
@@ -288,7 +288,7 @@ class Scheme implements Arrayable
     {
         // @phpstan-ignore assign.propertyType
         $this->data = Arr::extend($data, $this->data);
-        unset($this->fieldDefinitions, $this->defaults);
+        unset($this->fieldDefinitions, $this->defaultValues);
     }
 
     /**

@@ -299,9 +299,10 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testPagesCanBePreviewedWithAnotherTemplate(): void
     {
-        $response = $this->call($this->controller(input: $this->pageInput('about', ['template' => 'blog']), server: ['REQUEST_METHOD' => 'POST']), 'preview', ['page' => 'about']);
+        $response = $this->call($this->controller(input: $this->pageInput('about', ['template' => 'blog', 'title' => 'Changed title']), server: ['REQUEST_METHOD' => 'POST']), 'preview', ['page' => 'about']);
 
         $this->assertOutcome(['status' => 200], $response);
+        $this->assertStringContainsString('Changed title', $response->content());
         // The page is changed only for the preview
         $this->assertFileExists($this->pagesPath . '/about/page.md');
     }

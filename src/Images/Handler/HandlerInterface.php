@@ -118,22 +118,6 @@ interface HandlerInterface
     public function saveAs(string $path): void;
 
     /**
-     * Get handler default options
-     *
-     * @return array{
-     *     jpegQuality: int,
-     *     jpegProgressive: bool,
-     *     pngCompression: int,
-     *     webpQuality: int,
-     *     avifQuality: int,
-     *     gifColors: int,
-     *     preserveColorProfile: bool,
-     *     preserveExifData: bool
-     * }
-     */
-    public function defaults(): array;
-
-    /**
      * Process image with optional transforms and different handler
      */
     public function process(?TransformCollection $transformCollection = null, ?string $handler = null): self;
