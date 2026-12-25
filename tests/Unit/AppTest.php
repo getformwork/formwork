@@ -14,6 +14,7 @@ use Formwork\Http\Request;
 use Formwork\Http\ResponseStatus;
 use Formwork\Interpolator\Interpolator;
 use Formwork\Log\LoggerManager;
+use Formwork\Pages\Page;
 use Formwork\Panel\Panel;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Router;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionClassConstant;
 use ReflectionMethod;
 use ReflectionProperty;
+use RuntimeException;
 
 #[CoversClass(App::class)]
 #[UsesApplication]
@@ -104,7 +106,7 @@ final class AppTest extends TestCase
 
         $this->assertStringStartsWith(sys_get_temp_dir() . '/formwork-tests-', $rootPath);
         $this->assertDirectoryExists($rootPath . '/site');
-        $this->assertSame($rootPath . '/site/pages', App::instance()->config()->getString('system.pages.path'));
+        $this->assertSame($rootPath . '/site/content/pages', App::instance()->config()->getString('system.pages.path'));
     }
 
     public function testSystemPathIsTheDirectoryOfFormwork(): void
@@ -331,6 +333,32 @@ final class AppTest extends TestCase
             $this->assertSame(ResponseStatus::OK, $response->status());
         } finally {
             FileSystem::delete($path);
+            $this->reload();
+        }
+    }
+
+    public function testPagesStillInTheOldFolderAreReportedInsteadOfDisplayingAnEmptySite(): void
+    {
+        $app = App::instance();
+        $path = $app->config()->getString('system.pages.path');
+        $oldPath = $app->rootPath() . '/site/pages';
+        FileSystem::moveDirectory($path, $oldPath);
+
+        try {
+            $this->reload();
+
+            try {
+                $app->content('pages');
+                $this->fail('The old folder has not been detected');
+            } catch (RuntimeException $e) {
+                $this->assertStringContainsString("must be moved from \"{$oldPath}\" to \"{$path}\"", $e->getMessage());
+            }
+
+            // The old folder can still be used if it is the one written in the configuration
+            $app->config()->set('system.pages.path', $oldPath);
+            $this->assertInstanceOf(Page::class, $app->content('pages')->find('/about/'));
+        } finally {
+            FileSystem::moveDirectory($oldPath, $path);
             $this->reload();
         }
     }

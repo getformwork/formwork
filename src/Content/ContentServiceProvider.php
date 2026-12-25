@@ -24,6 +24,7 @@ use Formwork\Templates\TemplateFactory;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
+use RuntimeException;
 
 /**
  * @since 3.0.0
@@ -62,7 +63,7 @@ final class ContentServiceProvider implements ServiceProviderInterface
 
         $container->define(PageContentType::class)
             ->parameter('name', 'pages')
-            ->parameter('path', static fn(Config $config) => $config->getString('system.pages.path'))
+            ->parameter('path', $this->pagesPath(...))
             ->parameter('cache', static fn(CacheManager $cacheManager) => $cacheManager->get('queries'));
 
         $container->define(TemplateFactory::class);
@@ -71,6 +72,23 @@ final class ContentServiceProvider implements ServiceProviderInterface
     }
 
     public function boot(App $app): void {}
+
+    /**
+     * Get the path of the pages, checking that they are not still in the folder used before Formwork 3.0
+     *
+     * Otherwise the site would be displayed as empty
+     */
+    private function pagesPath(Config $config, App $app): string
+    {
+        $path = $config->getString('system.pages.path');
+        $oldPath = $app->rootPath() . '/site/pages';
+
+        if (!FileSystem::isDirectory($path, assertExists: false) && FileSystem::isDirectory($oldPath, assertExists: false)) {
+            throw new RuntimeException(sprintf('The pages of the site must be moved from "%s" to "%s": the folder has changed in Formwork 3.0', $oldPath, $path));
+        }
+
+        return $path;
+    }
 
     private function loadSchemes(Schemes $schemes, Config $config, Container $container): void
     {

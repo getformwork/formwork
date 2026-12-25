@@ -67,7 +67,7 @@ files:
     uploads:
         path: '${%ROOT_PATH%}/site/files'
         baseDestinations:
-            - '${%ROOT_PATH%}/site/pages'
+            - '${system.pages.path}'
             - '${%ROOT_PATH%}/site/users/images'
             - '${%ROOT_PATH%}/site/templates/assets'
             - '${%ROOT_PATH%}/site/files'
@@ -101,7 +101,7 @@ metadata:
     setGenerator: true
 
 pages:
-    path: '${%ROOT_PATH%}/site/pages'
+    path: '${%ROOT_PATH%}/site/content/pages'
     index: /index/
     error: /error/
     content:

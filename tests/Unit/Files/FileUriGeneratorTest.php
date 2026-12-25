@@ -39,7 +39,7 @@ final class FileUriGeneratorTest extends TestCase
         $uri = $this->createMock(UriGenerator::class);
         $uri->expects($this->once())->method('path')->with('/about/team/team.txt')->willReturn('/about/team/team.txt');
 
-        $this->assertSame('/about/team/team.txt', $this->generator($config, $uri)->generate(new File('/site/pages/1-about/2-team/team.txt')));
+        $this->assertSame('/about/team/team.txt', $this->generator($config, $uri)->generate(new File('/site/content/pages/1-about/2-team/team.txt')));
     }
 
     public function testGeneratesPageContentPathsForNestedFilesInPageDirectories(): void
@@ -49,7 +49,7 @@ final class FileUriGeneratorTest extends TestCase
 
         $this->assertSame(
             '/blog/2024/post/cover.jpg',
-            $this->generator($this->config(), $uri)->generate(new File('/site/pages/3-blog/1-2024/post/cover.jpg')),
+            $this->generator($this->config(), $uri)->generate(new File('/site/content/pages/3-blog/1-2024/post/cover.jpg')),
         );
     }
 
@@ -82,7 +82,7 @@ final class FileUriGeneratorTest extends TestCase
     {
         yield 'site files' => ['/site/files/My photo #1.png', '/files/My%20photo%20%231.png'];
         yield 'processed images' => ['/assets/images/abc/My photo #1.png', '/assets/images/abc/My%20photo%20%231.png'];
-        yield 'pages' => ['/site/pages/1-about/My photo #1.png', '/about/My%20photo%20%231.png'];
+        yield 'pages' => ['/site/content/pages/1-about/My photo #1.png', '/about/My%20photo%20%231.png'];
         yield 'user images' => ['/site/users/images/My photo #1.png', '/panel.users.images/My%20photo%20%231.png'];
         yield 'panel assets' => ['/panel/assets/my icons/menu #1.svg', 'panel/assets/my%20icons/menu%20%231.svg'];
     }
@@ -129,7 +129,7 @@ final class FileUriGeneratorTest extends TestCase
     {
         yield 'site files' => ['/site/files-private/secret.png'];
         yield 'processed images' => ['/assets/images-cache/abc/thumb.jpg'];
-        yield 'pages' => ['/site/pages-draft/about/team.txt'];
+        yield 'pages' => ['/site/content/pages-draft/about/team.txt'];
         yield 'user images' => ['/site/users/images-private/avatar.png'];
         yield 'panel assets' => ['/panel/assets-source/icons/menu.svg'];
     }
@@ -139,7 +139,7 @@ final class FileUriGeneratorTest extends TestCase
         return new Config(['system' => [
             'files'  => ['paths' => ['site' => '/site/files']],
             'images' => ['processPath' => '/assets/images'],
-            'pages'  => ['path' => '/site/pages'],
+            'pages'  => ['path' => '/site/content/pages'],
             'users'  => ['paths' => ['images' => '/site/users/images']],
             'panel'  => ['paths' => ['assets' => '/panel/assets']],
         ]], resolved: true);

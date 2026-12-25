@@ -73,6 +73,7 @@ final class SiteServiceTest extends TestCase
         $container = new Container();
         new ContentServiceProvider()->register($container);
         $container->define(Container::class, $container);
+        $container->define(App::class, App::instance());
         $container->define(Config::class, $config);
         $container->define(CacheManager::class, App::instance()->getService(CacheManager::class));
         $container->define(Languages::class, App::instance()->languages());

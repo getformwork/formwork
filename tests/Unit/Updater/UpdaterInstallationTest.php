@@ -30,18 +30,18 @@ final class UpdaterInstallationTest extends TestCase
 
         $this->root = TESTS_TMP_PATH . '/installation';
         FileSystem::createDirectory($this->root . '/formwork/src', recursive: true);
-        FileSystem::createDirectory($this->root . '/site/pages', recursive: true);
+        FileSystem::createDirectory($this->root . '/site/content/pages', recursive: true);
         FileSystem::write($this->root . '/index.php', 'old index');
         FileSystem::write($this->root . '/formwork/src/Old.php', 'obsolete file');
         FileSystem::write($this->root . '/formwork/src/Kept.php', 'old version');
-        FileSystem::write($this->root . '/site/pages/page.md', 'user content');
+        FileSystem::write($this->root . '/site/content/pages/page.md', 'user content');
 
         $this->archive = TESTS_TMP_PATH . '/release.zip';
         $this->buildArchive([
-            'index.php'              => 'new index',
-            'formwork/src/Kept.php'  => 'new version',
-            'formwork/src/Added.php' => 'added file',
-            'site/pages/page.md'     => 'content shipped with the release',
+            'index.php'                  => 'new index',
+            'formwork/src/Kept.php'      => 'new version',
+            'formwork/src/Added.php'     => 'added file',
+            'site/content/pages/page.md' => 'content shipped with the release',
         ]);
     }
 
@@ -67,7 +67,7 @@ final class UpdaterInstallationTest extends TestCase
     {
         $this->updater()->update(force: true);
 
-        $this->assertSame('user content', FileSystem::read($this->root . '/site/pages/page.md'));
+        $this->assertSame('user content', FileSystem::read($this->root . '/site/content/pages/page.md'));
     }
 
     public function testTheRegistryRecordsTheInstalledRelease(): void
@@ -101,7 +101,7 @@ final class UpdaterInstallationTest extends TestCase
 
         $this->assertFileDoesNotExist($this->root . '/formwork/src/Old.php');
         $this->assertFileExists($this->root . '/formwork/src/Kept.php');
-        $this->assertFileExists($this->root . '/site/pages/page.md', 'Ignored paths are never cleaned up');
+        $this->assertFileExists($this->root . '/site/content/pages/page.md', 'Ignored paths are never cleaned up');
     }
 
     public function testArchivesEscapingTheRootAreRejectedAndNothingLeavesTheInstallation(): void

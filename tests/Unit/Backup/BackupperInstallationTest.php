@@ -25,10 +25,10 @@ final class BackupperInstallationTest extends TestCase
         parent::setUp();
 
         $this->root = TESTS_TMP_PATH . '/installation';
-        FileSystem::createDirectory($this->root . '/site/pages', recursive: true);
+        FileSystem::createDirectory($this->root . '/site/content/pages', recursive: true);
         FileSystem::createDirectory($this->root . '/cache', recursive: true);
         FileSystem::write($this->root . '/index.php', '<?php // index');
-        FileSystem::write($this->root . '/site/pages/page.md', 'content');
+        FileSystem::write($this->root . '/site/content/pages/page.md', 'content');
         FileSystem::write($this->root . '/cache/data.php', 'cached');
     }
 
@@ -36,7 +36,7 @@ final class BackupperInstallationTest extends TestCase
     {
         $destination = $this->backupper(['ignore' => ['cache/*']])->backup('installation', 'example.test');
 
-        $this->assertEqualsCanonicalizing(['index.php', 'site/pages/page.md'], $this->entries($destination));
+        $this->assertEqualsCanonicalizing(['index.php', 'site/content/pages/page.md'], $this->entries($destination));
     }
 
     public function testSiteTitleComesFromTheApplication(): void

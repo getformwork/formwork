@@ -45,7 +45,7 @@ final class ServerTest extends TestCase
         '/cache/page.html'                     => false,
         '/logs/formwork.txt'                   => false,
         '/site/config/system.yaml'             => false,
-        '/site/pages/index/image.png'          => false,
+        '/site/content/pages/index/image.png'  => false,
         '/site/assets/image.png'               => false,
         '/vendor/getformwork/formwork/app.svg' => false,
     ];
