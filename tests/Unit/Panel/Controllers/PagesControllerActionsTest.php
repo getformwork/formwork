@@ -3,12 +3,12 @@
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\App;
-use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\ContentHistory\ContentHistory;
 use Formwork\Panel\ContentHistory\ContentHistoryEvent;
 use Formwork\Panel\ContentHistory\ContentHistoryItem;
@@ -18,9 +18,9 @@ use Formwork\Panel\Modals\Modals;
 use Formwork\Parsers\Json;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
-use Formwork\Services\Container;
-use Formwork\Site;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsUploads;
 use Formwork\Tests\Unit\Users\BuildsPasswordHashes;
@@ -38,13 +38,14 @@ use ReflectionProperty;
 #[UsesTempDirectory]
 final class PagesControllerActionsTest extends TestCase
 {
+    use BuildsPages;
     use BuildsPanelControllers;
     use BuildsUploads;
     use BuildsPasswordHashes;
 
     private string $pagesPath;
 
-    private Site $site;
+    private PageContentType $pages;
 
     protected function setUp(): void
     {
@@ -59,11 +60,7 @@ final class PagesControllerActionsTest extends TestCase
         $this->pagesPath = TESTS_TMP_PATH . '/pages';
         FileSystem::copyDirectory($app->config()->getString('system.pages.path'), $this->pagesPath);
 
-        $this->site = $app->getService(Container::class)->build(Site::class, ['data' => [
-            ...$app->config()->getArray('site'),
-            'contentPath' => $this->pagesPath,
-        ]]);
-        $this->site->load();
+        $this->pages = $this->pagesFromPath($this->pagesPath);
     }
 
     protected function tearDown(): void
@@ -186,7 +183,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testInvalidPagesAreNotSaved(): void
     {
-        $content = (string) $this->site->findPage('about')?->contentFile()?->path();
+        $content = (string) $this->pages->find('about')?->contentFile()?->path();
         $original = FileSystem::read($content);
 
         $response = $this->call($this->controller(input: ['title' => ''], server: ['REQUEST_METHOD' => 'POST']), 'edit', ['page' => 'about']);
@@ -197,7 +194,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testPagesCanBePreviewedWithoutChangingThem(): void
     {
-        $page = $this->site->findPage('about');
+        $page = $this->pages->find('about');
         $published = $page?->get('published');
 
         $response = $this->call($this->controller(input: $this->pageInput('about', ['title' => 'Preview title']), server: ['REQUEST_METHOD' => 'POST']), 'preview', ['page' => 'about']);
@@ -209,7 +206,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testPagesAreEditedAndTheEditIsRecordedInTheHistory(): void
     {
-        $page = $this->site->findPage('about');
+        $page = $this->pages->find('about');
         $input = $this->pageInput('about', ['title' => 'About us', 'content' => 'New content']);
 
         $response = $this->call($this->controller(input: $input, server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'edit', ['page' => 'about']);
@@ -228,7 +225,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $this->call($this->controller(input: $this->pageInput('about'), server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'edit', ['page' => 'about']);
 
-        $this->assertFileDoesNotExist(($this->site->findPage('about')?->contentPath() ?? '') . '/.history');
+        $this->assertFileDoesNotExist(($this->pages->find('about')?->contentPath() ?? '') . '/.history');
     }
 
     public function testPagesCannotBeMovedUnderThemselves(): void
@@ -247,21 +244,21 @@ final class PagesControllerActionsTest extends TestCase
         $response = $this->call($this->controller(input: $input, server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'edit', ['page' => 'blog/first']);
 
         $this->assertOutcome(['notices' => ['error']], $response);
-        $this->assertSame('/blog/first/', $this->site->findPage('blog/first')?->route());
-        $this->assertNull($this->site->findPage('first'));
+        $this->assertSame('/blog/first/', $this->pages->find('blog/first')?->route());
+        $this->assertNull($this->pages->find('first'));
     }
 
     public function testPagesCanBeMovedToTheFirstLevel(): void
     {
         $this->call($this->controller(input: $this->pageInput('blog/first', ['parent' => '']), server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'edit', ['page' => 'blog/first']);
 
-        $this->assertNull($this->site->findPage('blog/first'));
-        $this->assertInstanceOf(Page::class, $this->site->findPage('first'));
+        $this->assertNull($this->pages->find('blog/first'));
+        $this->assertInstanceOf(Page::class, $this->pages->find('first'));
     }
 
     public function testPagesCanBePublishedWhileEditing(): void
     {
-        $page = $this->site->findPage('about');
+        $page = $this->pages->find('about');
 
         $this->call($this->controller(input: $this->pageInput('about', ['published' => '0']), server: ['REQUEST_METHOD' => 'POST'], query: ['publish' => '1'], user: $this->administrator()), 'edit', ['page' => 'about']);
 
@@ -299,7 +296,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testPagesCanBePreviewedWithAnotherTemplate(): void
     {
-        $response = $this->call($this->controller(input: $this->pageInput('about', ['template' => 'blog', 'title' => 'Changed title']), server: ['REQUEST_METHOD' => 'POST']), 'preview', ['page' => 'about']);
+        $response = $this->call($this->controller(input: $this->pageInput('about', ['template' => 'default', 'title' => 'Changed title']), server: ['REQUEST_METHOD' => 'POST']), 'preview', ['page' => 'about']);
 
         $this->assertOutcome(['status' => 200], $response);
         $this->assertStringContainsString('Changed title', $response->content());
@@ -349,7 +346,7 @@ final class PagesControllerActionsTest extends TestCase
         $this->makeMultilingual();
 
         $this->assertOutcome(['status' => 200], $this->call($this->controller(server: ['REQUEST_METHOD' => 'GET']), 'edit', ['page' => 'about', 'language' => 'it']));
-        $this->assertSame('it', (string) $this->site->findPage('about')?->language());
+        $this->assertSame('it', (string) $this->pages->find('about')?->language());
     }
 
     public function testPagesEditedInALanguageRedirectToTheirLanguage(): void
@@ -495,7 +492,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testPagesSortedByTheSchemeAreNotReordered(): void
     {
-        $order = $this->site->findPage('blog')?->children()->keys() ?? [];
+        $order = $this->pages->find('blog')?->children()->keys() ?? [];
 
         $response = $this->call($this->controller(input: ['order' => Json::encode(array_reverse($order)), 'parent' => '/blog/']), 'reorder');
 
@@ -504,7 +501,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testFilesAreUploadedToPages(): void
     {
-        $content = (string) $this->site->findPage('about')?->contentFile()?->path();
+        $content = (string) $this->pages->find('about')?->contentFile()?->path();
         touch($content, 1000);
 
         $uploads = $this->uploadedFiles(['png', 'png2']);
@@ -553,11 +550,11 @@ final class PagesControllerActionsTest extends TestCase
      */
     private function pageInput(string $route, array $overrides = []): array
     {
-        $page = $this->site->findPage($route);
+        $page = $this->pages->find($route);
 
         $this->assertInstanceOf(Page::class, $page);
 
-        $input = ['slug' => $page->slug(), 'parent' => $page->parent() instanceof Site ? '' : (string) $page->parent()?->route(), 'template' => $page->template()->name()];
+        $input = ['slug' => $page->slug(), 'parent' => (string) $page->parent()?->route(), 'template' => $page->template()->name()];
 
         foreach ($page->fields() as $name => $field) {
             // The parent and the template are the ones of the page, files are not submitted by the editor
@@ -605,11 +602,7 @@ final class PagesControllerActionsTest extends TestCase
         rename($this->pagesPath . '/about', $this->pagesPath . '/1-about');
         rename($this->pagesPath . '/blog', $this->pagesPath . '/2-blog');
 
-        $this->site = App::instance()->getService(Container::class)->build(Site::class, ['data' => [
-            ...App::instance()->config()->getArray('site'),
-            'contentPath' => $this->pagesPath,
-        ]]);
-        $this->site->load();
+        $this->pages = $this->pagesFromPath($this->pagesPath);
     }
 
     /**
@@ -619,7 +612,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $scheme = App::instance()->getService(SchemeFactory::class)->make('pages.custom', ['title' => 'Custom', 'options' => $options, 'fields' => []]);
 
-        new ReflectionProperty(Page::class, 'scheme')->setValue($this->site->findPage('blog'), $scheme);
+        new ReflectionProperty(Page::class, 'scheme')->setValue($this->pages->find('blog'), $scheme);
     }
 
     /**
@@ -630,12 +623,8 @@ final class PagesControllerActionsTest extends TestCase
         rename($this->pagesPath . '/about/page.md', $this->pagesPath . '/about/page.en.md');
         FileSystem::write($this->pagesPath . '/about/page.it.md', "---\ntitle: Chi siamo\n---\n");
 
-        $this->site = App::instance()->getService(Container::class)->build(Site::class, ['data' => [
-            ...App::instance()->config()->getArray('site'),
-            'contentPath' => $this->pagesPath,
-        ]]);
-        new ReflectionProperty(Site::class, 'languages')->setValue($this->site, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
-        $this->site->load();
+        TestApplication::replaceService(Languages::class, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
+        $this->pages = $this->pagesFromPath($this->pagesPath);
     }
 
     /**
@@ -647,14 +636,22 @@ final class PagesControllerActionsTest extends TestCase
 
         $modals = $this->createStub(Modals::class);
         $modals->method('get')->willReturnCallback(function (string $name) use ($fieldFactory): Modal {
-            $fields = ['title' => 'text', 'slug' => 'text'];
+            $fields = [
+                'title' => ['type' => 'text', 'required' => true],
+                'slug'  => ['type' => 'text', 'required' => true],
+            ];
 
             if ($name === 'newPage') {
-                $fields += ['parent' => 'page', 'template' => 'text'];
+                $fields = [
+                    'title'    => ['type' => 'text', 'required' => true],
+                    'slug'     => ['type' => 'slug', 'required' => true, 'root' => 'parent'],
+                    'parent'   => ['type' => 'page', 'allowSite' => true],
+                    'template' => ['type' => 'text', 'required' => true],
+                ];
             }
 
             $modal = $this->createStub(Modal::class);
-            $modal->method('fields')->willReturnCallback(fn(): FieldCollection => new FieldCollection($this->modalFields($fieldFactory, $name, $fields)));
+            $modal->method('fields')->willReturnCallback(fn(): FieldCollection => $this->modalFields($fieldFactory, $name, $fields));
 
             return $modal;
         });
@@ -662,24 +659,22 @@ final class PagesControllerActionsTest extends TestCase
         return $this->makeController(
             PagesController::class,
             ...$arguments,
-            services: [Site::class => $this->site, Modals::class => $modals, FileUploader::class => $this->uploader([$this->pagesPath], $this->pagesPath), ...$services],
+            services: [PageContentType::class => $this->pages, Modals::class => $modals, FileUploader::class => $this->uploader([$this->pagesPath], $this->pagesPath), ...$services],
         );
     }
 
     /**
-     * @param array<string, string> $fields Field types by name
-     *
-     * @return array<string, Field>
+     * @param array<string, array<string, mixed>> $fields Data of the fields by name
      */
-    private function modalFields(FieldFactory $fieldFactory, string $modal, array $fields): array
+    private function modalFields(FieldFactory $fieldFactory, string $modal, array $fields): FieldCollection
     {
-        $result = [];
+        $fieldCollection = new FieldCollection();
 
-        foreach ($fields as $name => $type) {
-            $result[$name] = $fieldFactory->make("{$modal}Modal.{$name}", $type === 'page' ? ['type' => $type, 'allowSite' => true] : ['type' => $type, 'required' => true]);
+        foreach ($fields as $name => $data) {
+            $fieldCollection->set($name, $fieldFactory->make("{$modal}Modal.{$name}", $data, $fieldCollection));
         }
 
-        return $result;
+        return $fieldCollection;
     }
 
     /**

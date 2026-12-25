@@ -5,13 +5,14 @@ namespace Formwork\Panel\Controllers;
 use Formwork\Config\Config;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
+use Formwork\Services\Container;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
-use UnexpectedValueException;
 
 final class OptionsController extends AbstractController
 {
@@ -19,6 +20,13 @@ final class OptionsController extends AbstractController
      * Regex matching config interpolation sequences, like `${system.panel.path}`
      */
     private const string CONFIG_INTERPOLATION_REGEX = '/\$\{[%a-z._]+\}/i';
+
+    public function __construct(
+        private Container $container,
+        private PageContentType $pages,
+    ) {
+        $this->container->call(parent::__construct(...));
+    }
 
     /**
      * Options@index action
@@ -54,10 +62,7 @@ final class OptionsController extends AbstractController
 
                 // Touch content folder to invalidate cache
                 if ($differ) {
-                    if ($this->site->contentPath() === null) {
-                        throw new UnexpectedValueException('Unexpected missing site path');
-                    }
-                    FileSystem::touch($this->site->contentPath());
+                    FileSystem::touch($this->pages->path());
                 }
 
                 $this->panel->notify($this->translate('panel.options.updated'), 'success');
@@ -95,10 +100,7 @@ final class OptionsController extends AbstractController
 
                 // Touch content folder to invalidate cache
                 if ($differ) {
-                    if ($this->site->contentPath() === null) {
-                        throw new UnexpectedValueException('Unexpected missing site path');
-                    }
-                    FileSystem::touch($this->site->contentPath());
+                    FileSystem::touch($this->pages->path());
                 }
 
                 $this->panel->notify($this->translate('panel.options.updated'), 'success');

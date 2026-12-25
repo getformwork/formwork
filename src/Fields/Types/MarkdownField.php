@@ -2,10 +2,9 @@
 
 namespace Formwork\Fields\Types;
 
-use Formwork\Config\Config;
+use Formwork\App;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Values\MarkdownValue;
-use Formwork\Site;
 
 /**
  * @since 3.0.0
@@ -16,8 +15,7 @@ class MarkdownField extends TextareaField
         string $name,
         array $data,
         ?FieldCollection $parentFieldCollection,
-        protected Config $config,
-        protected Site $site,
+        protected App $app,
     ) {
         parent::__construct($name, $data, $parentFieldCollection);
     }
@@ -39,7 +37,7 @@ class MarkdownField extends TextareaField
 
     public function toValue(): MarkdownValue
     {
-        return new MarkdownValue($this->stringValue(), $this->config, $this->site);
+        return new MarkdownValue($this->stringValue(), $this->app);
     }
 
     protected function normalizeValue(mixed $value): mixed

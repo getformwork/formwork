@@ -17,7 +17,9 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Images\Image;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Router\RouteParams;
+use Formwork\Services\Container;
 use Formwork\Site;
 use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
@@ -30,6 +32,13 @@ use UnexpectedValueException;
 
 final class FilesController extends AbstractController
 {
+    public function __construct(
+        private Container $container,
+        private PageContentType $pages,
+    ) {
+        $this->container->call(parent::__construct(...));
+    }
+
     /**
      * FilesController@index action
      */
@@ -105,15 +114,14 @@ final class FilesController extends AbstractController
         $files = $filesField->isMultiple() ? $filesField->value() : [$filesField->value()];
 
         $parentField = $form->fields()->get('parent');
-        $parent = $parentField instanceof PageField ? $parentField->toValue() : null;
 
-        if ($parent === null) {
+        if (!$parentField instanceof PageField) {
             throw new UnexpectedValueException('Missing "parent" field in upload file form');
         }
 
-        $destination = $parent instanceof Site
+        $destination = $parentField->isEmpty()
             ? $this->config->getString('system.files.paths.site')
-            : $parent->contentPath();
+            : $parentField->toValue()?->contentPath();
 
         if ($destination === null) {
             throw new UnexpectedValueException('Missing destination path in upload file form');
@@ -363,7 +371,7 @@ final class FilesController extends AbstractController
             $files[] = [$fileCollectionItem, $this->site];
         }
 
-        foreach ($this->site->descendants() as $pageCollection) {
+        foreach ($this->pages->all() as $pageCollection) {
             foreach ($pageCollection->files() as $fileCollectionItem) {
                 $files[] = [$fileCollectionItem, $pageCollection];
             }
@@ -375,7 +383,7 @@ final class FilesController extends AbstractController
     private function getModel(RouteParams $routeParams): Page|Site|null
     {
         return match ($routeParams->get('model')) {
-            'page'  => $this->site->findPage($routeParams->get('id')),
+            'page'  => $this->pages->find($routeParams->get('id')),
             'site'  => $this->site,
             default => throw new InvalidArgumentException('Invalid model'),
         };
@@ -386,7 +394,7 @@ final class FilesController extends AbstractController
      */
     private function updateLastModifiedTime(Page|Site $model): void
     {
-        if ($model->contentFile()?->path() !== null) {
+        if ($model instanceof Page && $model->contentFile() !== null) {
             FileSystem::touch($model->contentFile()->path());
         }
     }
@@ -413,7 +421,7 @@ final class FilesController extends AbstractController
      */
     private function getActionsUri(File $file, Page|Site $model): array
     {
-        $params = ['model' => $model->getModelIdentifier(), 'id' => $model->route(), 'filename' => $file->name()];
+        $params = ['model' => $model->getModelIdentifier(), 'id' => $model instanceof Page ? $model->route() : '/', 'filename' => $file->name()];
         $actions = [
             'info'    => ['panel.files.edit', $params],
             'rename'  => ['panel.files.rename', $params],

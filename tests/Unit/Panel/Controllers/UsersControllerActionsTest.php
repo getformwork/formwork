@@ -11,7 +11,6 @@ use Formwork\Panel\Controllers\UsersController;
 use Formwork\Parsers\Yaml;
 use Formwork\Router\RouteParams;
 use Formwork\Schemes\Schemes;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsUploads;
@@ -219,20 +218,38 @@ final class UsersControllerActionsTest extends TestCase
     private function saveProfile(array $overrides, ?UploadedFile $image, string $editor = 'another-user'): Response
     {
         $uploader = $this->uploader([$this->userImagesPath()]);
-        $site = $this->createStub(Site::class);
-        $site->method('users')->willReturn($this->users());
 
         $controller = $this->makeController(
             UsersController::class,
             system: ['users' => ['paths' => ['accounts' => $this->accountsPath(), 'images' => $this->userImagesPath()]]],
             input: ['fullname' => 'Test User', 'email' => 'user@example.test', 'language' => 'en', 'role' => 'admin', 'colorScheme' => 'light', ...$overrides],
-            services: [Site::class => $site, FileUploader::class => $uploader],
+            services: [FileUploader::class => $uploader],
             user: $this->users()->get($editor),
+            users: $this->usersWith($this->users()->get($editor)),
             server: ['REQUEST_METHOD' => 'POST'],
             files: $image === null ? [] : ['image' => $image],
         );
 
         return $controller->profile(new RouteParams(['user' => 'user']), $uploader);
+    }
+
+    /**
+     * Get the users with the given one logged in
+     */
+    private function usersWith(?User $loggedIn): Users
+    {
+        $users = new class ($this->users()->toArray(), $this->users()->roles()) extends Users {
+            public ?User $loggedIn = null;
+
+            public function loggedIn(): ?User
+            {
+                return $this->loggedIn;
+            }
+        };
+
+        $users->loggedIn = $loggedIn ?? $this->createStub(User::class);
+
+        return $users;
     }
 
     /**
@@ -297,15 +314,12 @@ final class UsersControllerActionsTest extends TestCase
      */
     private function controller(?User $user = null, array $input = [], array $server = []): UsersController
     {
-        $site = $this->createStub(Site::class);
-        $site->method('users')->willReturn($this->users());
-
         return $this->makeController(
             UsersController::class,
             system: ['users' => ['paths' => ['accounts' => $this->accountsPath(), 'images' => $this->imagesPath]]],
             input: $input,
-            services: [Site::class => $site],
             user: $user,
+            users: $this->usersWith($user),
             server: $server,
         );
     }

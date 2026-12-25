@@ -4,13 +4,24 @@ namespace Formwork\Fields\Types;
 
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
+use Formwork\Fields\FieldCollection;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 
 /**
  * @since 3.0.0
  */
 class SlugField extends TextField
 {
+    public function __construct(
+        string $name,
+        array $data,
+        ?FieldCollection $parentFieldCollection,
+        protected PageContentType $pages,
+    ) {
+        parent::__construct($name, $data, $parentFieldCollection);
+    }
+
     /**
      * Get the source field from which this field derives its value
      */
@@ -53,11 +64,12 @@ class SlugField extends TextField
         $parentField = $this->parent()?->get($root);
         $parent = $parentField instanceof PageField ? $parentField->toValue() : null;
 
-        if ($parent === null) {
+        // Without a parent page the slug must be unique in the first level, but only if the field allows it
+        if ($parent === null && !($parentField instanceof PageField && $parentField->allowSite() && $parentField->isEmpty())) {
             throw new ValidationException(sprintf('Invalid parent reference for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
-        foreach ($parent->children() as $child) {
+        foreach ($parent?->children() ?? $this->pages->topLevel() as $child) {
             if ($child->slug() === $this->value()) {
                 return false;
             }

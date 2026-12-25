@@ -2,20 +2,18 @@
 
 namespace Formwork\Pages\Traits;
 
-use Formwork\App;
 use Formwork\Site;
 use Formwork\Utils\Path;
-use Formwork\Utils\Uri;
 
 trait PageUri
 {
     /**
-     * Get page or site route
+     * Get page route
      */
     abstract public function route(): ?string;
 
     /**
-     * Get page or site canonical route
+     * Get page canonical route
      */
     abstract public function canonicalRoute(): ?string;
 
@@ -29,26 +27,7 @@ trait PageUri
      */
     public function uri(string $path = '', bool|string $includeLanguage = true): string
     {
-        $base = $this->app()->request()->root();
-
-        $route = $this->canonicalRoute() ?? $this->route();
-
-        $segments = [(string) $route, $path];
-
-        if ($includeLanguage) {
-            $language = is_string($includeLanguage) ? $includeLanguage : $this->site()->languages()->current();
-
-            $default = $this->site()->languages()->default();
-            $preferred = $this->site()->languages()->preferred();
-
-            if (($language !== null && $language !== $default) || ($preferred !== null && $preferred !== $default)) {
-                $segments = [(string) $language, ...$segments];
-            }
-        }
-
-        $path = Path::join([$base, ...$segments]);
-
-        return Uri::make([], Path::isRelativeTo($path, $base) ? $path : $base);
+        return $this->site()->uri($this->pathFromSite($path), $includeLanguage);
     }
 
     /**
@@ -56,11 +35,14 @@ trait PageUri
      */
     public function absoluteUri(string $path = '', bool|string $includeLanguage = true): string
     {
-        return Uri::resolveRelative($this->uri($path, $includeLanguage), $this->app()->request()->absoluteUri());
+        return $this->site()->absoluteUri($this->pathFromSite($path), $includeLanguage);
     }
 
     /**
-     * Get the application instance
+     * Get a path relative to the site from one relative to the page
      */
-    abstract protected function app(): App;
+    private function pathFromSite(string $path): string
+    {
+        return Path::join([$this->canonicalRoute() ?? (string) $this->route(), $path]);
+    }
 }

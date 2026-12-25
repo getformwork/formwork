@@ -31,7 +31,7 @@ fields:
     role:
         type: select
         label: Role
-        options@: site.users.availableRoles
+        options@: users.availableRoles
 
     colorScheme:
         type: togglegroup

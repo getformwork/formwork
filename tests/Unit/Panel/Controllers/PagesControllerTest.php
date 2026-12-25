@@ -13,7 +13,7 @@ use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Pages\BuildsPageSites;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;
 use Formwork\Tests\UsesApplication;
@@ -34,7 +34,7 @@ final class PagesControllerTest extends TestCase
 {
     use BuildsPanelControllers;
     use ProvidesFormSaveCases;
-    use BuildsPageSites;
+    use BuildsPages;
 
     protected function tearDown(): void
     {
@@ -52,12 +52,12 @@ final class PagesControllerTest extends TestCase
     {
         $app = App::instance();
 
-        $site = $this->siteFromFixture();
-        $pagePath = FileSystem::joinPaths((string) $site->contentPath(), 'about') . '/';
+        $pages = $this->pagesFromFixture();
+        $pagePath = FileSystem::joinPaths($pages->path(), 'about') . '/';
         $contentPath = $pagePath . 'page.md';
         FileSystem::write($contentPath, "---\n" . Yaml::encode(['title' => 'About', ...$existing]) . "---\nContent\n");
 
-        $page = new Page(['site' => $site, 'path' => $pagePath], $app);
+        $page = new Page(['path' => $pagePath], $app, $pages);
 
         $scheme = new Scheme(
             'pages.test',

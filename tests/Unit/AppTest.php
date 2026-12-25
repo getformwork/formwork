@@ -167,13 +167,32 @@ final class AppTest extends TestCase
             $translation = $app->translations()->getCurrent();
             $vars = (DynamicFieldValue::$varsLoader)();
 
-            $this->assertSame(['site', 'user', 'dateFormats', 'languages', 'mimeTypes', 'panel'], array_keys($vars));
+            $this->assertSame(['site', 'content', 'users', 'user', 'dateFormats', 'languages', 'mimeTypes', 'panel'], array_keys($vars));
             $this->assertSame($app->users()->loggedIn(), $vars['user']);
             // Loading the panel would replace the translation of the site
             $this->assertSame($translation, $app->translations()->getCurrent());
             $this->assertFalse($app->getService(Container::class)->isResolved(Panel::class));
 
             $this->assertSame($app->panel()->availableTranslations(), Interpolator::interpolate('panel.availableTranslations()', $vars));
+        } finally {
+            $this->reload();
+        }
+    }
+
+    public function testCurrentPageIsForgottenAfterUnloading(): void
+    {
+        $app = App::instance();
+        $this->assertNull($app->current());
+
+        try {
+            $page = $app->content('pages')->index();
+            $this->assertFalse($page->isCurrent());
+            $this->assertSame($page, $app->setCurrent($page));
+            $this->assertSame($page, $app->current());
+            $this->assertTrue($page->isCurrent());
+
+            $app->unload();
+            $this->assertNull($app->current());
         } finally {
             $this->reload();
         }
@@ -300,7 +319,7 @@ final class AppTest extends TestCase
     public function testFilesWithCharactersNotAllowedInUrisAreServedFromTheirUri(): void
     {
         $app = App::instance();
-        $path = $app->site()->findPage('/about/')?->contentPath() . 'My photo #1.png';
+        $path = $app->content('pages')->find('/about/')?->contentPath() . 'My photo #1.png';
         imagepng(imagecreatetruecolor(2, 2), $path);
 
         try {

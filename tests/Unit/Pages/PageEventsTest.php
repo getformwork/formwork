@@ -35,7 +35,7 @@ use RuntimeException;
 #[UsesTempDirectory]
 final class PageEventsTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private App $app;
 
@@ -159,7 +159,7 @@ final class PageEventsTest extends TestCase
         $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
         $this->assertSame('blocked', $runtimeException->getMessage());
 
-        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
         $this->assertSame('About', $page->title());
         $this->assertFalse($afterCalled);
     }
@@ -208,7 +208,7 @@ final class PageEventsTest extends TestCase
         $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
         $this->assertSame('after failure', $runtimeException->getMessage());
 
-        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
         $this->assertSame('Persisted', $page->title());
     }
 
@@ -238,9 +238,9 @@ final class PageEventsTest extends TestCase
 
     private function page(string $route): Page
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), trim($route, '/')) . '/';
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), trim($route, '/')) . '/';
 
-        return new Page(['site' => $site, 'path' => $path], $this->app);
+        return new Page(['path' => $path], $this->app, $pages);
     }
 }

@@ -116,7 +116,7 @@ final class CacheCommandTest extends TestCase
     {
         $app = App::instance();
         $app->load();
-        $contentPath = (string) $app->site()->contentPath();
+        $contentPath = $app->content('pages')->path();
         touch($contentPath, time() - 3600);
         clearstatcache();
 

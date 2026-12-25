@@ -11,15 +11,24 @@ use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
 use Formwork\Images\Image;
 use Formwork\Router\RouteParams;
+use Formwork\Services\Container;
 use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Users\User;
 use Formwork\Users\UserFactory;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
 final class UsersController extends AbstractController
 {
+    public function __construct(
+        private Container $container,
+        private Users $users,
+    ) {
+        $this->container->call(parent::__construct(...));
+    }
+
     /**
      * Users@index action
      */
@@ -28,7 +37,7 @@ final class UsersController extends AbstractController
     {
         return new Response($this->view('@panel.users.index', [
             'title' => $this->translate('panel.users.users'),
-            'users' => $this->site->users()->sortBy('username'),
+            'users' => $this->users->sortBy('username'),
         ]));
     }
 
@@ -51,7 +60,7 @@ final class UsersController extends AbstractController
         $username = (string) $form->data()->get('username');
 
         // Ensure there isn't a user with the same username, also with a different case, as accounts are stored in files named after them
-        if ($this->site->users()->some(fn(User $user) => strcasecmp((string) $user->username(), $username) === 0)) {
+        if ($this->users->some(fn(User $user) => strcasecmp((string) $user->username(), $username) === 0)) {
             $this->panel->notify($this->translate('panel.users.user.cannotCreate.alreadyExists'), 'error');
             return $this->redirect($this->generateRoute('panel.users'));
         }
@@ -61,7 +70,7 @@ final class UsersController extends AbstractController
         // Prevent non-admins from escalating privileges by assigning a role different from their own
         $role = $currentUser->isAdmin() ? $form->data()->get('role') : $currentUser->role()->id();
 
-        if (!$this->site->users()->roles()->has($role)) {
+        if (!$this->users->roles()->has($role)) {
             $this->panel->notify($this->translate('panel.users.user.cannotCreate.invalidRole'), 'error');
             return $this->redirect($this->generateRoute('panel.users'));
         }
@@ -90,7 +99,7 @@ final class UsersController extends AbstractController
     #[Permission('panel.users.delete')]
     public function delete(RouteParams $routeParams): RedirectResponse
     {
-        $user = $this->site->users()->get($routeParams->get('user'));
+        $user = $this->users->get($routeParams->get('user'));
 
         try {
             if (!$user) {
@@ -119,7 +128,7 @@ final class UsersController extends AbstractController
     #[Permission('panel.users.deleteImage')]
     public function deleteImage(RouteParams $routeParams): RedirectResponse
     {
-        $user = $this->site->users()->get($routeParams->get('user'));
+        $user = $this->users->get($routeParams->get('user'));
 
         if ($user === null) {
             $this->panel->notify($this->translate('panel.users.user.notFound'), 'error');
@@ -146,7 +155,7 @@ final class UsersController extends AbstractController
     #[Permission('panel.users.profile')]
     public function profile(RouteParams $routeParams, FileUploader $fileUploader): Response
     {
-        $user = $this->site->users()->get($routeParams->get('user'));
+        $user = $this->users->get($routeParams->get('user'));
 
         if ($user === null) {
             $this->panel->notify($this->translate('panel.users.user.notFound'), 'error');
@@ -283,7 +292,7 @@ final class UsersController extends AbstractController
      */
     private function getPreviousAndNextUser(User $user): array
     {
-        $users = $this->site->users()->sortBy('username');
+        $users = $this->users->sortBy('username');
 
         $userIndex = $users->indexOf($user);
 

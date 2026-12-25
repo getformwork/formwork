@@ -19,10 +19,11 @@ use Formwork\Pages\Events\PageRenderEvent;
 use Formwork\Pages\Metadata;
 use Formwork\Pages\MetadataCollection;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Schemes\SchemeFactory;
-use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Templates\Templates;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -41,17 +42,17 @@ use UnexpectedValueException;
 #[UsesTempDirectory]
 final class PageTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private App $app;
 
-    private Site $fixtureSite;
+    private PageContentType $pages;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->app = App::instance();
-        $this->fixtureSite = $this->siteFromFixture();
+        $this->pages = $this->pagesFromFixture();
     }
 
     public function testLoadsFixturePageAndExposesCoreProperties(): void
@@ -70,7 +71,7 @@ final class PageTest extends TestCase
         $this->assertNull($page->num());
         $this->assertSame(1, $page->level());
         $this->assertSame($page->title(), (string) $page);
-        $this->assertSame($page, $page->site()->findPage('/about'));
+        $this->assertSame($page, $this->contentTypeOf($page)->find('/about'));
     }
 
     public function testValuesMissingFromTheFileAndTheSchemeHaveADefaultValue(): void
@@ -92,7 +93,7 @@ final class PageTest extends TestCase
 
     public function testNewPagesHaveNoPosition(): void
     {
-        $page = new Page(['site' => $this->siteFromFixture()], $this->app);
+        $page = new Page([], $this->app, $this->pagesFromFixture());
         $page->set('template', 'page');
 
         $this->assertNull($page->path());
@@ -130,7 +131,7 @@ final class PageTest extends TestCase
 
     public function testNumberPrefixAndSlugAreSeparated(): void
     {
-        $page = $this->temporaryPage('1-numbered', $this->siteFromFixture(__DIR__ . '/Fixtures/numbered-site'));
+        $page = $this->temporaryPage('1-numbered', $this->pagesFromFixture(__DIR__ . '/Fixtures/numbered-site'));
 
         $this->assertSame(1, $page->num());
         $this->assertSame('numbered', $page->slug());
@@ -149,10 +150,10 @@ final class PageTest extends TestCase
 
     public function testMultilingualContentSelectsTheRequestedLanguageAndTracksAvailableVersions(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'localized') . '/';
 
-        $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
+        $page = new Page(['path' => $path, 'language' => 'it'], $this->app, $pages);
 
         $this->assertSame('it', $page->language()?->code());
         $this->assertSame('page.it.md', basename((string) $page->contentFile()?->path()));
@@ -164,18 +165,17 @@ final class PageTest extends TestCase
 
     public function testTemplateNamesWithDashesAreResolvedFromLanguageContentFiles(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'dashed') . '/';
+        $pageTemplate = $this->app->templates()->get('page');
+        $this->assertInstanceOf(Template::class, $pageTemplate);
+        $template = clone $pageTemplate;
+        TestApplication::replaceService(Templates::class, new Templates([...$this->app->templates()->toArray(), 'blog-post' => $template]));
+
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'dashed') . '/';
         FileSystem::createDirectory($path);
         FileSystem::write($path . 'blog-post.en.md', "---\ntitle: Dashed\n---\n");
 
-        $pageTemplate = $site->templates()->get('page');
-        $this->assertInstanceOf(Template::class, $pageTemplate);
-        $template = clone $pageTemplate;
-        $templates = new Templates([...$site->templates()->toArray(), 'blog-post' => $template]);
-        new ReflectionProperty(Site::class, 'templates')->setValue($site, $templates);
-
-        $page = new Page(['site' => $site, 'path' => $path], $this->app);
+        $page = new Page(['path' => $path], $this->app, $pages);
 
         $this->assertSame($template, $page->template());
         $this->assertSame('en', $page->language()?->code());
@@ -184,12 +184,12 @@ final class PageTest extends TestCase
 
     public function testContentFilesWithAMissingTemplateUseTheDefaultTemplate(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'gallery') . '/';
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'gallery') . '/';
         FileSystem::createDirectory($path);
         FileSystem::write($path . 'gallery.md', "---\ntitle: Gallery\n---\nContent\n");
 
-        $page = new Page(['site' => $site, 'path' => $path], $this->app);
+        $page = new Page(['path' => $path], $this->app, $pages);
 
         $this->assertSame('default', $page->template()->name());
         $this->assertSame('gallery.md', basename((string) $page->contentFile()?->path()));
@@ -198,14 +198,14 @@ final class PageTest extends TestCase
 
     public function testContentFilesWithAnExistingTemplateArePreferredToTheOnesWithAMissingTemplate(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'gallery') . '/';
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'gallery') . '/';
         FileSystem::createDirectory($path);
         FileSystem::write($path . 'gallery.md', "---\ntitle: Gallery\n---\n");
         FileSystem::write($path . 'page.md', "---\ntitle: Page\n---\n");
         FileSystem::write($path . 'zebra.md', "---\ntitle: Zebra\n---\n");
 
-        $page = new Page(['site' => $site, 'path' => $path], $this->app);
+        $page = new Page(['path' => $path], $this->app, $pages);
 
         $this->assertSame('page', $page->template()->name());
         $this->assertSame('Page', $page->title());
@@ -213,12 +213,12 @@ final class PageTest extends TestCase
 
     public function testRegionalLanguagesAreResolvedFromContentFiles(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'regional') . '/';
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'regional') . '/';
         FileSystem::createDirectory($path);
         FileSystem::write($path . 'page.en-us.md', "---\ntitle: Regional\n---\n");
 
-        $page = new Page(['site' => $site, 'path' => $path], $this->app);
+        $page = new Page(['path' => $path], $this->app, $pages);
 
         $this->assertSame('page', $page->template()->name());
         $this->assertSame('en-us', $page->language()?->code());
@@ -226,9 +226,9 @@ final class PageTest extends TestCase
 
     public function testLanguageCannotBeChangedAfterLoading(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
-        $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'localized') . '/';
+        $page = new Page(['path' => $path, 'language' => 'it'], $this->app, $pages);
 
         $this->captureException(LogicException::class, static fn() => $page->set('language', 'en'));
 
@@ -243,10 +243,10 @@ final class PageTest extends TestCase
         $this->assertSame('page-listing', $page->icon());
         $this->assertSame('page', $this->temporaryPage('about')->icon());
 
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'about') . '/';
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'about') . '/';
         FileSystem::write($path . 'page.md', "---\ntitle: About\nicon: custom-icon\n---\n\nContent\n");
-        $custom = new Page(['site' => $site, 'path' => $path], $this->app);
+        $custom = new Page(['path' => $path], $this->app, $pages);
 
         $this->assertSame('custom-icon', $custom->icon());
     }
@@ -356,18 +356,19 @@ final class PageTest extends TestCase
 
     public function testParentCanBeResolvedByRouteAndInvalidParentIsRejected(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $this->temporaryPage('parent', site: $site);
-        $child = $this->temporaryPage('about', site: $site);
+        $pages = $this->pagesFromFixture();
+        $page = $this->temporaryPage('parent', pages: $pages);
+        $child = $this->temporaryPage('about', pages: $pages);
 
         $child->set('parent', $page);
         $this->assertSame($page, $child->parent());
 
         // Pages with an empty parent belong to the first level
-        foreach (['', null, $site] as $parent) {
+        foreach (['', null] as $parent) {
             $child->set('parent', $page);
             $child->set('parent', $parent);
-            $this->assertSame($site, $child->parent());
+            $this->assertNull($child->parent());
+            $this->assertFalse($child->hasParent());
         }
 
         $this->expectException(InvalidValueException::class);
@@ -378,7 +379,7 @@ final class PageTest extends TestCase
     #[DataProvider('ownSubtreeParentProvider')]
     public function testPagesCannotBeMovedUnderThemselvesOrTheirDescendants(string $parent): void
     {
-        $page = $this->siteFromFixture()->findPage('/parent/');
+        $page = $this->pagesFromFixture()->find('/parent/');
         $this->assertInstanceOf(Page::class, $page);
         $previousParent = $page->parent();
 
@@ -399,19 +400,19 @@ final class PageTest extends TestCase
 
     public function testPagesCanBeMovedUnderOtherPages(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $site->findPage('/parent/');
+        $pages = $this->pagesFromFixture();
+        $page = $pages->find('/parent/');
         $this->assertInstanceOf(Page::class, $page);
 
         $page->set('parent', '/about/');
 
-        $this->assertSame($site->findPage('/about/'), $page->parent());
+        $this->assertSame($pages->find('/about/'), $page->parent());
     }
 
     public function testPagesCannotBeSavedWithTheRouteOfAnotherPage(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $site->findPage('/original/');
+        $pages = $this->pagesFromFixture();
+        $page = $pages->find('/original/');
         $this->assertInstanceOf(Page::class, $page);
 
         $page->set('slug', 'about');
@@ -419,15 +420,15 @@ final class PageTest extends TestCase
         $invalidValueException = $this->captureException(InvalidValueException::class, $page->save(...));
 
         $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
-        $this->assertDirectoryExists($site->contentPath() . '/original');
+        $this->assertDirectoryExists($pages->path() . '/original');
     }
 
     public function testPagesCannotBeMovedWithTheSameRouteOfAnotherPage(): void
     {
-        $site = $this->siteFromFixture();
+        $pages = $this->pagesFromFixture();
         // A numbered copy of the page under the new parent has a different directory name, but the same route
-        FileSystem::copyDirectory($site->contentPath() . '/parent/child', $site->contentPath() . '/blog/1-child');
-        $page = $site->findPage('/parent/child/');
+        FileSystem::copyDirectory($pages->path() . '/parent/child', $pages->path() . '/blog/1-child');
+        $page = $pages->find('/parent/child/');
         $this->assertInstanceOf(Page::class, $page);
 
         $page->set('parent', '/blog/');
@@ -435,15 +436,15 @@ final class PageTest extends TestCase
         $invalidValueException = $this->captureException(InvalidValueException::class, $page->save(...));
 
         $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
-        $this->assertDirectoryExists($site->contentPath() . '/parent/child');
-        $this->assertDirectoryDoesNotExist($site->contentPath() . '/blog/child');
+        $this->assertDirectoryExists($pages->path() . '/parent/child');
+        $this->assertDirectoryDoesNotExist($pages->path() . '/blog/child');
     }
 
     public function testPagesCannotBeMovedAndRenamedWithTheRouteOfAnotherPage(): void
     {
-        $site = $this->siteFromFixture();
-        FileSystem::moveDirectory($site->contentPath() . '/blog/hello-world', $site->contentPath() . '/blog/1-hello-world');
-        $page = $site->findPage('/parent/child/');
+        $pages = $this->pagesFromFixture();
+        FileSystem::moveDirectory($pages->path() . '/blog/hello-world', $pages->path() . '/blog/1-hello-world');
+        $page = $pages->find('/parent/child/');
         $this->assertInstanceOf(Page::class, $page);
 
         // The slug is set first, when it is still unique under the previous parent
@@ -452,22 +453,22 @@ final class PageTest extends TestCase
         $invalidValueException = $this->captureException(InvalidValueException::class, $page->save(...));
 
         $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
-        $this->assertDirectoryExists($site->contentPath() . '/parent/child');
-        $this->assertDirectoryDoesNotExist($site->contentPath() . '/blog/hello-world');
+        $this->assertDirectoryExists($pages->path() . '/parent/child');
+        $this->assertDirectoryDoesNotExist($pages->path() . '/blog/hello-world');
     }
 
     public function testPagesCanBeRenamedWithTheSlugOfAPageUnderThePreviousParent(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $site->findPage('/original/');
+        $pages = $this->pagesFromFixture();
+        $page = $pages->find('/original/');
         $this->assertInstanceOf(Page::class, $page);
 
         $page->setMultiple(['slug' => 'about', 'parent' => '/blog/']);
         $page->save();
 
         $this->assertSame('/blog/about/', $page->route());
-        $this->assertDirectoryExists($site->contentPath() . '/blog/about');
-        $this->assertDirectoryExists($site->contentPath() . '/about');
+        $this->assertDirectoryExists($pages->path() . '/blog/about');
+        $this->assertDirectoryExists($pages->path() . '/about');
     }
 
     /**
@@ -528,8 +529,8 @@ final class PageTest extends TestCase
 
     public function testPagesWithUnquotedPublishDatesCanBeSaved(): void
     {
-        $site = $this->siteFromFiles(['blog/20180615-post/post.md' => "---\ntitle: Post\npublishDate: 2018-06-15\n---\n"]);
-        $page = $this->pageAt($site, '/blog/post/');
+        $pages = $this->pagesFromFiles(['blog/20180615-post/post.md' => "---\ntitle: Post\npublishDate: 2018-06-15\n---\n"]);
+        $page = $this->pageAt($pages, '/blog/post/');
 
         $page->set('title', 'After');
         $page->save();
@@ -581,8 +582,8 @@ final class PageTest extends TestCase
 
     public function testNewPagesAreSavedOnlyIfAllTheirValuesAreValid(): void
     {
-        $site = $this->siteFromFixture();
-        $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New', 'publishDate' => 'not a date'], $this->app);
+        $pages = $this->pagesFromFixture();
+        $page = new Page(['parent' => null, 'slug' => 'new', 'title' => 'New', 'publishDate' => 'not a date'], $this->app, $pages);
 
         $this->expectException(ValidationException::class);
 
@@ -591,8 +592,8 @@ final class PageTest extends TestCase
 
     public function testNewPagesDoNotContainTheMissingValues(): void
     {
-        $site = $this->siteFromFixture();
-        $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New'], $this->app);
+        $pages = $this->pagesFromFixture();
+        $page = new Page(['parent' => null, 'slug' => 'new', 'title' => 'New'], $this->app, $pages);
         $page->save();
 
         $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
@@ -600,9 +601,9 @@ final class PageTest extends TestCase
 
     public function testInitialValuesAreComputedOnlyWhenThePageIsCreated(): void
     {
-        $site = $this->siteFromFixture();
+        $pages = $this->pagesFromFixture();
 
-        $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New'], $this->app);
+        $page = new Page(['parent' => null, 'slug' => 'new', 'title' => 'New'], $this->app, $pages);
         $this->useScheme($page, [], $fields = [
             'title'    => ['type' => 'text'],
             'subtitle' => ['type' => 'text', 'default@' => 'page.title'],
@@ -616,7 +617,7 @@ final class PageTest extends TestCase
         $this->assertArrayNotHasKey('note', $page->contentFile()->frontmatter());
 
         // The value does not change with the data it was computed from
-        $page = $this->pageAt($site, '/new/');
+        $page = $this->pageAt($pages, '/new/');
         $this->useScheme($page, [], $fields);
         $page->set('title', 'Changed');
         $page->save();
@@ -710,14 +711,28 @@ final class PageTest extends TestCase
         $this->assertArrayNotHasKey('parent', $frontmatter);
     }
 
-    public function testSaveRejectsAPageWithoutAParent(): void
+    public function testNewPagesWithoutAParentBelongToTheFirstLevel(): void
     {
-        $site = $this->siteFromFixture();
-        $page = new Page(['site' => $site], $this->app);
-
-        $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Unexpected missing parent');
+        $pages = $this->pagesFromFixture();
+        $page = new Page(['slug' => 'new', 'title' => 'New'], $this->app, $pages);
         $page->save();
+
+        $this->assertNull($page->parent());
+        $this->assertSame('/new/', $page->route());
+        $this->assertSame($page->title(), $this->pageAt($pages, '/new/')->title());
+    }
+
+    public function testNestedPagesCanBeMovedToTheFirstLevel(): void
+    {
+        $pages = $this->pagesFromFixture();
+        $page = $this->pageAt($pages, '/parent/child/');
+        $page->set('parent', '');
+        $page->save();
+
+        $this->assertNull($page->parent());
+        $this->assertSame('/child/', $page->route());
+        $this->assertSame($page->path(), $this->pageAt($pages, '/child/')->path());
+        $this->assertNull($pages->find('/parent/child/'));
     }
 
     public function testSavedPagesCanBeReadAgain(): void
@@ -729,7 +744,7 @@ final class PageTest extends TestCase
             'content' => 'Persisted content',
         ]);
         $page->save();
-        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
 
         $this->assertSame('renamed', $page->slug());
         $this->assertSame('/renamed/', $page->route());
@@ -746,7 +761,7 @@ final class PageTest extends TestCase
 
         FileSystem::write($path, "---\ntitle: Reloaded\nmetadata:\n  description: Fresh\n---\nFresh content\n");
 
-        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
 
         $this->assertSame('Reloaded', $page->title());
         $this->assertSame('Fresh content', $page->contentFile()?->content());
@@ -764,7 +779,7 @@ final class PageTest extends TestCase
 
         FileSystem::write($file, "---\ntitle: About\npublished: false\n---\nContent\n");
         touch($file, $modifiedBefore + 1000);
-        $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
 
         $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $page->status());
         $this->assertSame($modifiedBefore + 1000, $page->lastModifiedTime());
@@ -789,15 +804,15 @@ final class PageTest extends TestCase
     public function testSavingChangesTouchesTheSiteContent(): void
     {
         $page = $this->temporaryPage('about');
-        $siteContentPath = (string) $page->site()->contentPath();
-        touch($siteContentPath, time() - 3600);
+        $contentPath = $this->contentTypeOf($page)->path();
+        touch($contentPath, time() - 3600);
         clearstatcache();
 
         $page->set('title', 'Changed');
         $page->save();
 
         clearstatcache();
-        $this->assertGreaterThan(time() - 60, filemtime($siteContentPath));
+        $this->assertGreaterThan(time() - 60, filemtime($contentPath));
     }
 
     public function testSavingAnUnchangedPageWritesNothing(): void
@@ -805,34 +820,34 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
         $page->save();
         $contentFile = (string) $page->contentFile()?->path();
-        $siteContentPath = (string) $page->site()->contentPath();
+        $contentPath = $this->contentTypeOf($page)->path();
         touch($contentFile, $time = time() - 3600);
-        touch($siteContentPath, $time);
+        touch($contentPath, $time);
         clearstatcache();
 
         $page->save();
 
         clearstatcache();
         $this->assertSame($time, filemtime($contentFile));
-        $this->assertSame($time, filemtime($siteContentPath));
+        $this->assertSame($time, filemtime($contentPath));
     }
 
     public function testNewPagesAreNumberedAfterTheirLastSibling(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'index/page.md'           => "---\ntitle: Home\n---\n",
             'error/page.md'           => "---\ntitle: Not found\n---\n",
             'section/page.md'         => "---\ntitle: Section\n---\n",
             'section/1-first/page.md' => "---\ntitle: First\n---\n",
             'section/3-third/page.md' => "---\ntitle: Third\n---\n",
         ]);
-        $page = new Page(['site' => $site], $this->app);
+        $page = new Page([], $this->app, $pages);
         $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/section/', 'template' => 'page']);
 
         $page->save();
 
         $this->assertSame(4, $page->num());
-        $this->assertDirectoryExists($site->contentPath() . '/section/4-new');
+        $this->assertDirectoryExists($pages->path() . '/section/4-new');
     }
 
     public function testDuplicateDoesNotShareMutableMetadataStateWithTheSource(): void
@@ -873,15 +888,16 @@ final class PageTest extends TestCase
         $third = $page->duplicate();
 
         $this->assertSame('original-copy', $third->slug());
-        $this->assertSame($third->contentPath(), $first->contentPath());
         $this->assertSame('original-copy-2', $second->slug());
+        // Each copy has its own position, after the pages already existing
+        $this->assertSame([1, 2, 3], [$first->num(), $second->num(), $third->num()]);
     }
 
     public function testDeleteCanRemoveOnlyTheCurrentLanguageOrAllLanguages(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
-        $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'localized') . '/';
+        $page = new Page(['path' => $path, 'language' => 'it'], $this->app, $pages);
 
         $page->delete();
         $this->assertFileExists($path . 'page.en.md');
@@ -893,9 +909,9 @@ final class PageTest extends TestCase
 
     public function testPageWithChildrenCannotBeDuplicatedOrDeleted(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $this->temporaryPage('parent', site: $site);
-        $this->temporaryPage('parent/child', site: $site);
+        $pages = $this->pagesFromFixture();
+        $page = $this->temporaryPage('parent', pages: $pages);
+        $this->temporaryPage('parent/child', pages: $pages);
 
         $this->assertFalse($page->isDuplicable());
         $this->assertFalse($page->isDeletable());
@@ -911,7 +927,7 @@ final class PageTest extends TestCase
         $pagesPath = $config->getString('system.pages.path');
         $config->set('system.pages.path', TESTS_TMP_PATH);
         try {
-            $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+            $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
 
             $this->assertCount(3, $page->files());
             $this->assertCount(1, $page->images());
@@ -942,8 +958,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $this->assertTrue($page->hasContentFile());
-        $this->assertFalse($page->isSite());
-        $this->assertTrue($page->hasParent());
+        $this->assertFalse($page->hasParent());
         $this->assertFalse($page->hasChildren());
         $this->assertFalse($page->hasDescendants());
         $this->assertTrue($page->hasSiblings());
@@ -1014,7 +1029,7 @@ final class PageTest extends TestCase
 
     public function testNumberedPagesAreListedAndOrderable(): void
     {
-        $page = $this->temporaryPage('1-numbered', $this->siteFromFixture(__DIR__ . '/Fixtures/numbered-site'));
+        $page = $this->temporaryPage('1-numbered', $this->pagesFromFixture(__DIR__ . '/Fixtures/numbered-site'));
 
         $this->assertSame(1, $page->num());
         $this->assertTrue($page->get('listed'));
@@ -1055,20 +1070,20 @@ final class PageTest extends TestCase
 
     public function testPagesCanBeRetrievedInAnotherLanguage(): void
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
+        $pages = $this->pagesFromFixture();
+        $path = '/localized/';
 
-        $page = $site->retrievePage($path, 'it');
+        $page = $pages->at($path, 'it');
         $this->assertSame('it', $page->language()?->code());
-        $this->assertSame($page, $site->retrievePage($path));
-        $this->assertSame($page, $site->retrievePage($path, 'it'));
+        $this->assertSame($page, $pages->at($path));
+        $this->assertSame($page, $pages->at($path, 'it'));
 
-        $englishPage = $site->retrievePage($path, 'en');
+        $englishPage = $pages->at($path, 'en');
         $this->assertSame('en', $englishPage->language()?->code());
         $this->assertSame('English', $englishPage->title());
 
         // The page is the one found from now on, so that it is the same also among its siblings
-        $this->assertSame($englishPage, $site->retrievePage($path));
+        $this->assertSame($englishPage, $pages->at($path));
         $this->assertTrue($englishPage->inclusiveSiblings()->contains($englishPage));
     }
 
@@ -1113,20 +1128,11 @@ final class PageTest extends TestCase
         $this->assertSame(ResponseStatus::OK, $page->responseStatus());
     }
 
-    public function testSiteOfAPageCannotBeChanged(): void
-    {
-        $page = $this->temporaryPage('about');
-
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessageIsOrContains('Site already set for the page');
-        $page->setSite($this->fixtureSite);
-    }
-
     public function testPagesWithChildrenAreNotDuplicated(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $this->temporaryPage('parent', site: $site);
-        $this->temporaryPage('parent/child', site: $site);
+        $pages = $this->pagesFromFixture();
+        $page = $this->temporaryPage('parent', pages: $pages);
+        $this->temporaryPage('parent/child', pages: $pages);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains('Cannot duplicate a non-duplicable page');
@@ -1137,13 +1143,13 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('directory-only');
 
-        $this->assertNull(new Page(['site' => $this->fixtureSite], $this->app)->lastModifiedTime());
+        $this->assertNull(new Page([], $this->app, $this->pages)->lastModifiedTime());
         $this->assertSame(FileSystem::lastModifiedTime((string) $page->path()), $page->lastModifiedTime());
     }
 
     public function testResponseStatusIsReadFromItsCode(): void
     {
-        $page = $this->pageAt($this->siteFromFiles([
+        $page = $this->pageAt($this->pagesFromFiles([
             'index/page.md' => "---\ntitle: Home\n---\n",
             'error/page.md' => "---\ntitle: Error\n---\n",
             'about/page.md' => "---\ntitle: About\nresponseStatus: 503\n---\n",
@@ -1154,14 +1160,14 @@ final class PageTest extends TestCase
 
     public function testErrorPagesWithoutContentAreNotFound(): void
     {
-        $page = $this->pageAt($this->siteFromFiles(['index/page.md' => "---\ntitle: Home\n---\n", 'error/.keep' => '']), '/error/');
+        $page = $this->pageAt($this->pagesFromFiles(['index/page.md' => "---\ntitle: Home\n---\n", 'error/.keep' => '']), '/error/');
 
         $this->assertSame(ResponseStatus::NotFound, $page->responseStatus());
     }
 
     public function testInvalidContentFilesAreIgnored(): void
     {
-        $page = $this->pageAt($this->siteFromFiles(['about/page.md' => 'No front matter']), '/about/');
+        $page = $this->pageAt($this->pagesFromFiles(['about/page.md' => 'No front matter']), '/about/');
 
         $this->assertNull($page->contentFile());
     }
@@ -1175,7 +1181,7 @@ final class PageTest extends TestCase
         $config->set('system.pages.path', TESTS_TMP_PATH);
 
         try {
-            $page = new Page(['site' => $page->site(), 'path' => $page->path()], $this->app);
+            $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
 
             $this->assertCount(3, $page->files());
             $this->assertSame('Image', $page->files()->get('image.svg')?->get('alt'));
@@ -1205,12 +1211,12 @@ final class PageTest extends TestCase
 
     public function testUnchangedPagesAreSavedInAnotherLanguage(): void
     {
-        $site = $this->siteFromFixture();
-        new ReflectionProperty(Site::class, 'languages')->setValue($site, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
-        $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
+        TestApplication::replaceService(Languages::class, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
+        $pages = $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), 'localized') . '/';
         FileSystem::delete($path . 'page.it.md');
 
-        $page = new Page(['site' => $site, 'path' => $path, 'language' => 'en'], $this->app);
+        $page = new Page(['path' => $path, 'language' => 'en'], $this->app, $pages);
         $page->save('it');
 
         $this->assertFileExists($path . 'page.it.md');
@@ -1259,7 +1265,7 @@ final class PageTest extends TestCase
 
     public function testChildrenAreSortedAsDefinedByTheScheme(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'index/page.md'             => "---\ntitle: Home\n---\n",
             'error/page.md'             => "---\ntitle: Not found\n---\n",
             'blog/blog.md'              => "---\ntitle: Blog\n---\n",
@@ -1271,43 +1277,43 @@ final class PageTest extends TestCase
             'blog/unparsable/post.md'   => "---\ntitle: Unparsable\npublishDate: someday\n---\n",
         ]);
         // Pages without a valid publish date are sorted by the modification time of their content file
-        touch($site->contentPath() . '/blog/undated/post.md', (int) mktime(12, 0, 0, 3, 4, 2024));
-        touch($site->contentPath() . '/blog/unparsable/post.md', (int) mktime(12, 0, 0, 3, 4, 2023));
+        touch($pages->path() . '/blog/undated/post.md', (int) mktime(12, 0, 0, 3, 4, 2024));
+        touch($pages->path() . '/blog/unparsable/post.md', (int) mktime(12, 0, 0, 3, 4, 2023));
 
-        $blog = $this->pageAt($site, '/blog/');
+        $blog = $this->pageAt($pages, '/blog/');
 
         $this->assertTrue($blog->hasSortedChildren());
         $this->assertFalse($blog->hasOrderableChildren());
         $this->assertSame(['new', 'old', 'first', 'undated', 'unparsable', 'ancient'], $this->childrenSlugs($blog));
-        $this->assertSame('new', $this->pageAt($site, '/blog/old/')->previousSibling()?->slug());
-        $this->assertSame('first', $this->pageAt($site, '/blog/old/')->nextSibling()?->slug());
+        $this->assertSame('new', $this->pageAt($pages, '/blog/old/')->previousSibling()?->slug());
+        $this->assertSame('first', $this->pageAt($pages, '/blog/old/')->nextSibling()?->slug());
     }
 
     public function testSortedPagesAreNotNumberedAndKeepTheirDirectoryIfThePublishDateChanges(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'index/page.md'             => "---\ntitle: Home\n---\n",
             'error/page.md'             => "---\ntitle: Not found\n---\n",
             'blog/blog.md'              => "---\ntitle: Blog\n---\n",
             'blog/20240506-old/post.md' => "---\ntitle: Old\npublishDate: '2024-05-06'\n---\n",
         ]);
 
-        $old = $this->pageAt($site, '/blog/old/');
+        $old = $this->pageAt($pages, '/blog/old/');
         $old->set('publishDate', '2025-01-01');
         $old->save();
-        $this->assertDirectoryExists($site->contentPath() . '/blog/20240506-old');
+        $this->assertDirectoryExists($pages->path() . '/blog/20240506-old');
         $this->assertFalse($old->isOrderable());
 
-        $page = new Page(['site' => $site], $this->app);
+        $page = new Page([], $this->app, $pages);
         $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/blog/', 'template' => 'post']);
         $page->save();
         $this->assertNull($page->num());
-        $this->assertDirectoryExists($site->contentPath() . '/blog/new');
+        $this->assertDirectoryExists($pages->path() . '/blog/new');
         $this->assertTrue($page->get('listed'));
         $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
 
         $duplicate = $old->duplicate();
-        $this->assertDirectoryExists($site->contentPath() . '/blog/old-copy');
+        $this->assertDirectoryExists($pages->path() . '/blog/old-copy');
         $this->assertTrue($duplicate->get('listed'));
     }
 
@@ -1377,7 +1383,7 @@ final class PageTest extends TestCase
 
     public function testUnpublishDateArraysAreRejected(): void
     {
-        $page = $this->pageAt($this->siteFromFiles(['about/page.md' => "---\ntitle: About\nunpublishDate:\n  - 2000-01-01\n---\n"]), '/about/');
+        $page = $this->pageAt($this->pagesFromFiles(['about/page.md' => "---\ntitle: About\nunpublishDate:\n  - 2000-01-01\n---\n"]), '/about/');
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('Invalid unpublish date');
@@ -1386,7 +1392,7 @@ final class PageTest extends TestCase
 
     public function testPagesWithoutAPathHaveNoRelatives(): void
     {
-        $page = new Page(['site' => $this->fixtureSite], $this->app);
+        $page = new Page([], $this->app, $this->pages);
 
         $this->assertCount(0, $page->children());
         $this->assertCount(0, $page->descendants());
@@ -1402,27 +1408,27 @@ final class PageTest extends TestCase
 
     private function fixturePage(string $route): Page
     {
-        $page = $this->fixtureSite->findPage($route);
+        $page = $this->pages->find($route);
 
         return $page ?? $this->fail(sprintf('Fixture page %s was not found', $route));
     }
 
     private function pageWithInvalidDate(): Page
     {
-        return $this->pageAt($this->siteFromFiles([
+        return $this->pageAt($this->pagesFromFiles([
             'index/page.md' => "---\ntitle: Home\n---\n",
             'error/page.md' => "---\ntitle: Error\n---\n",
             'about/page.md' => "---\ntitle: About\npublishDate: not a date\n---\n",
         ]), '/about/');
     }
 
-    private function temporaryPage(string $relativePath, ?Site $site = null): Page
+    private function temporaryPage(string $relativePath, ?PageContentType $pages = null): Page
     {
-        $site ??= $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), trim($relativePath, '/')) . '/';
+        $pages ??= $this->pagesFromFixture();
+        $path = FileSystem::joinPaths($pages->path(), trim($relativePath, '/')) . '/';
         FileSystem::assertExists($path);
 
-        return new Page(['site' => $site, 'path' => $path], $this->app);
+        return new Page(['path' => $path], $this->app, $pages);
     }
 
     /**
@@ -1432,7 +1438,7 @@ final class PageTest extends TestCase
      */
     private function sectionWithScheme(array $options): Page
     {
-        $page = $this->pageAt($this->siteFromFiles([
+        $page = $this->pageAt($this->pagesFromFiles([
             'section/page.md'          => "---\ntitle: Section\n---\n",
             'section/1-first/page.md'  => "---\ntitle: C\ngroup: 2\n---\n",
             'section/2-second/page.md' => "---\ntitle: A\ngroup: 2\n---\n",

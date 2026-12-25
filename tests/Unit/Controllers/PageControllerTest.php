@@ -15,14 +15,14 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageOutputEvent;
+use Formwork\Pages\PageContentType;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Site;
 use Formwork\Statistics\Statistics;
-use Formwork\Templates\Template;
-use Formwork\Templates\Templates;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Pages\BuildsPageSites;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translation;
@@ -32,7 +32,6 @@ use Formwork\Utils\FileSystem;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionProperty;
 
 #[CoversClass(PageController::class)]
 #[UsesApplication]
@@ -40,9 +39,9 @@ use ReflectionProperty;
 final class PageControllerTest extends TestCase
 {
     use BuildsControllers;
-    use BuildsPageSites;
+    use BuildsPages;
 
-    private Site $site;
+    private PageContentType $pages;
 
     /**
      * @var array<string, mixed>
@@ -67,7 +66,7 @@ final class PageControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->site = $this->siteFromFiles([
+        $this->pages = $this->pagesFromFiles([
             'index/page.md'                    => "---\ntitle: Home\n---\nHome content\n",
             'about/page.md'                    => "---\ntitle: About us\n---\nAbout content\n",
             'about/diagram.svg'                => '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -141,7 +140,7 @@ final class PageControllerTest extends TestCase
         $response = $this->load('/about/diagram.svg');
 
         $this->assertInstanceOf(FileResponse::class, $response);
-        $this->assertSame($this->site->contentPath() . 'about/diagram.svg', $this->fileOf($response));
+        $this->assertSame($this->pages->path() . 'about/diagram.svg', $this->fileOf($response));
     }
 
     public function testFilesOfUnpublishedPagesAreNotServed(): void
@@ -261,12 +260,12 @@ final class PageControllerTest extends TestCase
 
     public function testFilesOfTheIndexPageAreServedByTheirName(): void
     {
-        FileSystem::write($this->site->contentPath() . '/index/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+        FileSystem::write($this->pages->path() . '/index/logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
         $response = $this->load('logo.svg');
 
         $this->assertInstanceOf(FileResponse::class, $response);
-        $this->assertSame($this->site->contentPath() . 'index/logo.svg', $this->fileOf($response));
+        $this->assertSame($this->pages->path() . 'index/logo.svg', $this->fileOf($response));
     }
 
     // Statistics
@@ -316,7 +315,7 @@ final class PageControllerTest extends TestCase
     #[DataProvider('scheduledDateProvider')]
     public function testCacheIsClearedWhenAScheduledDateIsReached(string $dateField, bool $published): void
     {
-        $contentPath = (string) $this->site->contentPath();
+        $contentPath = $this->pages->path();
         FileSystem::createDirectory($contentPath . '/scheduled');
         FileSystem::write($contentPath . '/scheduled/page.md', "---\ntitle: Scheduled\n{$dateField}: '" . date('Y-m-d H:i', time() - 3600) . "'\n---\nScheduled content\n");
         // The content was last changed before the scheduled date
@@ -367,7 +366,7 @@ final class PageControllerTest extends TestCase
 
     public function testCachedPagesCarryValidators(): void
     {
-        $contentPath = (string) $this->site->contentPath();
+        $contentPath = $this->pages->path();
         touch($contentPath . '/about/page.md', time() - 7200);
         // The site changed after the page, so it determines the last modified time
         touch($contentPath, $siteTime = time() - 3600);
@@ -453,7 +452,7 @@ final class PageControllerTest extends TestCase
         $this->load('/about/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
         $this->assertSame(1, $this->renderedPages);
 
-        $content = (string) $this->site->contentPath();
+        $content = $this->pages->path();
         FileSystem::write($content . 'about/page.md', "---\ntitle: About us\n---\nUpdated content\n");
         touch($content . 'about/page.md', time() + 10);
         touch($content, time() + 10);
@@ -466,8 +465,8 @@ final class PageControllerTest extends TestCase
 
     public function testPagesCanSetTheirOwnCacheTtl(): void
     {
-        FileSystem::createDirectory($this->site->contentPath() . 'timed');
-        FileSystem::write($this->site->contentPath() . 'timed/page.md', "---\ntitle: Timed\ncache:\n    ttl: 60\n---\nTimed content\n");
+        FileSystem::createDirectory($this->pages->path() . 'timed');
+        FileSystem::write($this->pages->path() . 'timed/page.md', "---\ntitle: Timed\ncache:\n    ttl: 60\n---\nTimed content\n");
 
         $this->load('/timed/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
 
@@ -512,24 +511,21 @@ final class PageControllerTest extends TestCase
      */
     private function controller(string $requested = '/', array $system = [], array $site = [], array $query = [], array $server = []): PageController
     {
-        // The current page is fixed once per request, so every controller gets its own site
-        $freshSite = $this->siteFromPath((string) $this->site->contentPath());
+        // The current page is fixed once per request
+        TestApplication::resetCurrentPage();
+
         if ($this->languages !== null) {
-            new ReflectionProperty(Site::class, 'languages')->setValue($freshSite, $this->languages);
+            TestApplication::replaceService(Languages::class, $this->languages);
         }
+
+        $freshSite = new Site(App::instance()->config()->getArray('site'), App::instance()->config());
         foreach ($this->siteSettings as $key => $value) {
             $freshSite->set($key, $value);
         }
 
-        // Templates act on the site being requested, as in a real request
-        $templates = [];
-        foreach ($freshSite->templates() as $name => $template) {
-            $templates[$name] = clone $template;
-            new ReflectionProperty(Template::class, 'site')->setValue($templates[$name], $freshSite);
-            $vars = new ReflectionProperty(Template::class, 'vars');
-            $vars->setValue($templates[$name], ['site' => $freshSite] + $vars->getValue($template));
-        }
-        new ReflectionProperty(Site::class, 'templates')->setValue($freshSite, new Templates($templates));
+        // Pages are found also by the templates and by the fields of the site
+        $pages = $this->pagesFromPath($this->pages->path());
+        TestApplication::replacePages($pages);
 
         // `Users::loggedIn()` returns the user (if any) of the test
         $users = $this->createStub(Users::class);
@@ -547,6 +543,7 @@ final class PageControllerTest extends TestCase
             $server,
             [
                 Site::class            => $freshSite,
+                PageContentType::class => $pages,
                 Users::class           => $users,
                 'cache.pages'          => $this->cache,
                 AbstractCache::class   => $this->cache,

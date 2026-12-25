@@ -11,6 +11,11 @@ return function (App $app, Site $site, Users $users) {
     return [
         'site' => $site,
 
+        // Get a type of content by name, e.g. `content('pages').where('published', true).get`
+        'content' => $app->content(...),
+
+        'users' => $users,
+
         // The logged in user, if any. In the schemes of the users it's replaced by the user to which the fields belong
         'user' => $users->loggedIn(),
 

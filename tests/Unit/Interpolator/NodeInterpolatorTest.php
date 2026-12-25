@@ -34,6 +34,16 @@ final class NodeInterpolatorTest extends TestCase
         $this->assertSame([1, 2], $this->interpolate('list', ['list' => [1, 2]]));
     }
 
+    public function testConstantsAreAvailableAsValues(): void
+    {
+        $vars = ['list' => fn(mixed ...$values): array => $values];
+
+        $this->assertSame([true, false, null], $this->interpolate('list(true, false, null)', $vars));
+        $this->assertSame([['a' => true]], $this->interpolate("list(['a' => true])", $vars));
+        // Variables with the same name have the precedence
+        $this->assertSame('custom', $this->interpolate('true', ['true' => 'custom']));
+    }
+
     public function testUndefinedVariablesAreReported(): void
     {
         $this->expectException(InterpolationException::class);

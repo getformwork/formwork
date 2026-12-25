@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Fields;
 use Formwork\App;
 use Formwork\Collections\Collection;
 use Formwork\Fields\Field;
+use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Fields\Types\ArrayField;
 use Formwork\Fields\Types\DateField;
@@ -13,6 +14,7 @@ use Formwork\Fields\Values\DateValue;
 use Formwork\Fields\Values\MarkdownValue;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
+use Formwork\Pages\Page;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -190,19 +192,53 @@ final class FieldTypesTest extends TestCase
         yield 'tags: booleans' => ['tags', [], [true], false];
     }
 
-    public function testPageFieldsWithAnEmptyValueReturnTheSiteOnlyIfAllowed(): void
+    /**
+     * @param array<string, mixed> $parent
+     */
+    #[DataProvider('slugProvider')]
+    public function testSlugsMustBeUniqueInTheParentPage(array $parent, ?string $route, string $slug, bool $valid): void
     {
-        $site = App::instance()->site();
         $fieldFactory = App::instance()->getService(FieldFactory::class);
 
-        $field = $fieldFactory->make('field', ['type' => 'page', 'allowSite' => true]);
-        $field->set('value', $site);
-        $this->assertSame('', $field->value());
-        $this->assertSame($site, $field->toValue());
+        $fields = new FieldCollection();
+        $fields->set('slug', $fieldFactory->make('slug', ['type' => 'slug', 'root' => 'parent'], $fields));
+        $fields->set('parent', $fieldFactory->make('parent', $parent, $fields));
+        $fields->setValues(['slug' => $slug, 'parent' => $route]);
 
-        $field = $fieldFactory->make('field', ['type' => 'page']);
-        $field->set('value', '');
-        $this->assertNull($field->toValue());
+        $this->assertSame($valid, $fields->get('slug')?->isValid());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, string|null, string, bool}>
+     */
+    public static function slugProvider(): iterable
+    {
+        $page = ['type' => 'page', 'allowSite' => true];
+
+        yield 'new at the first level' => [$page, '', 'new', true];
+        yield 'existing at the first level' => [$page, '', 'about', false];
+        yield 'new in a page' => [$page, '/blog/', 'about', true];
+        yield 'missing parent' => [$page, '/missing/', 'new', false];
+        yield 'no parent where the site is not allowed' => [['type' => 'page'], '', 'new', false];
+        yield 'parent that is not a page' => [['type' => 'text'], '', 'new', false];
+    }
+
+    public function testPageFieldsReturnThePageOrNull(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'page', 'allowSite' => true]);
+        $page = App::instance()->content('pages')->find('/about/');
+        $this->assertInstanceOf(Page::class, $page);
+
+        foreach ([$page, '/about/'] as $value) {
+            $field->set('value', $value);
+            $this->assertSame('/about/', $field->value());
+            $this->assertSame($page, $field->toValue());
+        }
+
+        foreach (['', null, '/missing/'] as $value) {
+            $field->set('value', $value);
+            $this->assertNull($field->toValue());
+        }
     }
 
     /**

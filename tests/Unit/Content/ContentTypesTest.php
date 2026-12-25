@@ -5,6 +5,8 @@ namespace Formwork\Tests\Unit\Content;
 use ArrayObject;
 use Formwork\App;
 use Formwork\Content\ContentTypes;
+use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\Interpolator\Interpolator;
 use Formwork\Pages\PageContentType;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -26,9 +28,22 @@ final class ContentTypesTest extends TestCase
 
         $this->assertInstanceOf(PageContentType::class, $pages);
         $this->assertSame($pages, $app->contentTypes()->get('pages'));
-        $this->assertSame($pages, $app->site()->pageContentType());
-        $this->assertSame($app->site()->findPage('/blog/'), $pages->find('/blog/'));
-        $this->assertSame($app->site()->descendants()->count(), $pages->count());
+        $this->assertSame($pages, $app->getService(PageContentType::class));
+        $this->assertSame($app->config()->getString('system.pages.path') . '/', $pages->path());
+        $this->assertSame($pages->all()->count(), $pages->count());
+    }
+
+    public function testContentIsAvailableInDynamicValues(): void
+    {
+        $app = App::instance();
+        $app->schemes();
+        $vars = ['page' => $app->content('pages')->find('/blog/first/'), ...(DynamicFieldValue::$varsLoader)()];
+
+        $this->assertSame($app->content('pages'), Interpolator::interpolate("content('pages')", $vars));
+        $this->assertSame($app->content('pages')->topLevel()->keys(), Interpolator::interpolate("content('pages').topLevel.keys", $vars));
+        $this->assertSame(['/blog/first/', '/blog/second/', '/blog/third/'], Interpolator::interpolate("content('pages').where('parent', '/blog/').get.keys", $vars));
+        $this->assertNotContains('/blog/first/', Interpolator::interpolate("content('pages').where('allowsChildren', true).get.withoutPageAndDescendants(page).keys", $vars));
+        $this->assertSame($app->users()->availableRoles(), Interpolator::interpolate('users.availableRoles', $vars));
     }
 
     public function testContentTypesAreCreatedOnceWhenRequested(): void

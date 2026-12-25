@@ -6,6 +6,7 @@ use Formwork\Cache\CacheManager;
 use Formwork\Config\ConfigLoader;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;
+use Formwork\Pages\PageContentType;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
@@ -17,6 +18,7 @@ final class CacheController extends AbstractController
 {
     public function __construct(
         private Container $container,
+        private PageContentType $pages,
         private CacheManager $cacheManager,
         #[Service('logger.cache')]
         private ?LoggerInterface $logger = null,
@@ -93,8 +95,8 @@ final class CacheController extends AbstractController
     private function clearManagedCache(string $name): void
     {
         $this->cacheManager->get($name)->clear();
-        if ($name === 'pages' && $this->site->contentPath() !== null) {
-            FileSystem::touch($this->site->contentPath());
+        if ($name === 'pages') {
+            FileSystem::touch($this->pages->path());
         }
     }
 

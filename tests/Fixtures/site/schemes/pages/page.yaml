@@ -59,7 +59,7 @@ fields:
     parent:
         type: page
         label: Parent
-        collection@: site.descendants.allowingChildren.withoutPageAndDescendants(page)
+        collection@: content('pages').where('allowsChildren', true).get.withoutPageAndDescendants(page)
         allowSite: true
 
     template:

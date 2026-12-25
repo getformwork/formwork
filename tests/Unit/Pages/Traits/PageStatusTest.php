@@ -5,7 +5,7 @@ namespace Formwork\Tests\Unit\Pages\Traits;
 use Formwork\Pages\Page;
 use Formwork\Pages\Traits\PageStatus;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Pages\BuildsPageSites;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -17,7 +17,7 @@ use UnexpectedValueException;
 #[UsesTempDirectory]
 final class PageStatusTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     /**
      * @return iterable<string, array{string, string}>
@@ -110,8 +110,8 @@ final class PageStatusTest extends TestCase
 
     private function pageWith(string $frontmatter): Page
     {
-        $site = $this->siteFromFiles(['page/page.md' => "---\ntitle: Page\n{$frontmatter}\n---\nContent\n"]);
+        $pages = $this->pagesFromFiles(['page/page.md' => "---\ntitle: Page\n{$frontmatter}\n---\nContent\n"]);
 
-        return $this->pageAt($site, '/page');
+        return $this->pageAt($pages, '/page');
     }
 }

@@ -18,7 +18,7 @@ final class RegisterController extends AbstractController
      */
     public function register(Schemes $schemes, UserFactory $userFactory, Users $users): Response
     {
-        if (!$this->site->users()->isEmpty()) {
+        if (!$users->isEmpty()) {
             return $this->redirectToReferer(default: $this->generateRoute('panel.index'));
         }
 

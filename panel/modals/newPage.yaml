@@ -20,8 +20,8 @@ fields:
     parent:
         type: page
         label: '{{page.parent}}'
-        collection@: site.descendants.allowingChildren
-        default@: model.route
+        collection@: content('pages').where('allowsChildren', true).get
+        default@: model.get('route')
         allowSite: true
 
     template:

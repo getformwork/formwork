@@ -4,19 +4,18 @@ namespace Formwork\Pages;
 
 use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Paginable;
-use Formwork\Site;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
- * @extends AbstractCollection<Page|Site>
+ * @extends AbstractCollection<Page>
  *
- * @implements Paginable<Page|Site>
+ * @implements Paginable<Page>
  */
 class PageCollection extends AbstractCollection implements Paginable
 {
-    protected ?string $dataType = Page::class . '|' . Site::class;
+    protected ?string $dataType = Page::class;
 
     protected bool $associative = true;
 

@@ -11,7 +11,7 @@
                 'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
             ]) ?>>
-        <?php foreach ($site->templates() as $template) : ?>
+        <?php foreach ($app->templates() as $template) : ?>
             <option <?= $this->attr(['value' => $template->name(), 'selected' => $template->name() === (string) $field->value(), 'data-icon' => $template->scheme()->options()->get('icon', 'page')]) ?>><?= $this->escape($template->title()) ?></option>
         <?php endforeach ?>
     </select>

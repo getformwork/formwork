@@ -13,6 +13,7 @@ use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\Session\CsrfToken;
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Panel;
@@ -172,6 +173,7 @@ trait BuildsPanelControllers
             FileUploader::class    => $this->createStub(FileUploader::class),
             FileFactory::class     => $app->getService(FileFactory::class),
             PageFactory::class     => $app->getService(PageFactory::class),
+            PageContentType::class => $app->content('pages'),
             ViewFactory::class     => $this->emptyViewFactory(),
         ] as $name => $service) {
             $container->define($name, $services[$name] ?? $service);

@@ -13,7 +13,7 @@ fields:
     parent:
         type: page
         label: '{{panel.files.parent}}'
-        collection@: site.descendants
+        collection@: content('pages').all
         allowSite: true
 
 buttons:

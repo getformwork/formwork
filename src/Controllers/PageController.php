@@ -9,6 +9,7 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
@@ -23,6 +24,7 @@ final class PageController extends AbstractController
     public function __construct(
         private Container $container,
         private Site $site,
+        private PageContentType $pages,
         #[Service('cache.pages')]
         private AbstractCache $cache,
         private Users $users,
@@ -56,7 +58,7 @@ final class PageController extends AbstractController
             }
         }
 
-        if (($page = $this->site->findPage($route)) !== null) {
+        if (($page = $this->pages->find($route)) !== null) {
             if ($page->canonicalRoute() !== null) {
                 $canonical = $page->canonicalRoute();
 
@@ -67,18 +69,16 @@ final class PageController extends AbstractController
             }
 
             if ($routeParams->has('paginationPage') && !$page->scheme()->options()->get('allowPagination', false)) {
-                return $this->getPageResponse($this->site->errorPage());
+                return $this->getPageResponse($this->pages->error());
             }
 
             if ($routeParams->has('taxonomy') && !$page->scheme()->options()->get('allowTaxonomy', false)) {
-                return $this->getPageResponse($this->site->errorPage());
+                return $this->getPageResponse($this->pages->error());
             }
 
             if ($this->shouldClearCacheForScheduledPublication($page)) {
                 $this->cache->clear();
-                if ($this->site->contentPath() !== null) {
-                    FileSystem::touch($this->site->contentPath());
-                }
+                FileSystem::touch($this->pages->path());
             }
 
             if ($page->isPublished() && $page->routable()) {
@@ -96,14 +96,14 @@ final class PageController extends AbstractController
             }
 
             if (
-                ($parent = $this->site->findPage($upperLevel)) !== null
+                ($parent = $this->pages->find($upperLevel)) !== null
                 && ($file = $parent->files()->get($filename)) !== null
             ) {
                 return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
             }
         }
 
-        return $this->getPageResponse($this->site->errorPage());
+        return $this->getPageResponse($this->pages->error());
     }
 
     /**
@@ -111,7 +111,7 @@ final class PageController extends AbstractController
      */
     public function error(): Response
     {
-        return $this->getPageResponse($this->site->errorPage());
+        return $this->getPageResponse($this->pages->error());
     }
 
     /**
@@ -135,8 +135,8 @@ final class PageController extends AbstractController
             return false;
         }
 
-        return ($page->isPublished() && !$page->publishDate()->isEmpty() && !$this->site->modifiedSince($page->publishDate()->toTimestamp()))
-            || (!$page->isPublished() && !$page->unpublishDate()->isEmpty() && !$this->site->modifiedSince($page->unpublishDate()->toTimestamp()));
+        return ($page->isPublished() && !$page->publishDate()->isEmpty() && !$this->pages->modifiedSince($page->publishDate()->toTimestamp()))
+            || (!$page->isPublished() && !$page->unpublishDate()->isEmpty() && !$this->pages->modifiedSince($page->unpublishDate()->toTimestamp()));
     }
 
     /**
@@ -144,18 +144,11 @@ final class PageController extends AbstractController
      */
     private function getPageResponse(Page $page): Response
     {
-        if ($this->site->currentPage() === null) {
-            $this->site->setCurrentPage($page);
-        }
-
-        /**
-         * @var Page
-         */
-        $page = $this->site->currentPage();
+        $page = $this->app->current() ?? $this->app->setCurrent($page);
 
         // Use requested route as cache key to include parameters like pagination and tags,
         // prefixed with the current language when there are multiple ones, since it is removed from the route
-        $languages = $this->site->languages();
+        $languages = $this->app->languages();
         $cacheKey = rawurlencode(($languages->hasMultiple() ? "/{$languages->current()}" : '') . $this->router->request());
 
         $cacheable = $cacheKey !== '' && $this->isPageCacheable($page);
@@ -167,7 +160,7 @@ final class PageController extends AbstractController
         $output = $page->render();
 
         // The template controller may have changed the current page (e.g. to the error page)
-        if (($currentPage = $this->site->currentPage()) !== null && $currentPage !== $page) {
+        if (($currentPage = $this->app->current()) !== null && $currentPage !== $page) {
             $page = $currentPage;
 
             if (!$this->isPageCacheable($page)) {
@@ -178,7 +171,7 @@ final class PageController extends AbstractController
         $headers = [];
 
         if ($cacheable) {
-            $lastModifiedTime = max($page->lastModifiedTime(), $this->site->lastModifiedTime());
+            $lastModifiedTime = max($page->lastModifiedTime(), $this->pages->lastModifiedTime());
             $headers = [
                 'ETag'          => Str::wrap(hash('sha256', "{$output}:{$lastModifiedTime}"), '"'),
                 'Last-Modified' => gmdate('D, d M Y H:i:s T', $lastModifiedTime),
@@ -259,7 +252,7 @@ final class PageController extends AbstractController
             return null;
         }
 
-        if ($this->site->modifiedSince($cacheItem->cachedTime())) {
+        if ($this->pages->modifiedSince($cacheItem->cachedTime())) {
             $this->cache->delete($key);
             return null;
         }

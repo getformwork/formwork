@@ -13,18 +13,15 @@ use Formwork\Files\FileFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Response;
-use Formwork\Pages\ContentFile;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageCollection;
-use Formwork\Pages\PaginationFactory;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Controllers\FilesController;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Router\RouteParams;
-use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\BuildsUploads;
 use Formwork\Tests\UsesApplication;
@@ -34,18 +31,18 @@ use Formwork\View\View;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionProperty;
 
 #[CoversClass(FilesController::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class FilesControllerActionsTest extends TestCase
 {
+    use BuildsPages;
     use BuildsPanelControllers;
     use BuildsUploads;
 
     private string $contentPath;
-
-    private Site $site;
 
     protected function setUp(): void
     {
@@ -61,24 +58,8 @@ final class FilesControllerActionsTest extends TestCase
         FileSystem::write($this->contentPath . '/a.txt', 'a');
         FileSystem::write($this->contentPath . '/c.txt', 'cee');
         FileSystem::write($this->contentPath . '/a.txt.meta.yaml', "title: Letter A\n");
-        FileSystem::write($this->contentPath . '/page.md', 'content');
+        FileSystem::write($this->contentPath . '/page.md', "---\ntitle: Files\n---\n");
         touch($this->contentPath . '/page.md', 1000);
-
-        $page = $this->createStub(Page::class);
-        $page->method('route')->willReturn('/about/');
-        $page->method('getModelIdentifier')->willReturn('page');
-        $page->method('contentPath')->willReturn($this->contentPath);
-        $page->method('files')->willReturnCallback(fn(): FileCollection => $this->files());
-        $page->method('contentFile')->willReturn(null);
-
-        $descendants = new PageCollection(['/about/' => $page], new PaginationFactory(App::instance(), $this->createStub(Router::class)));
-
-        $this->site = $this->createStub(Site::class);
-        $this->site->method('findPage')->willReturnCallback(fn(string $route): ?Page => $route === '/about/' ? $page : null);
-        $this->site->method('files')->willReturn(new FileCollection([]));
-        $this->site->method('descendants')->willReturn($descendants);
-        $this->site->method('route')->willReturn('/');
-        $this->site->method('getModelIdentifier')->willReturn('site');
     }
 
     protected function tearDown(): void
@@ -93,7 +74,7 @@ final class FilesControllerActionsTest extends TestCase
     {
         $this->assertOutcome(['status' => 404], $this->call($this->controller(), 'list', ['model' => 'page', 'id' => '/missing/']));
 
-        $data = $this->outcome($this->call($this->controller(), 'list', ['model' => 'page', 'id' => '/about/']))['json']['data'];
+        $data = $this->outcome($this->call($this->controller(), 'list', ['model' => 'page', 'id' => '/files-controller-test/']))['json']['data'];
 
         $this->assertSame(['a.txt', 'b.txt', 'c.txt'], array_column($data, 'filename'));
         $this->assertSame(['1 B', '3 B', '3 B'], array_column($data, 'size'));
@@ -109,7 +90,7 @@ final class FilesControllerActionsTest extends TestCase
     #[DataProvider('actionOutcomeProvider')]
     public function testActionsRespondAsExpected(string $action, string $filename, array $server, array $expected, array $paths = []): void
     {
-        $response = $this->call($this->controller(server: $server), $action, ['model' => 'page', 'id' => '/about/', 'filename' => $filename]);
+        $response = $this->call($this->controller(server: $server), $action, ['model' => 'page', 'id' => '/files-controller-test/', 'filename' => $filename]);
 
         $this->assertOutcome($expected, $response);
         $this->assertPaths($paths);
@@ -137,17 +118,7 @@ final class FilesControllerActionsTest extends TestCase
 
     public function testDeletingAFileTouchesTheContentFileOfThePage(): void
     {
-        $contentFile = $this->createStub(ContentFile::class);
-        $contentFile->method('path')->willReturn($this->contentPath . '/page.md');
-
-        $page = $this->createStub(Page::class);
-        $page->method('files')->willReturnCallback(fn(): FileCollection => $this->files());
-        $page->method('contentFile')->willReturn($contentFile);
-
-        $site = $this->createStub(Site::class);
-        $site->method('findPage')->willReturn($page);
-
-        $this->call($this->controller(services: [Site::class => $site]), 'delete', $this->params('b.txt'));
+        $this->call($this->controller(), 'delete', $this->params('b.txt'));
 
         clearstatcache();
         $this->assertGreaterThan(1000, filemtime($this->contentPath . '/page.md'));
@@ -408,7 +379,7 @@ final class FilesControllerActionsTest extends TestCase
             FilesController::class,
             system: ['files' => ['paths' => ['site' => $destination]]],
             input: ['uploadFileModal' => $input],
-            services: [Site::class => $this->site, Modals::class => $modals, FileUploader::class => $uploader],
+            services: [PageContentType::class => $this->pages(), Modals::class => $modals, FileUploader::class => $uploader],
             server: ['REQUEST_METHOD' => 'POST'],
             files: $files === [] ? [] : ['uploadFileModal' => ['files' => $files]],
         );
@@ -441,7 +412,7 @@ final class FilesControllerActionsTest extends TestCase
      */
     private function params(string $filename): array
     {
-        return ['model' => 'page', 'id' => '/about/', 'filename' => $filename];
+        return ['model' => 'page', 'id' => '/files-controller-test/', 'filename' => $filename];
     }
 
     /**
@@ -469,10 +440,22 @@ final class FilesControllerActionsTest extends TestCase
     }
 
     /**
+     * Get the pages of the application, where the one under test has files of any type
+     */
+    private function pages(): PageContentType
+    {
+        $pages = $this->pagesFromPath(App::instance()->config()->getString('system.pages.path'));
+
+        new ReflectionProperty(Page::class, 'files')->setValue($this->pageAt($pages, '/files-controller-test/'), $this->files());
+
+        return $pages;
+    }
+
+    /**
      * @param array<string, object> $services
      */
     private function controller(array $services = [], mixed ...$arguments): FilesController
     {
-        return $this->makeController(FilesController::class, ...$arguments, services: [Site::class => $this->site, ...$services]);
+        return $this->makeController(FilesController::class, ...$arguments, services: [PageContentType::class => $this->pages(), ...$services]);
     }
 }

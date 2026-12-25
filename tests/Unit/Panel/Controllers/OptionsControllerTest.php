@@ -4,12 +4,14 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\App;
 use Formwork\Events\EventDispatcher;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Controllers\OptionsController;
 use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
 use Formwork\Site;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;
 use Formwork\Tests\UsesApplication;
@@ -27,6 +29,7 @@ final class OptionsControllerTest extends TestCase
 {
     use BuildsPanelControllers;
     use ProvidesFormSaveCases;
+    use BuildsPages;
 
     protected function tearDown(): void
     {
@@ -94,10 +97,9 @@ final class OptionsControllerTest extends TestCase
 
         $site = $this->createStub(Site::class);
         $site->method('data')->willReturn(['title' => 'Old title']);
-        $site->method('contentPath')->willReturn($content);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: ['title' => 'New title'], services: [Site::class => $site], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: ['title' => 'New title'], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
 
             $response = $controller->siteOptions($this->schemes());
 
@@ -122,10 +124,9 @@ final class OptionsControllerTest extends TestCase
 
         $site = $this->createStub(Site::class);
         $site->method('data')->willReturn(['title' => 'Old title']);
-        $site->method('contentPath')->willReturn($content);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: ['title' => 'Costs ${price}'], services: [Site::class => $site], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: ['title' => 'Costs ${price}'], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
 
             $controller->siteOptions($this->schemes());
 
@@ -147,10 +148,9 @@ final class OptionsControllerTest extends TestCase
 
         $site = $this->createStub(Site::class);
         $site->method('data')->willReturn([]);
-        $site->method('contentPath')->willReturn($content);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: [], services: [Site::class => $site], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: [], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
 
             $controller->siteOptions($this->schemes());
 
@@ -172,7 +172,6 @@ final class OptionsControllerTest extends TestCase
 
         $site = $this->createStub(Site::class);
         $site->method('data')->willReturn([]);
-        $site->method('contentPath')->willReturn($content);
 
         $events = new EventDispatcher();
         $dispatched = [];
@@ -182,7 +181,7 @@ final class OptionsControllerTest extends TestCase
 
         try {
             foreach (['New title', 'New title'] as $title) {
-                $controller = $this->makeController(OptionsController::class, input: ['title' => $title], services: [Site::class => $site, EventDispatcher::class => $events], server: ['REQUEST_METHOD' => 'POST']);
+                $controller = $this->makeController(OptionsController::class, input: ['title' => $title], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content), EventDispatcher::class => $events], server: ['REQUEST_METHOD' => 'POST']);
                 $controller->siteOptions($this->schemes());
             }
 
@@ -216,13 +215,13 @@ final class OptionsControllerTest extends TestCase
         $path = App::instance()->rootPath() . '/site/config/system.yaml';
         $original = Yaml::parseFile($path);
 
-        // The real site is used, as its content path is touched
-        $content = (string) App::instance()->site()->contentPath();
+        // The real pages are used, as their content path is touched
+        $content = App::instance()->content('pages')->path();
         $modified = (int) filemtime($content);
         touch($content, 1000);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: $this->systemInput(['backup.maxFiles' => 15]), services: [Site::class => App::instance()->site()], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: $this->systemInput(['backup.maxFiles' => 15]), server: ['REQUEST_METHOD' => 'POST']);
 
             $response = $controller->systemOptions($this->schemes());
 

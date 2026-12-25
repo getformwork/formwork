@@ -7,19 +7,17 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\PageContentType;
 use Formwork\Schemes\Scheme;
-use Formwork\Site;
-use Formwork\Utils\Arr;
-use Formwork\Utils\FileSystem;
+use Formwork\Utils\Path;
 use RuntimeException;
-use UnexpectedValueException;
 
 trait PageTraversal
 {
     /**
-     * Parent page
+     * Parent page, `null` for the pages of the first level or `false` if not determined yet
      */
-    protected Page|Site|null $parent;
+    protected Page|false|null $parent = false;
 
     /**
      * Collection of page children
@@ -57,55 +55,48 @@ trait PageTraversal
     protected PageCollection $inclusiveSiblings;
 
     /**
-     * Get page or site path
+     * Get page path
      */
     abstract public function contentPath(): ?string;
 
     /**
-     * Get page or site route
+     * Get page path relative to the content path
+     */
+    abstract public function relativePath(): ?string;
+
+    /**
+     * Get page route
      */
     abstract public function route(): ?string;
 
     /**
-     * Return whether the page is site
-     */
-    abstract public function isSite(): bool;
-
-    /**
-     * Get the site the page belongs to
-     */
-    abstract public function site(): Site;
-
-    /**
-     * Get page or site scheme
+     * Get page scheme
      */
     abstract public function scheme(): Scheme;
 
     /**
-     * Get parent page or site
+     * Get parent page, or `null` for the pages of the first level
      */
     #[Getter]
-    public function parent(): Page|Site|null
+    public function parent(): ?Page
     {
-        if (isset($this->parent)) {
+        if ($this->parent !== false) {
             return $this->parent;
         }
 
-        if ($this->contentPath() === null) {
+        if ($this->relativePath() === null) {
             return null;
         }
 
-        $parentPath = FileSystem::joinPaths(dirname($this->contentPath()), '/');
+        $parentPath = Path::dirname($this->relativePath(), DIRECTORY_SEPARATOR);
 
-        if ($parentPath === $this->site()->contentPath()) {
-            return $this->parent = $this->site();
-        }
-
-        return $this->parent = $this->site()->retrievePage($parentPath);
+        return $this->parent = $parentPath !== DIRECTORY_SEPARATOR
+            ? $this->contentType()->at($parentPath . DIRECTORY_SEPARATOR)
+            : null;
     }
 
     /**
-     * Return whether the page has a parent
+     * Return whether the page has a parent, that is it does not belong to the first level
      */
     public function hasParent(): bool
     {
@@ -115,7 +106,7 @@ trait PageTraversal
     /**
      * Return whether the page is parent of the specified one
      */
-    public function isParentOf(Page|Site $page): bool
+    public function isParentOf(Page $page): bool
     {
         return $page->parent() === $this;
     }
@@ -134,7 +125,7 @@ trait PageTraversal
             return $this->children = $this->app()->getService(PageCollectionFactory::class)->make([]);
         }
 
-        return $this->children = $this->sortChildren($this->site()->retrievePages($this->contentPath()));
+        return $this->children = $this->contentType()->childrenOf($this);
     }
 
     /**
@@ -168,7 +159,7 @@ trait PageTraversal
     /**
      * Return whether the page is child of the specified one
      */
-    public function isChildOf(Page|Site $page): bool
+    public function isChildOf(Page $page): bool
     {
         return $page->children()->contains($this);
     }
@@ -183,11 +174,11 @@ trait PageTraversal
             return $this->descendants;
         }
 
-        if ($this->contentPath() === null) {
+        if ($this->relativePath() === null) {
             return $this->descendants = $this->app()->getService(PageCollectionFactory::class)->make([]);
         }
 
-        return $this->descendants = $this->site()->retrievePages($this->contentPath(), recursive: true);
+        return $this->descendants = $this->contentType()->under($this->relativePath(), recursive: true);
     }
 
     /**
@@ -201,7 +192,7 @@ trait PageTraversal
     /**
      * Return whether the page is descendant of the specified one
      */
-    public function isDescendantOf(Page|Site $page): bool
+    public function isDescendantOf(Page $page): bool
     {
         return $this->ancestors()->contains($page);
     }
@@ -239,7 +230,7 @@ trait PageTraversal
     /**
      * Return whether the page is ancestor of the specified one
      */
-    public function isAncestorOf(Page|Site $page): bool
+    public function isAncestorOf(Page $page): bool
     {
         return $page->ancestors()->contains($this);
     }
@@ -263,11 +254,11 @@ trait PageTraversal
             return $this->inclusiveSiblings;
         }
 
-        if ($this->contentPath() === null || $this->parent() === null) {
+        if ($this->contentPath() === null) {
             return $this->inclusiveSiblings = $this->app()->getService(PageCollectionFactory::class)->make([$this->route() ?? '' => $this]);
         }
 
-        return $this->inclusiveSiblings = $this->parent()->children();
+        return $this->inclusiveSiblings = $this->parent()?->children() ?? $this->contentType()->topLevel();
     }
 
     /**
@@ -281,7 +272,7 @@ trait PageTraversal
     /**
      * Return whether the page is sibling of the specified one
      */
-    public function isSiblingOf(Page|Site $page): bool
+    public function isSiblingOf(Page $page): bool
     {
         return $page->siblings()->contains($this);
     }
@@ -314,11 +305,11 @@ trait PageTraversal
     }
 
     /**
-     * Return the page level in the hierarchy
+     * Return the page level in the hierarchy, which is `1` for the pages of the first level
      */
     public function level(): int
     {
-        return $this->ancestors()->count();
+        return $this->ancestors()->count() + 1;
     }
 
     /**
@@ -327,27 +318,7 @@ trait PageTraversal
     abstract protected function app(): App;
 
     /**
-     * Sort the children as defined by the page scheme, otherwise leave them in the order of their directories
-     *
-     * @throws UnexpectedValueException If the direction of sorting is invalid
+     * Get the content type the page belongs to
      */
-    private function sortChildren(PageCollection $pageCollection): PageCollection
-    {
-        // Sorting is stable, so the first criterion must be the last to be applied
-        foreach (array_reverse($this->scheme()->options()->get('children.sort', [])) as $key => $direction) {
-            $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $page->sortValue($key));
-
-            $pageCollection = $pageCollection->sort(
-                direction: match ($direction) {
-                    'asc'   => SORT_ASC,
-                    'desc'  => SORT_DESC,
-                    default => throw new UnexpectedValueException(sprintf('Invalid direction for the option "children.sort.%s", "asc" or "desc" expected', $key)),
-                },
-                type: array_all($values, fn(mixed $value): bool => is_int($value)) ? SORT_NUMERIC : SORT_NATURAL,
-                sortBy: $values,
-            );
-        }
-
-        return $pageCollection;
-    }
+    abstract protected function contentType(): PageContentType;
 }

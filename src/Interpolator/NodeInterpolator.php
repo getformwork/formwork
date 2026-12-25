@@ -17,6 +17,11 @@ use InvalidArgumentException;
 class NodeInterpolator
 {
     /**
+     * Values which are always available, unless there are variables with the same name
+     */
+    protected const array CONSTANTS = ['true' => true, 'false' => false, 'null' => null];
+
+    /**
      * @param array<string, mixed> $vars
      */
     public function __construct(
@@ -71,10 +76,11 @@ class NodeInterpolator
         }
 
         if ($parent === null) {
-            if (!array_key_exists($name, $this->vars)) {
+            $vars = $this->vars + self::CONSTANTS;
+            if (!array_key_exists($name, $vars)) {
                 throw new InterpolationException(sprintf('Undefined variable "%s"', $name));
             }
-            $value = $this->vars[$name];
+            $value = $vars[$name];
         } elseif (is_array($parent)) {
             if (!array_key_exists($name, $parent)) {
                 throw new InterpolationException(sprintf('Undefined array key "%s"', $name));

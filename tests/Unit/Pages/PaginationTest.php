@@ -3,17 +3,13 @@
 namespace Formwork\Tests\Unit\Pages;
 
 use Formwork\App;
-use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pagination;
 use Formwork\Router\Route;
 use Formwork\Router\RouteCollection;
 use Formwork\Router\Router;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -24,25 +20,11 @@ use UnexpectedValueException;
 #[UsesTempDirectory]
 final class PaginationTest extends TestCase
 {
-    private Site $fixtureSite;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $app = App::instance();
-        $path = FileSystem::joinPaths(TESTS_TMP_PATH, 'pagination-site');
-        FileSystem::copyDirectory(__DIR__ . '/Fixtures/site', $path);
-        $this->fixtureSite = new Site(
-            ['path' => TESTS_TMP_PATH, 'contentPath' => $path, 'metadata' => []],
-            $app->config(),
-            $app->getService(PageFactory::class),
-            $app->getService(PageCollectionFactory::class),
-        );
-    }
+    use BuildsPages;
 
     public function testPaginationRoutesAndUrisAreGeneratedForAllNavigationLinks(): void
     {
-        $pages = $this->fixtureSite->pages();
+        $pages = $this->pagesFromFixture()->topLevel();
         $router = $this->createStub(Router::class);
         $base = new Route('page', '/{page:all}/');
         $pagination = new Route('page.pagination', '/{page:all}/page/{paginationPage:number}/');
@@ -54,7 +36,7 @@ final class PaginationTest extends TestCase
             return $name === 'page' ? '/about/' : '/about/page/' . $parameters['paginationPage'] . '/';
         });
 
-        $result = new Pagination($pages, 1, $this->fixtureSite, $router);
+        $result = new Pagination($pages, 1, App::instance()->site(), $router);
         $this->assertSame('/about/', $result->route(1));
         $this->assertSame('/about/page/2/', $result->route(2));
         $this->assertStringEndsWith('/about/page/2/', $result->uri(2));
@@ -78,7 +60,7 @@ final class PaginationTest extends TestCase
         $router->method('current')->willReturn($current === null ? null : new Route($current, '/'));
         $router->method('routes')->willReturn(new RouteCollection(array_combine($routes, array_map(static fn(string $name): Route => new Route($name, '/'), $routes))));
 
-        $pagination = new Pagination($this->fixtureSite->pages(), 1, $this->fixtureSite, $router);
+        $pagination = new Pagination($this->pagesFromFixture()->topLevel(), 1, App::instance()->site(), $router);
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains($message);
@@ -100,7 +82,7 @@ final class PaginationTest extends TestCase
         $router = $this->createStub(Router::class);
         $router->method('current')->willReturn(new Route('page', '/'));
 
-        $pagination = new Pagination($this->fixtureSite->pages(), 100, $this->fixtureSite, $router);
+        $pagination = new Pagination($this->pagesFromFixture()->topLevel(), 100, App::instance()->site(), $router);
 
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessageIsOrContains('Cannot get the route for page 2, the pagination has only 1 pages');

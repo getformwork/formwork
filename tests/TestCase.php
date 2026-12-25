@@ -19,6 +19,14 @@ class TestCase extends BaseTestCase
         }
     }
 
+    #[After]
+    protected function restoreApplication(): void
+    {
+        if ($this->uses(UsesApplication::class)) {
+            TestApplication::restore();
+        }
+    }
+
     /**
      * Run before `setUp()`, so that it can already write into the temporary directory
      */

@@ -8,7 +8,7 @@ use Formwork\Site;
 use Formwork\Translations\Translation;
 
 return function (App $app, Router $router, Translation $translation) {
-    $fileUri = fn(string $route, File $file, Page|Site $model) => $app->uri()->path($router->generate($route, ['model' => $model->getModelIdentifier(), 'id' => $model->route(), 'filename' => $file->name()]));
+    $fileUri = fn(string $route, File $file, Page|Site $model) => $app->uri()->path($router->generate($route, ['model' => $model->getModelIdentifier(), 'id' => $model instanceof Page ? $model->route() : '/', 'filename' => $file->name()]));
 
     $save = [
         'label'   => $translation->translate('panel.modal.action.save'),

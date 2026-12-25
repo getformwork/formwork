@@ -2,8 +2,6 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Site;
-
 final class PageCollectionFactory
 {
     public function __construct(
@@ -13,7 +11,7 @@ final class PageCollectionFactory
     /**
      * Create a new PageCollection instance
      *
-     * @param array<int|string, Page|Site> $data
+     * @param array<int|string, Page> $data
      */
     public function make(array $data): PageCollection
     {

@@ -9,11 +9,9 @@ use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\PaginationFactory;
 use Formwork\Services\Container;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(PageFactory::class)]
@@ -22,22 +20,14 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[UsesTempDirectory]
 final class PageFactoryTest extends TestCase
 {
-    private App $app;
+    use BuildsPages;
 
-    private Site $fixtureSite;
+    private App $app;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->app = App::instance();
-        $path = FileSystem::joinPaths(TESTS_TMP_PATH, 'page-factory-site');
-        FileSystem::copyDirectory(__DIR__ . '/Fixtures/site', $path);
-        $this->fixtureSite = new Site(
-            ['path' => TESTS_TMP_PATH, 'contentPath' => $path, 'metadata' => []],
-            $this->app->config(),
-            $this->app->getService(PageFactory::class),
-            $this->app->getService(PageCollectionFactory::class),
-        );
     }
 
     public function testFactoriesBuildTheExpectedPageObjects(): void
@@ -45,7 +35,7 @@ final class PageFactoryTest extends TestCase
         $pageFactory = new PageFactory($this->app->getService(Container::class));
         $pageCollectionFactory = new PageCollectionFactory($this->app->getService(PaginationFactory::class));
 
-        $page = $pageFactory->make(['site' => $this->fixtureSite]);
+        $page = $pageFactory->make([], $this->pagesFromFixture());
         $pageCollection = $pageCollectionFactory->make([]);
 
         $this->assertInstanceOf(Page::class, $page);

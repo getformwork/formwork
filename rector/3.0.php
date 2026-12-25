@@ -1,16 +1,21 @@
 <?php
 
+use Formwork\Rector\Rules\SiteMethodCallRector;
 use Rector\Config\RectorConfig;
 use Rector\Renaming\Rector\Name\RenameClassRector;
 
+// The rules are not part of the autoloaded classes
+require_once __DIR__ . '/Rules/SiteMethodCallRector.php';
+
 /**
- * Update templates and plugins written for Formwork 2.x to the class names of Formwork 3.0
+ * Update templates and plugins written for Formwork 2.x to the names of classes and methods of Formwork 3.0
  *
  * Usage: `vendor/bin/rector process site --config <path of this file>`
  */
 return RectorConfig::configure()
     // Removing unused imports breaks the templates mixing PHP and HTML
     ->withImportNames(importShortClasses: false, removeUnusedImports: false)
+    ->withRules([SiteMethodCallRector::class])
     ->withConfiguredRule(RenameClassRector::class, [
         'Formwork\Backup\Utils\ZipErrors'                                => 'Formwork\Backup\ZipErrors',
         'Formwork\Cms\App'                                               => 'Formwork\App',

@@ -295,10 +295,7 @@ final class CacheCommand implements CommandInterface
         $this->cacheManager()->get($name)->clear();
 
         if ($name === 'pages') {
-            $site = $this->app->site();
-            if ($site->contentPath() !== null) {
-                FileSystem::touch($site->contentPath());
-            }
+            $this->invalidatePagesCache();
         }
     }
 
@@ -324,9 +321,6 @@ final class CacheCommand implements CommandInterface
      */
     private function invalidatePagesCache(): void
     {
-        $site = $this->app->site();
-        if ($site->contentPath() !== null) {
-            FileSystem::touch($site->contentPath());
-        }
+        FileSystem::touch($this->app->content('pages')->path());
     }
 }

@@ -3,8 +3,8 @@
 namespace Formwork\Templates;
 
 use Closure;
+use Formwork\App;
 use Formwork\Schemes\Scheme;
-use Formwork\Site;
 use Formwork\Utils\Constraint;
 use Formwork\Utils\FileSystem;
 use Formwork\View\Exceptions\RenderingException;
@@ -24,7 +24,7 @@ class Template implements Stringable
         protected string $path,
         protected array $methods,
         protected Scheme $scheme,
-        protected Site $site,
+        protected App $app,
         protected ViewFactory $viewFactory,
     ) {}
 
@@ -87,10 +87,7 @@ class Template implements Stringable
 
         // Render correct page if the controller has changed the current one
         if ($isCurrentPage && !$page->isCurrent()) {
-            if ($this->site->currentPage() === null) {
-                throw new RenderingException('Invalid current page');
-            }
-            return $this->site->currentPage()->render();
+            return $this->app->current()?->render() ?? throw new RenderingException('Invalid current page');
         }
 
         $view = $this->viewFactory->make(

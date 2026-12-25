@@ -46,7 +46,6 @@ final class DependenciesTest extends TestCase
         'Http\Client uses App',
         'Images\Image uses Files\File',
         'Parsers\Extensions\CommonMark\FormworkExtension uses Site',
-        'Parsers\Extensions\CommonMark\ImageAltProcessor uses Site',
         'Parsers\Extensions\CommonMark\LinkBaseProcessor uses Site',
         'Services\ServiceProviderInterface uses App',
         'View\ViewFactory uses App',

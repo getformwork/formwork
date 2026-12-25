@@ -6,11 +6,12 @@ use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheManager;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\ResponseStatus;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Controllers\CacheController;
 use Formwork\Parsers\Json;
 use Formwork\Router\RouteParams;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -25,6 +26,7 @@ use Psr\Log\LoggerInterface;
 final class CacheControllerTest extends TestCase
 {
     use BuildsPanelControllers;
+    use BuildsPages;
 
     private ArrayCache $pagesCache;
 
@@ -147,10 +149,7 @@ final class CacheControllerTest extends TestCase
 
     public function testClearingTouchesTheContentDirectoryToInvalidateDerivedCaches(): void
     {
-        $site = $this->createStub(Site::class);
-        $site->method('contentPath')->willReturn($this->contentPath);
-
-        $this->controller(services: [Site::class => $site])->clear(new RouteParams(['type' => 'pages']));
+        $this->controller(services: [PageContentType::class => $this->pagesFromPath($this->contentPath)])->clear(new RouteParams(['type' => 'pages']));
 
         clearstatcache();
         $this->assertGreaterThan(1000, filemtime($this->contentPath));
@@ -158,10 +157,7 @@ final class CacheControllerTest extends TestCase
 
     public function testImagesClearingDoesNotTouchTheContentDirectory(): void
     {
-        $site = $this->createStub(Site::class);
-        $site->method('contentPath')->willReturn($this->contentPath);
-
-        $this->controller(services: [Site::class => $site])->clear(new RouteParams(['type' => 'images']));
+        $this->controller(services: [PageContentType::class => $this->pagesFromPath($this->contentPath)])->clear(new RouteParams(['type' => 'images']));
 
         clearstatcache();
         $this->assertSame(1000, filemtime($this->contentPath));

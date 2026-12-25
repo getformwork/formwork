@@ -3,6 +3,7 @@
 namespace Formwork\Content;
 
 use Formwork\App;
+use Formwork\Cache\CacheManager;
 use Formwork\Config\Config;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Fields\Dynamic\DynamicFieldVars;
@@ -54,11 +55,15 @@ final class ContentServiceProvider implements ServiceProviderInterface
         $container->define(Languages::class, $this->languages(...));
 
         $container->define(Site::class)
-            ->parameter('data', static fn(Config $config) => [...$config->getArray('site'), 'contentPath' => $config->getString('system.pages.path')])
-            ->onResolved(static fn(Site $site) => $site->load());
+            ->parameter('data', static fn(Config $config) => $config->getArray('site'));
 
         $container->define(ContentTypes::class)
-            ->onResolved(static fn(ContentTypes $contentTypes) => $contentTypes->add('pages', static fn(Site $site): PageContentType => $site->pageContentType()));
+            ->onResolved(static fn(ContentTypes $contentTypes) => $contentTypes->add('pages', static fn(PageContentType $pageContentType): PageContentType => $pageContentType));
+
+        $container->define(PageContentType::class)
+            ->parameter('name', 'pages')
+            ->parameter('path', static fn(Config $config) => $config->getString('system.pages.path'))
+            ->parameter('cache', static fn(CacheManager $cacheManager) => $cacheManager->get('queries'));
 
         $container->define(TemplateFactory::class);
 

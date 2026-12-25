@@ -2,9 +2,8 @@
 
 namespace Formwork\Fields\Values;
 
-use Formwork\Config\Config;
+use Formwork\App;
 use Formwork\Parsers\Markdown;
-use Formwork\Site;
 use Formwork\Utils\Str;
 use Stringable;
 
@@ -17,8 +16,7 @@ final readonly class MarkdownValue implements Stringable
 {
     public function __construct(
         private string $markdown,
-        private Config $config,
-        private Site $site,
+        private App $app,
     ) {}
 
     /**
@@ -50,15 +48,19 @@ final readonly class MarkdownValue implements Stringable
      */
     public function toHTML(): string
     {
+        $config = $this->app->config();
+        $page = $this->app->current() ?? $this->app->content('pages')->find('/');
+
         return Markdown::parse(
             $this->markdown,
             [
-                'site'                 => $this->site,
-                'baseRoute'            => $this->site->currentPage()?->route() ?? '/',
-                'allowHtml'            => $this->config->getBool('system.pages.content.allowHtml'),
-                'addHeadingIds'        => $this->config->getBool('system.pages.content.addHeadingIds'),
-                'useCachedImages'      => $this->config->getBool('system.pages.content.useCachedImages'),
-                'commonmarkExtensions' => $this->config->getArray('system.pages.content.commonmarkExtensions', []),
+                'site'                 => $this->app->site(),
+                'files'                => $page?->files(),
+                'baseRoute'            => $this->app->current()?->route() ?? '/',
+                'allowHtml'            => $config->getBool('system.pages.content.allowHtml'),
+                'addHeadingIds'        => $config->getBool('system.pages.content.addHeadingIds'),
+                'useCachedImages'      => $config->getBool('system.pages.content.useCachedImages'),
+                'commonmarkExtensions' => $config->getArray('system.pages.content.commonmarkExtensions', []),
             ],
         );
     }

@@ -2,14 +2,21 @@
 
 namespace Formwork\Tests\Unit;
 
+use Formwork\App;
+use Formwork\Pages\PageContentType;
+use Formwork\Rector\Rules\SiteMethodCallRector;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use Symfony\Component\Process\Process;
 
 /**
- * The Rector config used to update templates and plugins must follow the actual names of the classes
+ * The Rector config used to update templates and plugins must follow the actual names of classes and methods
  */
 #[CoversNothing]
+#[UsesTempDirectory]
 final class UpgradeConfigTest extends TestCase
 {
     public function testRenamedClassesExistOnlyWithTheirNewName(): void
@@ -24,6 +31,52 @@ final class UpgradeConfigTest extends TestCase
             $this->assertFalse($this->isDefined($old), "{$old} should not exist anymore");
             $this->assertTrue($this->isDefined($new), "{$new} should exist");
         }
+    }
+
+    public function testMethodsOfTheSiteAreReplacedByExistingOnes(): void
+    {
+        require_once dirname(__DIR__, 2) . '/rector/Rules/SiteMethodCallRector.php';
+
+        foreach ([PageContentType::class => SiteMethodCallRector::PAGES_METHODS, App::class => SiteMethodCallRector::APP_METHODS] as $class => $methods) {
+            foreach ($methods as $old => $new) {
+                $this->assertFalse(method_exists(Site::class, $old), "Site::{$old}() should not exist anymore");
+                $this->assertTrue(method_exists($class, $new), "{$class}::{$new}() should exist");
+            }
+        }
+    }
+
+    public function testTemplatesAndPluginsAreUpdated(): void
+    {
+        $file = TESTS_TMP_PATH . '/template.php';
+
+        FileSystem::write($file, <<<'PHP'
+            <?php foreach ($site->children()->published() as $item): ?>
+            <a href="<?= $site->uri() ?>"><?= $page->site()->findPage('/blog/')->title() ?></a>
+            <?php endforeach ?>
+            <?php
+            $app->site()->setCurrentPage($site->errorPage());
+            $all = function () use ($site) {
+                return $site->descendants();
+            };
+            PHP);
+
+        $root = dirname(__DIR__, 2);
+
+        $process = new Process([PHP_BINARY, "{$root}/vendor/bin/rector", 'process', $file, "--config={$root}/rector/3.0.php", '--no-diffs']);
+        $process->run();
+
+        $this->assertTrue($process->isSuccessful(), $process->getOutput() . $process->getErrorOutput());
+
+        $this->assertSame(<<<'PHP'
+            <?php foreach ($app->content('pages')->topLevel()->published() as $item): ?>
+            <a href="<?= $site->uri() ?>"><?= $app->content('pages')->find('/blog/')->title() ?></a>
+            <?php endforeach ?>
+            <?php
+            $app->setCurrent($app->content('pages')->error());
+            $all = function () use ($site) {
+                return \Formwork\App::instance()->content('pages')->all();
+            };
+            PHP, FileSystem::read($file));
     }
 
     private function isDefined(string $name): bool

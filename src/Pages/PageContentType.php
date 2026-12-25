@@ -7,16 +7,20 @@ use Formwork\Content\ContentType;
 use Formwork\Content\Query;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
+use Formwork\Languages\Languages;
+use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Schemes\Scheme;
-use Formwork\Site;
+use Formwork\Schemes\Schemes;
+use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Date;
+use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 use UnexpectedValueException;
 
 /**
- * Pages of a site
+ * Pages in a content directory
  *
  * The id of a page is its route, e.g. `/blog/hello-world/`, so it changes when the page is moved.
  *
@@ -73,31 +77,112 @@ final class PageContentType extends ContentType
      */
     private readonly PagesStore $store;
 
+    /**
+     * @param string $path Path of the content directory
+     */
     public function __construct(
         string $name,
-        private readonly Site $site,
+        string $path,
         private readonly Config $config,
+        private readonly Languages $languages,
+        private readonly Templates $templates,
+        private readonly Schemes $schemes,
         private readonly PageFactory $pageFactory,
         private readonly PageCollectionFactory $pageCollectionFactory,
         ?CacheInterface $cache = null,
     ) {
         parent::__construct($name, $cache);
 
-        $contentPath = $site->contentPath() ?? throw new UnexpectedValueException('Unexpected missing site path');
-
-        $this->store = new PagesStore($contentPath, $config->getString('system.pages.content.extension'), $site->templates());
+        $this->store = new PagesStore($path, $config->getString('system.pages.content.extension'), $templates);
     }
 
     /**
      * Get a page by route, or return `null` if it does not exist
      *
-     * Pages in directories starting with `_` or without a content file are found, even if they are not listed
+     * The route `/` is the one of the index page. Pages in directories starting with `_` or without a content file
+     * are found, even if they are not listed
      */
     public function find(string $id): ?Page
     {
-        $path = $this->store->find($id);
+        $path = $this->store->find($id === '/' ? $this->config->getString('system.pages.index') : $id);
 
         return $path !== null ? $this->at($path) : null;
+    }
+
+    /**
+     * Get the index page
+     *
+     * @throws PageNotFoundException If the index page cannot be found
+     */
+    public function index(): Page
+    {
+        return $this->find('/') ?? throw new PageNotFoundException('Index page not found');
+    }
+
+    /**
+     * Get the error page
+     *
+     * @throws PageNotFoundException If the error page cannot be found
+     */
+    public function error(): Page
+    {
+        return $this->find($this->config->getString('system.pages.error')) ?? throw new PageNotFoundException('Error page not found');
+    }
+
+    /**
+     * Get the pages of the first level, sorted as defined by the scheme of the content type
+     */
+    public function topLevel(): PageCollection
+    {
+        return $this->childrenOf(null);
+    }
+
+    /**
+     * Return whether the scheme defines the order of the pages of the first level with the `children.sort` option
+     */
+    public function hasSortedTopLevel(): bool
+    {
+        return $this->scheme()->options()->get('children.sort', []) !== [];
+    }
+
+    /**
+     * Return whether the scheme allows the pages of the first level to be reordered by the users
+     */
+    public function hasOrderableTopLevel(): bool
+    {
+        return !$this->hasSortedTopLevel() && $this->scheme()->options()->get('children.orderable', true);
+    }
+
+    /**
+     * Get the scheme with the options of the first level, which are the same a page has for its children
+     */
+    public function scheme(): Scheme
+    {
+        return $this->schemes->get("content.{$this->name()}");
+    }
+
+    /**
+     * Get the path of the content directory
+     */
+    public function path(): string
+    {
+        return $this->store->directory(DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * Get the last modified time of the content directory, which is updated every time a page is saved
+     */
+    public function lastModifiedTime(): int
+    {
+        return FileSystem::lastModifiedTime($this->path());
+    }
+
+    /**
+     * Return whether any of the pages has been modified since the given time
+     */
+    public function modifiedSince(int $time): bool
+    {
+        return FileSystem::directoryModifiedSince($this->path(), $time);
     }
 
     /**
@@ -140,6 +225,39 @@ final class PageContentType extends ContentType
     }
 
     /**
+     * Get the children of an existing page, or the pages of the first level, sorted as defined by the respective scheme
+     *
+     * Without the `children.sort` option pages are in the order of their directories
+     *
+     * @internal
+     *
+     * @throws UnexpectedValueException If the direction of sorting is invalid
+     */
+    public function childrenOf(?Page $page): PageCollection
+    {
+        $scheme = $page?->scheme() ?? $this->scheme();
+
+        $pageCollection = $this->under($page?->relativePath() ?? DIRECTORY_SEPARATOR);
+
+        // Sorting is stable, so the first criterion must be the last to be applied
+        foreach (array_reverse($scheme->options()->get('children.sort', [])) as $key => $direction) {
+            $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $page->sortValue($key));
+
+            $pageCollection = $pageCollection->sort(
+                direction: match ($direction) {
+                    'asc'   => SORT_ASC,
+                    'desc'  => SORT_DESC,
+                    default => throw new UnexpectedValueException(sprintf('Invalid direction for the option "children.sort.%s", "asc" or "desc" expected', $key)),
+                },
+                type: array_all($values, fn(mixed $value): bool => is_int($value)) ? SORT_NUMERIC : SORT_NATURAL,
+                sortBy: $values,
+            );
+        }
+
+        return $pageCollection;
+    }
+
+    /**
      * Read the content which a page is loaded from
      *
      * @internal
@@ -176,7 +294,7 @@ final class PageContentType extends ContentType
      */
     public function context(array $fields): array
     {
-        $context = ['path' => $this->store->directory(DIRECTORY_SEPARATOR)];
+        $context = ['path' => $this->path()];
 
         $fields = array_diff($fields, self::PATH_KEYS);
 
@@ -196,9 +314,9 @@ final class PageContentType extends ContentType
             $context['dates'] = [...$this->dateFormats(), date_default_timezone_get()];
         }
 
-        foreach ($this->site->templates()->keys() as $template) {
+        foreach ($this->templates->keys() as $template) {
             $template = (string) $template;
-            $scheme = $this->scheme($template);
+            $scheme = $this->templateScheme($template);
 
             if ($scheme === null) {
                 continue;
@@ -273,7 +391,7 @@ final class PageContentType extends ContentType
     }
 
     /**
-     * Pages are sorted by path, like the ones of the site
+     * Pages are sorted by path
      */
     protected function read(): iterable
     {
@@ -291,7 +409,7 @@ final class PageContentType extends ContentType
                 continue;
             }
 
-            $defaults[$template] ??= $this->defaultValues($this->scheme($template));
+            $defaults[$template] ??= $this->defaultValues($this->templateScheme($template));
 
             $item = [
                 ...Arr::override($defaults[$template], $contentFile->frontmatter()),
@@ -313,11 +431,9 @@ final class PageContentType extends ContentType
     /**
      * Get the scheme of the pages with the given template
      */
-    private function scheme(string $template): ?Scheme
+    private function templateScheme(string $template): ?Scheme
     {
-        $schemes = $this->site->schemes();
-
-        return $schemes->has("pages.{$template}") ? $schemes->get("pages.{$template}") : null;
+        return $this->schemes->has("pages.{$template}") ? $this->schemes->get("pages.{$template}") : null;
     }
 
     /**
@@ -339,7 +455,7 @@ final class PageContentType extends ContentType
     private function field(string $template, string $name): ?Field
     {
         if (!array_key_exists($name, $this->fields[$template] ?? [])) {
-            $scheme = $this->scheme($template);
+            $scheme = $this->templateScheme($template);
             $this->fields[$template][$name] = $scheme?->hasField($name) ? $scheme->field($name, new FieldCollection()) : null;
         }
 
@@ -386,7 +502,7 @@ final class PageContentType extends ContentType
      */
     private function create(string $path, ?string $language): Page
     {
-        return $this->pageFactory->make(['site' => $this->site, 'path' => $this->store->directory($path), 'language' => $language]);
+        return $this->pageFactory->make(['path' => $this->store->directory($path), 'language' => $language], $this);
     }
 
     /**
@@ -411,10 +527,10 @@ final class PageContentType extends ContentType
     }
 
     /**
-     * Get the code of the current language of the site
+     * Get the code of the current language
      */
     private function language(): ?string
     {
-        return $this->site->languages()->current()?->code();
+        return $this->languages->current()?->code();
     }
 }

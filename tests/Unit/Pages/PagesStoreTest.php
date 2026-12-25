@@ -4,8 +4,8 @@ namespace Formwork\Tests\Unit\Pages;
 
 use Formwork\App;
 use Formwork\Pages\ContentFile;
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\PagesStore;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -17,13 +17,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesTempDirectory]
 final class PagesStoreTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private const string PAGE = "---\ntitle: T\n---\n";
 
     public function testPathsAreListedInOrder(): void
     {
-        $store = $this->storeOf($this->siteFromFiles([
+        $store = $this->storeOf($this->pagesFromFiles([
             '10-c/default.md'     => self::PAGE,
             '2-b/default.md'      => self::PAGE,
             '2-b/d/default.md'    => self::PAGE,
@@ -41,7 +41,7 @@ final class PagesStoreTest extends TestCase
 
     public function testPathsAreFoundByRoute(): void
     {
-        $store = $this->storeOf($this->siteFromFiles(['1-a/2-b/default.md' => self::PAGE, '_c/default.md' => self::PAGE]));
+        $store = $this->storeOf($this->pagesFromFiles(['1-a/2-b/default.md' => self::PAGE, '_c/default.md' => self::PAGE]));
 
         $this->assertSame('/1-a/2-b/', $store->find('/a/b/'));
         $this->assertSame('/1-a/', $store->find('a'));
@@ -56,7 +56,7 @@ final class PagesStoreTest extends TestCase
     #[DataProvider('providePaths')]
     public function testPositionIsObtainedFromThePath(string $path, array $expected): void
     {
-        $this->assertSame($expected, $this->storeOf($this->siteFromFiles([]))->describe($path));
+        $this->assertSame($expected, $this->storeOf($this->pagesFromFiles([]))->describe($path));
         $this->assertSame($expected['route'], PagesStore::pathToRoute($path));
     }
 
@@ -72,9 +72,9 @@ final class PagesStoreTest extends TestCase
 
     public function testContentFilesAreReadOnlyOnceUntilTheyChange(): void
     {
-        $site = $this->siteFromFiles(['a/default.md' => self::PAGE]);
-        $file = $site->contentPath() . 'a/default.md';
-        $store = $this->storeOf($site);
+        $pages = $this->pagesFromFiles(['a/default.md' => self::PAGE]);
+        $file = $pages->path() . 'a/default.md';
+        $store = $this->storeOf($pages);
         touch($file, time() - 100);
         sleep(1);
 
@@ -93,10 +93,10 @@ final class PagesStoreTest extends TestCase
 
     public function testRevisionIsMissingRightAfterAChange(): void
     {
-        $site = $this->siteFromFiles(['a/default.md' => self::PAGE]);
-        $store = $this->storeOf($site);
+        $pages = $this->pagesFromFiles(['a/default.md' => self::PAGE]);
+        $store = $this->storeOf($pages);
 
-        file_put_contents($site->contentPath() . 'a/default.md', self::PAGE);
+        file_put_contents($pages->path() . 'a/default.md', self::PAGE);
         $this->assertNull($store->revision());
 
         sleep(1);
@@ -104,7 +104,7 @@ final class PagesStoreTest extends TestCase
         $this->assertNotNull($revision);
         $this->assertSame($revision, $store->revision());
 
-        file_put_contents($site->contentPath() . 'a/default.md', "---\ntitle: New\n---\n");
+        file_put_contents($pages->path() . 'a/default.md', "---\ntitle: New\n---\n");
         sleep(1);
         $this->assertNotSame($revision, $store->revision());
     }
@@ -121,9 +121,9 @@ final class PagesStoreTest extends TestCase
         ?string $filename,
     ): void {
         $paths = array_map(fn(string $file): string => "a/{$file}", $files);
-        $site = $this->siteFromFiles(['a/image.svg' => '<svg/>'] + array_fill_keys($paths, "---\ntitle: A\n---\n"));
+        $pages = $this->pagesFromFiles(['a/image.svg' => '<svg/>'] + array_fill_keys($paths, "---\ntitle: A\n---\n"));
 
-        $content = $this->storeOf($site)->read('/a/', $language);
+        $content = $this->storeOf($pages)->read('/a/', $language);
 
         // The order of the languages depends on the file system
         sort($content['languages']);
@@ -151,13 +151,13 @@ final class PagesStoreTest extends TestCase
 
     public function testFilesWithoutFrontmatterHaveNoContent(): void
     {
-        $content = $this->storeOf($this->siteFromFiles(['a/default.en.md' => 'Text']))->read('/a/', null);
+        $content = $this->storeOf($this->pagesFromFiles(['a/default.en.md' => 'Text']))->read('/a/', null);
 
         $this->assertSame(['en', ['en'], null], [$content['language'], $content['languages'], $content['contentFile']]);
     }
 
-    private function storeOf(Site $site): PagesStore
+    private function storeOf(PageContentType $pages): PagesStore
     {
-        return new PagesStore((string) $site->contentPath(), '.md', App::instance()->templates());
+        return new PagesStore($pages->path(), '.md', App::instance()->templates());
     }
 }

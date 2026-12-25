@@ -2,102 +2,31 @@
 
 namespace Formwork;
 
-use Formwork\Cache\CacheManager;
 use Formwork\Config\Config;
 use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
-use Formwork\Languages\Languages;
-use Formwork\Pages\ContentFile;
-use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\MetadataCollection;
-use Formwork\Pages\Page;
-use Formwork\Pages\PageCollection;
-use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageContentType;
-use Formwork\Pages\PageFactory;
-use Formwork\Pages\Traits\PageTraversal;
-use Formwork\Pages\Traits\PageUid;
-use Formwork\Pages\Traits\PageUri;
 use Formwork\Schemes\Scheme;
-use Formwork\Schemes\Schemes;
-use Formwork\Templates\Templates;
-use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
+use Formwork\Utils\Uri;
 use Stringable;
-use UnexpectedValueException;
 
+/**
+ * Settings of the site: title, metadata, route aliases and the fields defined by its scheme
+ */
 class Site extends Model implements Stringable
 {
-    use PageTraversal;
-    use PageUid;
-    use PageUri;
-
     protected const string MODEL_IDENTIFIER = 'site';
-
-    /**
-     * Site path
-     */
-    protected ?string $path = null;
-
-    /**
-     * Site content path
-     */
-    protected ?string $contentPath = null;
-
-    /**
-     * Site content file
-     */
-    protected ?ContentFile $contentFile = null;
-
-    /**
-     * Site route
-     */
-    protected ?string $route = '/';
-
-    /**
-     * Site canonical route
-     */
-    protected ?string $canonicalRoute = null;
-
-    /**
-     * Site slug
-     */
-    protected ?string $slug = '';
-
-    /**
-     * Site languages
-     */
-    protected Languages $languages;
-
-    /**
-     * Site templates
-     */
-    protected Templates $templates;
-
-    /**
-     * Site users
-     */
-    protected Users $users;
-
-    /**
-     * Site last modified time
-     */
-    protected int $lastModifiedTime;
 
     /**
      * Site metadata
      */
     protected MetadataCollection $metadata;
-
-    /**
-     * Site current page
-     */
-    protected ?Page $currentPage = null;
 
     /**
      * Site aliases
@@ -112,18 +41,11 @@ class Site extends Model implements Stringable
     protected FileCollection $files;
 
     /**
-     * Content type of the site pages
-     */
-    protected PageContentType $pageContentType;
-
-    /**
      * @param array<string, mixed> $data
      */
     public function __construct(
         array $data,
         protected Config $config,
-        protected PageFactory $pageFactory,
-        protected PageCollectionFactory $pageCollectionFactory,
     ) {
         $this->fill($data);
     }
@@ -133,127 +55,41 @@ class Site extends Model implements Stringable
         return (string) $this->title();
     }
 
-    public function site(): Site
+    /**
+     * Return a URI relative to the site
+     *
+     * @param bool|string $includeLanguage Whether to include the current language, or code of the language to include
+     */
+    public function uri(string $path = '', bool|string $includeLanguage = true): string
     {
-        return $this;
-    }
+        $base = $this->app()->request()->root();
 
-    #[Getter]
-    public function parent(): Page|Site|null
-    {
-        return $this->parent ??= null;
-    }
+        $segments = ['/', $path];
 
-    #[Getter]
-    public function siblings(): PageCollection
-    {
-        return $this->siblings ??= $this->pageCollectionFactory->make([]);
-    }
+        if ($includeLanguage) {
+            $languages = $this->app()->languages();
 
-    #[Getter]
-    public function inclusiveSiblings(): PageCollection
-    {
-        return $this->inclusiveSiblings ??= $this->pageCollectionFactory->make([$this->route() ?? '' => $this]);
+            $language = is_string($includeLanguage) ? $includeLanguage : $languages->current();
+
+            $default = $languages->default();
+            $preferred = $languages->preferred();
+
+            if (($language !== null && $language !== $default) || ($preferred !== null && $preferred !== $default)) {
+                $segments = [(string) $language, ...$segments];
+            }
+        }
+
+        $path = Path::join([$base, ...$segments]);
+
+        return Uri::make([], Path::isRelativeTo($path, $base) ? $path : $base);
     }
 
     /**
-     * Get site path
+     * Get an absolute URI relative to the site
      */
-    #[Getter]
-    public function path(): ?string
+    public function absoluteUri(string $path = '', bool|string $includeLanguage = true): string
     {
-        return $this->path;
-    }
-
-    /**
-     * Get site filename
-     */
-    #[Getter]
-    public function contentFile(): ?ContentFile
-    {
-        return $this->contentFile;
-    }
-
-    #[Getter]
-    public function contentPath(): ?string
-    {
-        return $this->contentPath;
-    }
-
-    public function contentRelativePath(): ?string
-    {
-        return '/';
-    }
-
-    /**
-     * Get site route
-     */
-    #[Getter]
-    public function route(): ?string
-    {
-        return $this->route;
-    }
-
-    /**
-     * Get site canonical route
-     */
-    #[Getter]
-    public function canonicalRoute(): ?string
-    {
-        return $this->canonicalRoute;
-    }
-
-    /**
-     * Get site slug
-     */
-    #[Getter]
-    public function slug(): ?string
-    {
-        return $this->slug;
-    }
-
-    /**
-     * Get site languages
-     */
-    #[Getter]
-    public function languages(): Languages
-    {
-        return $this->languages ??= $this->app()->getService(Languages::class);
-    }
-
-    /**
-     * Get site templates
-     */
-    #[Getter]
-    public function templates(): Templates
-    {
-        return $this->templates ??= $this->app()->getService(Templates::class);
-    }
-
-    /**
-     * Get site users
-     */
-    #[Getter]
-    public function users(): Users
-    {
-        return $this->users ??= $this->app()->getService(Users::class);
-    }
-
-    /**
-     * Return defined schemes
-     */
-    public function schemes(): Schemes
-    {
-        return $this->app()->schemes();
-    }
-
-    /**
-     * Get the current page of the site
-     */
-    #[Getter]
-    public function currentPage(): ?Page
-    {
-        return $this->currentPage;
+        return Uri::resolveRelative($this->uri($path, $includeLanguage), $this->app()->request()->absoluteUri());
     }
 
     /**
@@ -288,162 +124,11 @@ class Site extends Model implements Stringable
     }
 
     /**
-     * Get site last modified time
-     */
-    #[Getter]
-    public function lastModifiedTime(): ?int
-    {
-        if ($this->contentPath === null) {
-            return null;
-        }
-        return $this->lastModifiedTime = FileSystem::lastModifiedTime($this->contentPath);
-    }
-
-    /**
-     * Return whether site has been modified since given time
-     */
-    public function modifiedSince(int $time): bool
-    {
-        if ($this->contentPath === null) {
-            return false;
-        }
-        return FileSystem::directoryModifiedSince($this->contentPath, $time);
-    }
-
-    /**
-     * Return whether the page is site
-     */
-    public function isSite(): bool
-    {
-        return true;
-    }
-
-    /**
-     * Return whether the page is the index page
-     */
-    public function isIndexPage(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Return whether the page is the error page
-     */
-    public function isErrorPage(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Return whether the page is deletable
-     */
-    public function isDeletable(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Return a PageCollection containing site pages
-     */
-    public function pages(): PageCollection
-    {
-        return $this->children();
-    }
-
-    /**
-     * Return whether site has pages
-     */
-    public function hasPages(): bool
-    {
-        return $this->hasChildren();
-    }
-
-    /**
-     * Get the content type of the site pages, which are the ones in its content path
-     *
-     * @internal Use `App::content('pages')` for the pages of the current site
-     *
-     * @since 3.0.0
-     */
-    public function pageContentType(): PageContentType
-    {
-        return $this->pageContentType ??= new PageContentType(
-            'pages',
-            $this,
-            $this->config,
-            $this->pageFactory,
-            $this->pageCollectionFactory,
-            $this->app()->getService(CacheManager::class)->get('queries'),
-        );
-    }
-
-    /**
-     * Retrieve page from the given directory creating a new one if not existing
-     *
-     * @param string|null $language Code of the language to retrieve the page in, or `null` for the one already loaded or the current one
-     */
-    public function retrievePage(string $path, ?string $language = null): Page
-    {
-        return $this->pageContentType()->at($this->relativePath($path), $language);
-    }
-
-    /**
-     * Retrieve all pages from the given directory
-     */
-    public function retrievePages(string $path, bool $recursive = false): PageCollection
-    {
-        return $this->pageContentType()->under($this->relativePath($path), $recursive);
-    }
-
-    /**
-     * Find page from route
-     */
-    public function findPage(string $route): ?Page
-    {
-        if ($route === '/') {
-            return $this->indexPage();
-        }
-
-        return $this->contentPath !== null ? $this->pageContentType()->find($route) : null;
-    }
-
-    /**
-     * Get site index page
-     *
-     * @throws PageNotFoundException If the site index page cannot be found
-     */
-    public function indexPage(): Page
-    {
-        return $this->findPage($this->config->getString('system.pages.index'))
-            ?? throw new PageNotFoundException('Site index page not found');
-    }
-
-    /**
-     * Return or render site error page
-     *
-     * @throws PageNotFoundException If the site error page cannot be found
-     */
-    public function errorPage(): Page
-    {
-        return $this->findPage($this->config->getString('system.pages.error'))
-            ?? throw new PageNotFoundException('Site error page not found');
-    }
-
-    /**
      * Return alias of a given route
      */
     public function resolveRouteAlias(string $route): ?string
     {
         return $this->routeAliases[$route] ?? null;
-    }
-
-    /**
-     * Set and return site current page
-     */
-    #[Setter]
-    public function setCurrentPage(Page $page): Page
-    {
-        return $this->currentPage = $page;
     }
 
     /**
@@ -475,28 +160,10 @@ class Site extends Model implements Stringable
         return $this->files = new FileCollection($files);
     }
 
-    /**
-     * Load site dependencies
-     *
-     * @internal
-     */
-    public function load(): void {}
-
     #[Getter]
     public function scheme(): Scheme
     {
         return $this->scheme ??= $this->app()->schemes()->get('config.site');
-    }
-
-    /**
-     * Set languages
-     *
-     * @param array{available: list<string>, httpPreferred: bool, default?: string} $config
-     */
-    #[Setter]
-    protected function setLanguages(array $config): void
-    {
-        $this->data['languages'] = $config;
     }
 
     /**
@@ -506,24 +173,6 @@ class Site extends Model implements Stringable
     protected function setMetadata(array $metadata): void
     {
         $this->data['metadata'] = $metadata;
-    }
-
-    /**
-     * Set site path
-     */
-    #[Setter]
-    protected function setPath(string $path): void
-    {
-        $this->path = $this->data['path'] = $path;
-    }
-
-    /**
-     * Set site content path
-     */
-    #[Setter]
-    protected function setContentPath(string $path): void
-    {
-        $this->contentPath = FileSystem::normalizePath($path . '/');
     }
 
     /**
@@ -538,19 +187,5 @@ class Site extends Model implements Stringable
             $this->routeAliases[trim((string) $from, '/')] = Str::wrap((string) $to, '/');
         }
         $this->data['routeAliases'] = $this->routeAliases;
-    }
-
-    /**
-     * Get a path relative to the content path from an absolute one
-     */
-    private function relativePath(string $path): string
-    {
-        if ($this->contentPath === null) {
-            throw new UnexpectedValueException('Unexpected missing site path');
-        }
-
-        $path = Path::makeRelative(FileSystem::normalizePath($path . '/'), $this->contentPath, DIRECTORY_SEPARATOR);
-
-        return Str::prepend($path, DIRECTORY_SEPARATOR);
     }
 }

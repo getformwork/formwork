@@ -5,15 +5,13 @@
     <div class="min-w-0 flex">
         <div class="header-icon"><?= $this->icon('pages') ?></div>
         <div class="header-title mr-4"><?= $this->translate('panel.pages.pages') ?></div>
-        <?php foreach ($parent->ancestors()->reverse()->with($parent) as $page) : ?>
+        <div class="text-color-gray-medium mr-4">/</div>
+        <div class="header-icon"><?= $this->icon('globe') ?></div>
+        <div class="header-title truncate mr-4"><a href="<?= $panel->uri('/pages/') ?>"><?= $this->translate('panel.options.site') ?></a></div>
+        <?php foreach ($parent?->ancestors()->reverse()->with($parent) ?? [] as $page) : ?>
             <div class="text-color-gray-medium mr-4">/</div>
-            <?php if ($page->isSite()) : ?>
-                <div class="header-icon"><?= $this->icon('globe') ?></div>
-                <div class="header-title truncate mr-4"><a href="<?= $panel->uri('/pages/') ?>"><?= $this->translate('panel.options.site') ?></a></div>
-            <?php else: ?>
-                <div class="header-icon"><?= $this->icon($page->icon()) ?></div>
-                <div class="header-title truncate mr-4"><a href="<?= $panel->uri('/pages/' . trim($page->route(), '/') . '/edit/') ?>"><?= $this->escape($page->title()) ?></a></div>
-            <?php endif ?>
+            <div class="header-icon"><?= $this->icon($page->icon()) ?></div>
+            <div class="header-title truncate mr-4"><a href="<?= $panel->uri('/pages/' . trim($page->route(), '/') . '/edit/') ?>"><?= $this->escape($page->title()) ?></a></div>
         <?php endforeach ?>
     </div>
 </div>

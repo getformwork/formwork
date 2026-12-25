@@ -9,14 +9,14 @@
     </div>
 <?php endif ?>
 
-<ul <?= $this->attr(['class' => ['pages-tree', $class ?? null], 'data-orderable-children' => $orderable ? 'true' : 'false', 'data-parent' => isset($parent) ? ($parent->isSite() ? '' : $parent->route()) : null]) ?>>
+<ul <?= $this->attr(['class' => ['pages-tree', $class ?? null], 'data-orderable-children' => $orderable ? 'true' : 'false', 'data-parent' => $orderable || isset($parent) ? $parent?->route() ?? '' : null]) ?>>
     <?php foreach ($pages as $page) : ?>
         <?php $routable = $page->published() && $page->routable() ?>
         <?php $date = $this->datetime($page->contentFile()->lastModifiedTime()) ?>
         <?php $subtree = $page->scheme()->options()->get('children.subtree', false) ?>
         <li class="<?= $this->classes([
                         'pages-tree-item',
-                        'pages-tree-level-' . ($page->level() - ($root ?? $site)->level()) => $includeChildren,
+                        'pages-tree-level-' . ($page->level() - (($root ?? null)?->level() ?? 0)) => $includeChildren,
                         'has-children'     => $page->hasChildren() && !$subtree,
                         'is-orderable'     => $page->isOrderable(),
                         'is-not-orderable' => !$page->isOrderable(),

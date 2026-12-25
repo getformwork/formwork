@@ -20,7 +20,6 @@ use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;
@@ -295,9 +294,6 @@ final class UsersControllerTest extends TestCase
         $existingUsers = array_map(static fn(string $username): User => $app->getService(UserFactory::class)->make(['username' => $username]), $existing);
         $users->method('some')->willReturnCallback(static fn(callable $callback): bool => array_any($existingUsers, $callback));
 
-        $site = $this->createStub(Site::class);
-        $site->method('users')->willReturn($users);
-
         $fields = $this->fields();
         $modal = $this->createStub(Modal::class);
         $modal->method('fields')->willReturn($fields);
@@ -310,7 +306,6 @@ final class UsersControllerTest extends TestCase
             // Modal fields are named after the modal, so their values are submitted as `newUser[field]`
             input: ['newUser' => $input],
             services: [
-                Site::class         => $site,
                 Modals::class       => $modals,
                 FileUploader::class => $this->createStub(FileUploader::class),
                 FileFactory::class  => $app->getService(FileFactory::class),

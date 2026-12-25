@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Pages\Traits;
 
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\Traits\PageUid;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Pages\BuildsPageSites;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use PHPUnit\Framework\Attributes\CoversTrait;
@@ -15,14 +15,14 @@ use PHPUnit\Framework\Attributes\CoversTrait;
 #[UsesTempDirectory]
 final class PageUidTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
-    private Site $site;
+    private PageContentType $pages;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->site = $this->siteFromFiles([
+        $this->pages = $this->pagesFromFiles([
             'one/page.md'        => "---\ntitle: One\n---\n",
             'two/page.md'        => "---\ntitle: Two\n---\n",
             'two/nested/page.md' => "---\ntitle: Nested\n---\n",
@@ -31,12 +31,12 @@ final class PageUidTest extends TestCase
 
     public function testUidHasTheExpectedShape(): void
     {
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{8}(-[0-9a-f]{8}){3}$/', $this->pageAt($this->site, '/one')->uid());
+        $this->assertMatchesRegularExpression('/^[0-9a-f]{8}(-[0-9a-f]{8}){3}$/', $this->pageAt($this->pages, '/one')->uid());
     }
 
     public function testUidIsDerivedFromTheContentRelativePath(): void
     {
-        $page = $this->pageAt($this->site, '/one');
+        $page = $this->pageAt($this->pages, '/one');
 
         $expected = implode('-', str_split(substr(hash('sha256', (string) $page->contentRelativePath()), 0, 32), 8));
 
@@ -45,15 +45,15 @@ final class PageUidTest extends TestCase
 
     public function testUidIsStableAcrossInstancesOfTheSamePage(): void
     {
-        $first = $this->pageAt($this->site, '/one')->uid();
-        $again = $this->pageAt($this->siteFromPath((string) $this->site->contentPath()), '/one')->uid();
+        $first = $this->pageAt($this->pages, '/one')->uid();
+        $again = $this->pageAt($this->pagesFromPath($this->pages->path()), '/one')->uid();
 
         $this->assertSame($first, $again);
     }
 
     public function testUidIsCached(): void
     {
-        $page = $this->pageAt($this->site, '/one');
+        $page = $this->pageAt($this->pages, '/one');
 
         $this->assertSame($page->uid(), $page->uid());
     }
@@ -61,17 +61,11 @@ final class PageUidTest extends TestCase
     public function testDifferentPagesHaveDifferentUids(): void
     {
         $uids = [
-            $this->pageAt($this->site, '/one')->uid(),
-            $this->pageAt($this->site, '/two')->uid(),
-            $this->pageAt($this->site, '/two/nested')->uid(),
+            $this->pageAt($this->pages, '/one')->uid(),
+            $this->pageAt($this->pages, '/two')->uid(),
+            $this->pageAt($this->pages, '/two/nested')->uid(),
         ];
 
         $this->assertSame($uids, array_values(array_unique($uids)));
-    }
-
-    public function testTheSiteHasItsOwnUid(): void
-    {
-        $this->assertMatchesRegularExpression('/^[0-9a-f]{8}(-[0-9a-f]{8}){3}$/', $this->site->uid());
-        $this->assertNotSame($this->site->uid(), $this->pageAt($this->site, '/one')->uid());
     }
 }

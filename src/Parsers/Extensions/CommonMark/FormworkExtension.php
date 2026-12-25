@@ -2,6 +2,7 @@
 
 namespace Formwork\Parsers\Extensions\CommonMark;
 
+use Formwork\Collections\AbstractCollection;
 use Formwork\Site;
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
 use League\CommonMark\Event\DocumentParsedEvent;
@@ -15,6 +16,7 @@ class FormworkExtension implements ConfigurableExtensionInterface
     {
         $configurationBuilder->addSchema('formwork', Expect::structure([
             'site'             => Expect::type(Site::class),
+            'files'            => Expect::type(AbstractCollection::class)->nullable(),
             'imageAltProperty' => Expect::string('alt'),
             'useCachedImages'  => Expect::bool(false),
             'baseRoute'        => Expect::string('/'),

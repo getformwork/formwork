@@ -6,7 +6,7 @@ use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
-use Formwork\Site;
+use Formwork\Pages\PageContentType;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -18,19 +18,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesTempDirectory]
 final class PageCollectionTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private const array TITLE_ONLY_WEIGHTS = ['title' => 100, 'summary' => 0, 'content' => 0, 'author' => 0, 'uri' => 0];
 
     private App $app;
 
-    private Site $fixtureSite;
+    private PageContentType $pages;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->app = App::instance();
-        $this->fixtureSite = $this->siteFromFixture();
+        $this->pages = $this->pagesFromFixture();
     }
 
     public function testFiltersExtractAndPaginationPreservePageCollectionType(): void
@@ -252,7 +252,7 @@ final class PageCollectionTest extends TestCase
 
     public function testExcludingTheParentOfAPageWithoutParentExcludesNothingElse(): void
     {
-        $page = new Page(['site' => $this->fixtureSite], $this->app);
+        $page = new Page([], $this->app, $this->pages);
         $about = $this->page('/about');
         $collection = $this->collection($about);
 
@@ -320,7 +320,7 @@ final class PageCollectionTest extends TestCase
 
     private function page(string $route): Page
     {
-        return $this->fixtureSite->findPage($route) ?? $this->fail("Missing page {$route}");
+        return $this->pages->find($route) ?? $this->fail("Missing page {$route}");
     }
 
     private function routeOf(Page $page): string

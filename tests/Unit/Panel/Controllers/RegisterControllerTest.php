@@ -11,12 +11,12 @@ use Formwork\Http\Session\CsrfToken;
 use Formwork\Panel\Controllers\RegisterController;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Schemes\Schemes;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Users\User;
 use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
@@ -128,9 +128,9 @@ final class RegisterControllerTest extends TestCase
         return ['fullname' => 'New Admin', 'username' => 'newadmin', 'password' => 'a-long-password', 'email' => 'admin@example.test', 'language' => 'en'];
     }
 
-    private function emptyUsers(): Users
+    private function siteUsers(bool $exist): Users
     {
-        return new Users([], App::instance()->getService(Users::class)->roles());
+        return new Users($exist ? ['user' => $this->createStub(User::class)] : [], App::instance()->users()->roles());
     }
 
     private function accountsPath(): string
@@ -151,19 +151,13 @@ final class RegisterControllerTest extends TestCase
             $schemes->loadFromPath(TestInstallation::systemPath() . '/panel/schemes');
         }
 
-        $siteUsers = $this->createStub(Users::class);
-        $siteUsers->method('isEmpty')->willReturn(!$usersExist);
-
-        $site = $this->createStub(Site::class);
-        $site->method('users')->willReturn($siteUsers);
-
         $controller = $this->makeController(
             RegisterController::class,
             input: $input,
-            services: [Site::class => $site, ...$services],
+            services: $services,
             server: ['REQUEST_METHOD' => $method],
         );
 
-        return $controller->register($schemes, $app->getService(UserFactory::class), $users ?? $this->emptyUsers());
+        return $controller->register($schemes, $app->getService(UserFactory::class), $users ?? $this->siteUsers($usersExist));
     }
 }

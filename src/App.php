@@ -20,7 +20,9 @@ use Formwork\Files\FilesServiceProvider;
 use Formwork\Http\Events\ResponseBeforeSendEvent;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
+use Formwork\Languages\Languages;
 use Formwork\Log\LogServiceProvider;
+use Formwork\Pages\Page;
 use Formwork\Pages\PageContentType;
 use Formwork\Panel\Panel;
 use Formwork\Panel\PanelServiceProvider;
@@ -88,6 +90,11 @@ final class App
      * Whether the app has been loaded
      */
     private bool $loaded = false;
+
+    /**
+     * Page being displayed
+     */
+    private ?Page $current = null;
 
     /**
      * @param string $rootPath Installation root path
@@ -196,6 +203,16 @@ final class App
     }
 
     /**
+     * Get Languages instance
+     *
+     * @since 3.0.0
+     */
+    public function languages(): Languages
+    {
+        return $this->container->get(Languages::class);
+    }
+
+    /**
      * Get Templates instance
      *
      * @since 3.0.0
@@ -288,6 +305,26 @@ final class App
     }
 
     /**
+     * Get the page being displayed, if any
+     *
+     * @since 3.0.0
+     */
+    public function current(): ?Page
+    {
+        return $this->current;
+    }
+
+    /**
+     * Set the page being displayed, e.g. to show the error page instead of the requested one
+     *
+     * @since 3.0.0
+     */
+    public function setCurrent(Page $page): Page
+    {
+        return $this->current = $page;
+    }
+
+    /**
      * Get the types of fields available in schemes
      *
      * @since 3.0.0
@@ -351,6 +388,7 @@ final class App
     public function unload(): void
     {
         $this->container = new Container();
+        $this->current = null;
         $this->loaded = false;
     }
 

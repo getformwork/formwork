@@ -8,11 +8,13 @@ use Formwork\Schemes\Scheme;
 use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\UsesApplication;
 use Formwork\View\Exceptions\RenderingException;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Template::class)]
+#[UsesApplication]
 final class TemplateTest extends TestCase
 {
     private const string PATH = __DIR__ . '/Fixtures/templates';
@@ -100,25 +102,21 @@ final class TemplateTest extends TestCase
 
     public function testControllerChangingTheCurrentPageDelegatesToTheNewCurrentPage(): void
     {
-        $site = $this->createStub(Site::class);
         $newCurrent = $this->createStub(Page::class);
         $newCurrent->method('render')->willReturn('rendered by the new current page');
-        $site->method('currentPage')->willReturn($newCurrent);
+        App::instance()->setCurrent($newCurrent);
 
         $page = $this->page(current: true);
 
-        $this->assertSame('rendered by the new current page', $this->template('redirecting', site: $site)->render(['page' => $page]));
+        $this->assertSame('rendered by the new current page', $this->template('redirecting')->render(['page' => $page]));
     }
 
     public function testControllerRemovingTheCurrentPageIsReported(): void
     {
-        $site = $this->createStub(Site::class);
-        $site->method('currentPage')->willReturn(null);
-
         $this->expectException(RenderingException::class);
         $this->expectExceptionMessageIsOrContains('Invalid current page');
 
-        $this->template('redirecting', site: $site)->render(['page' => $this->page(current: true)]);
+        $this->template('redirecting')->render(['page' => $this->page(current: true)]);
     }
 
     public function testNonCurrentPagesAreNotRedirected(): void
@@ -131,7 +129,7 @@ final class TemplateTest extends TestCase
     /**
      * @param array<string, mixed> $vars
      */
-    private function template(string $name, array $vars = [], ?Scheme $scheme = null, ?Site $site = null): Template
+    private function template(string $name, array $vars = [], ?Scheme $scheme = null): Template
     {
         return new Template(
             $name,
@@ -139,7 +137,7 @@ final class TemplateTest extends TestCase
             self::PATH,
             [],
             $scheme ?? $this->createStub(Scheme::class),
-            $site ?? $this->createStub(Site::class),
+            App::instance(),
             new ViewFactory(['escape' => htmlspecialchars(...)], [], App::instance()),
         );
     }

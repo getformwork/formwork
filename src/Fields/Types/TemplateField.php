@@ -4,8 +4,8 @@ namespace Formwork\Fields\Types;
 
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
-use Formwork\Site;
 use Formwork\Templates\Template;
+use Formwork\Templates\Templates;
 use Formwork\Utils\Constraint;
 
 /**
@@ -17,7 +17,7 @@ class TemplateField extends Field
         string $name,
         array $data,
         ?FieldCollection $parentFieldCollection,
-        protected Site $site,
+        protected Templates $templates,
     ) {
         parent::__construct($name, $data, $parentFieldCollection);
     }
@@ -27,7 +27,7 @@ class TemplateField extends Field
         $value = $this->value();
 
         // Dynamic default values can already be templates
-        return $value instanceof Template ? $value : $this->site->templates()->get($this->stringValue());
+        return $value instanceof Template ? $value : $this->templates->get($this->stringValue());
     }
 
     protected function normalizeValue(mixed $value): mixed
@@ -41,7 +41,7 @@ class TemplateField extends Field
             return null;
         }
 
-        if (!is_string($value) || !$this->site->templates()->has($value)) {
+        if (!is_string($value) || !$this->templates->has($value)) {
             throw $this->invalidValue();
         }
 

@@ -12,12 +12,13 @@ use Formwork\Http\RequestData;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
 use Formwork\Panel\ContentHistory\ContentHistory;
 use Formwork\Panel\ContentHistory\ContentHistoryEvent;
 use Formwork\Parsers\Json;
 use Formwork\Router\RouteParams;
-use Formwork\Site;
+use Formwork\Services\Container;
 use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\Arr;
@@ -30,6 +31,13 @@ use UnexpectedValueException;
 
 final class PagesController extends AbstractController
 {
+    public function __construct(
+        private Container $container,
+        private PageContentType $pages,
+    ) {
+        $this->container->call(parent::__construct(...));
+    }
+
     /**
      * Pages@index action
      */
@@ -47,27 +55,29 @@ final class PagesController extends AbstractController
     #[Permission('panel.pages.tree')]
     public function tree(RouteParams $routeParams): Response
     {
-        $parent = $routeParams->has('page')
-            ? $this->site->findPage($routeParams->get('page'))
-            : $this->site;
+        $parent = $routeParams->has('page') ? $this->pages->find($routeParams->get('page')) : null;
 
-        $childrenSubtree = $parent?->scheme()->options()->get('children.subtree', false);
-
-        if ($parent === null || !$parent->hasChildren() || (!$parent->isSite() && !$childrenSubtree)) {
+        if ($routeParams->has('page') && !$parent?->scheme()->options()->get('children.subtree', false)) {
             return $this->forward(ErrorsController::class, 'notFound');
         }
 
-        $pageCollection = $parent->scheme()->options()->get('children.reverse', false)
-            ? $parent->children()->reverse()
-            : $parent->children();
+        $pageCollection = $parent?->children() ?? $this->pages->topLevel();
 
-        $indexOffset = $pageCollection->indexOf($this->site->indexPage());
+        if ($pageCollection->isEmpty()) {
+            return $this->forward(ErrorsController::class, 'notFound');
+        }
+
+        if (($parent ?? $this->pages)->scheme()->options()->get('children.reverse', false)) {
+            $pageCollection = $pageCollection->reverse();
+        }
+
+        $indexOffset = $pageCollection->indexOf($this->pages->index());
 
         if ($indexOffset !== null) {
             $pageCollection->moveItem($indexOffset, 0);
         }
 
-        $this->modal('newPage')->setFieldsModel($parent);
+        $this->modal('newPage')->setFieldsModel($parent ?? $this->site);
 
         return new Response($this->view('@panel.pages.index', [
             'title'     => $this->translate('panel.pages.pages'),
@@ -125,7 +135,7 @@ final class PagesController extends AbstractController
     #[Permission('panel.pages.duplicate')]
     public function duplicate(RouteParams $routeParams): RedirectResponse
     {
-        $page = $this->site->findPage($routeParams->get('page'));
+        $page = $this->pages->find($routeParams->get('page'));
 
         if ($page === null) {
             $this->panel->notify($this->translate('panel.pages.page.cannotDuplicate.pageNotFound'), 'error');
@@ -172,7 +182,7 @@ final class PagesController extends AbstractController
     #[Permission('panel.pages.edit')]
     public function edit(RouteParams $routeParams): Response
     {
-        $page = $this->site->findPage($routeParams->get('page'));
+        $page = $this->pages->find($routeParams->get('page'));
 
         if ($page === null) {
             $this->panel->notify($this->translate('panel.pages.page.cannotEdit.pageNotFound'), 'error');
@@ -180,7 +190,7 @@ final class PagesController extends AbstractController
         }
 
         if ($routeParams->has('language')) {
-            if (!$this->site->languages()->hasMultiple()) {
+            if (!$this->app->languages()->hasMultiple()) {
                 if ($page->route() === null) {
                     throw new UnexpectedValueException('Unexpected missing page route');
                 }
@@ -189,18 +199,18 @@ final class PagesController extends AbstractController
 
             $language = $routeParams->get('language');
 
-            if (!$this->site->languages()->available()->has($language)) {
+            if (!$this->app->languages()->available()->has($language)) {
                 $this->panel->notify($this->translate('panel.pages.page.cannotEdit.invalidLanguage', $language), 'error');
                 if ($page->route() === null) {
                     throw new UnexpectedValueException('Unexpected missing page route');
                 }
-                return $this->redirect($this->generateRoute('panel.pages.edit.lang', ['page' => trim($page->route(), '/'), 'language' => $this->site->languages()->default()]));
+                return $this->redirect($this->generateRoute('panel.pages.edit.lang', ['page' => trim($page->route(), '/'), 'language' => $this->app->languages()->default()]));
             }
 
             if ($page->languages()->available()->has($language)) {
-                $page = $this->site->retrievePage((string) $page->path(), $language);
+                $page = $this->pages->at((string) $page->relativePath(), $language);
             }
-        } elseif ($this->site->languages()->hasMultiple() && $page->language() !== null) {
+        } elseif ($this->app->languages()->hasMultiple() && $page->language() !== null) {
             if ($page->route() === null) {
                 throw new UnexpectedValueException('Unexpected missing page route');
             }
@@ -271,14 +281,14 @@ final class PagesController extends AbstractController
     #[Permission('panel.pages.preview')]
     public function preview(RouteParams $routeParams): Response
     {
-        $page = $this->site->findPage($routeParams->get('page'));
+        $page = $this->pages->find($routeParams->get('page'));
 
         if ($page === null) {
             $this->panel->notify($this->translate('panel.pages.page.cannotPreview.pageNotFound'), 'error');
             return $this->redirectToReferer(default: $this->generateRoute('panel.pages'));
         }
 
-        $this->site->setCurrentPage($page);
+        $this->app->setCurrent($page);
 
         // Load data from POST variables
         $requestData = $this->request->input();
@@ -334,11 +344,11 @@ final class PagesController extends AbstractController
             return JsonResponse::error($this->translate('panel.pages.page.cannotMove'), ResponseStatus::InternalServerError);
         }
 
-        if (!$parent->hasChildren() || !$parent->hasOrderableChildren()) {
+        $pageCollection = $parent?->children() ?? $this->pages->topLevel();
+
+        if ($pageCollection->isEmpty() || !($parent?->hasOrderableChildren() ?? $this->pages->hasOrderableTopLevel())) {
             return JsonResponse::error($this->translate('panel.pages.page.cannotMove'), ResponseStatus::InternalServerError);
         }
-
-        $pageCollection = $parent->children();
 
         try {
             $order = Json::parse((string) $requestData->get('order'));
@@ -352,7 +362,7 @@ final class PagesController extends AbstractController
         }
 
         // Reversed children are displayed from the last to the first
-        if ($parent->scheme()->options()->get('children.reverse', false)) {
+        if (($parent ?? $this->pages)->scheme()->options()->get('children.reverse', false)) {
             $order = array_reverse($order);
         }
 
@@ -383,7 +393,7 @@ final class PagesController extends AbstractController
     #[Permission('panel.pages.delete')]
     public function delete(RouteParams $routeParams): Response
     {
-        $page = $this->site->findPage($routeParams->get('page'));
+        $page = $this->pages->find($routeParams->get('page'));
 
         if ($page === null) {
             if ($this->request->isXmlHttpRequest()) {
@@ -396,7 +406,7 @@ final class PagesController extends AbstractController
         if ($routeParams->has('language')) {
             $language = $routeParams->get('language');
             if ($page->languages()->available()->has($language)) {
-                $page = $this->site->retrievePage((string) $page->path(), $language);
+                $page = $this->pages->at((string) $page->relativePath(), $language);
             } else {
                 if ($this->request->isXmlHttpRequest()) {
                     return JsonResponse::error($this->translate('panel.pages.page.cannotDelete.invalidLanguage', $language), ResponseStatus::InternalServerError);
@@ -434,7 +444,7 @@ final class PagesController extends AbstractController
     #[Permission('panel.files.upload')]
     public function upload(RouteParams $routeParams): Response|JsonResponse
     {
-        $page = $this->site->findPage($routeParams->get('page'));
+        $page = $this->pages->find($routeParams->get('page'));
 
         if ($page === null || $page->contentPath() === null) {
             return JsonResponse::error($this->translate('panel.files.cannotUpload.pageNotFound'), ResponseStatus::InternalServerError);
@@ -484,14 +494,14 @@ final class PagesController extends AbstractController
      */
     private function createPage(FormData $formData, PageFactory $pageFactory): Page
     {
-        $page = $pageFactory->make(['site' => $this->site, 'published' => false]);
+        $page = $pageFactory->make(['published' => false], $this->pages);
 
         $data = $formData->toArray();
 
         $page->setMultiple($data);
 
-        $language = $this->site->languages()->hasMultiple()
-            ? $this->site->languages()->default()
+        $language = $this->app->languages()->hasMultiple()
+            ? $this->app->languages()->default()
             : null;
 
         $page->save($language);
@@ -556,14 +566,15 @@ final class PagesController extends AbstractController
     /**
      * Resolve parent page helper
      *
-     * @param string $parent Page route, empty for the site
+     * @param string $parent Page route, empty for the first level
      */
-    private function resolveParent(string $parent): Page|Site
+    private function resolveParent(string $parent): ?Page
     {
         if ($parent === '') {
-            return $this->site;
+            return null;
         }
-        return $this->site->findPage($parent) ?? throw new UnexpectedValueException('Invalid parent');
+
+        return $this->pages->find($parent) ?? throw new UnexpectedValueException('Invalid parent');
     }
 
     /**
@@ -579,17 +590,17 @@ final class PagesController extends AbstractController
     /**
      * Get previous and next page helper
      *
-     * @return array{previousPage: Page|Site|null, nextPage: Page|Site|null}
+     * @return array{previousPage: Page|null, nextPage: Page|null}
      */
     private function getPreviousAndNextPage(Page $page): array
     {
         $inclusiveSiblings = $page->inclusiveSiblings();
 
-        if ($page->parent()?->scheme()->options()->get('children.reverse')) {
+        if (($page->parent() ?? $this->pages)->scheme()->options()->get('children.reverse')) {
             $inclusiveSiblings = $inclusiveSiblings->reverse();
         }
 
-        $indexOffset = $inclusiveSiblings->indexOf($this->site->indexPage());
+        $indexOffset = $inclusiveSiblings->indexOf($this->pages->index());
 
         if ($indexOffset !== null) {
             $inclusiveSiblings->moveItem($indexOffset, 0);

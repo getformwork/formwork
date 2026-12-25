@@ -176,16 +176,13 @@ class Page extends Model implements Stringable
     protected bool $loaded = false;
 
     /**
-     * Reference to the site
-     */
-    protected Site $site;
-
-    /**
      * @param array<string, mixed> $data
+     * @param PageContentType|null $contentType Content type the page belongs to, or `null` for the one of the application
      */
     public function __construct(
         array $data,
         ?App $app = null,
+        protected ?PageContentType $contentType = null,
     ) {
         if ($app !== null) {
             $this->app = $app;
@@ -207,19 +204,7 @@ class Page extends Model implements Stringable
     #[Getter]
     public function site(): Site
     {
-        return $this->site ??= $this->app()->site();
-    }
-
-    /**
-     * Set site
-     */
-    #[Setter]
-    public function setSite(Site $site): void
-    {
-        if (isset($this->site)) {
-            throw new RuntimeException('Site already set for the page');
-        }
-        $this->site = $site;
+        return $this->app()->site();
     }
 
     /**
@@ -227,7 +212,7 @@ class Page extends Model implements Stringable
      *
      * @param string|null $language Language code to save the page in
      *
-     * @throws UnexpectedValueException If parent or parent content path is missing
+     * @throws UnexpectedValueException If the parent content path is missing
      * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
      * @throws ValidationException      If a modified value, or any value if the page is new, is not valid
      */
@@ -246,7 +231,7 @@ class Page extends Model implements Stringable
      * @param array<string, mixed> $with     Data to override in the duplicated page
      * @param string|null          $language Language code to duplicate the page in
      *
-     * @throws UnexpectedValueException If parent or parent content path is missing
+     * @throws UnexpectedValueException If the parent content path is missing
      * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
      *
      * @since 2.2.0
@@ -266,18 +251,11 @@ class Page extends Model implements Stringable
         $newSlug = "{$baseSlug}-copy";
         $counter = 1;
 
-        if ($this->parent() !== null) {
-            // Retrieve a fresh collection of sibling pages to ensure the new slug is unique
-            // `$this->parent()->children()` is cached and may not include recently added pages
-            $slugs = $this->site()
-                ->retrievePages((string) $this->parent()->contentPath())
-                ->everyItem()
-                ->slug();
+        $slugs = $this->pagesOnSameLevel()->everyItem()->slug();
 
-            while ($slugs->contains($newSlug)) {
-                $counter++;
-                $newSlug = "{$baseSlug}-copy-{$counter}";
-            }
+        while ($slugs->contains($newSlug)) {
+            $counter++;
+            $newSlug = "{$baseSlug}-copy-{$counter}";
         }
 
         $duplicatePage->setMultiple([
@@ -632,19 +610,11 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is site
-     */
-    public function isSite(): bool
-    {
-        return false;
-    }
-
-    /**
      * Return whether the page is the index page
      */
     public function isIndexPage(): bool
     {
-        return $this === $this->site()->indexPage();
+        return $this === $this->contentType()->index();
     }
 
     /**
@@ -652,7 +622,7 @@ class Page extends Model implements Stringable
      */
     public function isErrorPage(): bool
     {
-        return $this === $this->site()->errorPage();
+        return $this === $this->contentType()->error();
     }
 
     /**
@@ -672,7 +642,7 @@ class Page extends Model implements Stringable
      */
     public function isCurrent(): bool
     {
-        return $this->site()->currentPage() === $this;
+        return $this->app()->current() === $this;
     }
 
     /**
@@ -688,7 +658,8 @@ class Page extends Model implements Stringable
     /**
      * Return whether the page can be reordered among its siblings
      *
-     * Pages without a num don't have a position, others can be reordered if allowed by both their scheme and the parent one
+     * Pages without a num don't have a position, others can be reordered if allowed by both their scheme and the parent one,
+     * or the one of the content type for the pages of the first level
      *
      * @since 3.0.0
      */
@@ -696,7 +667,7 @@ class Page extends Model implements Stringable
     {
         return $this->num() !== null
             && $this->scheme()->options()->get('orderable', true)
-            && $this->parent()?->hasOrderableChildren();
+            && ($this->parent()?->hasOrderableChildren() ?? $this->contentType()->hasOrderableTopLevel());
     }
 
     /**
@@ -763,13 +734,11 @@ class Page extends Model implements Stringable
      */
     protected function load(): void
     {
-        $site = $this->site();
-
         // Language may already be set
-        $language = ($this->language ?? $site->languages()->current())?->code();
+        $language = ($this->language ?? $this->app()->languages()->current())?->code();
 
         $content = $this->relativePath !== null
-            ? $site->pageContentType()->readContent($this->relativePath, $language)
+            ? $this->contentType()->readContent($this->relativePath, $language)
             : ['language' => null, 'languages' => [], 'template' => 'default', 'contentFile' => null];
 
         // Set actual language
@@ -779,7 +748,7 @@ class Page extends Model implements Stringable
 
         $this->template ??= $this->resolveTemplate($content['template']);
 
-        $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
+        $this->scheme ??= $this->app()->schemes()->get("pages.{$this->template}");
 
         $this->languages ??= $this->resolveLanguages($content['languages']);
 
@@ -790,7 +759,7 @@ class Page extends Model implements Stringable
                 'content'  => $this->contentFile?->content() ?? '',
                 'slug'     => $this->slug ?? Str::slug($this->data['title'] ?? 'page'),
                 'template' => $this->template,
-                'parent'   => $this->parent() ?? $site,
+                'parent'   => $this->parent(),
             ],
         );
 
@@ -800,12 +769,20 @@ class Page extends Model implements Stringable
     }
 
     /**
+     * Get the content type the page belongs to
+     */
+    protected function contentType(): PageContentType
+    {
+        return $this->contentType ??= $this->app()->content('pages');
+    }
+
+    /**
      * Write page contents and move or copy files if needed
      *
      * @param string|null $language Language code to save the page in
      * @param bool        $copy     Whether to copy the page instead of moving it
      *
-     * @throws UnexpectedValueException If parent or parent content path is missing
+     * @throws UnexpectedValueException If the parent content path is missing
      * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
      * @throws ValidationException      If a modified value, or any value if the page is new, is not valid
      *
@@ -813,11 +790,9 @@ class Page extends Model implements Stringable
      */
     protected function write(?string $language = null, bool $copy = false): void
     {
-        if ($this->parent() === null) {
-            throw new UnexpectedValueException('Unexpected missing parent');
-        }
+        $parentPath = $this->parent() !== null ? $this->parent()->contentPath() : $this->contentType()->path();
 
-        if ($this->parent()->contentPath() === null) {
+        if ($parentPath === null) {
             throw new UnexpectedValueException('Unexpected missing parent content path');
         }
 
@@ -825,7 +800,7 @@ class Page extends Model implements Stringable
 
         $language ??= $this->language();
 
-        if ($language !== null && !$this->site()->languages()->available()->has($language)) {
+        if ($language !== null && !$this->app()->languages()->available()->has($language)) {
             throw new InvalidValueException('Invalid page language', 'invalidLanguage');
         }
 
@@ -851,13 +826,10 @@ class Page extends Model implements Stringable
             ? "{$this->num()}-{$this->slug()}"
             : $this->slug();
 
-        $contentPath = FileSystem::joinPaths(
-            (string) $this->parent()?->contentPath(),
-            $contentDir . '/',
-        );
+        $contentPath = FileSystem::joinPaths($parentPath, $contentDir . '/');
 
         // The route is checked here since both the parent and the slug may have changed
-        $existingPage = $this->site()->findPage($this->parent()?->route() . $this->slug() . '/');
+        $existingPage = $this->contentType()->find(($this->parent()?->route() ?? '/') . $this->slug() . '/');
 
         if ($existingPage !== null && $existingPage->contentPath() !== $this->contentPath()) {
             throw new InvalidValueException('A page with the same route already exists', 'alreadyExists');
@@ -901,9 +873,7 @@ class Page extends Model implements Stringable
 
             $this->updateAfterWriting($contentPath, $filename, $language !== null ? (string) $language : null);
 
-            if ($this->site()->contentPath() !== null) {
-                FileSystem::touch($this->site()->contentPath());
-            }
+            FileSystem::touch($this->contentType()->path());
         }
 
         $this->modifiedKeys = [];
@@ -944,8 +914,6 @@ class Page extends Model implements Stringable
 
     /**
      * Set page path
-     *
-     * @throws UnexpectedValueException If site path is missing
      */
     #[Setter]
     protected function setPath(?string $path): void
@@ -960,11 +928,7 @@ class Page extends Model implements Stringable
 
         $this->path = FileSystem::normalizePath($path . '/');
 
-        if ($this->site()->contentPath() === null) {
-            throw new UnexpectedValueException('Unexpected missing site path');
-        }
-
-        $this->relativePath = Str::prepend(Path::makeRelative($this->path, $this->site()->contentPath(), DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
+        $this->relativePath = Str::prepend(Path::makeRelative($this->path, $this->contentType()->path(), DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
 
         $this->route ??= PagesStore::pathToRoute($this->relativePath);
 
@@ -1007,7 +971,7 @@ class Page extends Model implements Stringable
     /**
      * Set page num
      *
-     * If no arguments are passed, new pages are put after their siblings, unless these are sorted by the parent scheme
+     * If no arguments are passed, new pages are put after their siblings, unless these are sorted by a scheme
      */
     #[Setter]
     protected function setNum(?int $num = null): void
@@ -1015,12 +979,10 @@ class Page extends Model implements Stringable
         if (func_num_args() === 0) {
             $num = $this->num();
 
-            if ($this->parent() === null) {
-                $num = null;
-            } elseif ($this->contentPath() === null) {
-                $num = $this->parent()->hasSortedChildren()
+            if ($this->contentPath() === null) {
+                $num = $this->parent()?->hasSortedChildren() ?? $this->contentType()->hasSortedTopLevel()
                     ? null
-                    : $num ?? 1 + (int) max([0, ...$this->parent()->children()->everyItem()->num()->values()]);
+                    : $num ?? 1 + (int) max([0, ...$this->pagesOnSameLevel()->everyItem()->num()->values()]);
             }
         }
 
@@ -1030,22 +992,22 @@ class Page extends Model implements Stringable
     /**
      * Set page parent
      *
-     * Pages with an empty parent belong to the first level of the site
+     * Pages with an empty parent belong to the first level
      *
      * @throws InvalidValueException If the parent is invalid, is the page itself or one of its descendants
      */
     #[Setter]
-    protected function setParent(Page|Site|string|null $parent): void
+    protected function setParent(self|string|null $parent): void
     {
         if ($parent === null || $parent === '') {
-            $parent = $this->site();
+            $parent = null;
         } elseif (is_string($parent)) {
-            $parent = $this->site()->findPage($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
+            $parent = $this->contentType()->find($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
         }
         if ($parent !== $this->parent() && $this->isLocked()) {
             throw new InvalidValueException('Cannot change parent of index or error pages', 'invalidParent');
         }
-        if ($parent === $this || ($parent instanceof Page && $parent->isDescendantOf($this))) {
+        if ($parent === $this || $parent?->isDescendantOf($this)) {
             throw new InvalidValueException('Cannot change parent to the page itself or one of its descendants', 'invalidParent');
         }
         $this->parent = $parent;
@@ -1061,7 +1023,7 @@ class Page extends Model implements Stringable
     protected function setTemplate(Template|string $template): void
     {
         $this->template = $this->resolveTemplate($template);
-        $this->scheme = $this->site()->schemes()->get("pages.{$template}");
+        $this->scheme = $this->app()->schemes()->get("pages.{$template}");
         $this->data['template'] = $this->template;
 
         // Fields depend on the scheme, so they are created again when needed
@@ -1072,7 +1034,7 @@ class Page extends Model implements Stringable
     /**
      * Set page language
      *
-     * The language determines the content file to load. To get the page in another language use `Site::retrievePage()`
+     * The language determines the content file to load. To get the page in another language use `PageContentType::at()`
      *
      * @throws LogicException If the page is already loaded
      */
@@ -1158,7 +1120,7 @@ class Page extends Model implements Stringable
     protected function resolveTemplate(string|Template $template): Template
     {
         if (is_string($template)) {
-            $template = $this->site()->templates()->get($template);
+            $template = $this->app()->templates()->get($template);
         }
 
         if ($template === null) {
@@ -1166,6 +1128,16 @@ class Page extends Model implements Stringable
         }
 
         return $template;
+    }
+
+    /**
+     * Get the pages with the same parent, always reading them again
+     *
+     * The children of the parent are cached and may not include the pages added recently
+     */
+    private function pagesOnSameLevel(): PageCollection
+    {
+        return $this->contentType()->under($this->parent()?->relativePath() ?? DIRECTORY_SEPARATOR);
     }
 
     /**
@@ -1221,16 +1193,18 @@ class Page extends Model implements Stringable
      */
     private function resolveLanguages(array $languages): Languages
     {
-        $defaultLanguage = in_array((string) $this->site()->languages()->default(), $languages, true)
-            ? $this->site()->languages()->default()
+        $siteLanguages = $this->app()->languages();
+
+        $defaultLanguage = in_array((string) $siteLanguages->default(), $languages, true)
+            ? $siteLanguages->default()
             : null;
 
         return new Languages([
             'available' => $languages,
             'default'   => $defaultLanguage,
             'current'   => $this->language,
-            'requested' => $this->site()->languages()->requested(),
-            'preferred' => $this->site()->languages()->preferred(),
+            'requested' => $siteLanguages->requested(),
+            'preferred' => $siteLanguages->preferred(),
         ]);
     }
 }

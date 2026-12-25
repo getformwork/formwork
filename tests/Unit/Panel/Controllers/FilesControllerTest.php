@@ -10,13 +10,14 @@ use Formwork\Files\FileFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Http\RedirectResponse;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Controllers\FilesController;
 use Formwork\Parsers\Yaml;
 use Formwork\Router\RouteParams;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;
 use Formwork\Tests\UsesApplication;
@@ -25,12 +26,14 @@ use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionProperty;
 
 #[CoversClass(FilesController::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class FilesControllerTest extends TestCase
 {
+    use BuildsPages;
     use BuildsPanelControllers;
     use ProvidesFormSaveCases;
 
@@ -75,17 +78,13 @@ final class FilesControllerTest extends TestCase
 
         $this->assertSame($existing, $this->savedMetadata());
 
-        $page = $this->createStub(Page::class);
-        $page->method('files')->willReturn(new FileCollection([$file]));
-        $page->method('contentFile')->willReturn(null);
-
-        $site = $this->createStub(Site::class);
-        $site->method('findPage')->willReturn($page);
+        $pages = $this->pagesFromFixture();
+        new ReflectionProperty(Page::class, 'files')->setValue($this->pageAt($pages, '/about/'), new FileCollection([$file]));
 
         $filesController = $this->makeController(
             FilesController::class,
             input: ['title' => 'untitled', ...$submitted],
-            services: [Site::class => $site, FileUploader::class => $this->createStub(FileUploader::class), FileFactory::class => $app->getService(FileFactory::class)],
+            services: [PageContentType::class => $pages, FileUploader::class => $this->createStub(FileUploader::class), FileFactory::class => $app->getService(FileFactory::class)],
         );
 
         $response = $filesController->edit(new RouteParams(['model' => 'page', 'id' => '/about/', 'filename' => 'sample.txt']));

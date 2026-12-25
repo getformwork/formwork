@@ -15,6 +15,7 @@
             <option <?= $this->attr([
                         'value' => '',
                         'selected' => $field->isEmpty(),
+                        'data-allowed-templates' => $app->content('pages')->scheme()->options()->get('children.templates'),
                     ]) ?>><?= $this->translate('panel.pages.newPage.site') ?> (/)</option>
         <?php elseif (!$field->isRequired()) : ?>
             <option <?= $this->attr([

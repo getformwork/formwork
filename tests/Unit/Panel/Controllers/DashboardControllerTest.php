@@ -2,15 +2,10 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
-use Formwork\App;
 use Formwork\Http\ResponseStatus;
-use Formwork\Pages\PageCollection;
-use Formwork\Pages\PaginationFactory;
 use Formwork\Panel\Controllers\DashboardController;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\Modals;
-use Formwork\Router\Router;
-use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\UsesApplication;
@@ -38,10 +33,7 @@ final class DashboardControllerTest extends TestCase
         $modals = $this->createStub(Modals::class);
         $modals->method('get')->willReturn($modal);
 
-        $site = $this->createStub(Site::class);
-        $site->method('descendants')->willReturn(new PageCollection([], new PaginationFactory(App::instance(), $this->createStub(Router::class))));
-
-        $controller = $this->makeController(DashboardController::class, services: [Modals::class => $modals, Site::class => $site], user: $this->stubUser(['panel.dashboard' => true]));
+        $controller = $this->makeController(DashboardController::class, services: [Modals::class => $modals], user: $this->stubUser(['panel.dashboard' => true]));
 
         $this->assertSame(ResponseStatus::OK, $controller->index()->status());
     }

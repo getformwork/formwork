@@ -8,7 +8,7 @@ use Formwork\Router\Router;
 use Formwork\Site;
 
 /**
- * @extends BasePagination<Page|Site>
+ * @extends BasePagination<Page>
  */
 class Pagination extends BasePagination
 {

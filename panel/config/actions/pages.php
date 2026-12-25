@@ -1,12 +1,12 @@
 <?php
 
+use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Panel\ContentHistory\ContentHistory;
 use Formwork\Panel\Panel;
-use Formwork\Site;
 use Formwork\Translations\Translation;
 
-return function (Panel $panel, Site $site, Translation $translation) {
+return function (App $app, Panel $panel, Translation $translation) {
     $pageUri = fn(Page $page, string $action = 'edit') => $panel->uri('/pages/' . trim($page->route() ?? '', '/') . "/{$action}/");
 
     // Pages whose children are shown in their own tree, instead of being expanded in the tree of the page
@@ -116,10 +116,10 @@ return function (Panel $panel, Site $site, Translation $translation) {
                 'icon'       => 'translate',
                 'variant'    => 'accent',
                 'badge'      => fn(?string $currentLanguage) => $currentLanguage ?: null,
-                'visible'    => $site->languages()->hasMultiple(),
-                'children'   => function (Page $page) use ($site, $translation, $pageUri) {
+                'visible'    => $app->languages()->hasMultiple(),
+                'children'   => function (Page $page) use ($app, $translation, $pageUri) {
                     $children = [];
-                    foreach ($site->languages()->available() as $language) {
+                    foreach ($app->languages()->available() as $language) {
                         $children[$language->code()] = [
                             'label' => $page->languages()->available()->has($language)
                                 ? $translation->translate('panel.pages.languages.editLanguage', "{$language->nativeName()} ({$language->code()})")

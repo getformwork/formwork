@@ -34,7 +34,7 @@ return fn(App $app, Site $site, Translation $translation) => [
         'label'       => $translation->translate('panel.users.users'),
         'uri'         => '/users/',
         'permissions' => 'panel.users',
-        'badge'       => $site->users()->count(),
+        'badge'       => $app->users()->count(),
         'icon'        => 'users',
     ],
     'options' => [

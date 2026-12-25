@@ -3,12 +3,18 @@
 namespace Formwork\Tests\Unit;
 
 use Formwork\App;
+use Formwork\Cache\CacheManager;
 use Formwork\Config\Config;
 use Formwork\Content\ContentServiceProvider;
+use Formwork\Content\ContentTypes;
+use Formwork\Languages\Languages;
 use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
+use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Site;
+use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -27,27 +33,27 @@ final class SiteServiceTest extends TestCase
         FileSystem::write(TESTS_TMP_PATH . '/content/about/page.md', "---\ntitle: About\n---\nAbout content\n");
     }
 
-    public function testSiteIsBuiltFromTheSiteConfigAndTheContentPath(): void
+    public function testSiteIsBuiltFromTheSiteConfig(): void
     {
         $site = $this->container(['title' => 'My site', 'routeAliases' => ['/old/' => '/about/']])->get(Site::class);
 
         $this->assertSame('My site', $site->get('title'));
         $this->assertSame('/about/', $site->resolveRouteAlias('old'));
-        $this->assertSame(TESTS_TMP_PATH . '/content', rtrim((string) $site->contentPath(), '/'));
     }
 
     public function testContentPathCannotBeOverriddenByTheSiteConfig(): void
     {
-        $site = $this->container(['title' => 'My site', 'contentPath' => '/etc'])->get(Site::class);
+        $pages = $this->container(['title' => 'My site', 'contentPath' => '/etc'])->get(ContentTypes::class)->get('pages');
 
-        $this->assertSame(TESTS_TMP_PATH . '/content', rtrim((string) $site->contentPath(), '/'));
+        $this->assertInstanceOf(PageContentType::class, $pages);
+        $this->assertSame(TESTS_TMP_PATH . '/content/', $pages->path());
     }
 
     public function testPagesOfTheContentPathAreAvailable(): void
     {
-        $site = $this->container(['title' => 'My site'])->get(Site::class);
+        $pages = $this->container(['title' => 'My site'])->get(PageContentType::class);
 
-        $this->assertSame('/about/', $site->findPage('/about')?->route());
+        $this->assertSame('/about/', $pages->find('/about')?->route());
     }
 
     public function testSiteIsResolvedOnlyOnce(): void
@@ -68,6 +74,10 @@ final class SiteServiceTest extends TestCase
         new ContentServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Config::class, $config);
+        $container->define(CacheManager::class, App::instance()->getService(CacheManager::class));
+        $container->define(Languages::class, App::instance()->languages());
+        $container->define(Templates::class, App::instance()->templates());
+        $container->define(Schemes::class, App::instance()->schemes());
         $container->define(PageFactory::class, App::instance()->getService(PageFactory::class));
         $container->define(PageCollectionFactory::class, App::instance()->getService(PageCollectionFactory::class));
 

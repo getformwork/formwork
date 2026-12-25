@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="<?= $site->languages()->current() ?>">
+<html lang="<?= $app->languages()->current() ?>">
 
 <head>
     <title><?= $this->escape($page->title()) ?> | <?= $this->escape($site->title()) ?></title>

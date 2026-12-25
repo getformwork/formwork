@@ -9,25 +9,28 @@ use Formwork\Fields\Types\CheckboxField;
 use Formwork\Fields\Types\DateField;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageLoadedEvent;
+use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
-use Formwork\Site;
+use Formwork\Parsers\Yaml;
+use Formwork\Schemes\Schemes;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
-use ReflectionProperty;
 
 #[CoversClass(PageContentType::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class PageContentTypeTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private ArrayCache $cache;
 
@@ -37,9 +40,9 @@ final class PageContentTypeTest extends TestCase
         $this->cache = new ArrayCache();
     }
 
-    public function testItemsAreTheSameOfTheSitePages(): void
+    public function testItemsHaveTheDataOfThePages(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             '1-about/default.md'               => "---\ntitle: About\n---\nText",
             '10-last/default.md'               => "---\ntitle: Last\n---\n",
             '2-blog/default.md'                => "---\ntitle: Blog\nseo.title: Nested\n---\n",
@@ -54,7 +57,7 @@ final class PageContentTypeTest extends TestCase
         ]);
 
         $expected = [];
-        foreach ($site->retrievePages((string) $site->contentPath(), recursive: true) as $page) {
+        foreach ($pages->under('/', recursive: true) as $page) {
             $this->assertInstanceOf(Page::class, $page);
             $expected[(string) $page->route()] = $this->describePage($page);
         }
@@ -62,7 +65,7 @@ final class PageContentTypeTest extends TestCase
         $actual = [];
         $fields = ['relativePath', 'route', 'slug', 'num', 'template', 'language', 'lastModifiedTime', 'content', 'title'];
 
-        foreach ($this->contentType($site)->query()->select(...$fields)->toArray() as $id => $values) {
+        foreach ($this->contentType($pages)->query()->select(...$fields)->toArray() as $id => $values) {
             $actual[$id] = array_values($values);
         }
 
@@ -72,43 +75,43 @@ final class PageContentTypeTest extends TestCase
 
     public function testPagesCanBeQueried(): void
     {
-        $site = $this->siteFromFixture();
-        $contentType = $this->contentType($site);
+        $pages = $this->pagesFromFixture();
+        $contentType = $this->contentType($pages);
 
-        $this->assertSame($site->descendants()->count(), $contentType->count());
-        $this->assertSame(['/blog/hello-world/'], $site->pageContentType()->where('parent', '/blog/')->get()->keys());
+        $this->assertSame($pages->all()->count(), $contentType->count());
+        $this->assertSame(['/blog/hello-world/'], $pages->where('parent', '/blog/')->get()->keys());
         $this->assertSame(['/blog/hello-world/'], $contentType->where('parent', '/blog/')->get()->keys());
 
-        touch($site->contentPath() . 'parent/child/page.md', time() + 100);
-        $this->assertSame('/parent/child/', $site->pageContentType()->query()->sortBy('lastModifiedTime', SORT_DESC)->get()->keys()[0]);
+        touch($pages->path() . 'parent/child/page.md', time() + 100);
+        $this->assertSame('/parent/child/', $pages->query()->sortBy('lastModifiedTime', SORT_DESC)->get()->keys()[0]);
     }
 
-    public function testCollectionsContainThePagesOfTheSite(): void
+    public function testCollectionsContainTheSamePages(): void
     {
-        $site = $this->siteFromFixture();
-        $page = $site->findPage('/blog/hello-world/');
+        $pages = $this->pagesFromFixture();
+        $page = $pages->find('/blog/hello-world/');
 
         $this->assertInstanceOf(Page::class, $page);
-        $this->assertSame($page, $site->descendants()->get('/blog/hello-world/'));
-        $this->assertSame($page, $site->pageContentType()->where('route', '/blog/hello-world/')->first());
+        $this->assertSame($page, $pages->all()->get('/blog/hello-world/'));
+        $this->assertSame($page, $pages->where('route', '/blog/hello-world/')->first());
         $this->assertSame(
-            $site->retrievePages((string) $site->contentPath(), recursive: true)->toArray(),
-            $site->descendants()->toArray(),
+            $pages->under('/', recursive: true)->toArray(),
+            $pages->all()->toArray(),
         );
     }
 
     public function testValuesAreTheOnesOfThePages(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             '1-a/page.md'          => "---\ntitle: A\nlisted: null\n---\n",
             'b/blog.md'            => "---\ntitle: B\npublished: false\nmetadata:\n    author: Me\n---\n",
             'b/20260101-c/post.md' => "---\ntitle: C\nlisted: false\n---\n",
         ]);
-        $contentType = $this->contentType($site);
+        $contentType = $this->contentType($pages);
         $rawValue = new ReflectionMethod(Page::class, 'rawValue');
 
         foreach ($contentType->items(null) as $route => $item) {
-            $page = $this->pageAt($site, $route);
+            $page = $this->pageAt($pages, $route);
 
             foreach (['published', 'publishDate', 'routable', 'listed', 'cacheable', 'metadata', 'responseStatus', 'summary', 'postsPerPage'] as $key) {
                 $this->assertSame($rawValue->invoke($page, $key), $item[$key] ?? null, "{$route} {$key}");
@@ -124,7 +127,7 @@ final class PageContentTypeTest extends TestCase
 
     public function testMethodsOfThePagesAreAskedOnlyWhenNeeded(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/page.md'   => "---\ntitle: A\n---\n",
             'a/b/page.md' => "---\ntitle: B\n---\n",
             'c/page.md'   => "---\ntitle: C\npublished: false\n---\n",
@@ -133,7 +136,7 @@ final class PageContentTypeTest extends TestCase
         App::instance()->events()->on('pageLoaded', static function (PageLoadedEvent $event) use ($loaded): void {
             $loaded->append($event->page()->route());
         });
-        $contentType = $this->contentType($site);
+        $contentType = $this->contentType($pages);
 
         $this->assertSame(['/a/', '/a/b/'], $contentType->where('published', true)->ids()->toArray());
         $this->assertCount(0, $loaded);
@@ -145,11 +148,11 @@ final class PageContentTypeTest extends TestCase
 
     public function testChangesNotSavedYetAreIgnored(): void
     {
-        $site = $this->siteFromFiles(['a/page.md' => "---\ntitle: A\n---\n"]);
-        $site->pageContentType()->find('/a/')?->set('published', false);
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n"]);
+        $pages->find('/a/')?->set('published', false);
 
-        $this->assertSame(['/a/'], $site->pageContentType()->where('isPublished', true)->withoutCache()->ids()->toArray());
-        $this->assertSame(['/a/' => ['isPublished' => true]], $site->pageContentType()->query()->withoutCache()->select('isPublished')->toArray());
+        $this->assertSame(['/a/'], $pages->where('isPublished', true)->withoutCache()->ids()->toArray());
+        $this->assertSame(['/a/' => ['isPublished' => true]], $pages->query()->withoutCache()->select('isPublished')->toArray());
     }
 
     /**
@@ -158,7 +161,7 @@ final class PageContentTypeTest extends TestCase
     #[DataProvider('provideDateConditions')]
     public function testDatesAreComparedInAnyFormat(array $expected, string $operator, int|string|null $value): void
     {
-        $contentType = $this->contentType($this->siteFromFiles([
+        $contentType = $this->contentType($this->pagesFromFiles([
             'a/page.md' => "---\ntitle: A\npublishDate: 2025-12-31\n---\n",
             'b/page.md' => "---\ntitle: B\npublishDate: '2026-01-01'\n---\n",
             'c/page.md' => "---\ntitle: C\npublishDate: '2026-01-01 02:30 PM'\n---\n",
@@ -186,7 +189,7 @@ final class PageContentTypeTest extends TestCase
 
     public function testValuesAreComparedByTheTypeOfTheirField(): void
     {
-        $contentType = $this->contentType($this->siteFromFiles([
+        $contentType = $this->contentType($this->pagesFromFiles([
             'a/blog.md' => "---\ntitle: 2026\npostsPerPage: '10'\nroutable: 'no'\n---\n",
             'b/blog.md' => "---\ntitle: B\npostsPerPage: 9\n---\n",
             'c/post.md' => "---\ntitle: C\ntaxonomy:\n    tag: 'One, Two'\n---\n",
@@ -205,34 +208,34 @@ final class PageContentTypeTest extends TestCase
     {
         $date = static fn(int $time): string => date('Y-m-d h:i A', $time);
         $now = time();
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/page.md' => "---\ntitle: A\n---\n",
             'b/page.md' => "---\ntitle: B\npublished: false\npublishDate: {$now}\n---\n",
             'c/page.md' => "---\ntitle: C\npublishDate: '{$date($now - 3600)}'\nunpublishDate: '{$date($now + 7200)}'\n---\n",
             'd/page.md' => "---\ntitle: D\nunpublishDate: '{$date($now - 3600)}'\n---\n",
             'e/page.md' => "---\ntitle: E\npublishDate: wrong\n---\n",
-            'f/page.md' => sprintf("---\ntitle: F\npublishDate: %d\n---\n", $now + 2),
+            'f/page.md' => sprintf("---\ntitle: F\npublishDate: %d\n---\n", $now + 4),
         ]);
         sleep(1);
 
-        $contentType = $this->contentType($site);
+        $contentType = $this->contentType($pages);
         $query = $contentType->where('isPublished', true);
 
         $this->assertSame(['/a/', '/c/'], $query->ids()->toArray());
-        $this->assertSame(['/a/', '/c/'], $site->descendants()->published()->keys());
+        $this->assertSame(['/a/', '/c/'], $pages->all()->published()->keys());
         $this->assertCount(1, $this->cache);
-        $this->assertSame($now + 2, $contentType->expiration(['title', 'isPublished']));
+        $this->assertSame($now + 4, $contentType->expiration(['title', 'isPublished']));
         $this->assertNull($contentType->expiration(['title', 'published']));
 
         // The cached result and the items already read expire even if the files are the same
-        sleep(3);
+        sleep(5);
         $this->assertSame(['/a/', '/c/', '/f/'], $query->ids()->toArray());
-        $this->assertSame(['/a/', '/c/', '/f/'], $this->siteFromPath((string) $site->contentPath())->descendants()->published()->keys());
+        $this->assertSame(['/a/', '/c/', '/f/'], $this->pagesFromPath($pages->path())->all()->published()->keys());
     }
 
     public function testCachedResultsDependOnTheSchemesOnlyForTheUsedFields(): void
     {
-        $contentType = $this->contentType($this->siteFromFiles(['a/page.md' => "---\ntitle: A\n---\n"]));
+        $contentType = $this->contentType($this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n"]));
 
         $this->assertSame(['path'], array_keys($contentType->context(['route', 'num'])));
         $this->assertSame(['path', 'language'], array_keys($contentType->context(['template', 'lastModifiedTime'])));
@@ -249,14 +252,14 @@ final class PageContentTypeTest extends TestCase
 
     public function testPagesUnderAnotherOneAreFoundWithoutReadingTheOthers(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             '1-a/default.md'       => "---\ntitle: T\n---\n",
             '1-a/10-x/default.md'  => "---\ntitle: T\n---\n",
             '1-a/9-y/default.md'   => "---\ntitle: T\n---\n",
             '1-a/9-y/z/default.md' => "---\ntitle: T\n---\n",
             'b/default.md'         => "---\ntitle: T\n---\n",
         ]);
-        $contentType = $this->contentType($site);
+        $contentType = $this->contentType($pages);
 
         $this->assertSame(['/a/y/', '/a/x/'], $contentType->under('/1-a/')->keys());
         $this->assertSame(['/a/y/', '/a/y/z/', '/a/x/'], $contentType->under('/1-a/', recursive: true)->keys());
@@ -273,13 +276,13 @@ final class PageContentTypeTest extends TestCase
 
     public function testPagesAreFoundByRoute(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             '1-a/default.md'   => "---\ntitle: A\n---\n",
             '1-a/b/default.md' => "---\ntitle: B\n---\n",
             '_c/default.md'    => "---\ntitle: C\n---\n",
         ]);
-        $path = (string) $site->contentPath();
-        $find = fn(string $route): ?string => $this->contentType($site)->find($route)?->relativePath();
+        $path = $pages->path();
+        $find = fn(string $route): ?string => $this->contentType($pages)->find($route)?->relativePath();
 
         $this->assertSame('/1-a/b/', $find('/a/b/'));
         // Pages which are not listed are found too
@@ -294,12 +297,12 @@ final class PageContentTypeTest extends TestCase
 
     public function testPagesAreTheSameUntilTheyAreMoved(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             '1-a/default.md'   => "---\ntitle: A\n---\n",
             '1-a/b/default.md' => "---\ntitle: B\n---\n",
         ]);
-        $path = (string) $site->contentPath();
-        $contentType = $this->contentType($site);
+        $path = $pages->path();
+        $contentType = $this->contentType($pages);
 
         $page = $contentType->find('/a/');
         $this->assertInstanceOf(Page::class, $page);
@@ -316,28 +319,28 @@ final class PageContentTypeTest extends TestCase
 
     public function testPagesMovedBySavingThemLeaveTheirPath(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/default.md'     => "---\ntitle: A\n---\n",
             'index/default.md' => "---\ntitle: Index\n---\n",
             'error/default.md' => "---\ntitle: Error\n---\n",
         ]);
-        $page = $this->pageAt($site, '/a/');
+        $page = $this->pageAt($pages, '/a/');
 
         $page->set('slug', 'b');
         $page->save();
 
-        $this->assertNotSame($page, $site->retrievePage($site->contentPath() . 'a'));
-        $this->assertNull($site->findPage('/a/'));
-        $this->assertSame('A', $this->pageAt($site, '/b/')->title());
+        $this->assertNotSame($page, $pages->at('/a/'));
+        $this->assertNull($pages->find('/a/'));
+        $this->assertSame('A', $this->pageAt($pages, '/b/')->title());
     }
 
     public function testPagesInAnotherLanguageTakeThePlaceOfTheCurrentOnes(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/default.en.md' => "---\ntitle: Hello\n---\n",
             'a/default.it.md' => "---\ntitle: Ciao\n---\n",
         ]);
-        $contentType = $this->contentType($site, 'en');
+        $contentType = $this->contentType($pages, 'en');
 
         $this->assertSame('Hello', $contentType->find('/a/')?->title());
         $page = $contentType->at('/a/', 'it');
@@ -348,11 +351,11 @@ final class PageContentTypeTest extends TestCase
 
     public function testQueriesCanBeIterated(): void
     {
-        $site = $this->siteFromFixture();
-        $query = $site->pageContentType()->where('parent', '/blog/');
+        $pages = $this->pagesFromFixture();
+        $query = $pages->where('parent', '/blog/');
 
         foreach ($query as $route => $page) {
-            $this->assertSame($site->findPage($route), $page);
+            $this->assertSame($pages->find($route), $page);
         }
 
         $this->assertSame(['/blog/hello-world/'], array_keys(iterator_to_array($query)));
@@ -360,33 +363,33 @@ final class PageContentTypeTest extends TestCase
 
     public function testCachedResultsAreUpdatedWhenFilesAreEditedInPlace(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/default.md' => "---\ntitle: One\n---\n",
             'b/default.md' => "---\ntitle: Two\n---\n",
         ]);
-        $query = $this->contentType($site)->where('title', 'One');
+        $query = $this->contentType($pages)->where('title', 'One');
 
         sleep(1);
         $this->assertCount(1, $query);
         $this->assertCount(1, $this->cache);
 
-        file_put_contents($site->contentPath() . 'b/default.md', "---\ntitle: One\n---\n");
+        file_put_contents($pages->path() . 'b/default.md', "---\ntitle: One\n---\n");
         $this->assertCount(2, $query);
 
         sleep(1);
         $this->assertCount(2, $query);
-        rename($site->contentPath() . 'b', $site->contentPath() . '_b');
+        rename($pages->path() . 'b', $pages->path() . '_b');
         $this->assertCount(1, $query);
     }
 
     public function testChangesAreDetectedByTheSameContentType(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/default.md'   => "---\ntitle: A\n---\n",
             'a/b/default.md' => "---\ntitle: B\n---\n",
         ]);
-        $path = $site->contentPath() . 'a/';
-        $contentType = $this->contentType($site);
+        $path = $pages->path() . 'a/';
+        $contentType = $this->contentType($pages);
         $titles = fn(): array => array_column($contentType->query()->select('title')->toArray(), 'title');
 
         $changes = [
@@ -412,21 +415,21 @@ final class PageContentTypeTest extends TestCase
 
     public function testResultsAreCachedByLanguageOnlyIfTheyDependOnIt(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/default.en.md' => "---\ntitle: Hello\n---\n",
             'a/default.it.md' => "---\ntitle: Ciao\n---\n",
         ]);
         sleep(1);
 
         foreach (['en' => 0, 'it' => 1, 'fr' => 0] as $language => $count) {
-            $this->assertCount($count, $this->contentType($site, $language)->where('title', 'Ciao'));
+            $this->assertCount($count, $this->contentType($pages, $language)->where('title', 'Ciao'));
         }
 
         $this->assertCount(3, $this->cache);
         $this->cache->clear();
 
         foreach (['en', 'it', 'fr'] as $language) {
-            $contentType = $this->contentType($site, $language);
+            $contentType = $this->contentType($pages, $language);
             $this->assertSame(1, $contentType->count());
             $this->assertSame(['/a/'], $contentType->where('parent', '/')->sortBy('num')->ids()->toArray());
             $this->assertSame(['/a/'], $contentType->all()->keys());
@@ -435,23 +438,160 @@ final class PageContentTypeTest extends TestCase
         $this->assertCount(2, $this->cache);
     }
 
-    public function testTheContentTypeFollowsTheLanguageOfTheSite(): void
+    public function testQueriesFollowTheCurrentLanguage(): void
     {
-        $site = $this->siteFromFiles([
+        $pages = $this->pagesFromFiles([
             'a/default.en.md' => "---\ntitle: Hello\n---\n",
             'a/default.it.md' => "---\ntitle: Ciao\n---\n",
         ]);
 
         foreach (['en' => 'Hello', 'it' => 'Ciao'] as $language => $title) {
-            $this->setLanguage($site, $language);
-            $this->assertCount(1, $site->pageContentType()->where('title', $title));
-            $this->assertSame($site->pageContentType(), $site->pageContentType());
+            $contentType = $this->contentType($pages, $language);
+
+            $this->assertCount(1, $contentType->where('title', $title));
+            $this->assertSame($title, $contentType->find('/a/')?->title());
         }
     }
 
-    public function testPagesOutsideTheSiteAreNotFound(): void
+    public function testRoutesDoNotIncludeTheNumbersOfTheDirectories(): void
     {
-        $contentType = $this->contentType($this->siteFromFiles([
+        $pages = $this->sitePages();
+
+        foreach (['/first', '/first/', 'first'] as $route) {
+            $this->assertSame('First', $pages->find($route)?->title());
+        }
+
+        $this->assertSame('Nested', $pages->find('/first/nested')?->title());
+        // Number prefixes are not part of the route
+        $this->assertSame('Second', $pages->find('/second')?->title());
+
+        foreach (['/2-second', '/1-first', '/missing', '/first/missing', '/missing/nested', '', '//', '/first//nested', '/FIRST'] as $route) {
+            $this->assertNull($pages->find($route), $route);
+        }
+    }
+
+    #[DataProvider('dotRoutesProvider')]
+    public function testRoutesWithDotSegmentsNeverEscapeTheContentTree(string $route): void
+    {
+        $this->assertNull($this->sitePages()->find($route));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function dotRoutesProvider(): iterable
+    {
+        yield 'current directory' => ['/first/./nested'];
+        yield 'parent directory' => ['/first/../second'];
+        yield 'above the content' => ['/../'];
+        yield 'dots only' => ['/..'];
+        yield 'encoded dots' => ['/first/%2e%2e/second'];
+        yield 'backslash' => ['/first\nested'];
+        yield 'null byte' => ["/first\0"];
+    }
+
+    public function testIndexAndErrorPagesAreFoundByTheirRoute(): void
+    {
+        $pages = $this->sitePages();
+
+        $this->assertSame('/index/', $pages->index()->route());
+        $this->assertSame($pages->index(), $pages->find('/'));
+        $this->assertSame('/error/', $pages->error()->route());
+    }
+
+    public function testMissingIndexAndErrorPagesAreReported(): void
+    {
+        $pages = $this->pagesFromFiles(['first/page.md' => "---\ntitle: First\n---\n"]);
+
+        $this->assertNull($pages->find('/'));
+        $this->captureException(PageNotFoundException::class, $pages->index(...));
+        $this->captureException(PageNotFoundException::class, $pages->error(...));
+    }
+
+    public function testPagesOfTheFirstLevelAreListedInTheOrderOfTheirDirectories(): void
+    {
+        $pages = $this->sitePages();
+
+        // Directories which start with `_` or without a content file are not listed
+        $this->assertSame(['/first/', '/second/', '/error/', '/index/'], $pages->topLevel()->keys());
+        $this->assertSame(['/first/', '/first/nested/', '/second/', '/error/', '/index/'], $pages->all()->keys());
+        $this->assertSame($pages->find('/first/'), $pages->topLevel()->first());
+        $this->assertTrue($this->pagesFromFiles([])->topLevel()->isEmpty());
+        $this->assertFalse($pages->hasSortedTopLevel());
+        $this->assertTrue($pages->hasOrderableTopLevel());
+    }
+
+    public function testTheSchemeOfTheContentTypeDefinesTheOrderOfTheFirstLevel(): void
+    {
+        $this->useOptions(['children' => ['sort' => ['title' => 'desc']]]);
+        $pages = $this->pagesFromFiles([
+            '1-a/page.md'      => "---\ntitle: A\n---\n",
+            '1-a/1-c/page.md'  => "---\ntitle: C\n---\n",
+            '1-a/2-d/page.md'  => "---\ntitle: D\n---\n",
+            '2-b/page.md'      => "---\ntitle: B\n---\n",
+            'error/default.md' => "---\ntitle: 0\n---\n",
+            'index/default.md' => "---\ntitle: 0\n---\n",
+        ]);
+
+        $this->assertSame('content.pages', $pages->scheme()->id());
+        $this->assertSame(['/b/', '/a/'], array_slice($pages->topLevel()->keys(), 0, 2));
+        $this->assertTrue($pages->hasSortedTopLevel());
+        $this->assertFalse($pages->hasOrderableTopLevel());
+
+        $page = $this->pageAt($pages, '/a/');
+        $this->assertFalse($page->isOrderable());
+        $this->assertSame($this->pageAt($pages, '/b/'), $page->previousSibling());
+        // The option is only about the first level
+        $this->assertSame(['/a/c/', '/a/d/'], $page->children()->keys());
+        $this->assertTrue($this->pageAt($pages, '/a/c/')->isOrderable());
+
+        // New pages of a sorted level do not have a position
+        $page = new Page(['slug' => 'new', 'title' => 'New'], App::instance(), $pages);
+        $page->save();
+        $this->assertNull($page->num());
+        $this->assertDirectoryExists($pages->path() . 'new');
+    }
+
+    public function testTheFirstLevelMayNotBeOrderable(): void
+    {
+        $this->useOptions(['children' => ['orderable' => false]]);
+        $pages = $this->pagesFromFiles(['1-a/page.md' => "---\ntitle: A\n---\n"]);
+
+        $this->assertFalse($pages->hasSortedTopLevel());
+        $this->assertFalse($pages->hasOrderableTopLevel());
+        $this->assertFalse($this->pageAt($pages, '/a/')->isOrderable());
+    }
+
+    public function testLastModifiedTimeIsThatOfTheContentDirectory(): void
+    {
+        $pages = $this->sitePages();
+        touch($pages->path(), 1_700_000_000);
+
+        $this->assertSame(1_700_000_000, $pages->lastModifiedTime());
+    }
+
+    public function testModifiedSinceLooksIntoNestedFiles(): void
+    {
+        $pages = $this->sitePages();
+        $old = time() - 1000;
+
+        foreach (FileSystem::listRecursive($pages->path()) as $item) {
+            touch($pages->path() . $item, $old);
+        }
+        touch($pages->path(), $old);
+
+        $this->assertFalse($pages->modifiedSince($old + 10));
+
+        foreach (['1-first/nested/page.md', '1-first/nested', '1-first'] as $item) {
+            touch($pages->path() . $item);
+        }
+
+        $this->assertTrue($pages->modifiedSince($old + 10));
+    }
+
+    public function testPagesOutsideTheContentAreNotFound(): void
+    {
+        $contentType = $this->contentType($this->pagesFromFiles([
             'a/default.md'       => "---\ntitle: A\n---\n",
             '.hidden/default.md' => "---\ntitle: H\n---\n",
         ]));
@@ -461,6 +601,36 @@ final class PageContentTypeTest extends TestCase
         }
 
         $this->assertSame(1, $contentType->count());
+    }
+
+    private function sitePages(): PageContentType
+    {
+        return $this->pagesFromFiles([
+            'index/index.md'           => "---\ntitle: Home\n---\nHome\n",
+            'error/error.md'           => "---\ntitle: Error\n---\nNot found\n",
+            '1-first/page.md'          => "---\ntitle: First\n---\nFirst\n",
+            '1-first/nested/page.md'   => "---\ntitle: Nested\n---\nNested\n",
+            '2-second/page.md'         => "---\ntitle: Second\n---\nSecond\n",
+            '_hidden/page.md'          => "---\ntitle: Hidden\n---\nHidden\n",
+            'no-content/readme.txt'    => 'a directory without a content file',
+            'empty-directory/.gitkeep' => '',
+        ]);
+    }
+
+    /**
+     * Use the given options in the scheme of the content type
+     *
+     * @param array<string, mixed> $options
+     */
+    private function useOptions(array $options): void
+    {
+        $app = App::instance();
+        $path = TESTS_TMP_PATH . '/pages.yaml';
+        FileSystem::write($path, Yaml::encode(['title' => 'Pages', 'options' => $options]));
+
+        $schemes = clone $app->schemes();
+        $schemes->load('content.pages', $path);
+        TestApplication::replaceService(Schemes::class, $schemes);
     }
 
     /**
@@ -474,28 +644,24 @@ final class PageContentTypeTest extends TestCase
         ];
     }
 
-    private function contentType(Site $site, ?string $language = null): PageContentType
+    private function contentType(PageContentType $pages, ?string $language = null): PageContentType
     {
         if ($language !== null) {
-            $this->setLanguage($site, $language);
+            TestApplication::replaceService(Languages::class, new Languages(['available' => ['en', 'it', 'fr'], 'default' => 'en', 'current' => $language]));
         }
 
         $app = App::instance();
 
         return new PageContentType(
             'pages',
-            $site,
+            $pages->path(),
             $app->config(),
+            $app->languages(),
+            $app->templates(),
+            $app->schemes(),
             $app->getService(PageFactory::class),
             $app->getService(PageCollectionFactory::class),
             $this->cache,
         );
-    }
-
-    private function setLanguage(Site $site, string $language): void
-    {
-        $languages = new Languages(['available' => ['en', 'it', 'fr'], 'default' => 'en', 'current' => $language]);
-
-        new ReflectionProperty(Site::class, 'languages')->setValue($site, $languages);
     }
 }

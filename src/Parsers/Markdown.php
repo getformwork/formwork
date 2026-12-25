@@ -78,6 +78,7 @@ final class Markdown extends AbstractParser
 
         $formworkExtensionKeys = [
             'site',
+            'files',
             'baseRoute',
             'useCachedImages',
         ];
