@@ -2,7 +2,6 @@
 
 namespace Formwork\Cms;
 
-use BadMethodCallException;
 use ErrorException;
 use Formwork\Assets\Assets;
 use Formwork\Cms\Events\ExceptionThrownEvent;
@@ -19,8 +18,10 @@ use Formwork\Plugins\Plugins;
 use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Templates\Templates;
 use Formwork\Traits\SingletonClass;
 use Formwork\Translations\Translations;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use Psr\Log\LoggerInterface;
@@ -65,19 +66,6 @@ final class App
         $this->rootPath = rtrim($rootPath ?? ROOT_PATH, '/\\');
 
         $this->container = new Container();
-    }
-
-    /**
-     * @param list<mixed> $arguments
-     *
-     * @throws BadMethodCallException If the called method is not defined
-     */
-    public function __call(string $name, array $arguments): mixed
-    {
-        if ($this->container->has($name)) {
-            return $this->container->get($name);
-        }
-        throw new BadMethodCallException(sprintf('Call to undefined method %s::%s()', self::class, $name));
     }
 
     /**
@@ -156,6 +144,26 @@ final class App
     public function translations(): Translations
     {
         return $this->container->get(Translations::class);
+    }
+
+    /**
+     * Get Templates instance
+     *
+     * @since 3.0.0
+     */
+    public function templates(): Templates
+    {
+        return $this->container->get(Templates::class);
+    }
+
+    /**
+     * Get Users instance
+     *
+     * @since 3.0.0
+     */
+    public function users(): Users
+    {
+        return $this->container->get(Users::class);
     }
 
     /**
@@ -265,8 +273,7 @@ final class App
     {
         $this->unload();
 
-        $this->container->define(Request::class, $request)
-            ->alias('request');
+        $this->container->define(Request::class, $request);
 
         try {
             $this->load();

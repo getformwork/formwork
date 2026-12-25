@@ -28,8 +28,5 @@ parameters:
             identifier: method.alreadyNarrowedType
             path: ../tests
         -
-            message: '#^Call to an undefined method Formwork\\Cms\\App::#'
-            path: ../tests
-        -
             message: '#^Call to an undefined method Formwork\\Tests\\Unit\\[A-Za-z]+\\Fixtures\\#'
             path: ../tests

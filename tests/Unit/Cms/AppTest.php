@@ -2,10 +2,8 @@
 
 namespace Formwork\Tests\Unit\Cms;
 
-use BadMethodCallException;
 use ErrorException;
 use Formwork\Assets\Assets;
-use Formwork\Authentication\Authenticator;
 use Formwork\Backup\Backupper;
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
@@ -23,6 +21,7 @@ use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Services\Exceptions\ServiceNotFoundException;
+use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\Unit\Log\Fixtures\RecordingHandlerFixture;
@@ -30,6 +29,7 @@ use Formwork\Tests\UsesApplication;
 use Formwork\Translations\Translations;
 use Formwork\Updater\SemVer;
 use Formwork\Updater\Updater;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use LogicException;
 use PHPUnit\Framework\Attributes\BackupGlobals;
@@ -329,52 +329,20 @@ final class AppTest extends TestCase
         $this->assertSame($app->getService(Request::class), $app->request());
         $this->assertSame($app->getService(Schemes::class), $app->schemes());
         $this->assertSame($app->getService(Translations::class), $app->translations());
+        $this->assertSame($app->getService(Templates::class), $app->templates());
+        $this->assertSame($app->getService(Users::class), $app->users());
         $this->assertSame($app->getService(Assets::class), $app->assets());
         $this->assertSame($app->getService(Panel::class), $app->panel());
         $this->assertSame($app->getService(EventDispatcher::class), $app->events());
         $this->assertSame($app->getService(Plugins::class), $app->plugins());
     }
 
-    public function testServicesAreAlsoAvailableByTheirAlias(): void
-    {
-        $app = App::instance();
-
-        $this->assertSame($app->config(), $app->getService('config'));
-        $this->assertSame($app->site(), $app->getService('site'));
-        $this->assertSame($app->events(), $app->getService('events'));
-    }
-
-    public function testServicesAreAvailableThroughMagicCalls(): void
-    {
-        $app = App::instance();
-
-        $this->assertSame($app->getService('templates'), $app->templates());
-        $this->assertSame($app->getService('users'), $app->users());
-        $this->assertSame($app->getService('csrfToken'), $app->csrfToken());
-        $this->assertSame($app->getService(Authenticator::class), $app->auth());
-    }
-
-    public function testUnknownMagicCallsAreRejected(): void
-    {
-        $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessageIsOrContains('Call to undefined method ' . App::class . '::nothingLikeThis()');
-
-        App::instance()->nothingLikeThis();
-    }
-
-    public function testMagicCallsOnlyExposeDefinedServices(): void
-    {
-        $this->expectException(BadMethodCallException::class);
-
-        App::instance()->container();
-    }
-
-    public function testServicesCanBeCheckedByClassOrAlias(): void
+    public function testServicesCanBeCheckedByClass(): void
     {
         $app = App::instance();
 
         $this->assertTrue($app->hasService(Config::class));
-        $this->assertTrue($app->hasService('config'));
+        $this->assertFalse($app->hasService('config'));
         $this->assertFalse($app->hasService('nothing'));
         $this->assertFalse($app->hasService('Nothing\Like\This'));
     }

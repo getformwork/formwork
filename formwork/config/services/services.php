@@ -55,28 +55,24 @@ use Psr\Log\LoggerInterface;
 
 return function (Container $container) {
     $container->define(LoggerManager::class)
-        ->loader(LoggerServiceLoader::class)
-        ->alias('logger');
+        ->loader(LoggerServiceLoader::class);
 
     $container->define(Logger::class, fn(LoggerManager $loggerManager) => $loggerManager->get(Logger::DEFAULT_CHANNEL))
         ->alias(LoggerInterface::class);
 
     $container->define('logger.deprecations', fn(LoggerManager $loggerManager) => $loggerManager->get('deprecations'));
 
-    $container->define(EventDispatcher::class)
-        ->alias('events');
+    $container->define(EventDispatcher::class);
 
     // The request is already defined when the app handles a given one
     if (!$container->has(Request::class)) {
-        $container->define(Request::class, fn() => Request::fromGlobals())
-            ->alias('request');
+        $container->define(Request::class, fn() => Request::fromGlobals());
     }
 
     $container->define(Session::class, fn(Request $request) => $request->session());
 
     $container->define(Config::class)
         ->loader(ConfigServiceLoader::class)
-        ->alias('config')
         ->lazy(false);
 
     $container->define(ViewFactory::class)
@@ -86,22 +82,17 @@ return function (Container $container) {
     $container->define(ErrorsController::class)
         ->alias(ErrorsControllerInterface::class);
 
-    $container->define(CsrfToken::class)
-        ->alias('csrfToken');
+    $container->define(CsrfToken::class);
 
-    $container->define(Router::class)
-        ->alias('router');
+    $container->define(Router::class);
 
-    $container->define(UriGenerator::class)
-        ->alias('uri');
+    $container->define(UriGenerator::class);
 
     $container->define(Translations::class)
-        ->loader(TranslationsServiceLoader::class)
-        ->alias('translations');
+        ->loader(TranslationsServiceLoader::class);
 
     $container->define(Schemes::class)
-        ->loader(SchemesServiceLoader::class)
-        ->alias('schemes');
+        ->loader(SchemesServiceLoader::class);
 
     $container->define(PageFactory::class);
 
@@ -115,43 +106,35 @@ return function (Container $container) {
         ->loader(LanguagesServiceLoader::class);
 
     $container->define(Site::class)
-        ->loader(SiteServiceLoader::class)
-        ->alias('site');
+        ->loader(SiteServiceLoader::class);
 
     $container->define(TemplateFactory::class);
 
     $container->define(Templates::class)
-        ->loader(TemplatesServiceLoader::class)
-        ->alias('templates');
+        ->loader(TemplatesServiceLoader::class);
 
     $container->define(Statistics::class)
         ->parameter('options', fn(Config $config) => $config->getArray('site.statistics'))
-        ->parameter('translation', fn(Translations $translations) => $translations->getCurrent())
-        ->alias('statistics');
+        ->parameter('translation', fn(Translations $translations) => $translations->getCurrent());
 
     $container->define(CacheManager::class)
-        ->loader(CacheServiceLoader::class)
-        ->alias('cache');
+        ->loader(CacheServiceLoader::class);
 
     $container->define('cache.pages', fn(CacheManager $cacheManager) => $cacheManager->get('pages'));
 
     $container->define(UserFactory::class);
 
     $container->define(Users::class)
-        ->loader(UsersServiceLoader::class)
-        ->alias('users');
+        ->loader(UsersServiceLoader::class);
 
     $container->define(Authenticator::class)
-        ->loader(AuthenticationServiceLoader::class)
-        ->alias('auth');
+        ->loader(AuthenticationServiceLoader::class);
 
     $container->define(Assets::class)
-        ->loader(AssetsServiceLoader::class)
-        ->alias('assets');
+        ->loader(AssetsServiceLoader::class);
 
     $container->define(Panel::class)
-        ->loader(PanelServiceLoader::class)
-        ->alias('panel');
+        ->loader(PanelServiceLoader::class);
 
     $container->define(FileFactory::class)
         ->parameter('associations.image/jpeg', [ImageFactory::class, 'make'])
@@ -168,8 +151,7 @@ return function (Container $container) {
     $container->define(FileUploader::class);
 
     $container->define(Plugins::class)
-        ->loader(PluginsServiceLoader::class)
-        ->alias('plugins');
+        ->loader(PluginsServiceLoader::class);
 
     $container->define(Backupper::class)
         ->parameter('options', fn(Config $config) => $config->getArray('system.backup'))
