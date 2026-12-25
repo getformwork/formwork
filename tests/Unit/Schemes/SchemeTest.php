@@ -3,6 +3,7 @@
 namespace Formwork\Tests\Unit\Schemes;
 
 use Formwork\Fields\Exceptions\RecursionException;
+use Formwork\Fields\FieldCollection;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Fields\Fixtures\CountedFieldFixture;
@@ -272,6 +273,49 @@ final class SchemeTest extends TestCase
 
         $this->assertSame(['title'], $scheme->fields()->keys());
         $this->assertSame(['title' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['title'], $scheme->fieldNames());
+        $this->assertFalse($scheme->hasField('gallery'));
+    }
+
+    public function testSingleFieldsAreCreatedWithoutTheOtherOnes(): void
+    {
+        CountedFieldFixture::$instances = 0;
+
+        $scheme = $this->makeScheme('post', ['fields' => [
+            'title'   => ['type' => 'title', 'label' => 'Title'],
+            'counted' => ['type' => 'counted'],
+        ]]);
+
+        $fieldCollection = new FieldCollection();
+        $field = $scheme->field('title', $fieldCollection);
+
+        $this->assertSame('Title', $field->label());
+        $this->assertSame($fieldCollection, $field->parent());
+        $this->assertSame(0, CountedFieldFixture::$instances);
+    }
+
+    public function testFieldsMissingFromTheSchemeCannotBeCreated(): void
+    {
+        $scheme = $this->makeScheme('post', []);
+
+        $this->assertFalse($scheme->hasField('title'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Scheme "post" has no field "title"');
+
+        $scheme->field('title', new FieldCollection());
+    }
+
+    public function testFieldNamesIncludeTheOnesOfTheExtendingData(): void
+    {
+        $scheme = $this->makeScheme('post', ['fields' => ['title' => ['type' => 'title']]]);
+
+        $this->assertSame(['title'], $scheme->fieldNames());
+
+        $scheme->extendWith(['fields' => ['subtitle' => ['type' => 'title']]]);
+
+        $this->assertTrue($scheme->hasField('subtitle'));
+        $this->assertCount(2, $scheme->fieldNames());
     }
 
     public function testDefaultsOfASchemeWithoutFieldsAreEmpty(): void

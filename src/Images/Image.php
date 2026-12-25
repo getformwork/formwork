@@ -71,17 +71,12 @@ class Image extends File
 
     public function __clone()
     {
+        parent::__clone();
+
         $this->transforms = clone $this->transforms;
 
         if (isset($this->handler)) {
             $this->handler = clone $this->handler;
-        }
-
-        // Fields are bound to the original image, so they are rebuilt from the copied data
-        if (isset($this->fields)) {
-            $this->fields = $this->scheme()->fields();
-            $this->fields->setModel($this);
-            $this->fields->setValues($this->data);
         }
     }
 
@@ -389,7 +384,11 @@ class Image extends File
             return;
         }
 
+        $this->validateModified();
+
         $this->saveAs($this->path, saveMetadata: true);
+
+        $this->modifiedKeys = [];
     }
 
     /**

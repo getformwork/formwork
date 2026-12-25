@@ -7,6 +7,7 @@ use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
@@ -173,7 +174,7 @@ class Page extends Model implements Stringable
             $this->app = $app;
         }
 
-        $this->setMultiple($data);
+        $this->fill($data);
 
         $this->load();
     }
@@ -252,6 +253,7 @@ class Page extends Model implements Stringable
      *
      * @throws UnexpectedValueException If parent or parent content path is missing
      * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
+     * @throws ValidationException      If a modified value, or any value if the page is new, is not valid
      */
     public function save(?string $language = null): void
     {
@@ -789,7 +791,7 @@ class Page extends Model implements Stringable
      * 4. Transient runtime keys (content, slug, template, parent)
      *
      * No validation occurs during load to allow loading pages with invalid data.
-     * Validation happens when saving through `Page::write()` or setting fields
+     * Validation happens when saving through `Page::write()`
      */
     protected function load(): void
     {
@@ -922,6 +924,7 @@ class Page extends Model implements Stringable
      *
      * @throws UnexpectedValueException If parent or parent content path is missing
      * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
+     * @throws ValidationException      If a modified value, or any value if the page is new, is not valid
      *
      * @since 2.2.0
      */
@@ -941,6 +944,13 @@ class Page extends Model implements Stringable
 
         if ($language !== null && !$this->site()->languages()->available()->has($language)) {
             throw new InvalidValueException('Invalid page language', 'invalidLanguage');
+        }
+
+        // Copies can have the same wrong values as the original page
+        if ($this->contentPath() === null && !$copy) {
+            $this->validate();
+        } else {
+            $this->validateModified();
         }
 
         $frontmatter = $this->getFrontmatterData();
@@ -1009,6 +1019,8 @@ class Page extends Model implements Stringable
                 FileSystem::touch($this->site()->contentPath());
             }
         }
+
+        $this->modifiedKeys = [];
     }
 
     /**
@@ -1025,12 +1037,11 @@ class Page extends Model implements Stringable
             Arr::undot($this->data),
         );
 
-        // Remove ignored fields
-        foreach ($this->fields() as $field) {
-            if (in_array($field->name(), self::IGNORED_FIELD_NAMES, true)) {
-                Arr::remove($frontmatter, $field->name());
-            }
+        foreach (self::IGNORED_FIELD_NAMES as $name) {
+            Arr::remove($frontmatter, $name);
+        }
 
+        foreach ($this->fields() as $field) {
             if (in_array($field->type(), self::IGNORED_FIELD_TYPES, true)) {
                 Arr::remove($frontmatter, $field->name());
             }
@@ -1102,6 +1113,7 @@ class Page extends Model implements Stringable
             throw new InvalidValueException('Cannot change slug of index or error pages', 'indexOrErrorPageSlug');
         }
         $this->slug = $slug;
+        $this->data['slug'] = $slug;
     }
 
     /**
@@ -1149,6 +1161,7 @@ class Page extends Model implements Stringable
             throw new InvalidValueException('Cannot change parent to the page itself or one of its descendants', 'invalidParent');
         }
         $this->parent = $parent;
+        $this->data['parent'] = $parent;
     }
 
     /**
@@ -1161,6 +1174,7 @@ class Page extends Model implements Stringable
     {
         $this->template = $this->resolveTemplate($template);
         $this->scheme = $this->site()->schemes()->get("pages.{$template}");
+        $this->data['template'] = $this->template;
     }
 
     /**

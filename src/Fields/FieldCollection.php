@@ -7,6 +7,7 @@ use Formwork\Content\Model;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Http\Request;
 use Formwork\Utils\Arr;
+use ReflectionClass;
 
 /**
  * @extends AbstractCollection<Field>
@@ -28,6 +29,23 @@ class FieldCollection extends AbstractCollection
      * Fields model
      */
     protected ?Model $model = null;
+
+    /**
+     * Create a collection of the fields of a model which are loaded only when they are accessed
+     *
+     * The model is available without loading the fields
+     *
+     * @since 3.0.0
+     */
+    public static function lazy(Model $model): self
+    {
+        $reflectionClass = new ReflectionClass(self::class);
+
+        $fieldCollection = $reflectionClass->newLazyProxy(static fn(): self => $model->fields());
+        $reflectionClass->getProperty('model')->setRawValueWithoutLazyInitialization($fieldCollection, $model);
+
+        return $fieldCollection;
+    }
 
     /**
      * Set fields layout

@@ -131,7 +131,7 @@ final class PageController extends AbstractController
             return false;
         }
 
-        if (!$page->fields()->has('publishDate') && !$page->fields()->has('unpublishDate')) {
+        if (!$page->scheme()->hasField('publishDate') && !$page->scheme()->hasField('unpublishDate')) {
             return false;
         }
 

@@ -8,8 +8,10 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
 use LogicException;
@@ -53,8 +55,24 @@ class Model implements Arrayable
 
     /**
      * Model fields
+     *
+     * @final
      */
     protected FieldCollection $fields;
+
+    /**
+     * Fields created one at a time, as long as the whole collection is not needed
+     *
+     * @var array<string, Field>
+     */
+    protected array $singleFields = [];
+
+    /**
+     * Keys set since the model was loaded or saved
+     *
+     * @var array<string, true>
+     */
+    protected array $modifiedKeys = [];
 
     /**
      * @param list<mixed> $arguments
@@ -66,6 +84,13 @@ class Model implements Arrayable
         }
 
         throw new BadMethodCallException(sprintf('Call to undefined method %s::%s()', static::class, $name));
+    }
+
+    public function __clone()
+    {
+        // Fields are bound to the original model, so they are created again when needed
+        unset($this->fields);
+        $this->singleFields = [];
     }
 
     /**
@@ -88,7 +113,8 @@ class Model implements Arrayable
     /**
      * Return the model fields
      *
-     * The field collection is created lazily and cached for the lifetime of the model
+     * All the fields are created at the first call and cached for the lifetime of the model.
+     * To read a value use `get()`, which creates only the field needed
      */
     #[Getter]
     public function fields(): FieldCollection
@@ -101,6 +127,8 @@ class Model implements Arrayable
         $this->fields->setModel($this);
         $this->fields->setValues($this->data);
 
+        $this->singleFields = [];
+
         return $this->fields;
     }
 
@@ -112,7 +140,7 @@ class Model implements Arrayable
         if (isset($this->dataGetters()[$key])) {
             return true;
         }
-        if ($this->fields()->has($key)) {
+        if ($this->hasField($key)) {
             return true;
         }
         return Arr::has($this->data, $key);
@@ -120,6 +148,8 @@ class Model implements Arrayable
 
     /**
      * Get data by key returning a default value if key is not present
+     *
+     * Values are read from the getters first, then from the scheme fields and lastly from the raw data
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -131,10 +161,7 @@ class Model implements Arrayable
         }
 
         // Get values from fields
-        if ($this->fields()->has($key)) {
-            /** @var Field */
-            $field = $this->fields()->get($key);
-
+        if (($field = $this->field($key)) !== null) {
             return $field->toValue();
         }
 
@@ -145,38 +172,65 @@ class Model implements Arrayable
     /**
      * Set a data value by key
      *
-     * This method updates both the data array and the corresponding field
-     * (if it exists). The field's validation may transform the value before
-     * it's stored in the data array.
+     * The corresponding field, if any, converts the value to the one to store (for example a page to its route),
+     * but does not validate it. Values are validated by `validate()` and before saving the model
      */
     public function set(string $key, mixed $value): void
     {
-        if ($setter = $this->dataSetters()[$key] ?? null) {
-            match ($setter['type']) {
-                'property' => $this->{$setter['name']} = $value,
-                'method'   => $this->{$setter['name']}($value),
-            };
+        if ($this->setWithSetter($key, $value)) {
+            $this->modifiedKeys[$key] = true;
+            $this->refreshFields($key);
             return;
         }
 
-        if (isset($this->dataGetters()[$key])) {
-            throw new LogicException(sprintf('Cannot set getter-only key "%s"', $key));
-        }
+        $field = $this->field($key);
 
-        // Set value in the corresponding field if exists
-        // Note: This updates the field in $this->fields, which may not be
-        // the same instance as a cloned field collection used elsewhere
-        if (isset($this->fields) && $this->fields()->has($key)) {
-            /** @var Field */
-            $field = $this->fields()->get($key);
+        if ($field !== null) {
             $field->set('value', $value);
-            $field->validate();
-
-            // Update value according to field validation
             $value = $field->value();
         }
 
         Arr::set($this->data, $key, $value);
+
+        $this->modifiedKeys[$key] = true;
+
+        if ($field === null) {
+            $this->refreshFields($key);
+        }
+    }
+
+    /**
+     * Fill the model with the data it is loaded from
+     *
+     * Unlike the ones given to `setMultiple()`, values are not converted by the fields and are not considered modified
+     *
+     * @param array<string, mixed> $data
+     *
+     * @throws LogicException If a key can only be read
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function fill(array $data): void
+    {
+        foreach ($data as $key => $value) {
+            if (!$this->setWithSetter($key, $value)) {
+                Arr::set($this->data, $key, $value);
+            }
+        }
+    }
+
+    /**
+     * Validate the values of all the fields and store them as they should be saved
+     *
+     * @throws ValidationException If a value is not valid
+     *
+     * @since 3.0.0
+     */
+    public function validate(): void
+    {
+        $this->validateFields($this->scheme()->fieldNames());
     }
 
     /**
@@ -223,5 +277,137 @@ class Model implements Arrayable
     protected function app(): App
     {
         return $this->app ?? App::instance();
+    }
+
+    /**
+     * Return whether the scheme has a field with the given name
+     */
+    protected function hasField(string $name): bool
+    {
+        return isset($this->fields)
+            ? $this->fields->has($name)
+            : $this->scheme()->hasField($name);
+    }
+
+    /**
+     * Get a field without creating the others
+     */
+    protected function field(string $name): ?Field
+    {
+        if (isset($this->fields)) {
+            return $this->fields->get($name);
+        }
+
+        if (isset($this->singleFields[$name])) {
+            return $this->singleFields[$name];
+        }
+
+        if (!$this->scheme()->hasField($name)) {
+            return null;
+        }
+
+        $field = $this->scheme()->field($name, FieldCollection::lazy($this));
+
+        if (Arr::has($this->data, $name)) {
+            $field->set('value', Arr::get($this->data, $name));
+        }
+
+        return $this->singleFields[$name] = $field;
+    }
+
+    /**
+     * Validate the values set since the model was loaded or saved
+     *
+     * The other ones are not checked, so that a wrong value already present does not prevent the model from being saved
+     *
+     * @throws ValidationException If a value is not valid
+     */
+    protected function validateModified(): void
+    {
+        $this->validateFields(Arr::filter($this->scheme()->fieldNames(), fn(string $name): bool => $this->isModified($name)));
+    }
+
+    /**
+     * Return whether the value of a field, or a part of it, has been set since the model was loaded or saved
+     */
+    protected function isModified(string $name): bool
+    {
+        return isset($this->modifiedKeys[$name])
+            || array_any(array_keys($this->modifiedKeys), static fn(string $key): bool => str_starts_with($name, "{$key}.") || str_starts_with($key, "{$name}."));
+    }
+
+    /**
+     * Set a value using its setter, if any
+     *
+     * @throws LogicException If the key can only be read
+     */
+    private function setWithSetter(string $key, mixed $value): bool
+    {
+        if ($setter = $this->dataSetters()[$key] ?? null) {
+            match ($setter['type']) {
+                'property' => $this->{$setter['name']} = $value,
+                'method'   => $this->{$setter['name']}($value),
+            };
+            return true;
+        }
+
+        if (isset($this->dataGetters()[$key])) {
+            throw new LogicException(sprintf('Cannot set getter-only key "%s"', $key));
+        }
+
+        return false;
+    }
+
+    /**
+     * Validate the fields with the given names and store their values
+     *
+     * @param array<string> $names
+     *
+     * @throws ValidationException If a value is not valid
+     */
+    private function validateFields(array $names): void
+    {
+        foreach ($names as $name) {
+            // Keys with accessors are checked by their setters
+            if (isset($this->dataSetters()[$name]) || isset($this->dataGetters()[$name])) {
+                continue;
+            }
+
+            $field = $this->field($name);
+
+            // Uploaded files are not part of the data
+            if ($field === null || $field instanceof UploadField) {
+                continue;
+            }
+
+            $value = Arr::get($this->data, $name);
+
+            $field->validate();
+
+            // Values missing or equal to the default ones are not stored, unless they have been set
+            if ($this->isModified($name) || ($value !== null && $value !== $field->defaultValue())) {
+                Arr::set($this->data, $name, $field->value());
+            }
+        }
+    }
+
+    /**
+     * Update the fields after changing data without using them
+     */
+    private function refreshFields(string $key): void
+    {
+        $this->singleFields = [];
+
+        if (!isset($this->fields)) {
+            return;
+        }
+
+        foreach ($this->fields as $field) {
+            $name = $field->name();
+
+            if (($name === $key || str_starts_with($name, "{$key}.") || str_starts_with($key, "{$name}.")) && Arr::has($this->data, $name)) {
+                $field->set('value', Arr::get($this->data, $name));
+            }
+        }
     }
 }

@@ -21,6 +21,11 @@ class FileField extends Field
         return $name !== '' ? $this->getFiles()->get($name) : null;
     }
 
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value instanceof File ? $value->name() : $value;
+    }
+
     protected function validateValue(mixed $value): ?string
     {
         if (Constraint::isEmpty($value)) {

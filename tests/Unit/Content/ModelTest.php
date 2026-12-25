@@ -5,6 +5,8 @@ namespace Formwork\Tests\Unit\Content;
 use BadMethodCallException;
 use Formwork\App;
 use Formwork\Content\Model;
+use Formwork\Fields\Exceptions\ValidationException;
+use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
@@ -13,7 +15,7 @@ use Formwork\Tests\Unit\Content\Fixtures\UninitializedModelFixture;
 use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Model::class)]
 final class ModelTest extends TestCase
@@ -37,6 +39,21 @@ final class ModelTest extends TestCase
         $modelFixture = new ModelFixture([], $scheme);
 
         $this->assertSame($modelFixture->fields(), $modelFixture->fields());
+    }
+
+    public function testReadingAValueCreatesOnlyItsField(): void
+    {
+        $scheme = $this->createMock(Scheme::class);
+        $scheme->method('hasField')->willReturnCallback(static fn(string $name): bool => $name === 'title');
+        $scheme->expects($this->once())->method('field')->willReturn(new FieldFixture('title', ['type' => 'text']));
+        $scheme->expects($this->never())->method('fields');
+
+        $modelFixture = new ModelFixture(['title' => 'Hello', 'extra' => 'x'], $scheme);
+
+        $this->assertTrue($modelFixture->has('title'));
+        $this->assertSame('Hello', $modelFixture->get('title'));
+        $this->assertSame('Hello', $modelFixture->get('title'));
+        $this->assertSame('x', $modelFixture->get('extra'));
     }
 
     public function testFieldsKnowTheirModelAndReceiveTheData(): void
@@ -263,31 +280,146 @@ final class ModelTest extends TestCase
         $this->assertSame('New', $model->data()['title']);
     }
 
-    public function testSetStoresTheValueNormalizedByFieldValidation(): void
+    #[DataProvider('fieldsLoadingProvider')]
+    public function testSetStoresTheValueConvertedByTheField(bool $loadFields): void
     {
-        $modelFixture = $this->trimmingModel();
-        $modelFixture->fields();
+        $modelFixture = $this->trimmingModel(['title' => 'Old'], $loadFields);
 
         $modelFixture->set('title', '  padded  ');
 
         $this->assertSame('padded', $modelFixture->data()['title']);
+        $this->assertSame('padded', $modelFixture->get('title'));
+        $this->assertSame('padded', $modelFixture->fields()->get('title')?->value());
+    }
+
+    #[DataProvider('fieldsLoadingProvider')]
+    public function testSetNeverValidates(bool $loadFields): void
+    {
+        $modelFixture = $this->validatingModel(['title' => 'Old'], $loadFields);
+
+        $modelFixture->set('title', 'invalid');
+
+        $this->assertSame('invalid', $modelFixture->data()['title']);
     }
 
     /**
-     * Bug: values set before the fields are loaded are not normalized by field validation, so the stored data depends on the access order
+     * @return iterable<string, array{bool}>
      */
-    #[Group('bug')]
-    public function testSetNormalizesValuesEvenIfFieldsWereNeverLoaded(): void
+    public static function fieldsLoadingProvider(): iterable
     {
-        /** @todo */
-        $this->markTestSkipped('Loading the fields in set() resolves services that depend on models still being constructed.');
+        yield 'fields never loaded' => [false];
+        yield 'fields already loaded' => [true];
+    }
 
-        // @phpstan-ignore deadCode.unreachable
-        $model = $this->trimmingModel();
+    #[DataProvider('fieldsLoadingProvider')]
+    public function testSettersUpdateTheFieldWithTheSameName(bool $loadFields): void
+    {
+        $scheme = $this->scheme(static fn(): FieldCollection => new FieldCollection([
+            'label'       => new FieldFixture('label', ['type' => 'text']),
+            'extra.title' => new FieldFixture('extra.title', ['type' => 'text']),
+        ]));
 
-        $model->set('title', '  padded  ');
+        $modelFixture = new ModelFixture(['label' => 'OLD', 'extra' => ['title' => 'Old']], $scheme);
 
-        $this->assertSame('padded', $model->data()['title']);
+        if ($loadFields) {
+            $modelFixture->fields();
+        }
+
+        $this->assertSame('OLD', $modelFixture->get('label'));
+        $this->assertSame('Old', $modelFixture->get('extra.title'));
+
+        $modelFixture->set('label', 'new');
+        $modelFixture->set('extra', ['title' => 'New']);
+
+        $this->assertSame('NEW', $modelFixture->get('label'));
+        $this->assertSame('New', $modelFixture->get('extra.title'));
+    }
+
+    // fill()
+
+    public function testFilledValuesAreStoredAsTheyAre(): void
+    {
+        $modelFixture = $this->trimmingModel([]);
+
+        $modelFixture->fill(['title' => '  padded  ', 'label' => 'hello', 'extra.nested' => 'deep']);
+
+        $this->assertSame(['title' => '  padded  ', 'label' => 'HELLO', 'extra' => ['nested' => 'deep']], $modelFixture->data());
+    }
+
+    public function testFillRejectsGetterOnlyKeys(): void
+    {
+        $model = $this->model();
+
+        $this->expectException(LogicException::class);
+
+        $model->fill(['summary' => 'overridden']);
+    }
+
+    // validate()
+
+    public function testValidateChecksAllTheFields(): void
+    {
+        $modelFixture = $this->validatingModel(['title' => 'invalid']);
+
+        $this->expectException(ValidationException::class);
+
+        $modelFixture->validate();
+    }
+
+    public function testValidateStoresTheValuesToSave(): void
+    {
+        $modelFixture = $this->validatingModel(['title' => 'valid']);
+
+        $modelFixture->validate();
+
+        $this->assertSame('VALID', $modelFixture->data()['title']);
+    }
+
+    public function testValidateDoesNotStoreMissingOrDefaultValues(): void
+    {
+        $modelFixture = $this->validatingModel(['title' => 'default', 'subtitle' => null]);
+
+        $modelFixture->validate();
+
+        $this->assertSame(['title' => 'default', 'subtitle' => null], $modelFixture->data());
+    }
+
+    public function testValidateStoresTheDefaultAndEmptyValuesThatHaveBeenSet(): void
+    {
+        $modelFixture = $this->validatingModel([]);
+
+        $modelFixture->setMultiple(['title' => 'default', 'subtitle' => null]);
+        $modelFixture->validate();
+
+        $this->assertSame(['title' => 'DEFAULT', 'subtitle' => ''], $modelFixture->data());
+    }
+
+    public function testValidateLeavesTheKeysWithAccessorsToTheirSetters(): void
+    {
+        $scheme = $this->scheme(static fn(): FieldCollection => new FieldCollection([
+            'slug'    => new FieldFixture('slug', ['type' => 'text', 'required' => true]),
+            'summary' => new FieldFixture('summary', ['type' => 'text', 'required' => true]),
+        ]));
+
+        $modelFixture = new ModelFixture([], $scheme);
+        $modelFixture->validate();
+
+        $this->assertSame([], $modelFixture->data());
+    }
+
+    // __clone()
+
+    public function testClonesHaveTheirOwnFields(): void
+    {
+        $model = $this->model(['title' => 'Old']);
+        $model->fields();
+
+        $clone = clone $model;
+        $clone->set('title', 'New');
+
+        $this->assertSame($clone, $clone->fields()->model());
+        $this->assertSame('Old', $model->get('title'));
+        $this->assertSame('New', $clone->get('title'));
     }
 
     public function testSetThroughAFieldKeyIsVisibleToSubsequentGets(): void
@@ -394,13 +526,51 @@ final class ModelTest extends TestCase
         return new ModelFixture($data, $this->scheme());
     }
 
-    private function trimmingModel(): ModelFixture
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function trimmingModel(array $data, bool $loadFields = false): ModelFixture
     {
-        return new ModelFixture([], $this->scheme(function (): FieldCollection {
+        $modelFixture = new ModelFixture($data, $this->scheme(static function (): FieldCollection {
             $field = new FieldFixture('title', ['type' => 'text']);
-            $field->validateValue = static fn(FieldFixture $field, mixed $value): string => trim((string) $value);
+            $field->normalizeValue = static fn(FieldFixture $field, mixed $value): string => trim((string) $value);
             return new FieldCollection(['title' => $field]);
         }));
+
+        if ($loadFields) {
+            $modelFixture->fields();
+        }
+
+        return $modelFixture;
+    }
+
+    /**
+     * Get a model with two fields saving values in uppercase and rejecting the value `invalid`
+     *
+     * @param array<string, mixed> $data
+     */
+    private function validatingModel(array $data, bool $loadFields = false): ModelFixture
+    {
+        $modelFixture = new ModelFixture($data, $this->scheme(static function (): FieldCollection {
+            $fields = [
+                'title'    => new FieldFixture('title', ['type' => 'text', 'default' => 'default']),
+                'subtitle' => new FieldFixture('subtitle', ['type' => 'text']),
+            ];
+
+            foreach ($fields as $field) {
+                $field->validateValue = static fn(FieldFixture $field, mixed $value): string => $value === 'invalid'
+                    ? throw new ValidationException('Invalid value')
+                    : strtoupper((string) $value);
+            }
+
+            return new FieldCollection($fields);
+        }));
+
+        if ($loadFields) {
+            $modelFixture->fields();
+        }
+
+        return $modelFixture;
     }
 
     /**
@@ -414,6 +584,9 @@ final class ModelTest extends TestCase
 
         $scheme = $this->createStub(Scheme::class);
         $scheme->method('fields')->willReturnCallback($fields);
+        $scheme->method('fieldNames')->willReturnCallback(static fn(): array => $fields()->keys());
+        $scheme->method('hasField')->willReturnCallback(static fn(string $name): bool => $fields()->has($name));
+        $scheme->method('field')->willReturnCallback(static fn(string $name): ?Field => $fields()->get($name));
         return $scheme;
     }
 }

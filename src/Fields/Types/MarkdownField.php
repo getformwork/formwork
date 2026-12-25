@@ -41,4 +41,9 @@ class MarkdownField extends TextareaField
     {
         return new MarkdownValue($this->stringValue(), $this->config, $this->site);
     }
+
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value instanceof MarkdownValue ? $value->toMarkdown() : $value;
+    }
 }

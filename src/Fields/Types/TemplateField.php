@@ -30,6 +30,11 @@ class TemplateField extends Field
         return $value instanceof Template ? $value : $this->site->templates()->get($this->stringValue());
     }
 
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value instanceof Template ? $value->name() : $value;
+    }
+
     protected function validateValue(mixed $value): ?string
     {
         if (Constraint::isEmpty($value)) {

@@ -124,7 +124,7 @@ class Site extends Model implements Stringable
         protected PageFactory $pageFactory,
         protected PageCollectionFactory $pageCollectionFactory,
     ) {
-        $this->setMultiple($data);
+        $this->fill($data);
     }
 
     public function __toString(): string

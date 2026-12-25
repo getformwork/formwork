@@ -12,6 +12,7 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
+use ReflectionClass;
 
 #[CoversClass(FieldCollection::class)]
 final class FieldCollectionTest extends TestCase
@@ -41,6 +42,23 @@ final class FieldCollectionTest extends TestCase
         $fieldCollection = new FieldCollection();
 
         $this->assertNull($fieldCollection->model());
+    }
+
+    public function testLazyCollectionsLoadTheFieldsOfTheModelOnlyWhenTheyAreAccessed(): void
+    {
+        $field = $this->createField('name', ['type' => 'text', 'value' => 'Test User']);
+
+        $model = $this->createMock(Model::class);
+        $model->expects($this->once())->method('fields')->willReturn(new FieldCollection(['name' => $field]));
+
+        $fieldCollection = FieldCollection::lazy($model);
+        $reflectionClass = new ReflectionClass(FieldCollection::class);
+
+        $this->assertSame($model, $fieldCollection->model());
+        $this->assertTrue($reflectionClass->isUninitializedLazyObject($fieldCollection));
+
+        $this->assertSame($field, $fieldCollection->get('name'));
+        $this->assertFalse($reflectionClass->isUninitializedLazyObject($fieldCollection));
     }
 
     public function testExtractReturnsFieldValuesWithKeys(): void

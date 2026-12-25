@@ -6,6 +6,7 @@ use Formwork\App;
 use Formwork\Authentication\Authenticator;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Data\Exceptions\InvalidValueException;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\FileFactory;
 use Formwork\Images\Image;
 use Formwork\Parsers\Yaml;
@@ -102,7 +103,7 @@ final class UserTest extends TestCase
 
     public function testPasswordsAreSavedOnlyAsHashes(): void
     {
-        $testableUser = $this->makeUser(['username' => 'user']);
+        $testableUser = $this->makeUser(['username' => 'user', 'fullname' => 'Test User']);
         $testableUser->set('password', 'a-new-password');
         $testableUser->save();
 
@@ -308,11 +309,42 @@ final class UserTest extends TestCase
         $this->assertSame('Test User', $saved['fullname']);
     }
 
-    public function testDeletedUsersAreRemovedFromTheAccountsDirectory(): void
+    public function testNewUsersAreSavedOnlyIfAllTheirValuesAreValid(): void
     {
         $testableUser = $this->makeUser(['username' => 'user']);
+
+        try {
+            $testableUser->save();
+            $this->fail('A new user without a required value should not be saved');
+        } catch (ValidationException $e) {
+            $this->assertSame('requiredValue', $e->getIdentifier());
+        }
+
+        $this->assertFileDoesNotExist($this->accountsPath . '/user.yaml');
+    }
+
+    public function testExistingUsersAreSavedAlsoIfAValueNotModifiedIsNotValid(): void
+    {
+        FileSystem::write($this->accountsPath . '/user.yaml', "username: user\n");
+
+        $testableUser = $this->makeUser(['username' => 'user']);
+        $testableUser->set('lastAccess', 1);
         $testableUser->save();
-        $other = $this->makeUser(['username' => 'another-user']);
+
+        $this->assertSame(1, Yaml::parseFile($this->accountsPath . '/user.yaml')['lastAccess']);
+
+        $testableUser->set('fullname', '');
+
+        $this->expectException(ValidationException::class);
+
+        $testableUser->save();
+    }
+
+    public function testDeletedUsersAreRemovedFromTheAccountsDirectory(): void
+    {
+        $testableUser = $this->makeUser(['username' => 'user', 'fullname' => 'Test User']);
+        $testableUser->save();
+        $other = $this->makeUser(['username' => 'another-user', 'fullname' => 'Test User']);
         $other->save();
 
         $testableUser->delete();
@@ -323,7 +355,7 @@ final class UserTest extends TestCase
 
     public function testSavingAndDeletingDispatchEventsAroundTheAccountFile(): void
     {
-        $testableUser = $this->makeUser(['username' => 'user']);
+        $testableUser = $this->makeUser(['username' => 'user', 'fullname' => 'Test User']);
         $events = [];
 
         foreach (['userBeforeSave', 'userAfterSave', 'userBeforeDelete', 'userAfterDelete'] as $name) {
@@ -708,7 +740,7 @@ final class UserTest extends TestCase
     public function testDeleteImageClearsAndSavesTheUser(): void
     {
         $this->createImage('avatar.png');
-        $testableUser = $this->makeUser(['username' => 'user', 'image' => 'avatar.png']);
+        $testableUser = $this->makeUser(['username' => 'user', 'fullname' => 'Test User', 'image' => 'avatar.png']);
 
         $testableUser->deleteImage();
 
@@ -719,7 +751,7 @@ final class UserTest extends TestCase
     public function testDeletingAUserDeletesTheirImage(): void
     {
         $this->createImage('avatar.png');
-        $testableUser = $this->makeUser(['username' => 'user', 'image' => 'avatar.png']);
+        $testableUser = $this->makeUser(['username' => 'user', 'fullname' => 'Test User', 'image' => 'avatar.png']);
         $testableUser->save();
 
         $testableUser->delete();

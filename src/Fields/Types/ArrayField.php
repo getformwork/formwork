@@ -94,11 +94,33 @@ class ArrayField extends Field
             throw $this->invalidValue();
         }
 
-        if (!$this->isAssociative() || !$this->allowEmptyValues()) {
-            return Arr::reject($value, static fn($item): bool => Constraint::isEmpty($item));
+        $value = $this->rejectEmptyItems($value);
+
+        // Items can have any value, including nested arrays, if their type is not given
+        if (!$this->has('items')) {
+            return $value;
         }
 
-        return $value;
+        foreach ($this->createItems($value) as $field) {
+            $value[$field->get('itemKey')] = $field->validate()->value();
+        }
+
+        // Items can be empty after being validated
+        return $this->rejectEmptyItems($value);
+    }
+
+    /**
+     * Remove the empty items from an array, unless they are allowed
+     *
+     * @param array<array-key, mixed> $items
+     *
+     * @return array<array-key, mixed>
+     */
+    protected function rejectEmptyItems(array $items): array
+    {
+        return $this->isAssociative() && $this->allowEmptyValues()
+            ? $items
+            : Arr::reject($items, static fn($item): bool => Constraint::isEmpty($item));
     }
 
     /**

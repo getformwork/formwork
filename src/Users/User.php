@@ -10,6 +10,7 @@ use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\FileFactory;
 use Formwork\Http\Request;
 use Formwork\Images\Image;
@@ -239,6 +240,9 @@ class User extends Model
     /**
      * Save user data to file
      *
+     * @throws LogicException      If the user has no username
+     * @throws ValidationException If a modified value, or any value if the user is new, is not valid
+     *
      * @since 2.3.0
      */
     public function save(): void
@@ -249,7 +253,17 @@ class User extends Model
 
         $this->app()->events()->dispatch(new UserBeforeSaveEvent($this));
 
-        Yaml::encodeToFile($this->data, FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml'));
+        $path = FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml');
+
+        if (FileSystem::exists($path)) {
+            $this->validateModified();
+        } else {
+            $this->validate();
+        }
+
+        Yaml::encodeToFile($this->data, $path);
+
+        $this->modifiedKeys = [];
 
         $this->app()->events()->dispatch(new UserAfterSaveEvent($this));
     }
@@ -318,7 +332,6 @@ class User extends Model
         }
 
         $this->data['username'] = $username;
-        $this->fields()->setValues(['username' => $username]);
     }
 
     /**
@@ -374,7 +387,6 @@ class User extends Model
         }
 
         $this->data['email'] = $email;
-        $this->fields()->setValues(['email' => $email]);
     }
 
     /**
@@ -390,7 +402,6 @@ class User extends Model
         }
 
         $this->data['role'] = $role;
-        $this->fields()->setValues(['role' => $role]);
     }
 
     /**

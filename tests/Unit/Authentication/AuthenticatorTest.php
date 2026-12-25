@@ -59,8 +59,8 @@ final class AuthenticatorTest extends TestCase
         $this->session = new InMemorySessionFixture();
         $this->users = $this->users();
         $this->testUsers = array_map(fn(array $data): TestableUserFixture => $this->makeUser($data, $this->users), [
-            'user'         => ['username' => 'user', 'email' => 'user@example.test', 'role' => 'admin', 'hash' => self::hashPassword('correct-password')],
-            'another-user' => ['username' => 'another-user', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')],
+            'user'         => ['username' => 'user', 'fullname' => 'Test User', 'email' => 'user@example.test', 'role' => 'admin', 'hash' => self::hashPassword('correct-password')],
+            'another-user' => ['username' => 'another-user', 'fullname' => 'Another User', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')],
         ]);
     }
 

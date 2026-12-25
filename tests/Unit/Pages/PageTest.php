@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Pages;
 use BadMethodCallException;
 use Formwork\App;
 use Formwork\Data\Exceptions\InvalidValueException;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageAfterDeleteEvent;
@@ -550,6 +551,90 @@ final class PageTest extends TestCase
 
         $this->assertSame(20180615, $page->num());
         $this->assertSame('After', $page->title());
+    }
+
+    public function testPagesAreSavedAlsoIfAValueNotModifiedIsNotValid(): void
+    {
+        $page = $this->pageWithInvalidDate();
+
+        $page->set('num', 3);
+        $page->save();
+
+        $this->assertStringEndsWith('/3-about/', (string) $page->contentPath());
+        $this->assertSame('not a date', $page->contentFile()?->frontmatter()['publishDate']);
+    }
+
+    #[DataProvider('fieldsLoadingProvider')]
+    public function testPagesAreNotSavedIfAModifiedValueIsNotValid(bool $loadFields): void
+    {
+        $page = $this->temporaryPage('about');
+        $content = FileSystem::read((string) $page->contentFile()?->path());
+
+        if ($loadFields) {
+            $page->fields();
+        }
+
+        $page->set('slug', 'renamed');
+        $page->set('publishDate', 'not a date');
+
+        try {
+            $page->save();
+            $this->fail('A page with a value that is not valid should not be saved');
+        } catch (ValidationException) {
+            $this->assertSame($content, FileSystem::read((string) $page->contentFile()?->path()));
+        }
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function fieldsLoadingProvider(): iterable
+    {
+        yield 'fields never loaded' => [false];
+        yield 'fields already loaded' => [true];
+    }
+
+    public function testNewPagesAreSavedOnlyIfAllTheirValuesAreValid(): void
+    {
+        $site = $this->siteFromFixture();
+        $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New', 'publishDate' => 'not a date'], $this->app);
+
+        $this->expectException(ValidationException::class);
+
+        $page->save();
+    }
+
+    public function testNewPagesDoNotContainTheMissingValues(): void
+    {
+        $site = $this->siteFromFixture();
+        $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New'], $this->app);
+        $page->save();
+
+        $this->assertSame(['title' => 'New'], $page->contentFile()?->frontmatter());
+    }
+
+    public function testPagesWithInvalidValuesCanBeDuplicated(): void
+    {
+        $page = $this->pageWithInvalidDate()->duplicate(['title' => 'Copy']);
+
+        $this->assertSame('Copy', $page->title());
+        $this->assertSame('not a date', $page->contentFile()?->frontmatter()['publishDate']);
+    }
+
+    public function testValuesReadFromFieldsCanBeSetAgain(): void
+    {
+        $page = $this->temporaryPage('about');
+        $page->set('publishDate', '2018-06-15 10:30:00');
+        $page->save();
+
+        $previousFrontmatter = $page->contentFile()?->frontmatter();
+        $previousContent = $page->contentFile()?->content();
+
+        $page->setMultiple($page->getMultiple(['title', 'content', 'publishDate', 'unpublishDate', 'published', 'parent', 'template']));
+        $page->save();
+
+        $this->assertSame($previousFrontmatter, $page->contentFile()?->frontmatter());
+        $this->assertSame($previousContent, $page->contentFile()?->content());
     }
 
     public function testSaveOmitsRuntimeFieldsFromFrontmatter(): void
@@ -1253,6 +1338,15 @@ final class PageTest extends TestCase
         $page = $this->fixtureSite->findPage($route);
 
         return $page ?? $this->fail(sprintf('Fixture page %s was not found', $route));
+    }
+
+    private function pageWithInvalidDate(): Page
+    {
+        return $this->pageAt($this->siteFromFiles([
+            'index/page.md' => "---\ntitle: Home\n---\n",
+            'error/page.md' => "---\ntitle: Error\n---\n",
+            'about/page.md' => "---\ntitle: About\npublishDate: not a date\n---\n",
+        ]), '/about/');
     }
 
     private function temporaryPage(string $relativePath, ?Site $site = null): Page

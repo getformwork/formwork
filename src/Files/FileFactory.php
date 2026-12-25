@@ -47,7 +47,7 @@ final class FileFactory
 
         $metadata = FileSystem::exists($metadataFile) ? Yaml::parseFile($metadataFile) : [];
 
-        $instance->setMultiple($metadata);
+        $instance->fill($metadata);
 
         $instance->setUriGenerator($this->container->get(FileUriGenerator::class));
 

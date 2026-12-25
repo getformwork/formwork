@@ -6,6 +6,7 @@ use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Contracts\Arrayable;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
@@ -268,11 +269,17 @@ class File extends Model implements Arrayable, Stringable
     /**
      * Save file metadata
      *
+     * @throws ValidationException If a modified value is not valid
+     *
      * @since 2.4.0
      */
     public function save(): void
     {
+        $this->validateModified();
+
         $this->writeMetadata($this->path);
+
+        $this->modifiedKeys = [];
     }
 
     /**

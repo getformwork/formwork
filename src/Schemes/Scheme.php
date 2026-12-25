@@ -5,6 +5,7 @@ namespace Formwork\Schemes;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 use Formwork\Fields\Exceptions\RecursionException;
+use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Fields\Layout\Layout;
@@ -28,6 +29,15 @@ class Scheme implements Arrayable
      * }
      */
     protected array $data = [];
+
+    /**
+     * Cached definitions of the scheme fields whose type exists
+     *
+     * @var array<string, array<string, mixed>>
+     *
+     * @final
+     */
+    protected array $fieldDefinitions;
 
     /**
      * Cached default values of the scheme fields
@@ -135,20 +145,14 @@ class Scheme implements Arrayable
     /**
      * Create a field collection from the scheme definition
      *
-     * The returned collection is a new instance on each call. Fields whose type does not exist, for example
-     * because the plugin defining it has been removed, are skipped, so their values are read as raw data
+     * The returned collection is a new instance on each call
      */
     public function fields(): FieldCollection
     {
         $fieldCollection = new FieldCollection();
 
-        $fields = Arr::filter(
-            $this->data['fields'] ?? [],
-            fn($data, $name) => $this->fieldFactory->supports($name, $data),
-        );
-
         $fieldCollection->setMultiple(Arr::map(
-            $fields,
+            $this->fieldDefinitions(),
             fn($data, $name) => $this->fieldFactory->make($name, $data, $fieldCollection),
         ));
 
@@ -162,6 +166,46 @@ class Scheme implements Arrayable
         $fieldCollection->setLayout($layout);
 
         return $fieldCollection;
+    }
+
+    /**
+     * Create a single field from the scheme definition
+     *
+     * @param FieldCollection $parentFieldCollection Collection containing the other fields of the scheme
+     *
+     * @throws InvalidArgumentException If the scheme has no field with the given name
+     *
+     * @since 3.0.0
+     */
+    public function field(string $name, FieldCollection $parentFieldCollection): Field
+    {
+        if (!$this->hasField($name)) {
+            throw new InvalidArgumentException(sprintf('Scheme "%s" has no field "%s"', $this->id, $name));
+        }
+
+        return $this->fieldFactory->make($name, $this->fieldDefinitions()[$name], $parentFieldCollection);
+    }
+
+    /**
+     * Return whether the scheme has a field with the given name
+     *
+     * @since 3.0.0
+     */
+    public function hasField(string $name): bool
+    {
+        return isset($this->fieldDefinitions()[$name]);
+    }
+
+    /**
+     * Return the names of the scheme fields
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function fieldNames(): array
+    {
+        return array_keys($this->fieldDefinitions());
     }
 
     /**
@@ -226,7 +270,7 @@ class Scheme implements Arrayable
     {
         // @phpstan-ignore assign.propertyType
         $this->data = Arr::extend($data, $this->data);
-        unset($this->defaults);
+        unset($this->fieldDefinitions, $this->defaults);
     }
 
     /**
@@ -270,6 +314,22 @@ class Scheme implements Arrayable
         }
 
         return false;
+    }
+
+    /**
+     * Get the definitions of the scheme fields
+     *
+     * Fields whose type does not exist, for example because the plugin defining it has been removed, are skipped,
+     * so their values are read as raw data
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    protected function fieldDefinitions(): array
+    {
+        return $this->fieldDefinitions ??= Arr::filter(
+            $this->data['fields'] ?? [],
+            fn($data, $name) => $this->fieldFactory->supports($name, $data),
+        );
     }
 
     /**

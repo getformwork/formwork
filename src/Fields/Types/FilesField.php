@@ -19,4 +19,11 @@ class FilesField extends ListField
 
         return $this->getFiles()->filter(static fn(File $file): bool => in_array($file->name(), $names, true));
     }
+
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value instanceof FileCollection
+            ? array_values($value->map(static fn(File $file): string => $file->name())->toArray())
+            : $value;
+    }
 }

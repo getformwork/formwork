@@ -37,4 +37,9 @@ class TagsField extends ListField
     {
         return Collection::from($this->listValue());
     }
+
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value instanceof Collection ? $value->toArray() : $value;
+    }
 }

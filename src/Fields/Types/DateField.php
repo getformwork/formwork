@@ -48,13 +48,20 @@ class DateField extends Field
         return new DateValue($this->timestamp(), $this->translations);
     }
 
+    protected function normalizeValue(mixed $value): mixed
+    {
+        return $value instanceof DateValue
+            ? ($value->isEmpty() ? null : $value->format($this->storageFormat(), 'date'))
+            : $value;
+    }
+
     protected function validateValue(mixed $value): ?string
     {
         if (Constraint::isEmpty($value)) {
             return null;
         }
 
-        $format = $this->hasTime() ? 'Y-m-d H:i:s' : 'Y-m-d';
+        $format = $this->storageFormat();
 
         // YAML parses unquoted dates as timestamps
         if (is_int($value)) {
@@ -83,6 +90,14 @@ class DateField extends Field
             $this->config->getString('system.date.dateFormat'),
             $this->config->getString('system.date.datetimeFormat'),
         ];
+    }
+
+    /**
+     * Return the format used to save dates
+     */
+    protected function storageFormat(): string
+    {
+        return $this->hasTime() ? 'Y-m-d H:i:s' : 'Y-m-d';
     }
 
     protected function defaults(): array

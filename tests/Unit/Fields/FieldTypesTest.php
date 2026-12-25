@@ -11,6 +11,8 @@ use Formwork\Fields\Types\DateField;
 use Formwork\Fields\Types\EmailField;
 use Formwork\Fields\Values\DateValue;
 use Formwork\Fields\Values\MarkdownValue;
+use Formwork\Files\File;
+use Formwork\Files\FileCollection;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -321,6 +323,69 @@ final class FieldTypesTest extends TestCase
 
         $this->assertInstanceOf(ArrayField::class, $field);
         $this->assertSame([true, false], array_values($field->items()->map(static fn(Field $item): bool => $item->isValid())->toArray()));
+    }
+
+    public function testArrayItemsAreValidated(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'array', 'items' => ['type' => 'number'], 'value' => ['1', '', '2.5']]);
+
+        $this->assertSame([1, 2.5], array_values($field->validate()->value()));
+
+        $field->set('value', ['1', 'a']);
+        $this->assertFalse($field->isValid());
+    }
+
+    public function testArrayItemsWithoutATypeAreNotValidated(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'array', 'value' => [1, [2, 3]]]);
+
+        $this->assertSame([1, [2, 3]], $field->validate()->value());
+    }
+
+    public function testEmptyArrayItemsAreKeptOnlyIfAllowed(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', [
+            'type'             => 'array',
+            'associative'      => true,
+            'allowEmptyValues' => true,
+            'value'            => ['a' => 'A', 'b' => ''],
+        ]);
+
+        $this->assertSame(['a' => 'A', 'b' => ''], $field->validate()->value());
+
+        $field->set('allowEmptyValues', false);
+        $this->assertSame(['a' => 'A'], $field->validate()->value());
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('savedValueProvider')]
+    public function testValuesReturnedByAFieldCanBeSetAgain(string $type, array $data, mixed $value): void
+    {
+        $files = new FileCollection([new File('/files/a.txt'), new File('/files/b.txt'), new File('/files/c.txt')]);
+
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => $type, 'options' => $files, ...$data, 'value' => $value]);
+
+        $field->set('value', $field->toValue());
+
+        $this->assertSame($value, $field->validate()->value());
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, mixed>, mixed}>
+     */
+    public static function savedValueProvider(): iterable
+    {
+        yield 'date' => ['date', ['time' => false], '2024-02-01'];
+        yield 'date and time' => ['date', [], '2024-02-01 10:30:15'];
+        yield 'missing date' => ['date', [], null];
+        yield 'markdown' => ['markdown', [], "# Title\n\n**Text**"];
+        yield 'tags' => ['tags', [], ['a', 'b']];
+        yield 'file' => ['file', [], 'a.txt'];
+        yield 'files' => ['files', [], ['a.txt', 'c.txt']];
+        yield 'template' => ['template', [], 'page'];
+        yield 'array of dates' => ['array', ['items' => ['type' => 'date', 'time' => false]], ['2024-02-01', '2024-03-01']];
     }
 
     public function testNumericTagsAreConvertedToStrings(): void
