@@ -133,11 +133,11 @@ final class ModelTest extends TestCase
         $this->assertSame('Hello', $this->model(['title' => 'Hello'])->get('title'));
     }
 
-    public function testGetPrefersTheReturnMethodOfAFieldToItsValue(): void
+    public function testGetReadsTheValueConvertedByTheField(): void
     {
         $scheme = $this->scheme(function (): FieldCollection {
             $field = new FieldFixture('title', ['type' => 'text', 'value' => 'raw']);
-            $field->return = static fn(FieldFixture $field): string => 'returned:' . $field->value();
+            $field->toValue = static fn(FieldFixture $field): string => 'returned:' . $field->value();
             return new FieldCollection(['title' => $field]);
         });
 

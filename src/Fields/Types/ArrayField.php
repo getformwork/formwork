@@ -43,37 +43,38 @@ class ArrayField extends Field
     /**
      * Return the fields for each item in the array
      *
+     * All the items are validated, so that their errors can be displayed
+     *
      * @param array<array-key, mixed> $default
      */
     public function items(array $default = []): FieldCollection
     {
-        $fieldCollection = new FieldCollection();
-        $fieldCollection->setModel($this->parent()?->model());
+        $value = $this->value();
 
-        foreach ($this->value() ?: $default as $key => $value) {
-            $fieldName = Str::slug("{$this->name()}-{$key}");
-            $formKey = $this->isAssociative() ? $key : '';
+        $fieldCollection = $this->createItems(is_array($value) && $value !== [] ? $value : $default);
+        $fieldCollection->isValid();
 
-            $field = $this->fieldFactory->make($fieldName, [
-                ...$this->get('items', ['type' => 'text']),
-                'formName'    => "{$this->formName()}[{$formKey}]",
-                'itemKey'     => $key,
-                'placeholder' => $this->get('placeholderValue'),
-                'value'       => $value,
-            ], $fieldCollection);
-
-            $fieldCollection->set($fieldName, $field);
-        }
-
-        return $fieldCollection->validate();
+        return $fieldCollection;
     }
 
     /**
-     * @return array<array-key, Field>
+     * @return array<array-key, mixed>
      */
-    public function return(): array
+    public function toValue(): array
     {
-        return $this->items()->keyBy('itemKey')->toArray();
+        $value = $this->value();
+
+        if (!is_array($value)) {
+            return [];
+        }
+
+        $values = [];
+
+        foreach ($this->createItems($value) as $field) {
+            $values[$field->get('itemKey')] = $field->toValue();
+        }
+
+        return $values;
     }
 
     /**
@@ -98,6 +99,40 @@ class ArrayField extends Field
         }
 
         return $value;
+    }
+
+    /**
+     * Create the fields for the given items
+     *
+     * @param array<array-key, mixed> $items
+     */
+    protected function createItems(array $items): FieldCollection
+    {
+        $fieldCollection = new FieldCollection();
+        $fieldCollection->setModel($this->parent()?->model());
+
+        foreach ($items as $key => $value) {
+            $baseName = $fieldName = Str::slug("{$this->name()}-{$key}");
+
+            // Different keys can have the same slug
+            for ($i = 2; $fieldCollection->has($fieldName); $i++) {
+                $fieldName = "{$baseName}-{$i}";
+            }
+
+            $formKey = $this->isAssociative() ? $key : '';
+
+            $field = $this->fieldFactory->make($fieldName, [
+                ...$this->get('items', ['type' => 'text']),
+                'formName'    => "{$this->formName()}[{$formKey}]",
+                'itemKey'     => $key,
+                'placeholder' => $this->get('placeholderValue'),
+                'value'       => $value,
+            ], $fieldCollection);
+
+            $fieldCollection->set($fieldName, $field);
+        }
+
+        return $fieldCollection;
     }
 
     protected function defaults(): array

@@ -22,9 +22,12 @@ class TemplateField extends Field
         parent::__construct($name, $data, $parentFieldCollection);
     }
 
-    public function return(): ?Template
+    public function toValue(): ?Template
     {
-        return $this->site->templates()->get($this->value());
+        $value = $this->value();
+
+        // Dynamic default values can already be templates
+        return $value instanceof Template ? $value : $this->site->templates()->get($this->stringValue());
     }
 
     protected function validateValue(mixed $value): ?string

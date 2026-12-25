@@ -135,7 +135,7 @@ class Model implements Arrayable
             /** @var Field */
             $field = $this->fields()->get($key);
 
-            return $field->return();
+            return $field->toValue();
         }
 
         // Get values from data

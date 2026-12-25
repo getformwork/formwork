@@ -6,6 +6,7 @@ use Formwork\Config\Config;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
+use Formwork\Fields\Values\DateValue;
 use Formwork\Translations\Translations;
 use Formwork\Utils\Constraint;
 use Formwork\Utils\Date;
@@ -31,7 +32,7 @@ class DateField extends Field
 
     public function __toString(): string
     {
-        return $this->format();
+        return (string) $this->toValue();
     }
 
     /**
@@ -42,65 +43,9 @@ class DateField extends Field
         return $this->is('time', true);
     }
 
-    /**
-     * Return the field value formatted as a date string
-     *
-     * By default the date is formatted using the `YYYY-MM-DD` format.
-     * This is at the same time human-readable and comparable when sorting.
-     *
-     * @param string $format the format to use for the date string
-     * @param string $type   the type of format to use, either `pattern` or `date`
-     */
-    public function format(string $format = 'YYYY-MM-DD', string $type = 'pattern'): string
+    public function toValue(): DateValue
     {
-        $format = match (strtolower($type)) {
-            'pattern' => Date::patternToFormat($format),
-            'date'    => $format,
-            default   => throw new InvalidArgumentException('Invalid date format type'),
-        };
-
-        return ($timestamp = $this->toTimestamp()) === null ? '' : Date::formatTimestamp($timestamp, $format, $this->translations->getCurrent());
-    }
-
-    /**
-     * Return the field value as a timestamp
-     */
-    public function toTimestamp(): ?int
-    {
-        if ($this->isEmpty()) {
-            return null;
-        }
-
-        $value = $this->value();
-
-        // YAML parses unquoted dates as timestamps
-        return is_int($value) ? $value : Date::toTimestamp($value, $this->inputFormats());
-    }
-
-    /**
-     * Return the field value as a time distance string
-     *
-     * The string is formatted as a human-readable translated string representing
-     * the distance between the field value and the current time.
-     */
-    public function toTimeDistance(): string
-    {
-        return ($timestamp = $this->toTimestamp()) === null ? '' : Date::formatTimestampAsDistance($timestamp, $this->translations->getCurrent());
-    }
-
-    /**
-     * Return the field value as a date string in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format
-     *
-     * The time part is removed if the field does not have a time component.
-     */
-    public function toDateTimeString(): string
-    {
-        return Str::removeEnd($this->format('YYYY-MM-DD[T]hh:mm:ss'), ':00');
-    }
-
-    public function return(): static
-    {
-        return $this;
+        return new DateValue($this->timestamp(), $this->translations);
     }
 
     protected function validateValue(mixed $value): ?string
@@ -146,5 +91,28 @@ class DateField extends Field
             ...parent::defaults(),
             'translate' => ['label', 'description', 'suggestion', 'placeholder'],
         ];
+    }
+
+    /**
+     * Return the timestamp of the field value, or `null` if it is empty or not valid
+     */
+    private function timestamp(): ?int
+    {
+        $value = $this->value();
+
+        // YAML parses unquoted dates as timestamps
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        try {
+            return Date::toTimestamp($value, $this->inputFormats());
+        } catch (InvalidArgumentException) {
+            return null;
+        }
     }
 }

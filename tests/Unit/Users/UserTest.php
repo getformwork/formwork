@@ -47,8 +47,8 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user']);
 
         $this->assertSame('user', $testableUser->username());
-        $this->assertNull($testableUser->fullname());
-        $this->assertNull($testableUser->email());
+        $this->assertSame('', $testableUser->fullname());
+        $this->assertSame('', $testableUser->email());
         $this->assertSame('en', $testableUser->language());
         $this->assertSame('user', $testableUser->get('role'));
         $this->assertSame('auto', $testableUser->get('colorScheme'));

@@ -10,6 +10,11 @@ use Formwork\Utils\Constraint;
  */
 class ColorField extends Field
 {
+    public function toValue(): string
+    {
+        return $this->stringValue();
+    }
+
     protected function validateValue(mixed $value): ?string
     {
         if (Constraint::isEmpty($value)) {

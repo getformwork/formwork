@@ -3,6 +3,7 @@
 namespace Formwork\Fields\Types;
 
 use Formwork\Fields\Types\Traits\ModelImages;
+use Formwork\Images\Image;
 
 /**
  * @since 3.0.0
@@ -10,4 +11,11 @@ use Formwork\Fields\Types\Traits\ModelImages;
 class ImageField extends FileField
 {
     use ModelImages;
+
+    public function toValue(): ?Image
+    {
+        $file = parent::toValue();
+
+        return $file instanceof Image ? $file : null;
+    }
 }

@@ -47,6 +47,13 @@ class NumberField extends Field
         return is_numeric($step) && $step > 0 ? $step + 0 : 1;
     }
 
+    public function toValue(): int|float|null
+    {
+        $value = $this->value();
+
+        return is_numeric($value) ? $value + 0 : null;
+    }
+
     protected function validateValue(mixed $value): int|float|null
     {
         if (Constraint::isEmpty($value)) {

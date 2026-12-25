@@ -105,7 +105,7 @@ final class FilesController extends AbstractController
         $files = $filesField->isMultiple() ? $filesField->value() : [$filesField->value()];
 
         $parentField = $form->fields()->get('parent');
-        $parent = $parentField instanceof PageField ? $parentField->return() : null;
+        $parent = $parentField instanceof PageField ? $parentField->toValue() : null;
 
         if ($parent === null) {
             throw new UnexpectedValueException('Missing "parent" field in upload file form');

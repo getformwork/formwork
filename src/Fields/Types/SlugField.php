@@ -51,7 +51,7 @@ class SlugField extends TextField
         }
 
         $parentField = $this->parent()?->get($root);
-        $parent = $parentField instanceof PageField ? $parentField->return() : null;
+        $parent = $parentField instanceof PageField ? $parentField->toValue() : null;
 
         if ($parent === null) {
             throw new ValidationException(sprintf('Invalid parent reference for field "%s" of type "%s"', $this->name(), $this->type()));

@@ -21,6 +21,17 @@ class SelectField extends Field
         return Arr::from($this->get('options', []));
     }
 
+    public function toValue(): int|float|string
+    {
+        $value = $this->value();
+
+        return match (true) {
+            is_numeric($value) => $value + 0,
+            is_string($value)  => $value,
+            default            => '',
+        };
+    }
+
     protected function validateValue(mixed $value): int|float|string
     {
         if (Constraint::isEmpty($value)) {

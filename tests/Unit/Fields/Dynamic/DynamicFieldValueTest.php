@@ -169,23 +169,6 @@ final class DynamicFieldValueTest extends TestCase
         $this->assertSame($exceptions[0], $exceptions[1]);
     }
 
-    public function testWithComputedProducesAnAlreadyComputedCopy(): void
-    {
-        $this->useVars(['x' => 'original']);
-        $field = new FieldFixture('f', []);
-        $dynamicFieldValue = new DynamicFieldValue('value', 'x', $field);
-
-        $copy = DynamicFieldValue::withComputed('forced', $dynamicFieldValue);
-
-        $this->assertNotSame($dynamicFieldValue, $copy);
-        $this->assertTrue($copy->isComputed());
-        $this->assertSame('forced', $copy->value());
-        $this->assertFalse($dynamicFieldValue->isComputed());
-        $this->assertSame('original', $dynamicFieldValue->value());
-        $this->assertSame($dynamicFieldValue->key(), $copy->key());
-        $this->assertSame($field, $copy->field());
-    }
-
     #[RunInSeparateProcess]
     public function testComputingWithoutALoaderIsRejected(): void
     {

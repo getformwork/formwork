@@ -14,11 +14,11 @@ class FileField extends Field
 {
     use ModelFiles;
 
-    public function return(): ?File
+    public function toValue(): ?File
     {
-        return $this->value() !== null
-            ? $this->getFiles()->get($this->value())
-            : null;
+        $name = $this->stringValue();
+
+        return $name !== '' ? $this->getFiles()->get($name) : null;
     }
 
     protected function validateValue(mixed $value): ?string

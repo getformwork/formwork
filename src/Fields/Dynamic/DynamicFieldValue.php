@@ -44,20 +44,6 @@ class DynamicFieldValue
     ) {}
 
     /**
-     * Create an instance with an already computed value
-     * (used by field validation)
-     *
-     * @internal
-     */
-    public static function withComputed(string $value, self $dynamic): self
-    {
-        $instance = clone $dynamic;
-        $instance->computed = true;
-        $instance->value = $value;
-        return $instance;
-    }
-
-    /**
      * Compute dynamic field value
      */
     public function compute(): void

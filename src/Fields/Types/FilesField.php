@@ -13,8 +13,10 @@ class FilesField extends ListField
 {
     use ModelFiles;
 
-    public function return(): FileCollection
+    public function toValue(): FileCollection
     {
-        return $this->getFiles()->filter(fn(File $file): bool => in_array($file->name(), $this->value(), true));
+        $names = $this->listValue();
+
+        return $this->getFiles()->filter(static fn(File $file): bool => in_array($file->name(), $names, true));
     }
 }

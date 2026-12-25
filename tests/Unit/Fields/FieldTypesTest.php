@@ -3,10 +3,14 @@
 namespace Formwork\Tests\Unit\Fields;
 
 use Formwork\App;
+use Formwork\Collections\Collection;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldFactory;
+use Formwork\Fields\Types\ArrayField;
 use Formwork\Fields\Types\DateField;
 use Formwork\Fields\Types\EmailField;
+use Formwork\Fields\Values\DateValue;
+use Formwork\Fields\Values\MarkdownValue;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -192,11 +196,131 @@ final class FieldTypesTest extends TestCase
         $field = $fieldFactory->make('field', ['type' => 'page', 'allowSite' => true]);
         $field->set('value', $site);
         $this->assertSame('', $field->value());
-        $this->assertSame($site, $field->return());
+        $this->assertSame($site, $field->toValue());
 
         $field = $fieldFactory->make('field', ['type' => 'page']);
         $field->set('value', '');
-        $this->assertNull($field->return());
+        $this->assertNull($field->toValue());
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    #[DataProvider('plainValueProvider')]
+    public function testValuesHaveTheSameTypeWhateverIsWritten(string $type, array $data, mixed $value, mixed $expected): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => $type, ...$data]);
+        $field->set('value', $value);
+
+        $this->assertSame($expected, $field->toValue());
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, mixed>, mixed, mixed}>
+     */
+    public static function plainValueProvider(): iterable
+    {
+        foreach (['text', 'textarea', 'email', 'password', 'slug', 'color'] as $type) {
+            yield "{$type}: string" => [$type, [], 'a', 'a'];
+            yield "{$type}: number" => [$type, [], 2024, '2024'];
+            yield "{$type}: missing" => [$type, [], null, ''];
+            yield "{$type}: not valid" => [$type, [], ['a'], ''];
+        }
+
+        foreach (['number', 'range', 'duration'] as $type) {
+            yield "{$type}: number" => [$type, [], 0, 0];
+            yield "{$type}: numeric string" => [$type, [], '1.5', 1.5];
+            yield "{$type}: empty" => [$type, [], '', null];
+            yield "{$type}: not valid" => [$type, [], 'a', null];
+        }
+
+        yield 'checkbox: string' => ['checkbox', [], 'yes', true];
+        yield 'checkbox: missing' => ['checkbox', [], null, false];
+        yield 'checkbox: not valid' => ['checkbox', [], ['a'], false];
+
+        yield 'select: string' => ['select', [], 'a', 'a'];
+        yield 'select: number' => ['select', [], '5', 5];
+        yield 'select: missing' => ['select', [], null, ''];
+        yield 'select: not valid' => ['select', [], ['a'], ''];
+
+        yield 'togglegroup: string' => ['togglegroup', [], 'a', 'a'];
+        yield 'togglegroup: boolean' => ['togglegroup', [], 0, false];
+        yield 'togglegroup: number' => ['togglegroup', [], '5', 5];
+        yield 'togglegroup: empty' => ['togglegroup', [], '', null];
+        yield 'togglegroup: not valid' => ['togglegroup', [], ['a'], null];
+
+        yield 'array: list' => ['array', [], ['a', 2], ['a', '2']];
+        yield 'array: associative' => ['array', ['associative' => true, 'items' => ['type' => 'number']], ['a' => '1', 'b' => 'c'], ['a' => 1, 'b' => null]];
+        yield 'array: keys with the same slug' => ['array', ['associative' => true], ['a b' => 'x', 'a-b' => 'y'], ['a b' => 'x', 'a-b' => 'y']];
+        yield 'array: missing' => ['array', [], null, []];
+        yield 'array: not valid' => ['array', [], 'a', []];
+
+        yield 'page: missing' => ['page', [], null, null];
+        yield 'page: not valid' => ['page', [], ['a'], null];
+        yield 'template: missing' => ['template', [], null, null];
+        yield 'template: not valid' => ['template', [], ['a'], null];
+    }
+
+    public function testDatesHaveAValueAlsoWhenTheyAreMissingOrNotValid(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'date']);
+
+        foreach (['2024-05-06 07:08:00' => '2024-05-06', '' => '', 'not a date' => ''] as $value => $expected) {
+            $field->set('value', $value);
+            $date = $field->toValue();
+
+            $this->assertInstanceOf(DateValue::class, $date);
+            $this->assertSame($expected, (string) $date);
+            $this->assertSame($expected === '', $date->isEmpty());
+        }
+
+        $field->set('value', '2024-05-06 07:08:00');
+        $this->assertSame('2024-05-06T07:08', $field->toValue()->toDateTimeString());
+        $this->assertSame('06/05/2024', $field->toValue()->format('DD/MM/YYYY'));
+
+        $field->set('value', null);
+        $this->assertNull($field->toValue()->toTimestamp());
+        $this->assertSame(['', '', ''], [$field->toValue()->format('DD/MM/YYYY'), $field->toValue()->toTimeDistance(), $field->toValue()->toDateTimeString()]);
+    }
+
+    public function testMarkdownIsConvertedToHtmlAndPlainText(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'markdown']);
+
+        $field->set('value', 'Some *text*');
+        $markdown = $field->toValue();
+
+        $this->assertInstanceOf(MarkdownValue::class, $markdown);
+        $this->assertFalse($markdown->isEmpty());
+        $this->assertSame('Some *text*', $markdown->toMarkdown());
+        $this->assertSame('<p>Some <em>text</em></p>', trim((string) $markdown));
+        $this->assertSame('Some text', trim($markdown->toPlainText()));
+
+        $field->set('value', null);
+        $this->assertTrue($field->toValue()->isEmpty());
+        $this->assertSame('', trim((string) $field->toValue()));
+    }
+
+    public function testTagsAreReadFromListsAndStrings(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'tags']);
+
+        foreach ([['a', 2024, ['b']], 'a, 2024'] as $value) {
+            $field->set('value', $value);
+            $this->assertInstanceOf(Collection::class, $field->toValue());
+            $this->assertSame(['a', '2024'], $field->toValue()->toArray());
+        }
+
+        $field->set('value', null);
+        $this->assertSame([], $field->toValue()->toArray());
+    }
+
+    public function testArrayItemsThatAreNotValidKeepTheirErrorsInsteadOfThrowing(): void
+    {
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'array', 'items' => ['type' => 'number'], 'value' => [1, 'a']]);
+
+        $this->assertInstanceOf(ArrayField::class, $field);
+        $this->assertSame([true, false], array_values($field->items()->map(static fn(Field $item): bool => $item->isValid())->toArray()));
     }
 
     public function testNumericTagsAreConvertedToStrings(): void
@@ -241,7 +365,7 @@ final class FieldTypesTest extends TestCase
         $field->set('value', 946729800);
 
         $this->assertInstanceOf(DateField::class, $field);
-        $this->assertSame(946729800, $field->toTimestamp());
+        $this->assertSame(946729800, $field->toValue()->toTimestamp());
     }
 
     /**

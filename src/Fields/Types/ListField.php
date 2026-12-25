@@ -15,7 +15,7 @@ abstract class ListField extends Field
 {
     public function __toString(): string
     {
-        return implode(', ', $this->value() ?? []);
+        return implode(', ', $this->listValue());
     }
 
     /**
@@ -35,6 +35,36 @@ abstract class ListField extends Field
     }
 
     /**
+     * Return the items of the field value as strings
+     *
+     * @return list<string>
+     */
+    protected function listValue(): array
+    {
+        $value = $this->value();
+
+        if (is_string($value)) {
+            $value = $this->split($value);
+        }
+
+        if (!is_array($value)) {
+            return [];
+        }
+
+        return array_values(array_map(strval(...), array_filter($value, static fn($item): bool => is_scalar($item) && $item !== '')));
+    }
+
+    /**
+     * Split a string of items separated by commas
+     *
+     * @return list<string>
+     */
+    protected function split(string $value): array
+    {
+        return array_map(trim(...), explode(',', $value));
+    }
+
+    /**
      * @return list<string>
      */
     protected function validateValue(mixed $value): array
@@ -44,7 +74,7 @@ abstract class ListField extends Field
         }
 
         if (is_string($value)) {
-            $value = array_map(trim(...), explode(',', $value));
+            $value = $this->split($value);
         }
 
         // Items can only be strings or numbers, not nested arrays or other values

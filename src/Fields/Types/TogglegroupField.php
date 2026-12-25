@@ -20,6 +20,13 @@ class TogglegroupField extends Field
         return $this->get('options', []);
     }
 
+    public function toValue(): bool|int|float|string|null
+    {
+        $value = $this->value();
+
+        return is_scalar($value) && $value !== '' ? $this->castOption($value) : null;
+    }
+
     protected function validateValue(mixed $value): mixed
     {
         if (Constraint::isEmpty($value)) {
@@ -34,16 +41,7 @@ class TogglegroupField extends Field
             throw $this->invalidValue();
         }
 
-        if (Constraint::isTruthy($value)) {
-            return true;
-        }
-
-        if (Constraint::isFalsy($value)) {
-            return false;
-        }
-
-        // This reliably casts numeric values to int or float
-        return is_numeric($value) ? $value + 0 : $value;
+        return $this->castOption($value);
     }
 
     protected function defaults(): array
@@ -52,5 +50,19 @@ class TogglegroupField extends Field
             ...parent::defaults(),
             'translate' => ['label', 'description', 'suggestion', 'options'],
         ];
+    }
+
+    /**
+     * Cast the key of an option to boolean or number if possible
+     */
+    private function castOption(bool|int|float|string $value): bool|int|float|string
+    {
+        return match (true) {
+            Constraint::isTruthy($value) => true,
+            Constraint::isFalsy($value)  => false,
+            // This reliably casts numeric values to int or float
+            is_numeric($value) => $value + 0,
+            default            => $value,
+        };
     }
 }

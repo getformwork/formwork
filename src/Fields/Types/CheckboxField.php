@@ -10,6 +10,11 @@ use Formwork\Utils\Constraint;
  */
 class CheckboxField extends Field
 {
+    public function toValue(): bool
+    {
+        return Constraint::isTruthy($this->value());
+    }
+
     protected function validateValue(mixed $value): bool
     {
         if (Constraint::isTruthy($value)) {

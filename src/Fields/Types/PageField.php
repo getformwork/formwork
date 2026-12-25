@@ -40,13 +40,20 @@ class PageField extends Field
         return $this->get('collection') ?? $this->site->descendants();
     }
 
-    public function return(): Page|Site|null
+    public function toValue(): Page|Site|null
     {
-        if ($this->isEmpty() && $this->allowSite()) {
-            return $this->site;
+        $value = $this->value();
+
+        // Dynamic default values can already be pages
+        if ($value instanceof Page || $value instanceof Site) {
+            return $value;
         }
 
-        return $this->site->findPage($this->value() ?? '');
+        if (Constraint::isEmpty($value)) {
+            return $this->allowSite() ? $this->site : null;
+        }
+
+        return is_scalar($value) ? $this->site->findPage((string) $value) : null;
     }
 
     protected function normalizeValue(mixed $value): mixed

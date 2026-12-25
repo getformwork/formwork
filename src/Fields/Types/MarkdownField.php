@@ -4,9 +4,8 @@ namespace Formwork\Fields\Types;
 
 use Formwork\Config\Config;
 use Formwork\Fields\FieldCollection;
-use Formwork\Parsers\Markdown;
+use Formwork\Fields\Values\MarkdownValue;
 use Formwork\Site;
-use Formwork\Utils\Str;
 
 /**
  * @since 3.0.0
@@ -25,7 +24,7 @@ class MarkdownField extends TextareaField
 
     public function __toString(): string
     {
-        return $this->toHTML();
+        return (string) $this->toValue();
     }
 
     /**
@@ -38,37 +37,8 @@ class MarkdownField extends TextareaField
         return $this->get('rows', 15);
     }
 
-    /**
-     * Convert the field value to HTML
-     */
-    public function toHTML(): string
+    public function toValue(): MarkdownValue
     {
-        return Markdown::parse(
-            (string) $this->value(),
-            [
-                'site'                 => $this->site,
-                'baseRoute'            => $this->site->currentPage()?->route() ?? '/',
-                'allowHtml'            => $this->config->getBool('system.pages.content.allowHtml'),
-                'addHeadingIds'        => $this->config->getBool('system.pages.content.addHeadingIds'),
-                'useCachedImages'      => $this->config->getBool('system.pages.content.useCachedImages'),
-                'commonmarkExtensions' => $this->config->getArray('system.pages.content.commonmarkExtensions', []),
-            ],
-        );
-    }
-
-    /**
-     * Get the field value as plain text
-     *
-     * Since HTML entities are decoded, the result can contain characters like `<` and `&`
-     * and must be escaped when printed in HTML
-     */
-    public function toPlainText(): string
-    {
-        return Str::removeHTML($this->toHTML());
-    }
-
-    public function return(): static
-    {
-        return $this;
+        return new MarkdownValue($this->stringValue(), $this->config, $this->site);
     }
 }

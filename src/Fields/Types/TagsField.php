@@ -33,8 +33,8 @@ class TagsField extends ListField
     /**
      * @return Collection<string>
      */
-    public function return(): Collection
+    public function toValue(): Collection
     {
-        return Collection::from($this->value() ?? []);
+        return Collection::from($this->listValue());
     }
 }

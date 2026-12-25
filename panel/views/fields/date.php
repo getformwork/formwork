@@ -1,4 +1,5 @@
 <?php $this->layout('@panel.fields.field') ?>
+<?php $date = $field->toValue() ?>
 <div class="form-input-wrap">
     <?= $this->insert('@panel.fields.partials.icon', ['icon' => $field->get('icon', 'calendar-clock')]) ?>
     <input <?= $this->attr([
@@ -7,7 +8,7 @@
                 'id'               => $field->name(),
                 'aria-describedby' => $field->has('description') ? "{$field->name()}-description" : null,
                 'name'             => $field->formName(),
-                'value'            => $field->toDateTimeString(),
+                'value'            => $date->isEmpty() && is_string($field->value()) ? $field->value() : $date->toDateTimeString(),
                 'placeholder'      => $field->placeholder(),
                 'required'         => $field->isRequired(),
                 'disabled'         => $field->isDisabled(),

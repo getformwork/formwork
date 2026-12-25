@@ -5,6 +5,7 @@ namespace Formwork\Fields\Types;
 use Formwork\Fields\Field;
 use Formwork\Fields\Types\Traits\LengthLimits;
 use Formwork\Utils\Constraint;
+use Stringable;
 
 /**
  * @since 3.0.0
@@ -41,6 +42,11 @@ class TextareaField extends Field
     public function spellcheck(): bool
     {
         return $this->is('spellcheck', true);
+    }
+
+    public function toValue(): string|Stringable
+    {
+        return $this->stringValue();
     }
 
     protected function validateValue(mixed $value): string

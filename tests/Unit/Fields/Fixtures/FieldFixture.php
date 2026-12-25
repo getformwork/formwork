@@ -23,11 +23,11 @@ final class FieldFixture extends Field
     /**
      * @var (Closure(self): mixed)|null
      */
-    public ?Closure $return = null;
+    public ?Closure $toValue = null;
 
-    public function return(): mixed
+    public function toValue(): mixed
     {
-        return $this->return !== null ? ($this->return)($this) : parent::return();
+        return $this->toValue !== null ? ($this->toValue)($this) : parent::toValue();
     }
 
     protected function validateValue(mixed $value): mixed

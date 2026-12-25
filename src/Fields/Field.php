@@ -138,11 +138,14 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get the value returned when the field is read from its model
+     * Get the value returned when the field is read from its model, for example in templates
+     *
+     * The type of the result depends only on the type of the field. Values read from files may not be valid,
+     * so the ones that cannot be converted are treated as empty instead of throwing an exception
      *
      * @since 3.0.0
      */
-    public function return(): mixed
+    public function toValue(): mixed
     {
         return $this->value();
     }
@@ -229,24 +232,12 @@ abstract class Field implements Arrayable, Stringable
 
         $value = $this->value();
 
-        $dynamic = $value instanceof DynamicFieldValue ? $value : null;
-
-        if ($dynamic !== null) {
-            $value = $value->value();
-        }
-
         try {
             if ($this->isRequired() && Constraint::isEmpty($value)) {
                 throw $this->missingValue();
             }
 
-            $value = $this->validateValue($value);
-
-            if ($dynamic !== null) {
-                $value = DynamicFieldValue::withComputed($value, $dynamic);
-            }
-
-            $this->set('value', $value);
+            $this->set('value', $this->validateValue($value));
         } finally {
             $this->validated = true;
 
@@ -358,6 +349,18 @@ abstract class Field implements Arrayable, Stringable
     protected function validateValue(mixed $value): mixed
     {
         return $value;
+    }
+
+    /**
+     * Return the field value as a string, which is empty if it cannot be converted
+     *
+     * @since 3.0.0
+     */
+    protected function stringValue(): string
+    {
+        $value = $this->value();
+
+        return is_scalar($value) || $value instanceof Stringable ? (string) $value : '';
     }
 
     /**
