@@ -48,7 +48,6 @@ final class SiteTest extends TestCase
         $this->assertTrue($this->site->isSite());
         $this->assertFalse($this->site->isIndexPage());
         $this->assertFalse($this->site->isErrorPage());
-        $this->assertFalse($this->site->isIndexOrErrorPage());
         $this->assertFalse($this->site->isDeletable());
         $this->assertSame('site', $this->site->getModelIdentifier());
         $this->assertSame($this->site, $this->site->site());

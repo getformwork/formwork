@@ -703,16 +703,15 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is index or error page
+     * Return whether the page is locked
      *
-     * @since 2.3.0
+     * The index and error pages are found by their route, so they cannot be renamed, moved or deleted
+     *
+     * @since 3.0.0
      */
-    public function isIndexOrErrorPage(): bool
+    public function isLocked(): bool
     {
-        if ($this->isIndexPage()) {
-            return true;
-        }
-        return $this->isErrorPage();
+        return $this->isIndexPage() || $this->isErrorPage();
     }
 
     /**
@@ -728,7 +727,7 @@ class Page extends Model implements Stringable
      */
     public function isDeletable(): bool
     {
-        return !$this->hasChildren() && !$this->isIndexOrErrorPage();
+        return !$this->hasChildren() && !$this->isLocked();
     }
 
     /**
@@ -1060,7 +1059,7 @@ class Page extends Model implements Stringable
         if ($slug === $this->slug) {
             return;
         }
-        if ($this->isIndexPage() || $this->isErrorPage()) {
+        if ($this->isLocked()) {
             throw new InvalidValueException('Cannot change slug of index or error pages', 'indexOrErrorPageSlug');
         }
         $this->slug = $slug;
@@ -1110,7 +1109,7 @@ class Page extends Model implements Stringable
         } elseif (is_string($parent)) {
             $parent = $this->site()->findPage($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
         }
-        if ($parent !== $this->parent() && $this->isIndexOrErrorPage()) {
+        if ($parent !== $this->parent() && $this->isLocked()) {
             throw new InvalidValueException('Cannot change parent of index or error pages', 'invalidParent');
         }
         if ($parent === $this || ($parent instanceof Page && $parent->isDescendantOf($this))) {

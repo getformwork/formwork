@@ -799,7 +799,9 @@ final class PageTest extends TestCase
 
         $this->assertTrue($page->isIndexPage());
         $this->assertTrue($error->isErrorPage());
-        $this->assertTrue($page->isIndexOrErrorPage());
+        $this->assertTrue($page->isLocked());
+        $this->assertTrue($error->isLocked());
+        $this->assertFalse($this->fixturePage('/about')->isLocked());
         $this->assertFalse($page->isDeletable());
         $this->assertFalse($error->isDeletable());
     }
