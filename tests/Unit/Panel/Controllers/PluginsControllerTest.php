@@ -92,7 +92,7 @@ final class PluginsControllerTest extends TestCase
 
         try {
             $app->schemes();
-            $plugin = new Plugin($pluginPath, $app->getService(Container::class), $app);
+            $plugin = new Plugin($pluginPath, $app);
             $config = new Config(['plugins' => [$pluginName => $existingOptions]], resolved: true);
             $controller = $this->makeController(
                 PluginsController::class,
@@ -198,7 +198,7 @@ final class PluginsControllerTest extends TestCase
     {
         $this->loadPlugins();
         $events = new EventDispatcher();
-        $plugin = new class (TESTS_TMP_PATH . '/plugins/beta', App::instance()->getService(Container::class), App::instance()) extends Plugin {
+        $plugin = new class (TESTS_TMP_PATH . '/plugins/beta', App::instance()) extends Plugin {
             /**
              * @var list<string>
              */
@@ -214,7 +214,7 @@ final class PluginsControllerTest extends TestCase
                 $this->events[] = $event->name();
             }
         };
-        $plugins = new Plugins(App::instance()->config(), App::instance()->getService(PluginFactory::class), $events);
+        $plugins = new Plugins(App::instance()->config(), App::instance()->getService(PluginFactory::class), $events, App::instance()->getService(Container::class));
         new ReflectionProperty(AbstractCollection::class, 'data')->setValue($plugins, ['beta' => $plugin]);
 
         $this->controller(services: [EventDispatcher::class => $events])->enable(new RouteParams(['id' => 'beta']), $plugins);
@@ -304,13 +304,13 @@ final class PluginsControllerTest extends TestCase
 
             // The delta plugin fails to initialize
             $loaded[$id] = $id === 'delta'
-                ? new class ($path, App::instance()->getService(Container::class), App::instance()) extends Plugin {
-                    protected function loadServices(Container $container): void
+                ? new class ($path, App::instance()) extends Plugin {
+                    public function register(Container $container): void
                     {
-                        throw new RuntimeException('Cannot load the services');
+                        throw new RuntimeException('Cannot register the services');
                     }
                 }
-            : new Plugin($path, App::instance()->getService(Container::class), App::instance());
+            : new Plugin($path, App::instance());
             $this->loadedPlugins[] = $id;
         }
 

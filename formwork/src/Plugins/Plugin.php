@@ -5,23 +5,19 @@ namespace Formwork\Plugins;
 use Composer\Autoload\ClassLoader;
 use Formwork\Cms\App;
 use Formwork\Data\Contracts\Arrayable;
-use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Parsers\Yaml;
-use Formwork\Plugins\Controllers\AssetsController;
-use Formwork\Plugins\Exceptions\PluginInitializationException;
 use Formwork\Schemes\Scheme;
 use Formwork\Services\Container;
+use Formwork\Services\ServiceProviderInterface;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
-use Formwork\View\ViewFactory;
 use InvalidArgumentException;
 use ReflectionMethod;
-use Throwable;
 
 /**
  * @since 2.3.0
  */
-class Plugin implements Arrayable
+class Plugin implements Arrayable, ServiceProviderInterface
 {
     /**
      * Plugin id
@@ -45,7 +41,6 @@ class Plugin implements Arrayable
 
     final public function __construct(
         protected string $path,
-        private Container $container,
         protected App $app,
     ) {
         $this->id = basename($this->path);
@@ -138,28 +133,18 @@ class Plugin implements Arrayable
     }
 
     /**
-     * Method called when the plugin is initialized
+     * Define the services of the plugin
+     *
+     * @since 3.0.0
      */
-    final public function initialize(): void
-    {
-        if ($this->initialized) {
-            return;
-        }
+    public function register(Container $container): void {}
 
-        try {
-            $this->loadConfig();
-            $this->loadSchemes();
-            $this->loadFieldVars($this->container);
-            $this->loadTranslations();
-            $this->loadViews($this->container);
-            $this->loadAssets();
-            $this->loadServices($this->container);
-        } catch (Throwable $e) {
-            throw new PluginInitializationException(sprintf('Failed initialization for plugin "%s"', $this->name()), $e->getCode(), previous: $e);
-        }
-
-        $this->initialized = true;
-    }
+    /**
+     * Method called when the services of the core and of all the enabled plugins are defined
+     *
+     * @since 3.0.0
+     */
+    public function boot(App $app): void {}
 
     /**
      * Return whether the plugin is enabled
@@ -175,6 +160,18 @@ class Plugin implements Arrayable
     final public function isInitialized(): bool
     {
         return $this->initialized;
+    }
+
+    /**
+     * Mark the plugin as initialized
+     *
+     * @since 3.0.0
+     *
+     * @internal
+     */
+    final public function markAsInitialized(): void
+    {
+        $this->initialized = true;
     }
 
     /**
@@ -238,92 +235,6 @@ class Plugin implements Arrayable
 
         $this->manifest = new PluginManifest($data);
     }
-
-    /**
-     * Load plugin configuration into application config
-     */
-    protected function loadConfig(): void
-    {
-        foreach ($this->manifest()->config() as $key => $value) {
-            if (!$this->app->config()->has("plugins.{$this->name()}.{$key}")) {
-                $this->app->config()->set("plugins.{$this->name()}.{$key}", $value);
-            }
-        }
-    }
-
-    /**
-     * Load plugin schemes
-     */
-    protected function loadSchemes(): void
-    {
-        $schemesPath = FileSystem::joinPaths($this->path(), 'schemes');
-        if (FileSystem::isDirectory($schemesPath, assertExists: false)) {
-            $this->app->schemes()->loadFromPath($schemesPath);
-        }
-    }
-
-    /**
-     * Load the variables available to the dynamic values of fields
-     *
-     * @since 3.0.0
-     */
-    protected function loadFieldVars(Container $container): void
-    {
-        $varsPath = FileSystem::joinPaths($this->path(), 'fields/dynamic/vars.php');
-        if (FileSystem::isFile($varsPath, assertExists: false)) {
-            $container->get(DynamicFieldVars::class)->add(require $varsPath);
-        }
-    }
-
-    /**
-     * Load plugin translations
-     */
-    protected function loadTranslations(): void
-    {
-        $translationsPath = FileSystem::joinPaths($this->path(), 'translations');
-        if (FileSystem::isDirectory($translationsPath, assertExists: false)) {
-            $this->app->translations()->loadFromPath($translationsPath);
-        }
-    }
-
-    /**
-     * Load plugin views
-     */
-    protected function loadViews(Container $container): void
-    {
-        $viewsPath = FileSystem::joinPaths($this->path(), 'views');
-        if (FileSystem::isDirectory($viewsPath, assertExists: false)) {
-            $container->get(ViewFactory::class)->setResolutionPaths([$this->namespace() => $viewsPath]);
-        }
-    }
-
-    /**
-     * Load plugin assets
-     */
-    protected function loadAssets(): void
-    {
-        $assetsPath = FileSystem::joinPaths($this->path(), 'assets');
-        if (FileSystem::isDirectory($assetsPath, assertExists: false)) {
-            $this->app->assets()->setResolutionPaths([
-                $this->namespace() => [
-                    'path' => $assetsPath,
-                    'uri'  => $this->app->uri()->path("/plugins/{$this->id()}/assets"),
-                ],
-            ]);
-
-            $this->app->router()->addRoute("{$this->namespace()}.assets", "/plugins/{$this->id()}/assets/{type:alpha}/{file:all}/")
-                ->methods('GET')
-                ->action(AssetsController::class . '@asset')
-                ->actionParameters(['plugin' => $this]);
-        }
-    }
-
-    /**
-     * Load plugin services
-     *
-     * @since 2.3.2
-     */
-    protected function loadServices(Container $container): void {}
 
     /**
      * Determine if a name is a valid event listener method

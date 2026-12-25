@@ -4,7 +4,6 @@ namespace Formwork\Tests\Unit\Plugins;
 
 use Formwork\Cms\App;
 use Formwork\Plugins\Plugin;
-use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
@@ -66,9 +65,6 @@ trait BuildsPlugins
         /** @var class-string<Plugin> $className */
         $className = 'Formwork\Plugins\\' . ucfirst(Str::toCamelCase($id)) . 'Plugin';
 
-        $container = new Container();
-        $container->define(Container::class, $container);
-
-        return new $className($path, $container, App::instance());
+        return new $className($path, App::instance());
     }
 }

@@ -3,6 +3,7 @@
 namespace Formwork\Commands;
 
 use Formwork\Cms\App;
+use Formwork\Services\Container;
 use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;
 
@@ -11,28 +12,6 @@ use League\CLImate\Exceptions\InvalidArgumentException;
  */
 final class FormworkCommandRunner implements CommandInterface
 {
-    /**
-     * @var array<string, array{description: string, command: class-string<CommandInterface>}>
-     */
-    private array $commands = [
-        'backup' => [
-            'description' => 'Create a backup of the Formwork installation',
-            'command'     => BackupCommand::class,
-        ],
-        'cache' => [
-            'description' => 'Manage Formwork cache',
-            'command'     => CacheCommand::class,
-        ],
-        'serve' => [
-            'description' => 'Start Formwork development server',
-            'command'     => ServeCommand::class,
-        ],
-        'updates' => [
-            'description' => 'Manage Formwork updates',
-            'command'     => UpdatesCommand::class,
-        ],
-    ];
-
     public function __construct(
         private App $app,
         private CLImate $climate = new CLImate(),
@@ -66,13 +45,16 @@ final class FormworkCommandRunner implements CommandInterface
     {
         $argv ??= $_SERVER['argv'] ?? [];
 
-        if (count($argv) < 2 || $this->hasDirectArgument('help', $argv)) {
-            $this->help($argv);
+        if ($this->hasDirectArgument('version', $argv)) {
+            $this->climate->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold>', App::VERSION));
             return 0;
         }
 
-        if ($this->hasDirectArgument('version', $argv)) {
-            $this->climate->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold>', App::VERSION));
+        // Commands are added by the service providers and the plugins
+        $this->app->load();
+
+        if (count($argv) < 2 || $this->hasDirectArgument('help', $argv)) {
+            $this->help($argv);
             return 0;
         }
 
@@ -85,14 +67,14 @@ final class FormworkCommandRunner implements CommandInterface
 
         $command = (string) $this->climate->arguments->get('command');
 
-        if (isset($this->commands[$command])) {
+        if ($this->app->commands()->has($command)) {
             try {
-                $commandClass = $this->commands[$command]['command'];
+                $instance = $this->app->getService(Container::class)->build($this->app->commands()->get($command));
 
                 /** @var list<string> */
                 $arguments = [sprintf('%s %s', $argv[0], $command), ...array_slice($argv, 2)];
 
-                return (new $commandClass($this->app))($arguments);
+                return $instance($arguments);
             } catch (InvalidArgumentException $e) {
                 $this->climate->error($e->getMessage());
                 return 1;
@@ -112,9 +94,12 @@ final class FormworkCommandRunner implements CommandInterface
         $this->climate->br();
         $this->climate->out('Available Commands:');
 
-        foreach ($this->commands as $name => ['description' => $description]) {
+        foreach ($this->app->commands()->descriptions() as $name => $description) {
             $this->climate->tab()->out($name);
-            $this->climate->tab(2)->out($description);
+
+            if ($description !== '') {
+                $this->climate->tab(2)->out($description);
+            }
         }
     }
 

@@ -249,7 +249,7 @@ final class AppTest extends TestCase
         $configFile = $app->rootPath() . '/site/config/plugins/app-routes-demo.yaml';
 
         FileSystem::createDirectory($pluginPath . '/routes', recursive: true);
-        FileSystem::write($pluginPath . '/app-routes-demo.php', "<?php\n\nnamespace Formwork\\Plugins;\n\nclass AppRoutesDemoPlugin extends Plugin {}\n");
+        FileSystem::write($pluginPath . '/app-routes-demo.php', "<?php\n\nnamespace Formwork\\Plugins;\n\nclass AppRoutesDemoPlugin extends Plugin\n{\n    public function onRoutesBeforeLoad(\\Formwork\\Cms\\Events\\RoutesBeforeLoadEvent \$event): void\n    {\n        \$event->router()->addRoute('panel.bar', '/panel/bar/')->action(fn() => 'bar');\n    }\n}\n");
         FileSystem::write($pluginPath . '/plugin.yaml', "title: Routes demo\nversion: 1.0.0\n");
         FileSystem::write($pluginPath . '/routes/panel.php', "<?php\n\nreturn ['routes' => ['panel.foo' => ['path' => '/foo/', 'action' => fn() => 'bar']]];\n");
         FileSystem::write($configFile, "enabled: true\n");
@@ -263,11 +263,38 @@ final class AppTest extends TestCase
             $this->assertTrue($routes->has('panel.foo'));
             $this->assertSame('/panel/', $routes->get('panel.foo')?->getPrefix());
             $this->assertLessThan(array_search('panel.errors.notFound', $names, true), array_search('panel.foo', $names, true));
+            $this->assertLessThan(array_search('panel.errors.notFound', $names, true), array_search('panel.bar', $names, true));
         } finally {
             FileSystem::deleteDirectory($pluginPath, recursive: true);
             FileSystem::delete($configFile);
             $this->reload();
         }
+    }
+
+    public function testEnabledPluginsAddPublicRoutesAndCommands(): void
+    {
+        $app = App::instance();
+        $pluginPath = $app->rootPath() . '/site/plugins/app-site-demo';
+        $configFile = $app->rootPath() . '/site/config/plugins/app-site-demo.yaml';
+
+        FileSystem::createDirectory($pluginPath . '/routes', recursive: true);
+        FileSystem::write($pluginPath . '/app-site-demo.php', "<?php\n\nnamespace Formwork\\Plugins;\n\nclass AppSiteDemoPlugin extends Plugin\n{\n    public function boot(\\Formwork\\Cms\\App \$app): void\n    {\n        \$app->commands()->add('demo', \\Formwork\\Commands\\CacheCommand::class);\n    }\n}\n");
+        FileSystem::write($pluginPath . '/routes/site.php', "<?php\n\nreturn ['routes' => ['demo' => ['path' => '/about/', 'action' => fn() => new Formwork\\Http\\Response('from the plugin')]]];\n");
+        FileSystem::write($configFile, "enabled: true\n");
+
+        try {
+            // The routes of the plugins go before the ones of the pages
+            $request = new Request(server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/about/', 'SCRIPT_NAME' => '/index.php', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']);
+
+            $this->assertSame('from the plugin', $app->handle($request)->content());
+            $this->assertTrue($app->commands()->has('demo'));
+        } finally {
+            FileSystem::deleteDirectory($pluginPath, recursive: true);
+            FileSystem::delete($configFile);
+            $this->reload();
+        }
+
+        $this->assertFalse($app->commands()->has('demo'));
     }
 
     public function testFilesWithCharactersNotAllowedInUrisAreServedFromTheirUri(): void

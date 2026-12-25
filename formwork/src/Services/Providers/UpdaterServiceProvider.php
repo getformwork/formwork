@@ -3,6 +3,7 @@
 namespace Formwork\Services\Providers;
 
 use Formwork\Cms\App;
+use Formwork\Commands\UpdatesCommand;
 use Formwork\Config\Config;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
@@ -20,5 +21,8 @@ final class UpdaterServiceProvider implements ServiceProviderInterface
             ->parameter('rootPath', static fn(App $app) => $app->rootPath());
     }
 
-    public function boot(App $app): void {}
+    public function boot(App $app): void
+    {
+        $app->commands()->add('updates', UpdatesCommand::class, 'Manage Formwork updates');
+    }
 }

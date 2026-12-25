@@ -7,6 +7,7 @@ use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheManager;
 use Formwork\Cache\FilesCache;
 use Formwork\Cms\App;
+use Formwork\Commands\CacheCommand;
 use Formwork\Config\Config;
 use Formwork\Log\LoggerManager;
 use Formwork\Services\Container;
@@ -28,7 +29,10 @@ final class CacheServiceProvider implements ServiceProviderInterface
         $container->define('logger.cache', static fn(LoggerManager $loggerManager) => $loggerManager->get('cache'));
     }
 
-    public function boot(App $app): void {}
+    public function boot(App $app): void
+    {
+        $app->commands()->add('cache', CacheCommand::class, 'Manage Formwork cache');
+    }
 
     private function addCaches(CacheManager $cacheManager, Container $container, Config $config): void
     {

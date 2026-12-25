@@ -4,6 +4,7 @@ namespace Formwork\Services\Providers;
 
 use Formwork\Backup\Backupper;
 use Formwork\Cms\App;
+use Formwork\Commands\BackupCommand;
 use Formwork\Config\Config;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
@@ -20,5 +21,8 @@ final class BackupServiceProvider implements ServiceProviderInterface
             ->parameter('rootPath', static fn(App $app) => $app->rootPath());
     }
 
-    public function boot(App $app): void {}
+    public function boot(App $app): void
+    {
+        $app->commands()->add('backup', BackupCommand::class, 'Create a backup of the Formwork installation');
+    }
 }

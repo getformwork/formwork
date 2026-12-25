@@ -4,6 +4,7 @@ namespace Formwork\Services\Providers;
 
 use Formwork\Assets\Assets;
 use Formwork\Cms\App;
+use Formwork\Cms\Events\RoutesLoadEvent;
 use Formwork\Cms\Site;
 use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsControllerInterface;
@@ -18,11 +19,14 @@ use Formwork\Panel\Modals\ModalFactory;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Panel\Panel;
 use Formwork\Panel\PendingLogin;
+use Formwork\Plugins\Plugins;
+use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 use Formwork\Translations\Translations;
+use Formwork\Utils\Str;
 use Formwork\View\ViewFactory;
 
 /**
@@ -50,7 +54,26 @@ final class PanelServiceProvider implements ServiceProviderInterface
             ->onResolved($this->replaceErrorsController(...));
     }
 
-    public function boot(App $app): void {}
+    public function boot(App $app): void
+    {
+        $app->events()->on('routesLoad', function (RoutesLoadEvent $routesLoadEvent) use ($app): void {
+            $this->loadRoutes($routesLoadEvent->router(), $app->config(), $app->plugins());
+        });
+    }
+
+    private function loadRoutes(Router $router, Config $config, Plugins $plugins): void
+    {
+        if (!$config->getBool('system.panel.enabled')) {
+            return;
+        }
+
+        $prefix = Str::wrap($config->getString('system.panel.root'), '/');
+
+        // Plugin routes go before the panel ones, which end with a catch-all route
+        $plugins->loadRoutes($router, 'panel', $prefix);
+
+        $router->loadFromFile($config->getString('system.routes.files.panel'), $prefix);
+    }
 
     private function addListeners(EventDispatcher $eventDispatcher, AccessGuard $accessGuard, #[Service('logger.panel')] Logger $logger): void
     {

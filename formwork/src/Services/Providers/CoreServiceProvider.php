@@ -5,6 +5,8 @@ namespace Formwork\Services\Providers;
 use Formwork\Assets\Assets;
 use Formwork\Cms\App;
 use Formwork\Cms\UriGenerator;
+use Formwork\Commands\Commands;
+use Formwork\Commands\ServeCommand;
 use Formwork\Config\Config;
 use Formwork\Config\ConfigLoader;
 use Formwork\Controllers\ErrorsController;
@@ -61,6 +63,8 @@ final class CoreServiceProvider implements ServiceProviderInterface
         $container->define(Assets::class)
             ->onResolved($this->configureAssets(...));
 
+        $container->define(Commands::class);
+
         $container->define(PluginFactory::class);
 
         $container->define(Plugins::class)
@@ -76,6 +80,8 @@ final class CoreServiceProvider implements ServiceProviderInterface
         $session = $app->request()->session();
         $session->setPath($config->getString('system.session.path'));
         $session->setDuration($config->getInt('system.session.duration'));
+
+        $app->commands()->add('serve', ServeCommand::class, 'Start Formwork development server');
     }
 
     private function loadTranslations(Translations $translations, Config $config): void

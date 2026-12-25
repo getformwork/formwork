@@ -132,7 +132,7 @@ final class ModalFactoryTest extends TestCase
         $container->define(Container::class, $container);
         $container->define(App::class, App::instance());
 
-        $plugins = new Plugins(App::instance()->config(), new PluginFactory($container), new EventDispatcher());
+        $plugins = new Plugins(App::instance()->config(), new PluginFactory($container), new EventDispatcher(), $container);
         $plugins->load('modalsDemo', $this->pluginsPath . '/modals-demo');
         $plugins->load('modalsIdle', $this->pluginsPath . '/modals-idle');
         $plugins->initialize('modalsDemo');

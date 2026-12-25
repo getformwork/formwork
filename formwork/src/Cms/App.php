@@ -8,6 +8,8 @@ use Formwork\Cms\Events\ExceptionThrownEvent;
 use Formwork\Cms\Events\ResponseBeforeSendEvent;
 use Formwork\Cms\Events\RoutesAfterLoadEvent;
 use Formwork\Cms\Events\RoutesBeforeLoadEvent;
+use Formwork\Cms\Events\RoutesLoadEvent;
+use Formwork\Commands\Commands;
 use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
@@ -32,8 +34,6 @@ use Formwork\Services\ServiceProviderInterface;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
 use Formwork\Users\Users;
-use Formwork\Utils\FileSystem;
-use Formwork\Utils\Str;
 use LogicException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -248,6 +248,16 @@ final class App
     }
 
     /**
+     * Get Commands instance
+     *
+     * @since 3.0.0
+     */
+    public function commands(): Commands
+    {
+        return $this->container->get(Commands::class);
+    }
+
+    /**
      * Check if a service is defined in the container
      *
      * @since 2.3.6
@@ -287,7 +297,6 @@ final class App
         }
 
         $this->loadServices();
-        $this->plugins()->initializeEnabled();
         $this->loadRoutes();
         $this->loaded = true;
     }
@@ -356,7 +365,7 @@ final class App
     }
 
     /**
-     * Load app services
+     * Load the services of the core and of the enabled plugins
      */
     private function loadServices(): void
     {
@@ -370,9 +379,13 @@ final class App
             $serviceProvider->register($this->container);
         }
 
+        $this->plugins()->registerEnabled();
+
         foreach ($serviceProviders as $serviceProvider) {
             $serviceProvider->boot($this);
         }
+
+        $this->plugins()->bootEnabled();
     }
 
     /**
@@ -382,18 +395,10 @@ final class App
     {
         $this->events()->dispatch(new RoutesBeforeLoadEvent($this->router()));
 
-        if ($this->config()->getBool('system.panel.enabled')) {
-            $panelPrefix = Str::wrap($this->config()->getString('system.panel.root'), '/');
+        $this->events()->dispatch(new RoutesLoadEvent($this->router()));
 
-            // Plugin routes go before the panel ones, which end with a catch-all route
-            foreach ($this->plugins() as $plugin) {
-                if ($plugin->isInitialized() && FileSystem::exists($routesFile = FileSystem::joinPaths($plugin->path(), 'routes', 'panel.php'))) {
-                    $this->router()->loadFromFile($routesFile, $panelPrefix);
-                }
-            }
-
-            $this->router()->loadFromFile($this->config()->getString('system.routes.files.panel'), $panelPrefix);
-        }
+        // Plugin routes go before the system ones, which end with the route of the pages
+        $this->plugins()->loadRoutes($this->router(), 'site');
 
         $this->router()->loadFromFile($this->config()->getString('system.routes.files.system'));
 
