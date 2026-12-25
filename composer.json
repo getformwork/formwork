@@ -64,10 +64,6 @@
         "phpstan:baseline": "phpstan analyse --generate-baseline=phpstan-baseline.neon",
         "rector": "rector",
         "rector:check": "rector --dry-run",
-        "serve": [
-            "Composer\\Config::disableProcessTimeout",
-            "@php bin/serve"
-        ],
         "test": "phpunit",
         "test:coverage": "@php -d pcov.enabled=1 vendor/bin/phpunit --coverage-html tests-coverage"
     }

@@ -37,7 +37,12 @@ return RectorConfig::configure()
         importShortClasses: false,
     )
     ->withPaths([
-        __DIR__,
+        __DIR__ . '/config',
+        __DIR__ . '/fields',
+        __DIR__ . '/panel',
+        __DIR__ . '/src',
+        __DIR__ . '/tests',
+        __DIR__ . '/server.php',
     ])
     ->withRules([
         StrictInArrayRector::class,
@@ -45,16 +50,10 @@ return RectorConfig::configure()
     ])
     ->reportUnusedSkips()
     ->withSkip([
-        __DIR__ . '/rector',
-        __DIR__ . '/views',
-        __DIR__ . '/cache',
         __DIR__ . '/panel/node_modules/*',
         __DIR__ . '/panel/views',
-        __DIR__ . '/site/templates',
-        __DIR__ . '/site/plugins',
         __DIR__ . '/tests/Fixtures',
         __DIR__ . '/tests/Unit/*/Fixtures/*',
-        __DIR__ . '/vendor',
         AddArrowFunctionReturnTypeRector::class,
         AddClosureNeverReturnTypeRector::class,
         AddClosureVoidReturnTypeWhereNoReturnRector::class,

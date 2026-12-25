@@ -3,7 +3,7 @@
 $root = $_SERVER['DOCUMENT_ROOT'];
 $path = $_SERVER['SCRIPT_NAME'];
 
-// Serve only the files allowed by the `mod_rewrite` rules defined in .htaccess
+// Serve only the files allowed by the `mod_rewrite` rules defined in the `.htaccess` file of the site
 if (
     is_file($root . $path)
     && preg_match('~^/(?!.*\.(?i:php\d?|phtml|phar)(/|$))(assets/|\.well-known/|[^/.][^/]*\.(html|ico|jpe?g|png|svg|txt|webmanifest|webp|xml)$)~', $path)

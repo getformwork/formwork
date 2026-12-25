@@ -4,23 +4,18 @@
 
 phpunit.xml
 
-/assets/*
-/backup/*
-/cache/*
-/logs/*
 /vendor/*
 
 /panel/assets/css/*
 /panel/assets/js/*
 /panel/node_modules/*
 
-/site/auth/*
-/site/config/plugins/*
-/site/plugins/*
-/site/sessions/*
-/site/statistics/*
-/site/users/accounts/*
-/site/users/images/*
+# Files of the sites run from this folder before `starter-site`
+/assets/
+/backup/
+/cache/
+/logs/
+/site/
 
 /tests-coverage/
 /tests/tmp/

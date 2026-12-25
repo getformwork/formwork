@@ -2,6 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
+use Composer\InstalledVersions;
 use Formwork\App;
 use Formwork\Backup\Backupper;
 use Formwork\Http\Request;
@@ -61,9 +62,6 @@ final class ToolsControllerTest extends TestCase
         FileSystem::write($root . '/composer.json', Json::encode([
             'require' => ['getformwork/formwork' => '^3.0'],
         ]));
-        FileSystem::write($root . '/composer.lock', Json::encode([
-            'packages' => [['name' => 'league/commonmark', 'version' => '2.4.0']],
-        ]));
     }
 
     protected function tearDown(): void
@@ -76,7 +74,6 @@ final class ToolsControllerTest extends TestCase
 
         $this->createdLogPaths = [];
         FileSystem::delete($root . '/composer.json');
-        FileSystem::delete($root . '/composer.lock');
 
         $this->closePanelSession();
         parent::tearDown();
@@ -118,7 +115,8 @@ final class ToolsControllerTest extends TestCase
         $dependencies = $this->invoke('getDependencies');
 
         $this->assertArrayHasKey('league/commonmark', $dependencies);
-        $this->assertSame('2.4.0', $dependencies['league/commonmark']['version']);
+        $this->assertSame(InstalledVersions::getPrettyVersion('league/commonmark'), $dependencies['league/commonmark']);
+        $this->assertArrayNotHasKey('phpunit/phpunit', $dependencies, 'Development dependencies are not listed');
     }
 
     public function testResponseHeadersAreIndexedByName(): void

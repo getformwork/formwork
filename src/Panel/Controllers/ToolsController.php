@@ -2,6 +2,7 @@
 
 namespace Formwork\Panel\Controllers;
 
+use Composer\InstalledVersions;
 use Formwork\Backup\Backupper;
 use Formwork\Collections\Collection;
 use Formwork\Files\File;
@@ -158,15 +159,6 @@ final class ToolsController extends AbstractController
 
         $gdInfo = extension_loaded('gd') ? gd_info() : [];
 
-        $dependenciesData = $this->getDependencies();
-        $dependencies = [];
-
-        foreach ($this->getRequiredDependencies() as $package) {
-            if (isset($dependenciesData[$package])) {
-                $dependencies[$package] = $dependenciesData[$package]['version'];
-            }
-        }
-
         $formwork = [
             'Formwork Version' => $this->app::VERSION,
             'PHP Version'      => PHP_VERSION,
@@ -193,7 +185,7 @@ final class ToolsController extends AbstractController
         }
 
         $data = @[
-            'Dependencies' => $dependencies,
+            'Dependencies' => $this->getDependencies(),
             'System'       => [
                 'Directory Separator' => DIRECTORY_SEPARATOR,
                 'EOL Symbol'          => addcslashes(PHP_EOL, "\r\n"),
@@ -299,21 +291,16 @@ final class ToolsController extends AbstractController
     }
 
     /**
-     * Load dependencies data from composer.lock
+     * Get the installed versions of the required dependencies
      *
-     * @return array<string, mixed>
+     * @return array<string, string>
      */
     private function getDependencies(): array
     {
         $dependencies = [];
-        if (FileSystem::exists($this->app->rootPath() . '/composer.lock')) {
-            $composerLock = Json::parseFile($this->app->rootPath() . '/composer.lock');
-            foreach ($composerLock['packages'] as $package) {
-                /**
-                 * @var string
-                 */
-                $packageName = $package['name'];
-                $dependencies[$packageName] = $package;
+        foreach ($this->getRequiredDependencies() as $package) {
+            if (InstalledVersions::isInstalled($package) && ($version = InstalledVersions::getPrettyVersion($package)) !== null) {
+                $dependencies[$package] = $version;
             }
         }
         return $dependencies;

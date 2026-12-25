@@ -5,19 +5,18 @@ includes:
 parameters:
     level: 8
     paths:
-        - .
+        - config
+        - fields
+        - panel
+        - rector
+        - src
+        - tests
+        - server.php
     excludePaths:
-        - views
-        - cache
         - panel/node_modules(?)
         - panel/views
-        - site/templates
-        - site/plugins
         - tests/Fixtures
         - tests/*/Fixtures/*
-        - vendor
-    scanFiles:
-        - index.php
     ignoreErrors:
         - '#^Call to an undefined method Formwork\\Collections\\CollectionDataProxy#'
         - '#^Call to an undefined method Formwork\\Fields\\Field::#'

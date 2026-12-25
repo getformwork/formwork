@@ -4,7 +4,7 @@ namespace PhpCsFixer;
 
 $finder = Finder::create()
     ->in(__DIR__)
-    ->exclude(['cache', 'panel/node_modules', 'panel/views', 'site/plugins', 'site/templates'])
+    ->exclude(['cache', 'panel/node_modules', 'panel/views', 'site'])
     ->notPath('/^views\//')
     ->notPath('/^tests\/(.+\/)?Fixtures\//');
 

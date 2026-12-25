@@ -38,11 +38,29 @@ Good pull requests such as patches, translations, improvements and new features 
 
 ### Development setup
 
-Fork and clone the repository, then install the dependencies (see the [README](README.md#installing) for details):
+Fork and clone the repository, then install the dependencies and build the assets of the administration panel with [pnpm](https://pnpm.io/):
 
 ```shell
 composer install
-cd panel && pnpm install
+cd panel
+pnpm install
+pnpm build
+```
+
+To try your changes you need a site. Clone the [starter site](https://github.com/getformwork/starter-site) next to the `formwork` folder and create there a `composer.local.json` file, which uses your copy of Formwork:
+
+```json
+{
+    "repositories": [{ "type": "path", "url": "../formwork" }],
+    "require": { "getformwork/formwork": "@dev" }
+}
+```
+
+Then install it and run the server:
+
+```shell
+COMPOSER=composer.local.json composer install
+vendor/bin/formwork serve
 ```
 
 Open pull requests against the `2.x` branch.
