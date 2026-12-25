@@ -4,7 +4,6 @@ extend: pages.page
 
 options:
     children: false
-    num: date
 
 layout:
     sections:

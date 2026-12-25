@@ -13,8 +13,8 @@ options:
     # This controls which template can have children, their order and other attributes
     children:
         templates: [post]
-        reverse: true
-        orderable: false
+        sort:
+            publishDate: desc
 
     icon: page-listing
 

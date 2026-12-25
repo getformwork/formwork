@@ -4,7 +4,7 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Http\Utils\Header;
 use Formwork\Utils\Str;
 
-// Posts are the published children of the blog page
+// Posts are the published children of the blog page, from the most recent as defined in the scheme
 $posts = $page->children()->published();
 
 // The taxonomy term the posts are filtered by, if any
@@ -33,8 +33,8 @@ if ($router->params()->has('taxonomy')) {
 // Get the param `{paginationPage}` from the route and cast its value to integer
 $paginationPage = (int) $router->params()->get('paginationPage', 1);
 
-// Reverse the order and paginate the posts
-$posts = $posts->reverse()->paginate($page->postsPerPage(), $paginationPage);
+// Paginate the posts
+$posts = $posts->paginate($page->postsPerPage(), $paginationPage);
 
 // Permanently redirect to the URI of the first page (without the `/page/{paginationPage}/`)
 // if the `paginationPage` param is given and equals `1`

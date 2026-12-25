@@ -35,6 +35,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
+use InvalidArgumentException;
 use ReflectionClass;
 use RuntimeException;
 use Stringable;
@@ -82,11 +83,6 @@ class Page extends Model implements Stringable
      * Slug regex
      */
     protected const string SLUG_REGEX = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/i';
-
-    /**
-     * Datetime format used for page numbering with `date` mode
-     */
-    protected const string DATE_NUM_FORMAT = 'Ymd';
 
     /**
      * Page path
@@ -241,8 +237,9 @@ class Page extends Model implements Stringable
             $defaults['cacheable'] = false;
         }
 
-        // If the page doesn't have a num, by default it won't be listed
-        if ($this->num() === null) {
+        // If the page doesn't have a num, by default it won't be listed. Pages sorted by the scheme of
+        // their parent don't need a num once they are saved
+        if ($this->num() === null && ($this->contentPath() === null || !$this->parent()?->hasSortedChildren())) {
             $defaults['listed'] = false;
         }
 
@@ -723,16 +720,46 @@ class Page extends Model implements Stringable
     /**
      * Return whether the page can be reordered among its siblings
      *
-     * Pages without a num or numbered by date don't have a position, others can be reordered if allowed by both their scheme and the parent one
+     * Pages without a num don't have a position, others can be reordered if allowed by both their scheme and the parent one
      *
      * @since 3.0.0
      */
     public function isOrderable(): bool
     {
         return $this->num() !== null
-            && $this->scheme()->options()->get('num') !== 'date'
             && $this->scheme()->options()->get('orderable', true)
             && $this->parent()?->hasOrderableChildren();
+    }
+
+    /**
+     * Get the value of the given key used to sort the page among its siblings
+     *
+     * The publish date is read without loading the page fields, as they are not needed to sort many pages
+     *
+     * @internal
+     */
+    public function sortValue(string $key): mixed
+    {
+        if ($key !== 'publishDate') {
+            return $this->get($key);
+        }
+
+        $publishDate = $this->data['publishDate'] ?? null;
+
+        // Integers are accepted as timestamps, since YAML parses unquoted dates as such
+        if (is_int($publishDate)) {
+            return $publishDate;
+        }
+
+        if (is_string($publishDate) && $publishDate !== '') {
+            try {
+                return Date::toTimestamp($publishDate, [$this->app()->config()->getString('system.date.dateFormat'), $this->app()->config()->getString('system.date.datetimeFormat')]);
+            } catch (InvalidArgumentException) {
+                // Pages with unparsable dates are sorted as if the date were missing
+            }
+        }
+
+        return $this->contentFile()?->lastModifiedTime() ?? time();
     }
 
     /**
@@ -1081,7 +1108,7 @@ class Page extends Model implements Stringable
     /**
      * Set page num
      *
-     * If no arguments are passed, the num is set based on the current mode
+     * If no arguments are passed, new pages are put after their siblings, unless these are sorted by the parent scheme
      */
     #[Setter]
     protected function setNum(?int $num = null): void
@@ -1089,20 +1116,12 @@ class Page extends Model implements Stringable
         if (func_num_args() === 0) {
             $num = $this->num();
 
-            $mode = $this->scheme()->options()->get('num');
-
-            if ($mode === 'date') {
-                // Integers are accepted as timestamps, since YAML parses unquoted dates as such
-                $timestamp = match (true) {
-                    is_int($this->data['publishDate'] ?? null) => $this->data['publishDate'],
-                    isset($this->data['publishDate'])          => Date::toTimestamp($this->data['publishDate'], [$this->app()->config()->getString('system.date.dateFormat'), $this->app()->config()->getString('system.date.datetimeFormat')]),
-                    default                                    => $this->contentFile()?->lastModifiedTime() ?? time(),
-                };
-                $num = (int) date(self::DATE_NUM_FORMAT, $timestamp);
-            } elseif ($this->parent() === null) {
+            if ($this->parent() === null) {
                 $num = null;
-            } elseif ($this->contentPath() === null && $num === null) {
-                $num = 1 + (int) max([0, ...$this->parent()->children()->everyItem()->num()->values()]);
+            } elseif ($this->contentPath() === null) {
+                $num = $this->parent()->hasSortedChildren()
+                    ? null
+                    : $num ?? 1 + (int) max([0, ...$this->parent()->children()->everyItem()->num()->values()]);
             }
         }
 

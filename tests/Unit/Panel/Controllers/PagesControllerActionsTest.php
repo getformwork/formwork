@@ -492,6 +492,15 @@ final class PagesControllerActionsTest extends TestCase
         $this->assertDirectoryExists($this->pagesPath . '/2-blog/3-first');
     }
 
+    public function testPagesSortedByTheSchemeAreNotReordered(): void
+    {
+        $order = $this->site->findPage('blog')?->children()->keys() ?? [];
+
+        $response = $this->call($this->controller(input: ['order' => Json::encode(array_reverse($order)), 'parent' => '/blog/']), 'reorder');
+
+        $this->assertOutcome(['status' => 500], $response);
+    }
+
     public function testFilesAreUploadedToPages(): void
     {
         $content = (string) $this->site->findPage('about')?->contentFile()?->path();

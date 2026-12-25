@@ -540,7 +540,7 @@ final class PageTest extends TestCase
         $this->assertFileExists((string) $page->contentFile()?->path());
     }
 
-    public function testDateNumberedPagesAcceptUnquotedPublishDates(): void
+    public function testPagesWithUnquotedPublishDatesCanBeSaved(): void
     {
         $site = $this->siteFromFiles(['blog/20180615-post/post.md' => "---\ntitle: Post\npublishDate: 2018-06-15\n---\n"]);
         $page = $this->pageAt($site, '/blog/post/');
@@ -1105,24 +1105,90 @@ final class PageTest extends TestCase
         yield 'moved index page' => ['/', 'parent', '/about/', 'Cannot change parent of index or error pages'];
     }
 
-    public function testPostsAreNumberedByTheirPublishDateAndCannotHaveChildren(): void
+    public function testChildrenAreSortedAsDefinedByTheScheme(): void
     {
         $site = $this->siteFromFiles([
-            'blog/blog.md'       => "---\ntitle: Blog\n---\n",
-            'blog/dated/post.md' => "---\ntitle: Dated\npublishDate: '2024-05-06'\n---\n",
-            'blog/plain/post.md' => "---\ntitle: Plain\n---\n",
+            'index/page.md'             => "---\ntitle: Home\n---\n",
+            'error/page.md'             => "---\ntitle: Not found\n---\n",
+            'blog/blog.md'              => "---\ntitle: Blog\n---\n",
+            'blog/20240506-old/post.md' => "---\ntitle: Old\npublishDate: '2024-05-06 10:00:00'\n---\n",
+            'blog/ancient/post.md'      => "---\ntitle: Ancient\npublishDate: 1960-01-01\n---\n",
+            'blog/first/post.md'        => "---\ntitle: First\npublishDate: '2024-05-06 09:00:00'\n---\n",
+            'blog/new/post.md'          => "---\ntitle: New\npublishDate: 2025-01-01\n---\n",
+            'blog/undated/post.md'      => "---\ntitle: Undated\n---\n",
+            'blog/unparsable/post.md'   => "---\ntitle: Unparsable\npublishDate: someday\n---\n",
         ]);
-        touch($site->contentPath() . '/blog/plain/post.md', (int) mktime(12, 0, 0, 3, 4, 2023));
+        // Pages without a valid publish date are sorted by the modification time of their content file
+        touch($site->contentPath() . '/blog/undated/post.md', (int) mktime(12, 0, 0, 3, 4, 2024));
+        touch($site->contentPath() . '/blog/unparsable/post.md', (int) mktime(12, 0, 0, 3, 4, 2023));
 
-        $dated = $this->pageAt($site, '/blog/dated/');
-        $plain = $this->pageAt($site, '/blog/plain/');
-        $dated->save();
-        $plain->save();
+        $blog = $this->pageAt($site, '/blog/');
 
-        $this->assertDirectoryExists($site->contentPath() . '/blog/20240506-dated');
-        // Posts without a publish date are numbered by the modification time of their content file
-        $this->assertDirectoryExists($site->contentPath() . '/blog/20230304-plain');
-        $this->assertFalse($dated->allowsChildren());
+        $this->assertTrue($blog->hasSortedChildren());
+        $this->assertFalse($blog->hasOrderableChildren());
+        $this->assertSame(['new', 'old', 'first', 'undated', 'unparsable', 'ancient'], $this->childrenSlugs($blog));
+        $this->assertSame('new', $this->pageAt($site, '/blog/old/')->previousSibling()?->slug());
+        $this->assertSame('first', $this->pageAt($site, '/blog/old/')->nextSibling()?->slug());
+    }
+
+    public function testSortedPagesAreNotNumberedAndKeepTheirDirectoryIfThePublishDateChanges(): void
+    {
+        $site = $this->siteFromFiles([
+            'index/page.md'             => "---\ntitle: Home\n---\n",
+            'error/page.md'             => "---\ntitle: Not found\n---\n",
+            'blog/blog.md'              => "---\ntitle: Blog\n---\n",
+            'blog/20240506-old/post.md' => "---\ntitle: Old\npublishDate: '2024-05-06'\n---\n",
+        ]);
+
+        $old = $this->pageAt($site, '/blog/old/');
+        $old->set('publishDate', '2025-01-01');
+        $old->save();
+        $this->assertDirectoryExists($site->contentPath() . '/blog/20240506-old');
+        $this->assertFalse($old->isOrderable());
+
+        $page = new Page(['site' => $site], $this->app);
+        $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/blog/', 'template' => 'post']);
+        $page->save();
+        $this->assertNull($page->num());
+        $this->assertDirectoryExists($site->contentPath() . '/blog/new');
+        $this->assertTrue($page->get('listed'));
+        $this->assertSame(['title' => 'New'], $page->contentFile()?->frontmatter());
+
+        $duplicate = $old->duplicate();
+        $this->assertDirectoryExists($site->contentPath() . '/blog/old-copy');
+        $this->assertTrue($duplicate->get('listed'));
+    }
+
+    /**
+     * @param array<string, string> $sort
+     * @param list<string>          $expected
+     */
+    #[DataProvider('childrenSortProvider')]
+    public function testChildrenCanBeSortedByAnyField(array $sort, array $expected): void
+    {
+        $page = $this->sectionWithScheme(['children' => ['sort' => $sort]]);
+
+        $this->assertSame($expected, $this->childrenSlugs($page));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>, list<string>}>
+     */
+    public static function childrenSortProvider(): iterable
+    {
+        yield 'no option' => [[], ['first', 'second', 'third']];
+        yield 'ascending' => [['title' => 'asc'], ['second', 'third', 'first']];
+        yield 'descending' => [['title' => 'desc'], ['first', 'third', 'second']];
+        yield 'more fields' => [['group' => 'asc', 'title' => 'desc'], ['third', 'first', 'second']];
+    }
+
+    public function testInvalidSortDirectionsAreRejected(): void
+    {
+        $page = $this->sectionWithScheme(['children' => ['sort' => ['title' => 'down']]]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid direction for the option "children.sort.title"');
+        $page->children();
     }
 
     public function testTheSchemeDefinesWhetherPagesAllowChildrenAndCanBeReordered(): void
@@ -1225,5 +1291,13 @@ final class PageTest extends TestCase
         $scheme = $this->app->getService(SchemeFactory::class)->make('pages.custom', ['title' => 'Custom', 'options' => $options, 'fields' => []]);
 
         new ReflectionProperty(Page::class, 'scheme')->setValue($page, $scheme);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function childrenSlugs(Page $page): array
+    {
+        return array_values($page->children()->everyItem()->slug()->toArray());
     }
 }

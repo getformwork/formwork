@@ -9,8 +9,10 @@ use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Schemes\Scheme;
+use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use RuntimeException;
+use UnexpectedValueException;
 
 trait PageTraversal
 {
@@ -122,7 +124,17 @@ trait PageTraversal
             return $this->children = $this->app()->getService(PageCollectionFactory::class)->make([]);
         }
 
-        return $this->children = $this->site()->retrievePages($this->contentPath());
+        return $this->children = $this->sortChildren($this->site()->retrievePages($this->contentPath()));
+    }
+
+    /**
+     * Return whether the page scheme defines the order of the children with the `children.sort` option
+     *
+     * @since 3.0.0
+     */
+    public function hasSortedChildren(): bool
+    {
+        return $this->scheme()->options()->get('children.sort', []) !== [];
     }
 
     /**
@@ -132,7 +144,7 @@ trait PageTraversal
      */
     public function hasOrderableChildren(): bool
     {
-        return $this->scheme()->options()->get('children.orderable', true);
+        return !$this->hasSortedChildren() && $this->scheme()->options()->get('children.orderable', true);
     }
 
     /**
@@ -303,4 +315,29 @@ trait PageTraversal
      * Get the application instance
      */
     abstract protected function app(): App;
+
+    /**
+     * Sort the children as defined by the page scheme, otherwise leave them in the order of their directories
+     *
+     * @throws UnexpectedValueException If the direction of sorting is invalid
+     */
+    private function sortChildren(PageCollection $pageCollection): PageCollection
+    {
+        // Sorting is stable, so the first criterion must be the last to be applied
+        foreach (array_reverse($this->scheme()->options()->get('children.sort', [])) as $key => $direction) {
+            $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $page->sortValue($key));
+
+            $pageCollection = $pageCollection->sort(
+                direction: match ($direction) {
+                    'asc'   => SORT_ASC,
+                    'desc'  => SORT_DESC,
+                    default => throw new UnexpectedValueException(sprintf('Invalid direction for the option "children.sort.%s", "asc" or "desc" expected', $key)),
+                },
+                type: array_all($values, fn(mixed $value): bool => is_int($value)) ? SORT_NUMERIC : SORT_NATURAL,
+                sortBy: $values,
+            );
+        }
+
+        return $pageCollection;
+    }
 }
