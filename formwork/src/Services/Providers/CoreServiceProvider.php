@@ -14,6 +14,7 @@ use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Session\Session;
+use Formwork\Log\Logger;
 use Formwork\Plugins\PluginFactory;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Router;
@@ -106,7 +107,7 @@ final class CoreServiceProvider implements ServiceProviderInterface
         ]);
     }
 
-    private function loadPlugins(Plugins $plugins, Config $config): void
+    private function loadPlugins(Plugins $plugins, Config $config, Container $container): void
     {
         if (!$config->getBool('system.plugins.enabled')) {
             return;
@@ -121,9 +122,25 @@ final class CoreServiceProvider implements ServiceProviderInterface
         foreach (FileSystem::listDirectories($path) as $directory) {
             try {
                 $plugins->load(Str::toCamelCase($directory), FileSystem::joinPaths($path, $directory));
-            } catch (Throwable) {
-                // Ignore invalid plugins
+            } catch (Throwable $throwable) {
+                $this->logInvalidPlugin($container, $directory, $throwable);
             }
+        }
+    }
+
+    /**
+     * Log why a plugin has been skipped
+     */
+    private function logInvalidPlugin(Container $container, string $id, Throwable $throwable): void
+    {
+        try {
+            $container->get(Logger::class)->warning('Plugin "{plugin}" skipped: {reason}', [
+                'plugin' => $id,
+                'reason' => $throwable->getMessage(),
+                'file'   => "{$throwable->getFile()}:{$throwable->getLine()}",
+            ]);
+        } catch (Throwable) {
+            // Invalid plugins should not bring the site down, even if the log cannot be written
         }
     }
 }

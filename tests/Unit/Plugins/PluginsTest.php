@@ -74,6 +74,17 @@ final class PluginsTest extends TestCase
         $this->assertSame(['loadOne'], $this->plugins->keys());
     }
 
+    public function testPluginsWithTheSameNameAreRejected(): void
+    {
+        // Both ids have the same camel cased name, which is the key of their config
+        $this->plugins->load('same1', $path = $this->makePluginDirectory('same-1'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains(sprintf('Plugin name "same1" is already used by "%s"', $path));
+
+        $this->plugins->load('same1', $this->makePluginDirectory('same1'));
+    }
+
     public function testLoadingFromAPathUsesCamelCasedDirectoryNames(): void
     {
         $this->makePluginDirectory('path-alpha');

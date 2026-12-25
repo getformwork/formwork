@@ -43,9 +43,15 @@ class Plugins extends PluginCollection
 
     /**
      * Load a plugin
+     *
+     * @throws InvalidArgumentException If another plugin has the same name
      */
     public function load(string $name, string $path): void
     {
+        if (($plugin = $this->get($name)) !== null) {
+            throw new InvalidArgumentException(sprintf('Plugin name "%s" is already used by "%s"', $name, $plugin->path()));
+        }
+
         $plugin = $this->pluginFactory->make($path);
         $this->data[$name] = $plugin;
     }
