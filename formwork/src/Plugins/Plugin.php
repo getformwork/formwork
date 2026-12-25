@@ -5,6 +5,7 @@ namespace Formwork\Plugins;
 use Composer\Autoload\ClassLoader;
 use Formwork\Cms\App;
 use Formwork\Data\Contracts\Arrayable;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Parsers\Yaml;
 use Formwork\Plugins\Controllers\AssetsController;
 use Formwork\Plugins\Exceptions\PluginInitializationException;
@@ -148,6 +149,7 @@ class Plugin implements Arrayable
         try {
             $this->loadConfig();
             $this->loadSchemes();
+            $this->loadFieldVars($this->container);
             $this->loadTranslations();
             $this->loadViews($this->container);
             $this->loadAssets();
@@ -257,6 +259,19 @@ class Plugin implements Arrayable
         $schemesPath = FileSystem::joinPaths($this->path(), 'schemes');
         if (FileSystem::isDirectory($schemesPath, assertExists: false)) {
             $this->app->schemes()->loadFromPath($schemesPath);
+        }
+    }
+
+    /**
+     * Load the variables available to the dynamic values of fields
+     *
+     * @since 3.0.0
+     */
+    protected function loadFieldVars(Container $container): void
+    {
+        $varsPath = FileSystem::joinPaths($this->path(), 'fields/dynamic/vars.php');
+        if (FileSystem::isFile($varsPath, assertExists: false)) {
+            $container->get(DynamicFieldVars::class)->add(require $varsPath);
         }
     }
 

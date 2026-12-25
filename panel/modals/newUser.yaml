@@ -36,15 +36,15 @@ fields:
         icon: translate
         required: true
         translate: [label]
-        options@: formwork.panel.availableTranslations
-        default@: formwork.panel.user.language
+        options@: panel.availableTranslations()
+        default@: user.language
 
     role:
         type: select
         label: '{{user.role}}'
         default: editor
         options@: site.users.availableRoles
-        visible@: formwork.panel.user.isAdmin
+        visible@: user.isAdmin
 
 buttons:
     dismiss:

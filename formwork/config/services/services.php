@@ -11,6 +11,7 @@ use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsController;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Files\FileFactory;
 use Formwork\Files\FileUriGenerator;
 use Formwork\Files\Services\FileUploader;
@@ -93,6 +94,9 @@ return function (Container $container) {
 
     $container->define(Schemes::class)
         ->loader(SchemesServiceLoader::class);
+
+    $container->define(DynamicFieldVars::class)
+        ->parameter('loaders', fn(Config $config) => [require $config->getString('system.fields.dynamic.vars.file')]);
 
     $container->define(PageFactory::class);
 

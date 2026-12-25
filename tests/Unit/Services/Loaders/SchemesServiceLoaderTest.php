@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Services\Loaders;
 use Closure;
 use Formwork\Config\Config;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Fields\FieldFactory;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
@@ -16,6 +17,7 @@ use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use ReflectionProperty;
+use stdClass;
 
 #[CoversClass(SchemesServiceLoader::class)]
 #[UsesTempDirectory]
@@ -32,7 +34,6 @@ final class SchemesServiceLoaderTest extends TestCase
         FileSystem::createDirectory(TESTS_TMP_PATH . '/schemes/site', recursive: true);
         FileSystem::write(TESTS_TMP_PATH . '/schemes/system/pages/page.yaml', "title: System page\n");
         FileSystem::write(TESTS_TMP_PATH . '/schemes/system/default.yaml', "title: Default\n");
-        FileSystem::write(TESTS_TMP_PATH . '/dynamic-vars.php', "<?php\nreturn fn() => ['answer' => 42, 'object' => new stdClass()];\n");
     }
 
     protected function tearDown(): void
@@ -65,7 +66,7 @@ final class SchemesServiceLoaderTest extends TestCase
         $this->assertSame('Default', $schemes->get('default')->title());
     }
 
-    public function testDynamicFieldVariablesAreLoadedOnceFromTheConfiguredFile(): void
+    public function testDynamicFieldVariablesAreThoseOfTheService(): void
     {
         $this->resolve();
 
@@ -102,7 +103,7 @@ final class SchemesServiceLoaderTest extends TestCase
     {
         $config = new Config(['system' => [
             'schemes'      => ['paths' => ['system' => TESTS_TMP_PATH . '/schemes/system', 'site' => TESTS_TMP_PATH . '/schemes/site']],
-            'fields'       => ['path' => TESTS_TMP_PATH . '/fields', 'dynamic' => ['vars' => ['file' => TESTS_TMP_PATH . '/dynamic-vars.php']]],
+            'fields'       => ['path' => TESTS_TMP_PATH . '/fields'],
             'translations' => ['fallback' => 'en'],
         ]], resolved: true);
 
@@ -111,6 +112,7 @@ final class SchemesServiceLoaderTest extends TestCase
         $container->define(Config::class, $config);
         $container->define(Translations::class, new Translations($config));
         $container->define(Schemes::class)->loader(SchemesServiceLoader::class);
+        $container->define(DynamicFieldVars::class, new DynamicFieldVars($container, [fn(): array => ['answer' => 42, 'object' => new stdClass()]]));
 
         return $container;
     }

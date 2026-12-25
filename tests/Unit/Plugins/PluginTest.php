@@ -3,6 +3,7 @@
 namespace Formwork\Tests\Unit\Plugins;
 
 use Formwork\Cms\App;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Plugins\Exceptions\PluginInitializationException;
 use Formwork\Plugins\Plugin;
 use Formwork\Services\Container;
@@ -290,6 +291,18 @@ final class PluginTest extends TestCase
                 new ReflectionProperty($service, $property)->setValue($service, $value);
             }
         }
+    }
+
+    public function testVariablesOfThePluginAreAvailableToDynamicFieldValues(): void
+    {
+        $plugin = $this->makePlugin('vars-demo', '', ['fields/dynamic/vars.php' => "<?php\n\nreturn fn() => ['varsDemo' => ['answer' => 42]];\n"]);
+
+        $container = new ReflectionProperty(Plugin::class, 'container')->getValue($plugin);
+        $container->define(DynamicFieldVars::class);
+
+        $plugin->initialize();
+
+        $this->assertSame(['varsDemo' => ['answer' => 42]], $container->get(DynamicFieldVars::class)->all());
     }
 
     // Scheme

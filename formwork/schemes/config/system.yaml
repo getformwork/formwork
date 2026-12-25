@@ -243,7 +243,7 @@ fields:
         label: '{{panel.options.system.adminPanel.defaultLanguage}}'
         icon: translate
         translate: [label]
-        options@: formwork.panel.availableTranslations
+        options@: panel.availableTranslations()
 
     panel.logoutRedirect:
         type: togglegroup

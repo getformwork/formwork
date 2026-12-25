@@ -14,6 +14,7 @@ use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Http\FileResponse;
 use Formwork\Http\Request;
 use Formwork\Http\ResponseStatus;
+use Formwork\Interpolator\Interpolator;
 use Formwork\Log\LoggerManager;
 use Formwork\Panel\Panel;
 use Formwork\Plugins\Plugins;
@@ -132,6 +133,30 @@ final class AppTest extends TestCase
             $app->schemes();
 
             $this->assertSame($app->site(), (DynamicFieldValue::$varsLoader)()['site']);
+        } finally {
+            $this->reload();
+        }
+    }
+
+    public function testDynamicFieldVariablesAreExplicitAndDoNotLoadThePanel(): void
+    {
+        $app = App::instance();
+
+        try {
+            $app->unload();
+            $app->load();
+            $app->schemes();
+
+            $translation = $app->translations()->getCurrent();
+            $vars = (DynamicFieldValue::$varsLoader)();
+
+            $this->assertSame(['site', 'user', 'dateFormats', 'languages', 'mimeTypes', 'panel'], array_keys($vars));
+            $this->assertSame($app->users()->loggedIn(), $vars['user']);
+            // Loading the panel would replace the translation of the site
+            $this->assertSame($translation, $app->translations()->getCurrent());
+            $this->assertFalse($app->getService(Container::class)->isResolved(Panel::class));
+
+            $this->assertSame($app->panel()->availableTranslations(), Interpolator::interpolate('panel.availableTranslations()', $vars));
         } finally {
             $this->reload();
         }

@@ -35,5 +35,5 @@ fields:
         icon: translate
         required: true
         translate: [label]
-        options@: formwork.panel.availableTranslations
+        options@: panel.availableTranslations()
         default: en

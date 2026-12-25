@@ -4,6 +4,7 @@ namespace Formwork\Services\Loaders;
 
 use Formwork\Config\Config;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
 use Formwork\Fields\FieldFactory;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
@@ -22,12 +23,7 @@ final class SchemesServiceLoader implements ResolutionAwareServiceLoaderInterfac
 
         $container->define(FieldFactory::class);
 
-        // Vars are cached by the loader, so that a newly loaded application never gets those of a previous one
-        $vars = null;
-
-        DynamicFieldValue::$varsLoader = function () use ($container, &$vars): array {
-            return $vars ??= $container->call(require $this->config->getString('system.fields.dynamic.vars.file'));
-        };
+        DynamicFieldValue::$varsLoader = static fn(): array => $container->get(DynamicFieldVars::class)->all();
 
         return $container->build(Schemes::class);
     }
