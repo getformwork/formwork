@@ -56,7 +56,7 @@ class ContentHistoryItem implements ArraySerializable
         return new static(
             ContentHistoryEvent::from($data['event']),
             $data['user'],
-            $data['time']
+            $data['time'],
         );
     }
 }

@@ -116,7 +116,7 @@ final class Date
                 isset($matches['escaped']) => '[' . str_replace('\\', '', $matches['escaped']) . ']',
                 default                    => $map[$matches[0]] ?? '',
             },
-            $format
+            $format,
         ) ?? throw new RuntimeException(sprintf('Format conversion failed with error: %s', preg_last_error_msg()));
     }
 
@@ -138,7 +138,7 @@ final class Date
                 isset($matches['escaped']) => addcslashes($matches['escaped'], 'A..Za..z'),
                 default                    => self::PATTERN_TO_DATE_FORMAT[$matches[0]] ?? '',
             },
-            $pattern
+            $pattern,
         ) ?? throw new RuntimeException(sprintf('Format conversion failed with error: %s', preg_last_error_msg()));
     }
 
@@ -163,7 +163,7 @@ final class Date
                 'r'     => self::formatDateTime($dateTime, DateTimeInterface::RFC2822, $translation),
                 default => $dateTime->format($matches[1] ?? $matches[0]),
             },
-            $format
+            $format,
         ) ?? throw new RuntimeException(sprintf('Date formatting failed with error: %s', preg_last_error_msg()));
     }
 
@@ -200,7 +200,7 @@ final class Date
                 $distance = sprintf(
                     '%d %s',
                     $interval,
-                    $translation->getStrings("date.duration.{$intervalName}")[$number]
+                    $translation->getStrings("date.duration.{$intervalName}")[$number],
                 );
                 break;
             }

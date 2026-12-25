@@ -19,7 +19,7 @@ final class AssetsController extends AbstractController
 {
     public function __construct(
         private Container $container,
-        private Plugin $plugin
+        private Plugin $plugin,
     ) {
         $this->container->call(parent::__construct(...));
     }

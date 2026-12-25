@@ -97,7 +97,7 @@ class Template implements Stringable
             $this->name,
             [...$this->vars, ...$vars, ...$controllerVars],
             $this->path,
-            [...$this->methods]
+            [...$this->methods],
         );
 
         return $view->render();

@@ -184,7 +184,7 @@ final class ToolsController extends AbstractController
         if (($missingCount = count($missingExtensions)) > 0) {
             $warnings[] = sprintf(
                 $missingCount > 1 ? 'Required PHP extensions %s not loaded, check PHP configuration' : 'Required PHP extension %s not loaded, check PHP configuration',
-                implode(', ', Arr::map($missingExtensions, fn($extension) => Str::wrap($extension, '`')))
+                implode(', ', Arr::map($missingExtensions, fn($extension) => Str::wrap($extension, '`'))),
             );
         }
 
@@ -382,7 +382,7 @@ final class ToolsController extends AbstractController
             $this->config->getArray('system.logs.handlers', []),
             fn(array $handler) => ($handler['type'] ?? null) === 'file'
                 && FileSystem::isFile($handler['path'], assertExists: false)
-                && ($channel === null || ($handler['channels'] ?? []) === [] || in_array($channel, $handler['channels'], true))
+                && ($channel === null || ($handler['channels'] ?? []) === [] || in_array($channel, $handler['channels'], true)),
         );
     }
 

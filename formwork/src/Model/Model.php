@@ -273,11 +273,11 @@ class Model implements Arrayable
             ? array_diff(
                 Arr::map(
                     Arr::reject((new ReflectionClass(static::class))->getProperties(), fn($p) => $p->isPromoted()),
-                    fn($p) => $p->getName()
+                    fn($p) => $p->getName(),
                 ),
                 array_keys($this->dataGetters()),
                 array_column($this->dataGetters(), 'name'),
-                ['data', 'dataAccessors']
+                ['data', 'dataAccessors'],
             )
             : [];
 

@@ -52,7 +52,7 @@ class InitialsImageGenerator
             '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 512 512"><circle cx="50%%" cy="50%%" r="50%%" fill="%s"/><text fill="%s" x="50%%" y="50%%" text-anchor="middle" style="font-size: 224px; font-family: ui-rounded, system-ui, sans-serif; dominant-baseline: central;">%s</text></svg>',
             $backgroundColor,
             $textColor,
-            Str::escapeAttr($initials)
+            Str::escapeAttr($initials),
         );
     }
 }

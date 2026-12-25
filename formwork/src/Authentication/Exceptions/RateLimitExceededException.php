@@ -19,7 +19,7 @@ class RateLimitExceededException extends RuntimeException
         string $message = '',
         protected int $resetTime = 0,
         int $code = 0,
-        ?Throwable $previous = null
+        ?Throwable $previous = null,
     ) {
         parent::__construct($message, $code, $previous);
     }

@@ -21,7 +21,7 @@ class Authenticator
     public function __construct(
         protected Users $users,
         protected Session $session,
-        protected RateLimiter $rateLimiter
+        protected RateLimiter $rateLimiter,
     ) {}
 
     /**
@@ -33,7 +33,7 @@ class Authenticator
     public function login(
         string $login,
         #[SensitiveParameter]
-        string $password
+        string $password,
     ): User {
         $user = $this->verifyCredentials($login, $password);
 
@@ -53,7 +53,7 @@ class Authenticator
     public function verifyCredentials(
         string $login,
         #[SensitiveParameter]
-        string $password
+        string $password,
     ): User {
         try {
             $this->rateLimiter->assertAllowed();

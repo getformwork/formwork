@@ -34,7 +34,7 @@ return function (App $app, Site $site) {
                         'addHeadingIds'        => $app->config()->getBool('system.pages.content.addHeadingIds'),
                         'useCachedImages'      => $app->config()->getBool('system.pages.content.useCachedImages'),
                         'commonmarkExtensions' => $app->config()->getArray('system.pages.content.commonmarkExtensions', []),
-                    ]
+                    ],
                 );
             },
 

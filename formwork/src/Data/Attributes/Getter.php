@@ -12,6 +12,6 @@ class Getter
      */
     public function __construct(
         public readonly ?string $key = null,
-        public readonly bool $export = true
+        public readonly bool $export = true,
     ) {}
 }

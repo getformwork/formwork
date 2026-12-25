@@ -344,7 +344,7 @@ class User extends Model
     #[Setter('password')]
     protected function setPasswordHash(
         #[SensitiveParameter]
-        string $password
+        string $password,
     ): void {
         if (strlen($password) < self::MINIMUM_PASSWORD_LENGTH) {
             throw new InvalidValueException(sprintf('Password must be at least %d characters long', self::MINIMUM_PASSWORD_LENGTH));
@@ -374,7 +374,7 @@ class User extends Model
 
         if ($email !== $this->email() && $this->users->some(
             // The user itself is excluded, so that only the case of its address can be changed
-            fn(User $user) => $user->username() !== $this->username() && strcasecmp((string) $user->email(), $email) === 0
+            fn(User $user) => $user->username() !== $this->username() && strcasecmp((string) $user->email(), $email) === 0,
         )) {
             throw new TranslatedException(sprintf('Cannot change the email of the user "%s", the address is already used', $this->username()), 'panel.users.user.cannotChangeEmail.alreadyUsed');
         }

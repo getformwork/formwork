@@ -221,7 +221,7 @@ final class ServeCommand implements CommandInterface
                         '/^(?:\[(?<status>\d{3})\]: (?<method>[A-Z]+) (?<uri>[^ ]+)(?: -(?<description> .+))?|(?<message>.+))/',
                         $this->requestData[$requestPort]['info'],
                         $info,
-                        PREG_UNMATCHED_AS_NULL
+                        PREG_UNMATCHED_AS_NULL,
                     )) {
                         throw new UnexpectedValueException('Unexpected PHP Development Server message format');
                     }
@@ -232,7 +232,7 @@ final class ServeCommand implements CommandInterface
                         $info['method']
                             ? sprintf('%s <bold>%s</bold> %s%s', $this->colorStatus((int) $info['status']), $info['method'], $info['uri'], $info['description'])
                             : $info['message'],
-                        $this->formatTime($closingTime - $this->requestData[$requestPort]['time'])
+                        $this->formatTime($closingTime - $this->requestData[$requestPort]['time']),
                     ));
 
                     break;

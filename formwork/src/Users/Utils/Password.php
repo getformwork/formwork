@@ -19,7 +19,7 @@ final class Password
      */
     public static function hash(
         #[SensitiveParameter]
-        string $password
+        string $password,
     ): string {
         // The `PASSWORD_BCRYPT` algorithm has a maximum password length of 72 characters
         // and does not accept null bytes
@@ -46,7 +46,7 @@ final class Password
         #[SensitiveParameter]
         string $password,
         #[SensitiveParameter]
-        string $hash
+        string $hash,
     ): bool {
         return password_verify($password, $hash);
     }

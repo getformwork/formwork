@@ -952,7 +952,7 @@ class Page extends Model implements Stringable
 
         $contentPath = FileSystem::joinPaths(
             (string) $this->parent()?->contentPath(),
-            $contentDir . '/'
+            $contentDir . '/',
         );
 
         // The route is checked here since both the parent and the slug may have changed
@@ -1015,7 +1015,7 @@ class Page extends Model implements Stringable
         // we just use the previous frontmatter to retain the key order and minimize the diff when saving
         $frontmatter = Arr::override(
             Arr::undot(array_fill_keys(array_keys($this->contentFile()?->frontmatter() ?? []), null)),
-            Arr::undot($this->data)
+            Arr::undot($this->data),
         );
 
         // Remove ignored fields

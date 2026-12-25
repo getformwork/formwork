@@ -59,7 +59,7 @@ class Form
             $this->requestData = Arr::extend(
                 $request->query()->toArray(),
                 $request->input()->toArray(),
-                $request->files()->toArray()
+                $request->files()->toArray(),
             );
 
             // Set field values from request data

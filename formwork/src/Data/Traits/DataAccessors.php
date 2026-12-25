@@ -84,7 +84,7 @@ trait DataAccessors
                     $attribute->key ?? $name,
                     'property',
                     $name,
-                    $attribute->export
+                    $attribute->export,
                 );
             }
 
@@ -94,7 +94,7 @@ trait DataAccessors
                     $accessors['setters'],
                     $key,
                     'property',
-                    $name
+                    $name,
                 );
             }
         }
@@ -109,7 +109,7 @@ trait DataAccessors
                     $attribute->key ?? $this->resolveDataGetterKey($method),
                     'method',
                     $name,
-                    $attribute->export
+                    $attribute->export,
                 );
             }
 
@@ -119,7 +119,7 @@ trait DataAccessors
                     $accessors['setters'],
                     $attribute->key ?? $this->resolveDataSetterKey($method),
                     'method',
-                    $name
+                    $name,
                 );
             }
         }

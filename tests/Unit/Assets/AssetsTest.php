@@ -162,7 +162,7 @@ final class AssetsTest extends TestCase
         $this->assertInstanceOf(Asset::class, $asset);
         $this->assertTrue(
             $this->isInside($asset->path(), $this->base . '/template') || $this->isInside($asset->path(), $this->base . '/panel'),
-            sprintf('Key "%s" resolved to "%s", outside the namespace roots', addcslashes($key, "\0"), $asset->path())
+            sprintf('Key "%s" resolved to "%s", outside the namespace roots', addcslashes($key, "\0"), $asset->path()),
         );
     }
 

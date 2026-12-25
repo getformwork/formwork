@@ -12,7 +12,7 @@ use Psr\EventDispatcher\StoppableEventInterface;
 class EventDispatcher implements EventDispatcherInterface
 {
     public function __construct(
-        private ListenerProvider $listenerProvider = new ListenerProvider()
+        private ListenerProvider $listenerProvider = new ListenerProvider(),
     ) {}
 
     /**

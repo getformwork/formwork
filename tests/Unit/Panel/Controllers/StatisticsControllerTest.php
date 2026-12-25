@@ -67,7 +67,7 @@ final class StatisticsControllerTest extends TestCase
         $this->assertSame(["devices.{$format}", "pageViews.{$format}", "sources.{$format}", "visits.{$format}"], $names);
         $this->assertSame(
             implode($separator, ['Page', 'Count']) . "\n" . implode($separator, ['/blog/', '7']) . "\n" . implode($separator, ['/', '3']) . "\n",
-            $zipArchive->getFromName("pageViews.{$format}")
+            $zipArchive->getFromName("pageViews.{$format}"),
         );
 
         $zipArchive->close();

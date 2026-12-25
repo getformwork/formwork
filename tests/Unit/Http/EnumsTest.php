@@ -35,7 +35,7 @@ final class EnumsTest extends TestCase
     {
         $this->assertSame(
             ['Informational', 'Successful', 'Redirection', 'ClientError', 'ServerError'],
-            array_map(static fn(ResponseStatusType $responseStatusType): string => $responseStatusType->name, ResponseStatusType::cases())
+            array_map(static fn(ResponseStatusType $responseStatusType): string => $responseStatusType->name, ResponseStatusType::cases()),
         );
     }
 

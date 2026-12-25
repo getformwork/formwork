@@ -85,7 +85,7 @@ final class StatisticsController extends AbstractController
         foreach ($stats as $name => $data) {
             $zipArchive->addFromString(
                 sprintf('%s.%s', $name, $format),
-                Csv::encode($data, ['separator' => $format === 'tsv' ? Csv::SEPARATOR_TAB : Csv::SEPARATOR_COMMA])
+                Csv::encode($data, ['separator' => $format === 'tsv' ? Csv::SEPARATOR_TAB : Csv::SEPARATOR_COMMA]),
             );
         }
 

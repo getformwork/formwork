@@ -24,7 +24,7 @@ final class CollectionDataProxyTest extends TestCase
             ],
 
             // @phpstan-ignore property.notFound
-            $collection->everyItem()->key->toArray()
+            $collection->everyItem()->key->toArray(),
         );
     }
 
@@ -45,7 +45,7 @@ final class CollectionDataProxyTest extends TestCase
             ],
 
             // @phpstan-ignore method.nonObject
-            $collection->everyItem()->key->toArray()
+            $collection->everyItem()->key->toArray(),
         );
     }
 
@@ -71,7 +71,7 @@ final class CollectionDataProxyTest extends TestCase
                 'item1' => 'Hello from item1',
                 'item2' => 'Hello from item2',
             ],
-            $collection->everyItem()->greet()->toArray()
+            $collection->everyItem()->greet()->toArray(),
         );
     }
 }

@@ -182,7 +182,7 @@ final class ErrorsController extends AbstractController implements ErrorsControl
                 $throwable->getMessage(),
                 $throwable->getFile(),
                 $throwable->getLine(),
-                $throwable->getTraceAsString()
+                $throwable->getTraceAsString(),
             ),
         ]);
 

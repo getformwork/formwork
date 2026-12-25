@@ -143,7 +143,7 @@ class NodeInterpolator
             } else {
                 throw new InterpolationException(sprintf(
                     'Invalid %s',
-                    is_object($value) ? 'class method, property or constant name' : 'array key'
+                    is_object($value) ? 'class method, property or constant name' : 'array key',
                 ));
             }
         }

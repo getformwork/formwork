@@ -336,7 +336,7 @@ final class Str
                 return $data($key);
             },
             $string,
-            flags: PREG_UNMATCHED_AS_NULL
+            flags: PREG_UNMATCHED_AS_NULL,
         ) ?? throw new RuntimeException(sprintf('Interpolation sequences matching failed with error: %s', preg_last_error_msg()));
     }
 

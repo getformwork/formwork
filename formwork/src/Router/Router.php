@@ -90,7 +90,7 @@ class Router
     public function __construct(
         protected Container $container,
         protected Request $request,
-        protected EventDispatcher $events
+        protected EventDispatcher $events,
     ) {
         $this->routes = new RouteCollection();
         $this->filters = new RouteFilterCollection();
@@ -235,7 +235,7 @@ class Router
 
                 $routeCallback = $this->events->dispatch(new RouteActionResolvedEvent(
                     $route,
-                    $this->parseAction($route->getAction(), $route->getActionParameters())
+                    $this->parseAction($route->getAction(), $route->getActionParameters()),
                 ))->action();
 
                 return $this->container->call($routeCallback);

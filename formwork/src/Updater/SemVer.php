@@ -51,7 +51,7 @@ final class SemVer implements Stringable
             $this->minor,
             $this->patch,
             $this->prerelease !== null ? "-{$this->prerelease}" : '',
-            $this->buildMetadata !== null ? "+{$this->buildMetadata}" : ''
+            $this->buildMetadata !== null ? "+{$this->buildMetadata}" : '',
         );
     }
 

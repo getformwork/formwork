@@ -104,7 +104,7 @@ final class PageTraversalTest extends TestCase
 
         $this->assertSame(
             [$this->page('/second/child-b'), $this->page('/second'), $this->site],
-            $ancestors->values()
+            $ancestors->values(),
         );
     }
 

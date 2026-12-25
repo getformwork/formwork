@@ -20,7 +20,7 @@ class Tab implements Arrayable
      * @param array<string, mixed> $data
      */
     public function __construct(
-        array $data
+        array $data,
     ) {
         $this->data = ['order' => PHP_INT_MAX, ...$data];
     }

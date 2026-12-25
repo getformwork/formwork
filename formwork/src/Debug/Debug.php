@@ -261,7 +261,7 @@ final class Debug
                 '<div class="__formwork-dump-item"><span class="__type-name" title="%s">%s</span>, line <span class="__type-number">%d</span></div>',
                 $info['file'],
                 basename($info['file']),
-                $info['line']
+                $info['line'],
             );
         }
         foreach ($data as $d) {
@@ -427,7 +427,7 @@ final class Debug
                             "%s (<span class=\"__ref\" id=\"__formwork-dump-ref-%d\">#%2\$d</span>) {\n%s}",
                             $signature,
                             $id,
-                            str_repeat(' ', $indent)
+                            str_repeat(' ', $indent),
                         );
                     }
 
@@ -437,7 +437,7 @@ final class Debug
                         $id,
                         ++self::$counter,
                         implode("\n", $parts),
-                        str_repeat(' ', $indent)
+                        str_repeat(' ', $indent),
                     );
                 }
 
@@ -460,7 +460,7 @@ final class Debug
                         "<span class=\"__type-name\">%s</span>(<span class=\"__ref\" id=\"__formwork-dump-ref-%d\">#%2\$d</span>) {\n%s}",
                         Str::escape($class),
                         $id,
-                        str_repeat(' ', $indent)
+                        str_repeat(' ', $indent),
                     );
                 }
 
@@ -470,7 +470,7 @@ final class Debug
                     $id,
                     ++self::$counter,
                     implode("\n", $parts),
-                    str_repeat(' ', $indent)
+                    str_repeat(' ', $indent),
                 );
 
             case 'resource':

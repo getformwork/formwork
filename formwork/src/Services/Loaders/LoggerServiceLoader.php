@@ -21,7 +21,7 @@ final class LoggerServiceLoader implements ServiceLoaderInterface
 {
     public function __construct(
         private Container $container,
-        private Config $config
+        private Config $config,
     ) {}
 
     public function load(Container $container): LoggerManager
@@ -48,7 +48,7 @@ final class LoggerServiceLoader implements ServiceLoaderInterface
         return match ($config['type']) {
             'file'   => $this->container->build(FileHandler::class, $config),
             'stderr' => $this->container->build(StderrHandler::class, $config),
-            default  => throw new InvalidArgumentException(sprintf('Unknown log handler type: %s', $config['type']))
+            default  => throw new InvalidArgumentException(sprintf('Unknown log handler type: %s', $config['type'])),
         };
     }
 
@@ -57,7 +57,7 @@ final class LoggerServiceLoader implements ServiceLoaderInterface
         return match ($formatter) {
             'json'  => new JsonFormatter(),
             'text'  => new TextFormatter(),
-            default => throw new InvalidArgumentException(sprintf('Unknown log formatter: %s', $formatter))
+            default => throw new InvalidArgumentException(sprintf('Unknown log formatter: %s', $formatter)),
         };
     }
 }

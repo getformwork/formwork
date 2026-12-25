@@ -60,7 +60,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             throw new LogicException(sprintf(
                 '%s collections cannot be created from %s data',
                 $selfAssoc ? 'Associative' : 'Non-associative',
-                $dataAssoc ? 'associative' : 'non-associative'
+                $dataAssoc ? 'associative' : 'non-associative',
             ));
         }
 
@@ -407,7 +407,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             $type,
             $sortBy,
             $caseSensitive,
-            $preserveKeys ?? $this->isAssociative()
+            $preserveKeys ?? $this->isAssociative(),
         );
         return $collection;
     }

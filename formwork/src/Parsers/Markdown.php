@@ -107,7 +107,7 @@ final class Markdown extends AbstractParser
 
             if (!class_exists($class) || !is_subclass_of($class, ExtensionInterface::class)) {
                 throw new UnexpectedValueException(
-                    sprintf('Invalid CommonMark extension "%s". The class must exist and implement "%s"', $class, ExtensionInterface::class)
+                    sprintf('Invalid CommonMark extension "%s". The class must exist and implement "%s"', $class, ExtensionInterface::class),
                 );
             }
 

@@ -39,7 +39,7 @@ final class ErrorsController extends AbstractController implements ErrorsControl
                     'status'  => $responseStatus->code(),
                     'message' => $responseStatus->message(),
                     ...$data,
-                ]
+                ],
             ), $responseStatus);
         }
 

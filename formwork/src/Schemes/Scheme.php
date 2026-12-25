@@ -143,7 +143,7 @@ class Scheme implements Arrayable
 
         $fieldCollection->setMultiple(Arr::map(
             $this->data['fields'] ?? [],
-            fn($data, $name) => $this->fieldFactory->make($name, $data, $fieldCollection)
+            fn($data, $name) => $this->fieldFactory->make($name, $data, $fieldCollection),
         ));
 
         $layout = new Layout($this->data['layout'] ?? ['sections' => [

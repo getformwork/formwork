@@ -62,7 +62,7 @@ final class FilesController extends AbstractController
                 'lastModifiedTime' => Date::formatTimestamp(
                     $file->lastModifiedTime(),
                     $this->config->getString('system.date.datetimeFormat'),
-                    $this->translations->getCurrent()
+                    $this->translations->getCurrent(),
                 ),
                 'type'      => $file->type(),
                 'thumbnail' => $this->getThumbnailUri($file),

@@ -40,7 +40,7 @@ class StreamHttpTransport implements HttpTransportInterface
                 $messages = implode("\n", array_map(
                     static fn(int $i, array $error): string => sprintf('#%d %s', $i, str_replace("\n", ' ', $error['message'])),
                     array_keys($errors),
-                    $errors
+                    $errors,
                 ));
 
                 throw new ConnectionException(sprintf("Cannot connect to \"%s\". Error messages:\n%s", $uri, $messages));

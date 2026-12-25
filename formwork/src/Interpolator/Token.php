@@ -47,7 +47,7 @@ class Token implements Stringable
         return sprintf(
             'token%s of type %s',
             $this->value === null ? '' : ' "' . $this->value . '"',
-            $this->type
+            $this->type,
         );
     }
 

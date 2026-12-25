@@ -138,7 +138,7 @@ final class Statistics
 
         $labels = Arr::map(
             iterator_to_array($this->generateDays($limit)),
-            fn(string $day): string => Date::formatTimestamp(Date::toTimestamp($day, self::DATE_FORMAT), $labelFormat, $this->translation)
+            fn(string $day): string => Date::formatTimestamp(Date::toTimestamp($day, self::DATE_FORMAT), $labelFormat, $this->translation),
         );
 
         return [

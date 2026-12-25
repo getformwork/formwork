@@ -179,7 +179,7 @@ final class DomSanitizerTest extends TestCase
 
         $this->assertSame(
             '<a>external</a><a href="/local">local</a>',
-            $uriAttributeSanitizer->sanitize('<a href="https://example.test">external</a><a href="/local">local</a>')
+            $uriAttributeSanitizer->sanitize('<a href="https://example.test">external</a><a href="/local">local</a>'),
         );
     }
 
@@ -189,7 +189,7 @@ final class DomSanitizerTest extends TestCase
 
         $this->assertSame(
             '<a href="ftp://example.test/file">ftp</a><a>https</a>',
-            $uriAttributeSanitizer->sanitize('<a href="ftp://example.test/file">ftp</a><a href="https://example.test">https</a>')
+            $uriAttributeSanitizer->sanitize('<a href="ftp://example.test/file">ftp</a><a href="https://example.test">https</a>'),
         );
     }
 

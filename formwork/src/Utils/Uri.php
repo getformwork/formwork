@@ -261,7 +261,7 @@ final class Uri
                 'query'    => $parts['query'],
                 'fragment' => $parts['fragment'],
             ],
-            $base
+            $base,
         );
     }
 
@@ -294,7 +294,7 @@ final class Uri
         /** @var false|int<0, 65535>|string|null $result */
         $result = parse_url(
             self::encode($uri), // Avoid altered UTF-8 characters from `parse_url()` output by encoding the URI first
-            $component
+            $component,
         );
         if ($result === false) {
             throw new InvalidArgumentException(sprintf('Invalid URI "%s"', $uri));

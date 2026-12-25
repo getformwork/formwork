@@ -20,7 +20,7 @@ class Plugins extends PluginCollection
     public function __construct(
         private Config $config,
         private PluginFactory $pluginFactory,
-        private EventDispatcher $eventDispatcher
+        private EventDispatcher $eventDispatcher,
     ) {}
 
     /**

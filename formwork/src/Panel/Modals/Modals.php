@@ -5,7 +5,7 @@ namespace Formwork\Panel\Modals;
 class Modals extends ModalCollection
 {
     public function __construct(
-        private ModalFactory $modalFactory
+        private ModalFactory $modalFactory,
     ) {}
 
     /**

@@ -310,7 +310,7 @@ final class RouterTest extends TestCase
     {
         $router = $this->router('/users/42/overview/');
         $router->addRoute('user', '/users/{id}/{tab}?')->action(
-            static fn(RouteParams $routeParams): Response => new Response($routeParams->get('id'))
+            static fn(RouteParams $routeParams): Response => new Response($routeParams->get('id')),
         );
         $router->dispatch();
 

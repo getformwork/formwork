@@ -131,7 +131,7 @@ final class Resize extends AbstractTransform
             (int) $destinationWidth,
             (int) $destinationHeight,
             (int) $cropAreaWidth,
-            (int) $cropAreaHeight
+            (int) $cropAreaHeight,
         );
 
         return $destinationImage;

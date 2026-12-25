@@ -214,7 +214,7 @@ final class FieldCollectionTest extends TestCase
             query: [
                 'name'  => 'query',
                 'email' => 'query@example.test',
-            ]
+            ],
         );
 
         $fieldCollection->setValuesFromRequest($request);

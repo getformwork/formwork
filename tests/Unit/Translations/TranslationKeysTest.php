@@ -95,7 +95,7 @@ final class TranslationKeysTest extends TestCase
 
         return $keys ??= array_merge(...array_map(
             static fn(string $file): array => Yaml::parseFile(self::path($file)),
-            self::TRANSLATION_FILES
+            self::TRANSLATION_FILES,
         ));
     }
 

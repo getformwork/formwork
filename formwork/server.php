@@ -24,7 +24,7 @@ register_shutdown_function(fn() => error_log(sprintf(
     $_SERVER['REMOTE_PORT'],
     http_response_code(),
     $_SERVER['REQUEST_METHOD'],
-    $_SERVER['REQUEST_URI']
+    $_SERVER['REQUEST_URI'],
 ), 4));
 
 $_SERVER['SCRIPT_FILENAME'] = $root . DIRECTORY_SEPARATOR . 'index.php';

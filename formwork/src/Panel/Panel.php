@@ -177,7 +177,7 @@ final class Panel
         $navigation = NavigationItemCollection::fromArray(
             $this->container->call(require $this->config->getString('system.panel.config.navigation'), [
                 'translation' => $translation,
-            ])
+            ]),
         );
 
         $this->events->dispatch(new PanelNavigationLoadedEvent($navigation, $translation));

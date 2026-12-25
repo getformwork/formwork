@@ -181,7 +181,7 @@ class ExifReader
                     $parsedValue = $this->parseDateTime(
                         $value,
                         $rawTags[$subsecondsKey] ?? null,
-                        $rawTags[$timeoffsetKey] ?? null
+                        $rawTags[$timeoffsetKey] ?? null,
                     );
                     break;
 
@@ -277,7 +277,7 @@ class ExifReader
     {
         [$degrees, $minutes, $seconds] = array_map(
             $this->parseRational(...),
-            array_replace(['0', '0', '0'], $value)
+            array_replace(['0', '0', '0'], $value),
         );
         $direction = ($cardinalRef === 'S' || $cardinalRef === 'W') ? -1 : 1;
         return $direction * ($degrees + $minutes / 60 + $seconds / 3600);

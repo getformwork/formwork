@@ -888,7 +888,7 @@ final class ArrTest extends TestCase
     {
         $this->assertSame(
             [['a', 1], ['b', 2]],
-            Arr::zip([['a', 'b'], [1, 2]])
+            Arr::zip([['a', 'b'], [1, 2]]),
         );
     }
 
@@ -896,7 +896,7 @@ final class ArrTest extends TestCase
     {
         $this->assertSame(
             [['a', 1], ['b', 0], ['c', 0]],
-            Arr::zip([['x' => 'a', 'y' => 'b', 'z' => 'c'], [1]], 0)
+            Arr::zip([['x' => 'a', 'y' => 'b', 'z' => 'c'], [1]], 0),
         );
     }
 

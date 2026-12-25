@@ -216,7 +216,7 @@ final class HtmlSanitizerTest extends TestCase
     public function testUnsafeSchemesAreRemovedFromLinks(): void
     {
         $html = (new HtmlSanitizer())->sanitize(
-            '<a href="javascript:alert(1)">a</a><a href="data:text/html,x">b</a><a href="//evil.test">c</a><a href="mailto:me@example.test">d</a>'
+            '<a href="javascript:alert(1)">a</a><a href="data:text/html,x">b</a><a href="//evil.test">c</a><a href="mailto:me@example.test">d</a>',
         );
 
         $this->assertSame('<a>a</a><a>b</a><a>c</a><a href="mailto:me@example.test">d</a>', $html);
@@ -228,14 +228,14 @@ final class HtmlSanitizerTest extends TestCase
 
         $this->assertSame(
             '<a>external</a><a href="/local">local</a><img>',
-            $htmlSanitizer->sanitize('<a href="https://example.test">external</a><a href="/local">local</a><img src="https://example.test/x.png">')
+            $htmlSanitizer->sanitize('<a href="https://example.test">external</a><a href="/local">local</a><img src="https://example.test/x.png">'),
         );
     }
 
     public function testDisallowedExternalUrisAreInheritedByEmbeddedSvg(): void
     {
         $html = (new HtmlSanitizer())->disallowExternalUris()->sanitize(
-            '<svg><a href="https://example.test"><text>x</text></a><a href="#local"><text>y</text></a></svg>'
+            '<svg><a href="https://example.test"><text>x</text></a><a href="#local"><text>y</text></a></svg>',
         );
 
         $this->assertStringNotContainsString('example.test', $html);
@@ -254,7 +254,7 @@ final class HtmlSanitizerTest extends TestCase
     public function testEmbeddedSvgIsSanitizedWithTheSvgRules(): void
     {
         $html = (new HtmlSanitizer())->sanitize(
-            '<svg onload="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)"><text>x</text></a><circle r="5"/></svg>'
+            '<svg onload="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)"><text>x</text></a><circle r="5"/></svg>',
         );
 
         $this->assertStringContainsString('<circle', $html);
@@ -266,7 +266,7 @@ final class HtmlSanitizerTest extends TestCase
     public function testSmilAnimationsCannotSetUriAttributesOfEmbeddedSvg(): void
     {
         $html = (new HtmlSanitizer())->sanitize(
-            '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>'
+            '<svg><a><animate attributeName="href" values="javascript:alert(1)"/><text>x</text></a></svg>',
         );
 
         $this->assertStringNotContainsString('attributeName', $html);

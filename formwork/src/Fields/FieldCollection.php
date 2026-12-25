@@ -128,7 +128,7 @@ class FieldCollection extends AbstractCollection
         return $this->setValues(Arr::extend(
             $request->query()->toArray(),
             $request->input()->toArray(),
-            $request->files()->toArray()
+            $request->files()->toArray(),
         ), $default);
     }
 }

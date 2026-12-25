@@ -53,7 +53,7 @@ final class Path
         $normalizedBase = self::normalize($base);
         return $normalizedPath === $normalizedBase || str_starts_with(
             $normalizedPath,
-            Str::append($normalizedBase, self::DEFAULT_SEPARATOR)
+            Str::append($normalizedBase, self::DEFAULT_SEPARATOR),
         );
     }
 

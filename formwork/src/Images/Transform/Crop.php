@@ -62,7 +62,7 @@ final class Crop extends AbstractTransform
             $this->originX,
             $this->originY,
             $this->width,
-            $this->height
+            $this->height,
         );
 
         return $destinationImage;

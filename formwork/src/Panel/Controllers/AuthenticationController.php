@@ -54,7 +54,7 @@ final class AuthenticationController extends AbstractController
             if (!$form->isValid()) {
                 return $this->error(
                     $this->translate('panel.login.attempt.failed'),
-                    ['fields' => $form->fields()]
+                    ['fields' => $form->fields()],
                 );
             }
 
@@ -83,14 +83,14 @@ final class AuthenticationController extends AbstractController
                     $this->translate('panel.login.attempt.tooMany', round($e->getResetTime() / 60)),
                     ['fields' => $fields],
                     ResponseStatus::TooManyRequests,
-                    ['Retry-After' => (string) $e->getResetTime()]
+                    ['Retry-After' => (string) $e->getResetTime()],
                 );
             } catch (AuthenticationFailedException) {
                 $this->events->dispatch(new PanelLoginFailedEvent($form->data()->get('login'), $this->request));
 
                 return $this->error(
                     $this->translate('panel.login.attempt.failed'),
-                    ['fields' => $fields]
+                    ['fields' => $fields],
                 );
             }
         }

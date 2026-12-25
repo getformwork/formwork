@@ -98,7 +98,7 @@ final class SvgSanitizerTest extends TestCase
     public function testSmilAnimationsCannotTargetUriOrUnknownAttributes(string $element, string $attributeName): void
     {
         $svg = (new SvgSanitizer())->sanitize(
-            '<svg><a><' . $element . ' attributeName="' . $attributeName . '" to="javascript:alert(1)" values="javascript:alert(1)"/><text>x</text></a></svg>'
+            '<svg><a><' . $element . ' attributeName="' . $attributeName . '" to="javascript:alert(1)" values="javascript:alert(1)"/><text>x</text></a></svg>',
         );
 
         $this->assertStringNotContainsString('attributeName', $svg);
@@ -129,7 +129,7 @@ final class SvgSanitizerTest extends TestCase
     public function testSmilAnimationsOfSafeAttributesArePreserved(string $element, string $attributeName): void
     {
         $svg = (new SvgSanitizer())->sanitize(
-            '<svg><circle><' . $element . ' attributeName="' . $attributeName . '" from="1" to="5" dur="1s"/></circle></svg>'
+            '<svg><circle><' . $element . ' attributeName="' . $attributeName . '" from="1" to="5" dur="1s"/></circle></svg>',
         );
 
         $this->assertStringContainsString('attributeName="' . $attributeName . '"', $svg);
@@ -157,7 +157,7 @@ final class SvgSanitizerTest extends TestCase
     public function testSmilElementsDoNotInheritSafeAttributeNamesFromSiblings(): void
     {
         $svg = (new SvgSanitizer())->sanitize(
-            '<svg><circle><animate attributeName="r" to="5"/><animate attributeName="href" to="javascript:alert(1)"/></circle></svg>'
+            '<svg><circle><animate attributeName="r" to="5"/><animate attributeName="href" to="javascript:alert(1)"/></circle></svg>',
         );
 
         $this->assertSame(1, substr_count($svg, 'attributeName'));

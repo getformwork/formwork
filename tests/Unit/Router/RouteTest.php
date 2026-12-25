@@ -162,7 +162,7 @@ final class RouteTest extends TestCase
     ): void {
         $router = $this->router($requestPath);
         $route = $router->addRoute('test', $routePath)->action(
-            static fn(RouteParams $routeParams): Response => new Response((string) json_encode($routeParams->toArray()))
+            static fn(RouteParams $routeParams): Response => new Response((string) json_encode($routeParams->toArray())),
         );
 
         $response = $router->dispatch();

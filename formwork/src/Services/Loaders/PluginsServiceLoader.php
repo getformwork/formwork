@@ -17,7 +17,7 @@ use Throwable;
 final class PluginsServiceLoader implements ResolutionAwareServiceLoaderInterface
 {
     public function __construct(
-        private Config $config
+        private Config $config,
     ) {}
 
     public function load(Container $container): Plugins

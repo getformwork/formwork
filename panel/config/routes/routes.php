@@ -372,7 +372,7 @@ return [
 
                     $panel->notify(
                         $translations->getCurrent()->translate('panel.login.suspiciousRequestDetected'),
-                        'warning'
+                        'warning',
                     );
 
                     if ($request->isXmlHttpRequest()) {
@@ -396,7 +396,7 @@ return [
                     if (!FileSystem::isFile($assetPath, assertExists: false)) {
                         return new Response(
                             $app->getService(ViewFactory::class)->make('@system.errors.panel.assets')->render(),
-                            ResponseStatus::InternalServerError
+                            ResponseStatus::InternalServerError,
                         );
                     }
                 }

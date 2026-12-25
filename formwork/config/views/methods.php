@@ -58,7 +58,7 @@ return function (App $app) {
                     'allowHtml'            => $app->config()->getBool('system.pages.content.allowHtml'),
                     'addHeadingIds'        => $app->config()->getBool('system.pages.content.addHeadingIds'),
                     'commonmarkExtensions' => $app->config()->getArray('system.pages.content.commonmarkExtensions', []),
-                ]
+                ],
             );
         },
 
@@ -69,7 +69,7 @@ return function (App $app) {
             return Date::formatTimestamp(
                 $timestamp,
                 $format ?? $app->config()->getString('system.date.dateFormat'),
-                $app->translations()->getCurrent()
+                $app->translations()->getCurrent(),
             );
         },
 

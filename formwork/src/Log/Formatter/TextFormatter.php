@@ -13,7 +13,7 @@ class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterIn
     public const DATE_FORMAT = 'Y-m-d H:i:s.u';
 
     public function __construct(
-        private bool $withContext = true
+        private bool $withContext = true,
     ) {}
 
     /**
@@ -46,7 +46,7 @@ class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterIn
 
         return (string) json_encode(
             $this->normalize($context, $dateFormat),
-            JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE
+            JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE,
         );
     }
 }
