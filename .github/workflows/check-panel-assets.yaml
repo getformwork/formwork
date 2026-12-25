@@ -3,14 +3,14 @@ name: Check panel assets
 on:
   push:
     branches:
-      - 2.x
+      - 3.x
     paths:
       - "panel/src/**"
       - "panel/tests/**"
 
   pull_request:
     branches:
-      - 2.x
+      - 3.x
     paths:
       - "panel/src/**"
       - "panel/tests/**"

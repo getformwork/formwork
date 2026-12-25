@@ -1,6 +1,6 @@
 # <img src="panel/assets/images/icon.svg" height="28"> Formwork
 
-[![PHP from Packagist](https://img.shields.io/packagist/php-v/getformwork/formwork.svg?color=%237a86b8&version=2.x-dev)](#requirements)
+[![PHP from Packagist](https://img.shields.io/packagist/php-v/getformwork/formwork.svg?color=%237a86b8&version=3.x-dev)](#requirements)
 [![PHPStan Level](https://img.shields.io/badge/PHPStan-level%208-brightgreen)](https://github.com/phpstan/phpstan)
 [![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/getformwork/formwork/check-php.yaml)](https://github.com/getformwork/formwork/actions/workflows/check-php.yaml)
 [![GitHub Release Date](https://img.shields.io/github/release-date/getformwork/formwork.svg)](https://github.com/getformwork/formwork/releases/latest)

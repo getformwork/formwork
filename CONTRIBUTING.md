@@ -63,7 +63,7 @@ COMPOSER=composer.local.json composer install
 vendor/bin/formwork serve
 ```
 
-Open pull requests against the `2.x` branch.
+Open pull requests for Formwork 3.0 against the `3.x` branch.
 
 ### Before submitting
 
