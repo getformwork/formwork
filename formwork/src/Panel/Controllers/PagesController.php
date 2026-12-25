@@ -555,11 +555,11 @@ final class PagesController extends AbstractController
     /**
      * Resolve parent page helper
      *
-     * @param string $parent Page URI or '.' for site
+     * @param string $parent Page route, empty for the site
      */
     private function resolveParent(string $parent): Page|Site
     {
-        if ($parent === '.') {
+        if ($parent === '') {
             return $this->site;
         }
         return $this->site->findPage($parent) ?? throw new UnexpectedValueException('Invalid parent');

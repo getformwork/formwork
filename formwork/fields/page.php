@@ -13,14 +13,14 @@ return function (Site $site) {
 
         'methods' => [
             'return' => function (Field $field) use ($site) {
-                if ($field->value() === '.' && $field->get('allowSite', false)) {
+                if ($field->isEmpty() && $field->allowSite()) {
                     return $site;
                 }
                 return $site->findPage($field->value() ?? '');
             },
 
             /**
-             * Return whether the field should allow selecting the Site
+             * Return whether the field should allow selecting the Site, which corresponds to an empty value
              */
             'allowSite' => function (Field $field): bool {
                 return $field->is('allowSite', false);
@@ -35,7 +35,7 @@ return function (Site $site) {
 
             'setValue' => function (Field $field, $value) use ($site): ?string {
                 if ($value === $site) {
-                    return '.';
+                    return '';
                 }
 
                 if ($value instanceof Page) {
@@ -49,12 +49,13 @@ return function (Site $site) {
              * Validate the field value
              */
             'validate' => function (Field $field, $value) {
-                if (Constraint::isEmpty($value)) {
-                    return null;
+                if ($field->allowSite()) {
+                    // An empty value is the Site, so a missing one must not be confused with it
+                    return $value ?? throw new ValidationException(sprintf('Missing value for field "%s" of type "%s"', $field->name(), $field->type()), 'requiredValue');
                 }
 
-                if ($value === '.' && !$field->get('allowSite', false)) {
-                    throw new ValidationException('Invalid Site');
+                if (Constraint::isEmpty($value)) {
+                    return null;
                 }
 
                 return $value;

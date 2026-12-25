@@ -115,8 +115,8 @@ final class PagesControllerActionsTest extends TestCase
         yield 'tree of an unknown page' => ['tree', ['page' => 'missing'], [], ['status' => 404]];
         yield 'tree of a page without children' => ['tree', ['page' => 'about'], [], ['status' => 404]];
         yield 'creation of an invalid page' => ['create', [], ['input' => ['newPageModal' => ['title' => '']], 'server' => $post], $error];
-        yield 'creation of an existing page' => ['create', [], ['input' => ['newPageModal' => ['title' => 'About', 'slug' => 'about', 'parent' => '.', 'template' => 'default']], 'server' => $post], $error];
-        yield 'creation with an invalid slug' => ['create', [], ['input' => ['newPageModal' => ['title' => 'New', 'slug' => 'Not valid!', 'parent' => '.', 'template' => 'default']], 'server' => $post], $error];
+        yield 'creation of an existing page' => ['create', [], ['input' => ['newPageModal' => ['title' => 'About', 'slug' => 'about', 'parent' => '', 'template' => 'default']], 'server' => $post], $error];
+        yield 'creation with an invalid slug' => ['create', [], ['input' => ['newPageModal' => ['title' => 'New', 'slug' => 'Not valid!', 'parent' => '', 'template' => 'default']], 'server' => $post], $error];
         yield 'duplication of an unknown page' => ['duplicate', ['page' => 'missing'], [], $error];
         yield 'duplication of a page with children' => ['duplicate', ['page' => 'blog'], ['server' => $post], $error];
         yield 'duplication with an existing slug' => ['duplicate', ['page' => 'about'], ['input' => ['duplicatePageModal' => ['title' => 'Blog', 'slug' => 'blog']], 'server' => $post], $error];
@@ -134,9 +134,9 @@ final class PagesControllerActionsTest extends TestCase
         yield 'delete of an unknown page with a script request' => ['delete', ['page' => 'missing'], ['server' => $ajax], ['status' => 500]];
         yield 'delete in an unavailable language' => ['delete', ['page' => 'about', 'language' => 'xx'], ['server' => $ajax], ['status' => 500], ['about' => true]];
         yield 'reorder without parameters' => ['reorder', [], $reorder([]), ['status' => 400]];
-        yield 'reorder without the order' => ['reorder', [], $reorder(['parent' => '.']), ['status' => 400]];
+        yield 'reorder without the order' => ['reorder', [], $reorder(['parent' => '']), ['status' => 400]];
         yield 'reorder without the parent' => ['reorder', [], $reorder(['order' => '["/blog/", "/about/"]']), ['status' => 400]];
-        yield 'reorder with an order that is not valid JSON' => ['reorder', [], $reorder(['order' => '/blog/', 'parent' => '.']), ['status' => 500, 'json' => ['status' => 'error']]];
+        yield 'reorder with an order that is not valid JSON' => ['reorder', [], $reorder(['order' => '/blog/', 'parent' => '']), ['status' => 500, 'json' => ['status' => 'error']]];
         yield 'reorder in a page without children' => ['reorder', [], $reorder(['order' => '["/blog/", "/about/"]', 'parent' => 'about']), ['status' => 500]];
         yield 'upload to an unknown page' => ['upload', ['page' => 'missing'], [], ['status' => 500]];
         yield 'upload without files' => ['upload', ['page' => 'about'], ['server' => $post], ['status' => 500]];
@@ -238,6 +238,26 @@ final class PagesControllerActionsTest extends TestCase
         $this->assertDirectoryDoesNotExist($this->pagesPath . '/about/about');
     }
 
+    public function testPagesAreNotMovedIfTheParentIsMissingFromTheRequest(): void
+    {
+        $input = $this->pageInput('blog/first');
+        unset($input['parent']);
+
+        $response = $this->call($this->controller(input: $input, server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'edit', ['page' => 'blog/first']);
+
+        $this->assertOutcome(['notices' => ['error']], $response);
+        $this->assertSame('/blog/first/', $this->site->findPage('blog/first')?->route());
+        $this->assertNull($this->site->findPage('first'));
+    }
+
+    public function testPagesCanBeMovedToTheFirstLevel(): void
+    {
+        $this->call($this->controller(input: $this->pageInput('blog/first', ['parent' => '']), server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'edit', ['page' => 'blog/first']);
+
+        $this->assertNull($this->site->findPage('blog/first'));
+        $this->assertInstanceOf(Page::class, $this->site->findPage('first'));
+    }
+
     public function testPagesCanBePublishedWhileEditing(): void
     {
         $page = $this->site->findPage('about');
@@ -266,6 +286,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         yield 'route of another page' => [['parent' => '/blog/', 'slug' => 'first']];
         yield 'invalid slug' => [['slug' => 'Not valid!']];
+        yield 'former value of the first level' => [['parent' => '.']];
     }
 
     public function testEditedPagesKeepTheNewPageModalOpen(): void
@@ -342,7 +363,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $this->makeMultilingual();
 
-        $this->call($this->controller(input: ['newPageModal' => ['title' => 'Fresh', 'slug' => 'fresh', 'parent' => '.', 'template' => 'default']], server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'create');
+        $this->call($this->controller(input: ['newPageModal' => ['title' => 'Fresh', 'slug' => 'fresh', 'parent' => '', 'template' => 'default']], server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'create');
 
         // The content file is named after the template and the language
         $this->assertFileExists((glob($this->pagesPath . '/*fresh', GLOB_ONLYDIR)[0] ?? '') . '/default.en.md');
@@ -360,7 +381,7 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testNewPagesAreCreatedUnpublishedAndRecordedInTheHistory(): void
     {
-        $response = $this->call($this->controller(input: ['newPageModal' => ['title' => 'Fresh', 'slug' => 'fresh', 'parent' => '.', 'template' => 'default']], server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'create');
+        $response = $this->call($this->controller(input: ['newPageModal' => ['title' => 'Fresh', 'slug' => 'fresh', 'parent' => '', 'template' => 'default']], server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'create');
 
         $this->assertOutcome(['to' => 'panel.pages.edit', 'notices' => ['success']], $response);
 
@@ -386,7 +407,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $this->numberPages();
 
-        $response = $this->call($this->controller(input: ['order' => Json::encode(['/error/', '/blog/', '/index/', '/about/']), 'parent' => '.']), 'reorder');
+        $response = $this->call($this->controller(input: ['order' => Json::encode(['/error/', '/blog/', '/index/', '/about/']), 'parent' => '']), 'reorder');
 
         $this->assertOutcome(['status' => 200], $response);
         $this->assertDirectoryExists($this->pagesPath . '/1-blog');
@@ -406,7 +427,7 @@ final class PagesControllerActionsTest extends TestCase
         FileSystem::copyDirectory($this->pagesPath . '/about', $this->pagesPath . '/3-third');
         $this->numberPages();
 
-        $response = $this->call($this->controller(input: ['order' => Json::encode([...$order, '/index/', '/error/']), 'parent' => '.']), 'reorder');
+        $response = $this->call($this->controller(input: ['order' => Json::encode([...$order, '/index/', '/error/']), 'parent' => '']), 'reorder');
 
         $this->assertOutcome(['status' => 200], $response);
 
@@ -433,7 +454,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $this->numberPages();
 
-        $response = $this->call($this->controller(input: ['order' => Json::encode($order), 'parent' => '.']), 'reorder');
+        $response = $this->call($this->controller(input: ['order' => Json::encode($order), 'parent' => '']), 'reorder');
 
         $this->assertOutcome(['status' => 500], $response);
         $this->assertDirectoryExists($this->pagesPath . '/1-about');
@@ -524,7 +545,7 @@ final class PagesControllerActionsTest extends TestCase
 
         $this->assertInstanceOf(Page::class, $page);
 
-        $input = ['slug' => $page->slug(), 'parent' => $page->parent() instanceof Site ? '.' : (string) $page->parent()?->route(), 'template' => $page->template()->name()];
+        $input = ['slug' => $page->slug(), 'parent' => $page->parent() instanceof Site ? '' : (string) $page->parent()?->route(), 'template' => $page->template()->name()];
 
         foreach ($page->fields() as $name => $field) {
             // The parent and the template are the ones of the page, files are not submitted by the editor
@@ -607,7 +628,7 @@ final class PagesControllerActionsTest extends TestCase
             $fields = ['title' => 'text', 'slug' => 'text'];
 
             if ($name === 'newPage') {
-                $fields += ['parent' => 'text', 'template' => 'text'];
+                $fields += ['parent' => 'page', 'template' => 'text'];
             }
 
             $modal = $this->createStub(Modal::class);
@@ -633,7 +654,7 @@ final class PagesControllerActionsTest extends TestCase
         $result = [];
 
         foreach ($fields as $name => $type) {
-            $result[$name] = $fieldFactory->make("{$modal}Modal.{$name}", ['type' => $type, 'required' => true]);
+            $result[$name] = $fieldFactory->make("{$modal}Modal.{$name}", $type === 'page' ? ['type' => $type, 'allowSite' => true] : ['type' => $type, 'required' => true]);
         }
 
         return $result;

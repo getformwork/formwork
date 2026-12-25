@@ -167,6 +167,10 @@ final class FieldTypesTest extends TestCase
         yield 'togglegroup: a missing string option' => ['togglegroup', $schemes, 'blue', false];
         yield 'togglegroup: an array' => ['togglegroup', $schemes, ['dark'], false];
         yield 'togglegroup: a truthy value that is not an option' => ['togglegroup', $toggle, 'true', false];
+        yield 'page: no value' => ['page', [], '', true];
+        yield 'page: no value if required' => ['page', ['required' => true], '', false];
+        yield 'page: the site' => ['page', ['allowSite' => true], '', true];
+        yield 'page: a missing value where the site is allowed' => ['page', ['allowSite' => true], null, false];
         yield 'template: an existing template' => ['template', [], 'page', true];
         yield 'template: no value' => ['template', [], '', true];
         yield 'template: a missing template' => ['template', [], 'missing', false];
@@ -176,6 +180,21 @@ final class FieldTypesTest extends TestCase
         yield 'tags: numeric tags' => ['tags', [], [2024, 1.5], true];
         yield 'tags: nested arrays' => ['tags', [], [['news']], false];
         yield 'tags: booleans' => ['tags', [], [true], false];
+    }
+
+    public function testPageFieldsWithAnEmptyValueReturnTheSiteOnlyIfAllowed(): void
+    {
+        $site = App::instance()->site();
+        $fieldFactory = App::instance()->getService(FieldFactory::class);
+
+        $field = $fieldFactory->make('field', ['type' => 'page', 'allowSite' => true]);
+        $field->set('value', $site);
+        $this->assertSame('', $field->value());
+        $this->assertSame($site, $field->return());
+
+        $field = $fieldFactory->make('field', ['type' => 'page']);
+        $field->set('value', '');
+        $this->assertNull($field->return());
     }
 
     public function testNumericTagsAreConvertedToStrings(): void

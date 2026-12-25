@@ -374,10 +374,15 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('parent', site: $site);
         $child = $this->temporaryPage('about', site: $site);
 
-        $child->set('parent', '.');
-        $this->assertSame($site, $child->parent());
         $child->set('parent', $page);
         $this->assertSame($page, $child->parent());
+
+        // Pages with an empty parent belong to the first level
+        foreach (['', null, $site] as $parent) {
+            $child->set('parent', $page);
+            $child->set('parent', $parent);
+            $this->assertSame($site, $child->parent());
+        }
 
         $this->expectException(InvalidValueException::class);
         $this->expectExceptionMessageIsOrContains('Invalid parent');
@@ -553,7 +558,7 @@ final class PageTest extends TestCase
         $page->set('title', 'After');
         $page->set('slug', 'renamed');
         $page->set('template', 'page');
-        $page->set('parent', '.');
+        $page->set('parent', '');
         $page->save();
 
         $frontmatter = $page->contentFile()?->frontmatter();

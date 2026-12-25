@@ -321,7 +321,7 @@ final class FilesControllerActionsTest extends TestCase
     #[DataProvider('uploadProvider')]
     public function testUploadingToTheSite(array $uploads, array $expected, array $paths): void
     {
-        $response = $this->upload(['parent' => '.'], $this->uploadedFiles($uploads), TESTS_TMP_PATH . '/site-files');
+        $response = $this->upload(['parent' => ''], $this->uploadedFiles($uploads), TESTS_TMP_PATH . '/site-files');
 
         $this->assertOutcome($expected, $response);
         $this->assertPaths($paths, TESTS_TMP_PATH . '/site-files');
@@ -345,7 +345,7 @@ final class FilesControllerActionsTest extends TestCase
     #[DataProvider('uploadErrorProvider')]
     public function testFailedUploadsReportTheirError(int $error, string $languageString): void
     {
-        $this->upload(['parent' => '.'], [$this->failedUpload($error)], TESTS_TMP_PATH . '/site-files');
+        $this->upload(['parent' => ''], [$this->failedUpload($error)], TESTS_TMP_PATH . '/site-files');
 
         $this->assertSame(['error' => [$this->uploadErrorText($languageString)]], $this->panelRequest?->session()->messages()->getAll());
     }
@@ -354,10 +354,10 @@ final class FilesControllerActionsTest extends TestCase
     {
         $destination = TESTS_TMP_PATH . '/site-files';
 
-        $this->upload(['parent' => '.'], [$this->uploadedImage('files')], $destination);
+        $this->upload(['parent' => ''], [$this->uploadedImage('files')], $destination);
         $original = FileSystem::read($destination . '/photo.png');
 
-        $this->assertOutcome(['notices' => ['success', 'error']], $this->upload(['parent' => '.'], [$this->uploadedImage('files')], $destination));
+        $this->assertOutcome(['notices' => ['success', 'error']], $this->upload(['parent' => ''], [$this->uploadedImage('files')], $destination));
         $this->assertSame($original, FileSystem::read($destination . '/photo.png'));
     }
 
@@ -392,7 +392,7 @@ final class FilesControllerActionsTest extends TestCase
         $modal = $this->createStub(Modal::class);
         $modal->method('fields')->willReturnCallback(fn(): FieldCollection => new FieldCollection([
             'files'  => $fieldFactory->make('uploadFileModal.files', ['type' => 'upload', 'multiple' => true]),
-            'parent' => $fieldFactory->make('uploadFileModal.parent', ['type' => 'page', 'required' => true, 'allowSite' => true]),
+            'parent' => $fieldFactory->make('uploadFileModal.parent', ['type' => 'page', 'allowSite' => true]),
         ]));
 
         $modals = $this->createStub(Modals::class);

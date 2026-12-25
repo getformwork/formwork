@@ -1099,12 +1099,14 @@ class Page extends Model implements Stringable
     /**
      * Set page parent
      *
+     * Pages with an empty parent belong to the first level of the site
+     *
      * @throws InvalidValueException If the parent is invalid, is the page itself or one of its descendants
      */
     #[Setter]
-    protected function setParent(Page|Site|string $parent): void
+    protected function setParent(Page|Site|string|null $parent): void
     {
-        if ($parent === '.') {
+        if ($parent === null || $parent === '') {
             $parent = $this->site();
         } elseif (is_string($parent)) {
             $parent = $this->site()->findPage($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');

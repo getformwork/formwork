@@ -30,7 +30,6 @@ fields:
     parent:
         type: page
         label: '{{page.parent}}'
-        required: true
         collection@: site.descendants.allowingChildren.withoutPageAndDescendants(page)
         allowSite: true
 

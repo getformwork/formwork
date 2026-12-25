@@ -11,17 +11,16 @@
                 'autofocus'        => $field->hasAutofocus(),
                 'hidden'           => $field->isHidden(),
             ]) ?>>
-        <?php if (!$field->isRequired()) : ?>
+        <?php if ($field->allowSite()) : ?>
+            <option <?= $this->attr([
+                        'value' => '',
+                        'selected' => $field->isEmpty(),
+                    ]) ?>><?= $this->translate('panel.pages.newPage.site') ?> (/)</option>
+        <?php elseif (!$field->isRequired()) : ?>
             <option <?= $this->attr([
                         'value' => '',
                         'selected' => $field->value() === '',
                     ]) ?>><?= $this->translate('page.none') ?></option>
-        <?php endif ?>
-        <?php if ($field->allowSite()) : ?>
-            <option <?= $this->attr([
-                        'value' => '.',
-                        'selected' => $field->value() === '.',
-                    ]) ?>><?= $this->translate('panel.pages.newPage.site') ?> (/)</option>
         <?php endif ?>
         <?php foreach ($field->collection() as $page) : ?>
             <option <?= $this->attr([
