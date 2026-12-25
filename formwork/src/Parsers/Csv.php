@@ -2,7 +2,6 @@
 
 namespace Formwork\Parsers;
 
-use Formwork\Utils\Arr;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -98,7 +97,7 @@ class Csv extends AbstractEncoder
             throw new InvalidArgumentException(sprintf('Unsupported CSV enclosure "%s"', $options['enclosure']));
         }
 
-        if (!is_array($data) || Arr::some($data, fn($record) => !is_array($record))) {
+        if (!is_array($data) || array_any($data, fn($record) => !is_array($record))) {
             throw new RuntimeException('Data must be an array of arrays to encode as CSV');
         }
 

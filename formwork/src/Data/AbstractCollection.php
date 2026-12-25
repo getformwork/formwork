@@ -64,7 +64,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             ));
         }
 
-        if (($dataType = $this->dataType) !== null && !Arr::every($data, fn($value) => Constraint::isOfType($value, $dataType, unionTypes: true))) {
+        if (($dataType = $this->dataType) !== null && !array_all($data, fn($value) => Constraint::isOfType($value, $dataType, unionTypes: true))) {
             throw new LogicException('Typed collections cannot be created from data of different types');
         }
 
@@ -230,7 +230,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function every(callable $callback): bool
     {
-        return Arr::every($this->data, $callback);
+        return array_all($this->data, $callback);
     }
 
     /**
@@ -238,7 +238,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function some(callable $callback): bool
     {
-        return Arr::some($this->data, $callback);
+        return array_any($this->data, $callback);
     }
 
     /**
@@ -248,7 +248,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function find(callable $callback): mixed
     {
-        return Arr::find($this->data, $callback);
+        return array_find($this->data, $callback);
     }
 
     /**

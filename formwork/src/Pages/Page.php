@@ -1182,15 +1182,15 @@ class Page extends Model implements Stringable
     /**
      * Set page taxonomy
      *
-     * @param array<string, list<string>> $taxonomy
+     * @param array<mixed> $taxonomy
      *
      * @since 2.2.0
      */
     #[Setter]
     protected function setTaxonomy(array $taxonomy): void
     {
-        if (!Arr::every($taxonomy, fn($terms, $taxonomyName) => is_string($taxonomyName)
-            && is_array($terms) && Arr::every($terms, fn($term) => is_string($term)))) {
+        if (!array_all($taxonomy, fn($terms, $taxonomyName) => is_string($taxonomyName)
+            && is_array($terms) && array_all($terms, fn($term) => is_string($term)))) {
             throw new InvalidValueException('Invalid taxonomy format');
         }
         $this->data['taxonomy'] = $taxonomy;

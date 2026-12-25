@@ -598,51 +598,6 @@ final class Arr
     }
 
     /**
-     * Return whether every element of the array passes a test callback
-     *
-     * The key of each element is passed to the callback as second argument
-     *
-     * @param array<mixed> $array
-     */
-    public static function every(array $array, callable $callback): bool
-    {
-        return array_all($array, $callback);
-    }
-
-    /**
-     * Return whether some element of the array passes a test callback
-     *
-     * The key of each element is passed to the callback as second argument
-     *
-     * @param array<mixed> $array
-     */
-    public static function some(array $array, callable $callback): bool
-    {
-        return array_any($array, $callback);
-    }
-
-    /**
-     * Find the first element of an array passing a test callback
-     *
-     * The key of each element is passed to the callback as second argument
-     *
-     * @template TValue
-     *
-     * @param array<array-key, TValue> $array
-     *
-     * @return ?TValue
-     */
-    public static function find(array $array, callable $callback): mixed
-    {
-        foreach ($array as $key => $value) {
-            if ($callback($value, $key)) {
-                return $value;
-            }
-        }
-        return null;
-    }
-
-    /**
      * Extract an array of values corresponding to the specified key from the given array
      *
      * The original array keys are preserved

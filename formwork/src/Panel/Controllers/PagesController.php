@@ -452,7 +452,7 @@ final class PagesController extends AbstractController
 
         if (!$form->isSubmitted() || !$form->isValid() || $form->uploadedFiles() === []) {
             // Files that PHP failed to upload are discarded by the field, so their error is reported here
-            $failedFile = Arr::find($this->request->files()->getAll(), fn(UploadedFile $file) => !$file->isUploaded() && !$file->isEmpty());
+            $failedFile = array_find($this->request->files()->getAll(), fn(UploadedFile $file) => !$file->isUploaded() && !$file->isEmpty());
 
             $message = $failedFile !== null
                 ? $this->translate('upload.error', $this->translate($failedFile->getErrorTranslationString()))

@@ -35,7 +35,7 @@ return function (App $app) {
                 }
 
                 // Tags can only be strings or numbers, not nested arrays or other values
-                if (!is_array($value) || !Arr::every($value, static fn($item): bool => is_string($item) || is_int($item) || is_float($item))) {
+                if (!is_array($value) || !array_all($value, static fn($item): bool => is_string($item) || is_int($item) || is_float($item))) {
                     throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $field->name(), $field->type()));
                 }
 

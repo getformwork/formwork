@@ -128,7 +128,7 @@ class FileUploader
     {
         $resolvedPath = FileSystem::resolvePath($destinationPath);
 
-        if (!Arr::some($this->baseDestinations, fn(string $basePath) => Path::isRelativeTo($resolvedPath, FileSystem::resolvePath($basePath)))) {
+        if (!array_any($this->baseDestinations, fn(string $basePath) => Path::isRelativeTo($resolvedPath, FileSystem::resolvePath($basePath)))) {
             throw new TranslatedException('Invalid destination path', 'upload.error.cannotMoveToDestination');
         }
 

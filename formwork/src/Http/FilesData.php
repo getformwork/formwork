@@ -15,7 +15,7 @@ class FilesData extends RequestData
         if (parent::isEmpty()) {
             return true;
         }
-        return Arr::every($this->getAll(), fn(UploadedFile $uploadedFile) => $uploadedFile->isEmpty());
+        return array_all($this->getAll(), fn(UploadedFile $uploadedFile) => $uploadedFile->isEmpty());
     }
 
     /**

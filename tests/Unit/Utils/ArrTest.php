@@ -592,30 +592,6 @@ final class ArrTest extends TestCase
         $this->assertSame($expected, Arr::reject($data, fn($value, $key) => !str_contains($value, '@')));
     }
 
-    public function testEveryChecksThatAllItemsMatch(): void
-    {
-        $data = ['first', 'second', 'third',  'second'];
-
-        $this->assertTrue(Arr::every($data, fn($value) => is_string($value)));
-        $this->assertFalse(Arr::every($data, fn($value) => $value === 'second'));
-    }
-
-    public function testSomeChecksThatAnyItemMatches(): void
-    {
-        $data = ['first', 'second', 'third',  'second'];
-
-        $this->assertTrue(Arr::some($data, fn($value) => $value === 'second'));
-        $this->assertFalse(Arr::some($data, fn($value) => $value === 'fourth'));
-    }
-
-    public function testFindReturnsTheFirstMatchingItem(): void
-    {
-        $data = ['first', 'second', 'third',  'second'];
-
-        $this->assertSame('second', Arr::find($data, fn($value) => $value === 'second'));
-        $this->assertNull(Arr::find($data, fn($value) => $value === 'fourth'));
-    }
-
     public function testPluckTakesAValueFromEveryItem(): void
     {
         $data = [

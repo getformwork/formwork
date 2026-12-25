@@ -33,7 +33,6 @@ use Formwork\Users\RoleCollection;
 use Formwork\Users\User;
 use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
-use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -293,7 +292,7 @@ final class UsersControllerTest extends TestCase
         $users->method('has')->willReturnCallback(static fn(string $username): bool => in_array($username, $existing, true));
 
         $existingUsers = array_map(static fn(string $username): User => $app->getService(UserFactory::class)->make(['username' => $username]), $existing);
-        $users->method('some')->willReturnCallback(static fn(callable $callback): bool => Arr::some($existingUsers, $callback));
+        $users->method('some')->willReturnCallback(static fn(callable $callback): bool => array_any($existingUsers, $callback));
 
         $site = $this->createStub(Site::class);
         $site->method('users')->willReturn($users);

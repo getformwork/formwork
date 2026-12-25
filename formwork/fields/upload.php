@@ -74,7 +74,7 @@ return function (App $app) {
             'setValue' => function (Field $field, $value) {
                 if (
                     $value instanceof UploadedFile || is_array($value)
-                    && Arr::some($value, fn($file) => $file instanceof UploadedFile)
+                    && array_any($value, fn($file) => $file instanceof UploadedFile)
                 ) {
                     return $value;
                 }
