@@ -208,6 +208,8 @@ class Page extends Model implements Stringable
     /**
      * Return page default data
      *
+     * The values depend only on the page scheme, not on the page
+     *
      * @return array<string, mixed>
      */
     public function defaults(): array
@@ -229,21 +231,7 @@ class Page extends Model implements Stringable
         ];
 
         // Merge with scheme default field values
-        $defaults = Arr::override($defaults, Arr::undot($this->scheme()->defaults()));
-
-        // If the page doesn't have a route, by default it won't be routable nor cacheable
-        if ($this->route() === null) {
-            $defaults['routable'] = false;
-            $defaults['cacheable'] = false;
-        }
-
-        // If the page doesn't have a num, by default it won't be listed. Pages sorted by the scheme of
-        // their parent don't need a num once they are saved
-        if ($this->num() === null && ($this->contentPath() === null || !$this->parent()?->hasSortedChildren())) {
-            $defaults['listed'] = false;
-        }
-
-        return $defaults;
+        return Arr::override($defaults, Arr::undot($this->scheme()->defaults()));
     }
 
     /**
@@ -899,8 +887,17 @@ class Page extends Model implements Stringable
 
         $this->files ??= new FileCollection($files)->sort();
 
+        $defaults = $this->defaults();
+
+        if ($this->path === null) {
+            // The initial values of new pages can depend on data not yet available, so they are computed when they are needed
+            foreach ($this->scheme->initialValueNames() as $name) {
+                Arr::remove($defaults, $name);
+            }
+        }
+
         $this->data = Arr::override(
-            $this->defaults(),
+            $defaults,
             Arr::undot($this->data),
             Arr::undot($this->contentFile()?->frontmatter() ?? []),
             [
@@ -948,6 +945,7 @@ class Page extends Model implements Stringable
 
         // Copies can have the same wrong values as the original page
         if ($this->contentPath() === null && !$copy) {
+            $this->setInitialValues();
             $this->validate();
         } else {
             $this->validateModified();
@@ -1047,8 +1045,13 @@ class Page extends Model implements Stringable
             }
         }
 
+        $defaults = $this->defaults();
+
+        // The value deciding whether the page is public is always written, so that it doesn't change with the scheme
+        unset($defaults['published']);
+
         // Remove default values
-        return Arr::exclude($frontmatter, $this->defaults());
+        return Arr::exclude($frontmatter, $defaults);
     }
 
     /**

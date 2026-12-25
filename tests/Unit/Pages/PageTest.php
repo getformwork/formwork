@@ -91,16 +91,14 @@ final class PageTest extends TestCase
         $this->assertNull($defaults['unpublishDate']);
     }
 
-    public function testPageWithoutAPathGetsUnroutableDefaults(): void
+    public function testDefaultsDependOnlyOnTheScheme(): void
     {
         $page = new Page(['site' => $this->siteFromFixture()], $this->app);
-        $defaults = $page->defaults();
+        $page->set('template', 'page');
 
         $this->assertNull($page->path());
         $this->assertNull($page->route());
-        $this->assertFalse($defaults['routable']);
-        $this->assertFalse($defaults['cacheable']);
-        $this->assertFalse($defaults['listed']);
+        $this->assertSame($this->fixturePage('/about')->defaults(), $page->defaults());
         $this->assertFalse($page->isOrderable());
         $this->assertTrue($page->isEmpty());
     }
@@ -610,7 +608,46 @@ final class PageTest extends TestCase
         $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New'], $this->app);
         $page->save();
 
-        $this->assertSame(['title' => 'New'], $page->contentFile()?->frontmatter());
+        $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
+    }
+
+    public function testInitialValuesAreComputedOnlyWhenThePageIsCreated(): void
+    {
+        $site = $this->siteFromFixture();
+
+        $page = new Page(['site' => $site, 'parent' => $site, 'slug' => 'new', 'title' => 'New'], $this->app);
+        $this->useScheme($page, [], $fields = [
+            'title'    => ['type' => 'text'],
+            'subtitle' => ['type' => 'text', 'default@' => 'page.title'],
+            'note'     => ['type' => 'text', 'default@' => 'page.title'],
+        ]);
+        $page->set('note', '');
+
+        $this->assertSame('New', $page->get('subtitle'));
+        $page->save();
+        $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
+        $this->assertArrayNotHasKey('note', $page->contentFile()->frontmatter());
+
+        // The value does not change with the data it was computed from
+        $page = $this->pageAt($site, '/new/');
+        $this->useScheme($page, [], $fields);
+        $page->set('title', 'Changed');
+        $page->save();
+        $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
+    }
+
+    public function testThePublishedStateIsAlwaysWritten(): void
+    {
+        $page = $this->temporaryPage('about');
+        $this->assertArrayNotHasKey('published', (array) $page->contentFile()?->frontmatter());
+
+        $page->set('title', 'Changed');
+        $page->save();
+        $this->assertTrue($page->contentFile()?->frontmatter()['published']);
+
+        $page->set('published', false);
+        $page->save();
+        $this->assertFalse($page->contentFile()?->frontmatter()['published']);
     }
 
     public function testPagesWithInvalidValuesCanBeDuplicated(): void
@@ -763,6 +800,7 @@ final class PageTest extends TestCase
     public function testSavingAnUnchangedPageWritesNothing(): void
     {
         $page = $this->temporaryPage('about');
+        $page->save();
         $contentFile = (string) $page->contentFile()?->path();
         $siteContentPath = (string) $page->site()->contentPath();
         touch($contentFile, $time = time() - 3600);
@@ -962,22 +1000,21 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('About', $output);
     }
 
-    public function testPagesWithoutANumberAreNeitherListedByDefaultNorOrderable(): void
+    public function testPagesWithoutANumberAreListedButNotOrderable(): void
     {
         $page = $this->fixturePage('/about');
 
         $this->assertNull($page->num());
-        $this->assertFalse($page->defaults()['listed']);
+        $this->assertTrue($page->get('listed'));
         $this->assertFalse($page->isOrderable());
     }
 
-    public function testNumberedPagesAreListedByDefaultAndOrderable(): void
+    public function testNumberedPagesAreListedAndOrderable(): void
     {
         $page = $this->temporaryPage('1-numbered', $this->siteFromFixture(__DIR__ . '/Fixtures/numbered-site'));
-        $defaults = $page->defaults();
 
         $this->assertSame(1, $page->num());
-        $this->assertTrue($defaults['listed']);
+        $this->assertTrue($page->get('listed'));
         $this->assertTrue($page->isOrderable());
     }
 
@@ -1237,7 +1274,7 @@ final class PageTest extends TestCase
         $this->assertNull($page->num());
         $this->assertDirectoryExists($site->contentPath() . '/blog/new');
         $this->assertTrue($page->get('listed'));
-        $this->assertSame(['title' => 'New'], $page->contentFile()?->frontmatter());
+        $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
 
         $duplicate = $old->duplicate();
         $this->assertDirectoryExists($site->contentPath() . '/blog/old-copy');
@@ -1379,10 +1416,11 @@ final class PageTest extends TestCase
 
     /**
      * @param array<string, mixed> $options
+     * @param array<string, mixed> $fields
      */
-    private function useScheme(Page $page, array $options): void
+    private function useScheme(Page $page, array $options, array $fields = []): void
     {
-        $scheme = $this->app->getService(SchemeFactory::class)->make('pages.custom', ['title' => 'Custom', 'options' => $options, 'fields' => []]);
+        $scheme = $this->app->getService(SchemeFactory::class)->make('pages.custom', ['title' => 'Custom', 'options' => $options, 'fields' => $fields]);
 
         new ReflectionProperty(Page::class, 'scheme')->setValue($page, $scheme);
     }

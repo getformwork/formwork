@@ -211,6 +211,9 @@ class Scheme implements Arrayable
     /**
      * Get the default values of the scheme fields
      *
+     * The values depend only on the scheme. The ones given by an expression with `default@` are not included, as they are
+     * the initial values of new elements: in their place there are the default values of the type of the fields.
+     *
      * Unlike `fields()`, the result is cached until the scheme is extended
      *
      * @return array<string, mixed>
@@ -219,7 +222,22 @@ class Scheme implements Arrayable
      */
     public function defaults(): array
     {
-        return $this->defaults ??= $this->fields()->extract('default');
+        return $this->defaults ??= Arr::map($this->fieldDefinitions(), function (array $data, string $name): mixed {
+            Arr::remove($data, 'default@');
+            return $this->fieldFactory->make($name, $data)->defaultValue();
+        });
+    }
+
+    /**
+     * Return the names of the fields whose initial value is given by an expression with `default@`
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function initialValueNames(): array
+    {
+        return array_keys(Arr::filter($this->fieldDefinitions(), static fn(array $data): bool => isset($data['default@'])));
     }
 
     /**

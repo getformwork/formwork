@@ -328,12 +328,32 @@ class Model implements Arrayable
     }
 
     /**
+     * Compute the initial values of a new model which have not been set, so that they are saved with it
+     */
+    protected function setInitialValues(): void
+    {
+        foreach ($this->scheme()->initialValueNames() as $name) {
+            if (!$this->hasAccessor($name) && !Arr::has($this->data, $name)) {
+                $this->set($name, $this->field($name)?->value());
+            }
+        }
+    }
+
+    /**
      * Return whether the value of a field, or a part of it, has been set since the model was loaded or saved
      */
     protected function isModified(string $name): bool
     {
         return isset($this->modifiedKeys[$name])
             || array_any(array_keys($this->modifiedKeys), static fn(string $key): bool => str_starts_with($name, "{$key}.") || str_starts_with($key, "{$name}."));
+    }
+
+    /**
+     * Return whether a key is read or set using a getter or a setter
+     */
+    private function hasAccessor(string $key): bool
+    {
+        return isset($this->dataSetters()[$key]) || isset($this->dataGetters()[$key]);
     }
 
     /**
@@ -369,7 +389,7 @@ class Model implements Arrayable
     {
         foreach ($names as $name) {
             // Keys with accessors are checked by their setters
-            if (isset($this->dataSetters()[$name]) || isset($this->dataGetters()[$name])) {
+            if ($this->hasAccessor($name)) {
                 continue;
             }
 

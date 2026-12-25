@@ -318,6 +318,18 @@ final class SchemeTest extends TestCase
         $this->assertCount(2, $scheme->fieldNames());
     }
 
+    public function testDefaultsDoNotIncludeTheValuesGivenByAnExpression(): void
+    {
+        $scheme = $this->makeScheme('post', ['fields' => [
+            'title'    => ['type' => 'title', 'default@' => 'page.title'],
+            'subtitle' => ['type' => 'title', 'default' => 'Subtitle', 'default@' => 'page.title'],
+            'summary'  => ['type' => 'title', 'default' => 'Summary'],
+        ]]);
+
+        $this->assertSame(['title' => 'Untitled', 'subtitle' => 'Subtitle', 'summary' => 'Summary'], $scheme->defaults());
+        $this->assertSame(['title', 'subtitle'], $scheme->initialValueNames());
+    }
+
     public function testDefaultsOfASchemeWithoutFieldsAreEmpty(): void
     {
         $this->assertSame([], $this->makeScheme('post', [])->defaults());

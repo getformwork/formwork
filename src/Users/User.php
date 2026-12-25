@@ -258,6 +258,7 @@ class User extends Model
         if (FileSystem::exists($path)) {
             $this->validateModified();
         } else {
+            $this->setInitialValues();
             $this->validate();
         }
 
