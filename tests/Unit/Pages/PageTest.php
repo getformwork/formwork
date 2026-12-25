@@ -417,7 +417,7 @@ final class PageTest extends TestCase
 
         $page->set('slug', 'about');
 
-        $invalidValueException = $this->captureException(InvalidValueException::class, $page->save(...));
+        $invalidValueException = $this->captureException(InvalidValueException::class, fn() => $this->contentTypeOf($page)->save($page));
 
         $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
         $this->assertDirectoryExists($pages->path() . '/original');
@@ -433,7 +433,7 @@ final class PageTest extends TestCase
 
         $page->set('parent', '/blog/');
 
-        $invalidValueException = $this->captureException(InvalidValueException::class, $page->save(...));
+        $invalidValueException = $this->captureException(InvalidValueException::class, fn() => $this->contentTypeOf($page)->save($page));
 
         $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
         $this->assertDirectoryExists($pages->path() . '/parent/child');
@@ -450,7 +450,7 @@ final class PageTest extends TestCase
         // The slug is set first, when it is still unique under the previous parent
         $page->setMultiple(['slug' => 'hello-world', 'parent' => '/blog/']);
 
-        $invalidValueException = $this->captureException(InvalidValueException::class, $page->save(...));
+        $invalidValueException = $this->captureException(InvalidValueException::class, fn() => $this->contentTypeOf($page)->save($page));
 
         $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
         $this->assertDirectoryExists($pages->path() . '/parent/child');
@@ -464,7 +464,7 @@ final class PageTest extends TestCase
         $this->assertInstanceOf(Page::class, $page);
 
         $page->setMultiple(['slug' => 'about', 'parent' => '/blog/']);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame('/blog/about/', $page->route());
         $this->assertDirectoryExists($pages->path() . '/blog/about');
@@ -514,7 +514,7 @@ final class PageTest extends TestCase
         $page->set('slug', 'renamed');
         $page->set('title', 'After');
         $page->set('content', 'After content');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         // The files of the page are moved with it
         $this->assertDirectoryDoesNotExist($previousPath);
@@ -533,7 +533,7 @@ final class PageTest extends TestCase
         $page = $this->pageAt($pages, '/blog/post/');
 
         $page->set('title', 'After');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame(20180615, $page->num());
         $this->assertSame('After', $page->title());
@@ -544,7 +544,7 @@ final class PageTest extends TestCase
         $page = $this->pageWithInvalidDate();
 
         $page->set('num', 3);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertStringEndsWith('/3-about/', (string) $page->contentPath());
         $this->assertSame('not a date', $page->contentFile()?->frontmatter()['publishDate']);
@@ -564,7 +564,7 @@ final class PageTest extends TestCase
         $page->set('publishDate', 'not a date');
 
         try {
-            $page->save();
+            $this->contentTypeOf($page)->save($page);
             $this->fail('A page with a value that is not valid should not be saved');
         } catch (ValidationException) {
             $this->assertSame($content, FileSystem::read((string) $page->contentFile()?->path()));
@@ -587,14 +587,14 @@ final class PageTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
     }
 
     public function testNewPagesDoNotContainTheMissingValues(): void
     {
         $pages = $this->pagesFromFixture();
         $page = new Page(['parent' => null, 'slug' => 'new', 'title' => 'New'], $this->app, $pages);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
     }
@@ -612,7 +612,7 @@ final class PageTest extends TestCase
         $page->set('note', '');
 
         $this->assertSame('New', $page->get('subtitle'));
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
         $this->assertArrayNotHasKey('note', $page->contentFile()->frontmatter());
 
@@ -620,7 +620,7 @@ final class PageTest extends TestCase
         $page = $this->pageAt($pages, '/new/');
         $this->useScheme($page, [], $fields);
         $page->set('title', 'Changed');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
     }
 
@@ -640,7 +640,7 @@ final class PageTest extends TestCase
 
         // The change is written also if it corresponds to the value used when the scheme has no default one
         $page->set('published', true);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertTrue($page->contentFile()?->frontmatter()['published']);
     }
 
@@ -650,7 +650,7 @@ final class PageTest extends TestCase
         $contentFile = $page->contentFile();
 
         $page->setMultiple($page->getMultiple(['title', 'content', 'published']));
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame($contentFile, $page->contentFile());
     }
@@ -661,17 +661,18 @@ final class PageTest extends TestCase
         $this->assertArrayNotHasKey('published', (array) $page->contentFile()?->frontmatter());
 
         $page->set('title', 'Changed');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertTrue($page->contentFile()?->frontmatter()['published']);
 
         $page->set('published', false);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertFalse($page->contentFile()?->frontmatter()['published']);
     }
 
     public function testPagesWithInvalidValuesCanBeDuplicated(): void
     {
-        $page = $this->pageWithInvalidDate()->duplicate(['title' => 'Copy']);
+        $page = $this->pageWithInvalidDate();
+        $page = $this->contentTypeOf($page)->duplicate($page, ['title' => 'Copy']);
 
         $this->assertSame('Copy', $page->title());
         $this->assertSame('not a date', $page->contentFile()?->frontmatter()['publishDate']);
@@ -681,13 +682,13 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('about');
         $page->set('publishDate', '2018-06-15 10:30:00');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $previousFrontmatter = $page->contentFile()?->frontmatter();
         $previousContent = $page->contentFile()?->content();
 
         $page->setMultiple($page->getMultiple(['title', 'content', 'publishDate', 'unpublishDate', 'published', 'parent', 'template']));
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame($previousFrontmatter, $page->contentFile()?->frontmatter());
         $this->assertSame($previousContent, $page->contentFile()?->content());
@@ -700,7 +701,7 @@ final class PageTest extends TestCase
         $page->set('slug', 'renamed');
         $page->set('template', 'page');
         $page->set('parent', '');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $frontmatter = $page->contentFile()?->frontmatter();
         $this->assertIsArray($frontmatter);
@@ -715,7 +716,7 @@ final class PageTest extends TestCase
     {
         $pages = $this->pagesFromFixture();
         $page = new Page(['slug' => 'new', 'title' => 'New'], $this->app, $pages);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertNull($page->parent());
         $this->assertSame('/new/', $page->route());
@@ -727,7 +728,7 @@ final class PageTest extends TestCase
         $pages = $this->pagesFromFixture();
         $page = $this->pageAt($pages, '/parent/child/');
         $page->set('parent', '');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertNull($page->parent());
         $this->assertSame('/child/', $page->route());
@@ -743,7 +744,7 @@ final class PageTest extends TestCase
             'title'   => 'Persisted title',
             'content' => 'Persisted content',
         ]);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
 
         $this->assertSame('renamed', $page->slug());
@@ -788,7 +789,7 @@ final class PageTest extends TestCase
     public function testDuplicateCreatesAnIndependentCopyAndDeleteRemovesIt(): void
     {
         $page = $this->temporaryPage('original');
-        $duplicate = $page->duplicate(['title' => 'Copy']);
+        $duplicate = $this->contentTypeOf($page)->duplicate($page, ['title' => 'Copy']);
 
         $this->assertNotSame($page, $duplicate);
         $this->assertSame('original-copy', $duplicate->slug());
@@ -797,7 +798,7 @@ final class PageTest extends TestCase
         $this->assertTrue($duplicate->isDeletable());
 
         $path = $duplicate->contentPath();
-        $duplicate->delete();
+        $this->contentTypeOf($duplicate)->delete($duplicate);
         $this->assertDirectoryDoesNotExist((string) $path);
     }
 
@@ -809,7 +810,7 @@ final class PageTest extends TestCase
         clearstatcache();
 
         $page->set('title', 'Changed');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         clearstatcache();
         $this->assertGreaterThan(time() - 60, filemtime($contentPath));
@@ -818,14 +819,14 @@ final class PageTest extends TestCase
     public function testSavingAnUnchangedPageWritesNothing(): void
     {
         $page = $this->temporaryPage('about');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $contentFile = (string) $page->contentFile()?->path();
         $contentPath = $this->contentTypeOf($page)->path();
         touch($contentFile, $time = time() - 3600);
         touch($contentPath, $time);
         clearstatcache();
 
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         clearstatcache();
         $this->assertSame($time, filemtime($contentFile));
@@ -844,10 +845,66 @@ final class PageTest extends TestCase
         $page = new Page([], $this->app, $pages);
         $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/section/', 'template' => 'page']);
 
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame(4, $page->num());
         $this->assertDirectoryExists($pages->path() . '/section/4-new');
+    }
+
+    public function testDuplicateCopiesTheFilesOfThePageOnlyInItsLanguage(): void
+    {
+        $page = $this->temporaryPage('about');
+        $pages = $this->contentTypeOf($page);
+        FileSystem::write($page->contentPath() . 'image.jpg', 'image');
+        FileSystem::write($page->contentPath() . 'image.jpg.meta.yaml', 'alt: Image');
+        FileSystem::write($page->contentPath() . 'page.it.md', "---\ntitle: Informazioni\n---\n");
+        // The number of the page must not be the one of the copy, even if it has already been read
+        $num = $page->num();
+
+        $duplicate = $pages->duplicate($page);
+        $files = static fn(Page $page): array => iterator_to_array(FileSystem::listFiles((string) $page->contentPath()), false);
+
+        $this->assertContains('image.jpg.meta.yaml', $files($duplicate));
+        $this->assertEqualsCanonicalizing([...$files($duplicate), 'page.it.md'], $files($page));
+        $this->assertNotSame($num, $duplicate->num());
+        $this->assertSame([], $duplicate->languages()->available()->keys());
+        $this->assertFileExists($page->contentPath() . 'page.it.md');
+    }
+
+    public function testMovingAPageAndChangingItsTemplateLeavesASingleContentFile(): void
+    {
+        $page = $this->temporaryPage('about');
+        $page->setMultiple(['slug' => 'about-us', 'template' => 'default']);
+        $this->contentTypeOf($page)->save($page);
+
+        $this->assertFileExists($page->contentPath() . 'default.md');
+        $this->assertFileDoesNotExist($page->contentPath() . 'page.md');
+    }
+
+    public function testSlugsStartingWithANumberAreNotReadAsTheNumberOfThePage(): void
+    {
+        $pages = $this->pagesFromFiles([
+            'index/page.md'      => "---\ntitle: Home\n---\n",
+            'error/page.md'      => "---\ntitle: Not found\n---\n",
+            'about/page.md'      => "---\ntitle: About\n---\n",
+            '2-contacts/page.md' => "---\ntitle: Contacts\n---\n",
+        ]);
+        $page = $this->pageAt($pages, '/about/');
+        $page->set('slug', '10-reasons');
+
+        $pages->save($page);
+
+        $this->assertSame(['/10-reasons/', 3], [$page->route(), $page->num()]);
+        $this->assertSame($page->contentPath(), $pages->find('/10-reasons/')?->contentPath());
+    }
+
+    public function testPagesCannotBeSavedBeforeTheirParent(): void
+    {
+        $pages = $this->pagesFromFixture();
+        $page = new Page(['title' => 'Child', 'slug' => 'child', 'parent' => new Page(['title' => 'Parent'], $this->app, $pages)], $this->app, $pages);
+
+        $this->expectException(UnexpectedValueException::class);
+        $pages->save($page);
     }
 
     public function testDuplicateDoesNotShareMutableMetadataStateWithTheSource(): void
@@ -856,7 +913,7 @@ final class PageTest extends TestCase
         $page->set('metadata', ['description' => 'Original']);
         $metadataCollection = $page->metadata();
 
-        $duplicate = $page->duplicate();
+        $duplicate = $this->contentTypeOf($page)->duplicate($page);
         $duplicate->metadata()->set('description', 'Duplicate');
 
         $this->assertSame('Original', $metadataCollection->get('description')?->content());
@@ -867,7 +924,7 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('original');
         $originalTitle = $page->title();
-        $duplicate = $page->duplicate();
+        $duplicate = $this->contentTypeOf($page)->duplicate($page);
 
         $this->assertSame($originalTitle, $duplicate->title());
 
@@ -882,10 +939,10 @@ final class PageTest extends TestCase
     public function testDuplicateFillsTheFirstAvailableCopySlug(): void
     {
         $page = $this->temporaryPage('original');
-        $first = $page->duplicate();
-        $second = $page->duplicate();
-        $first->delete();
-        $third = $page->duplicate();
+        $first = $this->contentTypeOf($page)->duplicate($page);
+        $second = $this->contentTypeOf($page)->duplicate($page);
+        $this->contentTypeOf($first)->delete($first);
+        $third = $this->contentTypeOf($page)->duplicate($page);
 
         $this->assertSame('original-copy', $third->slug());
         $this->assertSame('original-copy-2', $second->slug());
@@ -899,11 +956,11 @@ final class PageTest extends TestCase
         $path = FileSystem::joinPaths($pages->path(), 'localized') . '/';
         $page = new Page(['path' => $path, 'language' => 'it'], $this->app, $pages);
 
-        $page->delete();
+        $this->contentTypeOf($page)->delete($page);
         $this->assertFileExists($path . 'page.en.md');
         $this->assertFileDoesNotExist($path . 'page.it.md');
 
-        $page->delete(allLanguages: true);
+        $this->contentTypeOf($page)->delete($page, allLanguages: true);
         $this->assertDirectoryDoesNotExist($path);
     }
 
@@ -917,7 +974,7 @@ final class PageTest extends TestCase
         $this->assertFalse($page->isDeletable());
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains('Cannot delete a non-deletable page');
-        $page->delete();
+        $this->contentTypeOf($page)->delete($page);
     }
 
     public function testFilesAndMediaCollectionsAreConsistent(): void
@@ -987,9 +1044,9 @@ final class PageTest extends TestCase
             });
         }
 
-        $page->save();
-        $duplicate = $page->duplicate();
-        $duplicate->delete();
+        $this->contentTypeOf($page)->save($page);
+        $duplicate = $this->contentTypeOf($page)->duplicate($page);
+        $this->contentTypeOf($duplicate)->delete($duplicate);
 
         $this->assertSame(
             ['pageBeforeSave', 'pageAfterSave', 'pageBeforeDuplicate', 'pageAfterDuplicate', 'pageBeforeDelete', 'pageAfterDelete'],
@@ -1097,7 +1154,7 @@ final class PageTest extends TestCase
         $this->assertNotEmpty($page->files()->toArray());
 
         $page->set('slug', 'moved');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame('/moved/', $page->route());
         $this->assertSame(['/moved/child/'], $page->children()->everyItem()->route()->values());
@@ -1136,7 +1193,7 @@ final class PageTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessageIsOrContains('Cannot duplicate a non-duplicable page');
-        $page->duplicate();
+        $this->contentTypeOf($page)->duplicate($page);
     }
 
     public function testModificationTimeComesFromTheContentFileOrTheDirectory(): void
@@ -1196,7 +1253,7 @@ final class PageTest extends TestCase
 
         $this->expectException(InvalidValueException::class);
         $this->expectExceptionMessageIsOrContains('Invalid page language');
-        $page->save('xx');
+        $this->contentTypeOf($page)->save($page, 'xx');
     }
 
     public function testPagesAreSavedInTheGivenLanguage(): void
@@ -1204,7 +1261,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $page->set('title', 'About us');
-        $page->save('en');
+        $this->contentTypeOf($page)->save($page, 'en');
 
         $this->assertFileExists($page->contentPath() . 'page.en.md');
     }
@@ -1217,7 +1274,7 @@ final class PageTest extends TestCase
         FileSystem::delete($path . 'page.it.md');
 
         $page = new Page(['path' => $path, 'language' => 'en'], $this->app, $pages);
-        $page->save('it');
+        $this->contentTypeOf($page)->save($page, 'it');
 
         $this->assertFileExists($path . 'page.it.md');
     }
@@ -1228,7 +1285,7 @@ final class PageTest extends TestCase
         $path = (string) $page->contentPath();
 
         $page->set('template', 'default');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertFileExists($path . 'default.md');
         $this->assertFileDoesNotExist($path . 'page.md');
@@ -1300,19 +1357,19 @@ final class PageTest extends TestCase
 
         $old = $this->pageAt($pages, '/blog/old/');
         $old->set('publishDate', '2025-01-01');
-        $old->save();
+        $this->contentTypeOf($old)->save($old);
         $this->assertDirectoryExists($pages->path() . '/blog/20240506-old');
         $this->assertFalse($old->isOrderable());
 
         $page = new Page([], $this->app, $pages);
         $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/blog/', 'template' => 'post']);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertNull($page->num());
         $this->assertDirectoryExists($pages->path() . '/blog/new');
         $this->assertTrue($page->get('listed'));
         $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
 
-        $duplicate = $old->duplicate();
+        $duplicate = $this->contentTypeOf($old)->duplicate($old);
         $this->assertDirectoryExists($pages->path() . '/blog/old-copy');
         $this->assertTrue($duplicate->get('listed'));
     }

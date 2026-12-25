@@ -8,6 +8,7 @@ use Formwork\Fields\FieldFactory;
 use Formwork\Http\RequestData;
 use Formwork\Pages\ContentFile;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Controllers\PagesController;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
@@ -78,7 +79,7 @@ final class PagesControllerTest extends TestCase
         $user->method('permissions')->willReturn(new Permissions([]));
         $user->method('__call')->willReturn('editor');
 
-        $pagesController = $this->makeController(PagesController::class, user: $user);
+        $pagesController = $this->makeController(PagesController::class, services: [PageContentType::class => $pages], user: $user);
 
         $reflectionMethod = new ReflectionMethod($pagesController, 'updatePage');
         $reflectionMethod->invoke($pagesController, $page, $formData, new RequestData(['slug' => 'about', 'language' => null]));

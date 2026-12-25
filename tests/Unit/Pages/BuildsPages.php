@@ -47,6 +47,7 @@ trait BuildsPages
             $app->schemes(),
             $app->getService(PageFactory::class),
             $app->getService(PageCollectionFactory::class),
+            $app->events(),
         );
     }
 
@@ -77,10 +78,10 @@ trait BuildsPages
     }
 
     /**
-     * Get the content type a page belongs to
+     * Get the content type a page belongs to, which is the one of the application if it has not been given
      */
     protected function contentTypeOf(Page $page): PageContentType
     {
-        return new ReflectionProperty(Page::class, 'contentType')->getValue($page) ?? $this->fail('The page does not have a content type');
+        return new ReflectionProperty(Page::class, 'contentType')->getValue($page) ?? App::instance()->content('pages');
     }
 }

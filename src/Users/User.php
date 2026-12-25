@@ -250,16 +250,9 @@ class User extends Model
 
         $path = FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml');
 
-        if (FileSystem::exists($path)) {
-            $this->validateModified();
-        } else {
-            $this->setInitialValues();
-            $this->validate();
-        }
+        Yaml::encodeToFile($this->dataToSave(isNew: !FileSystem::exists($path)), $path);
 
-        Yaml::encodeToFile($this->data, $path);
-
-        $this->modifiedKeys = [];
+        $this->markAsSaved();
 
         $this->app()->events()->dispatch(new UserAfterSaveEvent($this));
     }

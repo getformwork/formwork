@@ -5,9 +5,18 @@ namespace Formwork\Pages;
 use Formwork\Config\Config;
 use Formwork\Content\ContentType;
 use Formwork\Content\Query;
+use Formwork\Data\Exceptions\InvalidValueException;
+use Formwork\Events\EventDispatcher;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Languages\Languages;
+use Formwork\Pages\Events\PageAfterDeleteEvent;
+use Formwork\Pages\Events\PageAfterDuplicateEvent;
+use Formwork\Pages\Events\PageAfterSaveEvent;
+use Formwork\Pages\Events\PageBeforeDeleteEvent;
+use Formwork\Pages\Events\PageBeforeDuplicateEvent;
+use Formwork\Pages\Events\PageBeforeSaveEvent;
 use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
@@ -15,8 +24,10 @@ use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\Str;
 use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
+use RuntimeException;
 use UnexpectedValueException;
 
 /**
@@ -89,6 +100,7 @@ final class PageContentType extends ContentType
         private readonly Schemes $schemes,
         private readonly PageFactory $pageFactory,
         private readonly PageCollectionFactory $pageCollectionFactory,
+        private readonly EventDispatcher $eventDispatcher,
         ?CacheInterface $cache = null,
     ) {
         parent::__construct($name, $cache);
@@ -191,6 +203,81 @@ final class PageContentType extends ContentType
     public function all(): PageCollection
     {
         return $this->under(DIRECTORY_SEPARATOR, recursive: true);
+    }
+
+    /**
+     * Save a page, moving its files if needed
+     *
+     * @param string|null $language Code of the language to save the page in, or `null` for the one of the page
+     *
+     * @throws InvalidValueException If the language is invalid or a page with the same route already exists
+     * @throws ValidationException   If a modified value, or any value if the page is new, is not valid
+     */
+    public function save(Page $page, ?string $language = null): void
+    {
+        $this->eventDispatcher->dispatch(new PageBeforeSaveEvent($page));
+
+        $this->write($page, $language);
+
+        $this->eventDispatcher->dispatch(new PageAfterSaveEvent($page));
+    }
+
+    /**
+     * Duplicate a page with its files, only in the language it is saved in
+     *
+     * @param array<string, mixed> $with     Data to override in the duplicated page
+     * @param string|null          $language Code of the language to save the page in, or `null` for the one of the page
+     *
+     * @throws RuntimeException      If the page is not duplicable
+     * @throws InvalidValueException If the language is invalid or a page with the same route already exists
+     */
+    public function duplicate(Page $page, array $with = [], ?string $language = null): Page
+    {
+        if (!$page->isDuplicable()) {
+            throw new RuntimeException('Cannot duplicate a non-duplicable page');
+        }
+
+        $this->eventDispatcher->dispatch(new PageBeforeDuplicateEvent($page, $with));
+
+        $duplicatePage = clone $page;
+
+        $duplicatePage->setMultiple([
+            'path'           => null,
+            'canonicalRoute' => null,
+            'num'            => null,
+            'slug'           => $this->copySlug($page),
+            ...$with,
+        ]);
+
+        $this->write($duplicatePage, $language, $page);
+
+        $this->eventDispatcher->dispatch(new PageAfterDuplicateEvent($page, $duplicatePage));
+
+        return $duplicatePage;
+    }
+
+    /**
+     * Delete a page with its files
+     *
+     * @param bool $allLanguages Whether to delete the page in all the languages, instead of only in its own if there are more
+     *
+     * @throws RuntimeException If the page is not deletable
+     */
+    public function delete(Page $page, bool $allLanguages = false): void
+    {
+        if (!$page->isDeletable()) {
+            throw new RuntimeException('Cannot delete a non-deletable page');
+        }
+
+        $this->eventDispatcher->dispatch(new PageBeforeDeleteEvent($page));
+
+        if ($page->relativePath() !== null) {
+            $onlyLanguage = !$allLanguages && $page->contentFile() !== null && $page->languages()->available()->count() > 1;
+
+            $this->store->delete($page->relativePath(), $onlyLanguage ? $page->contentFile()->name() : null);
+        }
+
+        $this->eventDispatcher->dispatch(new PageAfterDeleteEvent($page));
     }
 
     /**
@@ -460,6 +547,119 @@ final class PageContentType extends ContentType
         }
 
         return $this->fields[$template][$name];
+    }
+
+    /**
+     * Write the content of a page and update it accordingly, only if something has changed
+     *
+     * @param Page|null $source Page the given one is a copy of
+     */
+    private function write(Page $page, ?string $language, ?Page $source = null): void
+    {
+        $parent = $page->parent();
+        $from = $page->relativePath();
+        $language ??= $page->language()?->code();
+
+        if ($parent !== null && $parent->relativePath() === null) {
+            throw new UnexpectedValueException('Cannot save a page before its parent');
+        }
+
+        if ($language !== null && !$this->languages->available()->has($language)) {
+            throw new InvalidValueException('Invalid page language', 'invalidLanguage');
+        }
+
+        // Copies can have the same wrong values as the original page
+        $frontmatter = $page->dataToSave(isNew: $from === null && $source === null);
+        $content = str_replace("\r\n", "\n", $page->data()['content']);
+
+        $page->set('num', $this->numberOf($page));
+
+        $directory = ($page->num() !== null ? "{$page->num()}-" : '') . $page->slug();
+        $path = FileSystem::joinPaths($parent?->relativePath() ?? DIRECTORY_SEPARATOR, $directory, DIRECTORY_SEPARATOR);
+
+        // The route is checked here since both the parent and the slug may have changed
+        $existingPage = $this->find(($parent?->route() ?? '/') . $page->slug() . '/');
+
+        if ($existingPage !== null && $existingPage->relativePath() !== $from) {
+            throw new InvalidValueException('A page with the same route already exists', 'alreadyExists');
+        }
+
+        $contentFile = $page->contentFile();
+
+        if (
+            $path === $from
+            && $contentFile !== null
+            && $page->template()->name() === Str::before($contentFile->name(), '.')
+            && $language === $page->language()?->code()
+            // The published state may be missing from files not written by Formwork, which then have its default value
+            && $frontmatter === $contentFile->frontmatter() + ['published' => $this->defaultValues($page->scheme())['published']]
+            && $content === $contentFile->content()
+        ) {
+            $page->markAsSaved();
+            return;
+        }
+
+        $this->store->write($path, $page->template()->name(), $language, $frontmatter, $content, $from);
+
+        if ($source?->relativePath() !== null) {
+            $this->store->copyFiles($source->relativePath(), $path);
+        }
+
+        $page->markAsSaved($this->store->directory($path), $this->store->read($path, $language));
+    }
+
+    /**
+     * Get the number to save a page with
+     *
+     * New pages are put after their siblings, unless these are sorted by a scheme
+     */
+    private function numberOf(Page $page): ?int
+    {
+        $num = $page->num();
+
+        if ($page->relativePath() === null) {
+            $isSorted = $page->parent()?->hasSortedChildren() ?? $this->hasSortedTopLevel();
+            $num = $isSorted ? null : $num ?? $this->nextNumber($page);
+        }
+
+        // Without a number, the one at the beginning of the slug would be read as such
+        return $num ?? (preg_match(Page::NUM_REGEX, (string) $page->slug()) ? $this->nextNumber($page) : null);
+    }
+
+    /**
+     * Get the number following the ones of the pages at the same level
+     */
+    private function nextNumber(Page $page): int
+    {
+        return 1 + (int) max([0, ...$this->siblingsOf($page)->everyItem()->num()->values()]);
+    }
+
+    /**
+     * Get the pages with the same parent as the given one, which may be included
+     *
+     * They are always listed again, as the children of the parent may not include the ones added recently
+     */
+    private function siblingsOf(Page $page): PageCollection
+    {
+        return $this->under($page->parent()?->relativePath() ?? DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * Get the first available slug for the copy of a page
+     */
+    private function copySlug(Page $page): string
+    {
+        $slug = "{$page->slug()}-copy";
+        $counter = 1;
+
+        $slugs = $this->siblingsOf($page)->everyItem()->slug();
+
+        while ($slugs->contains($slug)) {
+            $counter++;
+            $slug = "{$page->slug()}-copy-{$counter}";
+        }
+
+        return $slug;
     }
 
     /**

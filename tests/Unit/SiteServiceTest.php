@@ -7,6 +7,7 @@ use Formwork\Cache\CacheManager;
 use Formwork\Config\Config;
 use Formwork\Content\ContentServiceProvider;
 use Formwork\Content\ContentTypes;
+use Formwork\Events\EventDispatcher;
 use Formwork\Languages\Languages;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageContentType;
@@ -75,6 +76,7 @@ final class SiteServiceTest extends TestCase
         $container->define(Container::class, $container);
         $container->define(App::class, App::instance());
         $container->define(Config::class, $config);
+        $container->define(EventDispatcher::class, App::instance()->events());
         $container->define(CacheManager::class, App::instance()->getService(CacheManager::class));
         $container->define(Languages::class, App::instance()->languages());
         $container->define(Templates::class, App::instance()->templates());

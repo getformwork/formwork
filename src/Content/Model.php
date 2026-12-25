@@ -270,6 +270,43 @@ class Model implements Arrayable
     }
 
     /**
+     * Get the data to write when saving the model, after validating them
+     *
+     * All the values of a new model are validated, otherwise only the modified ones
+     *
+     * @throws ValidationException If a value is not valid
+     *
+     * @return array<string, mixed>
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function dataToSave(bool $isNew): array
+    {
+        if ($isNew) {
+            $this->setInitialValues();
+            $this->validate();
+        } else {
+            $this->validateModified();
+        }
+
+        return $this->data;
+    }
+
+    /**
+     * Consider the current values as saved
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function markAsSaved(): void
+    {
+        $this->modifiedKeys = [];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array

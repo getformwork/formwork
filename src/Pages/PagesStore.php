@@ -189,6 +189,57 @@ final class PagesStore
     }
 
     /**
+     * Write the content of a page, moving its directory if the path changes
+     *
+     * The content file in the same language is replaced, also if it has another template. The other ones are left as they are
+     *
+     * @param array<string, mixed> $frontmatter
+     * @param string|null          $from        Current path of the page, or `null` if it is new
+     */
+    public function write(string $path, string $template, ?string $language, array $frontmatter, string $content, ?string $from = null): void
+    {
+        clearstatcache();
+
+        $directory = $this->directory($path);
+        $filename = $template . ($language !== null ? ".{$language}" : '') . $this->extension;
+        $previousFilename = $from !== null ? $this->contentFiles($from)[$language ?? '']['filename'] ?? null : null;
+
+        if ($from !== null && $from !== $path) {
+            FileSystem::moveDirectory($this->directory($from), $directory, overwrite: FileSystem::isEmptyDirectory($directory, assertExists: false));
+        } elseif (!FileSystem::isDirectory($directory, assertExists: false)) {
+            FileSystem::createDirectory($directory, recursive: true);
+        }
+
+        if ($previousFilename !== null && $previousFilename !== $filename) {
+            FileSystem::delete($directory . $previousFilename);
+        }
+
+        FileSystem::write($directory . $filename, ContentFile::format($frontmatter, $content));
+        FileSystem::touch($this->path);
+    }
+
+    /**
+     * Copy the files of a page to another one, except for the content files
+     */
+    public function copyFiles(string $from, string $to): void
+    {
+        foreach (FileSystem::listFiles($this->directory($from)) as $file) {
+            if (!str_ends_with($file, $this->extension)) {
+                FileSystem::copy($this->directory($from) . $file, $this->directory($to) . $file);
+            }
+        }
+    }
+
+    /**
+     * Delete the directory of a page, or only the content file with the given name
+     */
+    public function delete(string $path, ?string $filename = null): void
+    {
+        FileSystem::delete($this->directory($path) . $filename, recursive: $filename === null);
+        FileSystem::touch($this->path);
+    }
+
+    /**
      * Get the absolute path of a directory
      */
     public function directory(string $path): string

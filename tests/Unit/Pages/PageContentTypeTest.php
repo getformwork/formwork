@@ -327,7 +327,7 @@ final class PageContentTypeTest extends TestCase
         $page = $this->pageAt($pages, '/a/');
 
         $page->set('slug', 'b');
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertNotSame($page, $pages->at('/a/'));
         $this->assertNull($pages->find('/a/'));
@@ -547,7 +547,7 @@ final class PageContentTypeTest extends TestCase
 
         // New pages of a sorted level do not have a position
         $page = new Page(['slug' => 'new', 'title' => 'New'], App::instance(), $pages);
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
         $this->assertNull($page->num());
         $this->assertDirectoryExists($pages->path() . 'new');
     }
@@ -661,6 +661,7 @@ final class PageContentTypeTest extends TestCase
             $app->schemes(),
             $app->getService(PageFactory::class),
             $app->getService(PageCollectionFactory::class),
+            $app->events(),
             $this->cache,
         );
     }

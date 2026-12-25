@@ -7,25 +7,17 @@ use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Language;
 use Formwork\Languages\Languages;
-use Formwork\Pages\Events\PageAfterDeleteEvent;
-use Formwork\Pages\Events\PageAfterDuplicateEvent;
-use Formwork\Pages\Events\PageAfterSaveEvent;
-use Formwork\Pages\Events\PageBeforeDeleteEvent;
-use Formwork\Pages\Events\PageBeforeDuplicateEvent;
-use Formwork\Pages\Events\PageBeforeSaveEvent;
 use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Events\PageRenderEvent;
 use Formwork\Pages\Traits\PageStatus;
 use Formwork\Pages\Traits\PageTraversal;
 use Formwork\Pages\Traits\PageUid;
 use Formwork\Pages\Traits\PageUri;
-use Formwork\Parsers\Yaml;
 use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Utils\Arr;
@@ -35,9 +27,7 @@ use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
 use LogicException;
-use RuntimeException;
 use Stringable;
-use UnexpectedValueException;
 
 class Page extends Model implements Stringable
 {
@@ -205,100 +195,6 @@ class Page extends Model implements Stringable
     public function site(): Site
     {
         return $this->app()->site();
-    }
-
-    /**
-     * Save page contents and move files if needed
-     *
-     * @param string|null $language Language code to save the page in
-     *
-     * @throws UnexpectedValueException If the parent content path is missing
-     * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
-     * @throws ValidationException      If a modified value, or any value if the page is new, is not valid
-     */
-    public function save(?string $language = null): void
-    {
-        $this->app()->events()->dispatch(new PageBeforeSaveEvent($this));
-
-        $this->write($language, copy: false);
-
-        $this->app()->events()->dispatch(new PageAfterSaveEvent($this));
-    }
-
-    /**
-     * Duplicate the page
-     *
-     * @param array<string, mixed> $with     Data to override in the duplicated page
-     * @param string|null          $language Language code to duplicate the page in
-     *
-     * @throws UnexpectedValueException If the parent content path is missing
-     * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
-     *
-     * @since 2.2.0
-     */
-    public function duplicate(array $with = [], ?string $language = null): Page
-    {
-        if (!$this->isDuplicable()) {
-            throw new RuntimeException('Cannot duplicate a non-duplicable page');
-        }
-
-        $this->app()->events()->dispatch(new PageBeforeDuplicateEvent($this, $with));
-
-        $duplicatePage = clone $this;
-
-        // Generate a unique slug by checking for existing copies
-        $baseSlug = $this->slug();
-        $newSlug = "{$baseSlug}-copy";
-        $counter = 1;
-
-        $slugs = $this->pagesOnSameLevel()->everyItem()->slug();
-
-        while ($slugs->contains($newSlug)) {
-            $counter++;
-            $newSlug = "{$baseSlug}-copy-{$counter}";
-        }
-
-        $duplicatePage->setMultiple([
-            'path'           => null,
-            'canonicalRoute' => null,
-            'slug'           => $newSlug,
-            ...$with,
-        ]);
-
-        $duplicatePage->write($language, copy: true);
-
-        $this->app()->events()->dispatch(new PageAfterDuplicateEvent($this, $duplicatePage));
-
-        return $duplicatePage;
-    }
-
-    /**
-     * Delete the page
-     *
-     * @since 2.2.1
-     *
-     * @param bool $allLanguages Whether to delete all language versions of the page
-     *
-     * @throws RuntimeException If the page is not deletable
-     */
-    public function delete(bool $allLanguages = false): void
-    {
-        if (!$this->isDeletable()) {
-            throw new RuntimeException('Cannot delete a non-deletable page');
-        }
-
-        $this->app()->events()->dispatch(new PageBeforeDeleteEvent($this));
-
-        if ($this->contentPath() !== null) {
-            // Delete just the content file only if there are more than one language
-            if ($this->contentFile() !== null && !$allLanguages && count($this->languages()->available()) > 1) {
-                FileSystem::delete($this->contentFile()->path());
-            } else {
-                FileSystem::delete($this->contentPath(), recursive: true);
-            }
-        }
-
-        $this->app()->events()->dispatch(new PageAfterDeleteEvent($this));
     }
 
     /**
@@ -720,6 +616,95 @@ class Page extends Model implements Stringable
     }
 
     /**
+     * Get the frontmatter to write when saving the page
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function dataToSave(bool $isNew): array
+    {
+        $data = parent::dataToSave($isNew);
+
+        // Since the data already contain everything (including what was in the original frontmatter)
+        // we just use the previous frontmatter to retain the key order and minimize the diff when saving
+        $frontmatter = Arr::override(
+            Arr::undot(array_fill_keys(array_keys($this->contentFile()?->frontmatter() ?? []), null)),
+            ['published' => $this->get('published')],
+            Arr::undot($data),
+        );
+
+        foreach (self::IGNORED_FIELD_NAMES as $name) {
+            Arr::remove($frontmatter, $name);
+        }
+
+        foreach ($this->fields() as $field) {
+            if (in_array($field->type(), self::IGNORED_FIELD_TYPES, true)) {
+                Arr::remove($frontmatter, $field->name());
+            }
+        }
+
+        $defaultValues = $this->defaultValues();
+
+        // The value deciding whether the page is public is always written, so that it doesn't change with the scheme
+        unset($defaultValues['published']);
+
+        return Arr::exclude($frontmatter, $defaultValues);
+    }
+
+    /**
+     * Consider the current values as saved
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     *
+     * @param string|null                                                                                                 $path    Path of the page, if its files have been written
+     * @param array{language: string|null, languages: list<string>, template: string, contentFile: ContentFile|null}|null $content Content just written
+     */
+    public function markAsSaved(?string $path = null, ?array $content = null): void
+    {
+        parent::markAsSaved();
+
+        if ($path === null || $content === null) {
+            return;
+        }
+
+        $this->route = null;
+        $this->setPath($path);
+
+        $this->contentFile = $content['contentFile'];
+        $this->language = $content['language'] !== null ? new Language($content['language']) : null;
+        $this->languages = $this->resolveLanguages($content['languages']);
+
+        $this->data = [
+            ...Arr::undot($this->contentFile?->frontmatter() ?? []),
+            'content'  => $this->contentFile?->content() ?? '',
+            'slug'     => $this->slug,
+            'template' => $this->template,
+            'parent'   => $this->parent(),
+        ];
+
+        $this->singleFields = [];
+
+        // These values are determined again when needed
+        unset(
+            $this->fields,
+            $this->files,
+            $this->metadata,
+            $this->responseStatus,
+            $this->lastModifiedTime,
+            $this->status,
+            $this->uid,
+            $this->children,
+            $this->descendants,
+            $this->ancestors,
+            $this->siblings,
+            $this->inclusiveSiblings,
+        );
+    }
+
+    /**
      * Load page from disk and initialize fields
      *
      * Data loading order (later sources override earlier ones):
@@ -730,7 +715,7 @@ class Page extends Model implements Stringable
      * Default values are not part of the data, they are used by `get()` in place of the missing ones
      *
      * No validation occurs during load to allow loading pages with invalid data.
-     * Validation happens when saving through `Page::write()`
+     * Validation happens when saving through `PageContentType::save()`
      */
     protected function load(): void
     {
@@ -774,142 +759,6 @@ class Page extends Model implements Stringable
     protected function contentType(): PageContentType
     {
         return $this->contentType ??= $this->app()->content('pages');
-    }
-
-    /**
-     * Write page contents and move or copy files if needed
-     *
-     * @param string|null $language Language code to save the page in
-     * @param bool        $copy     Whether to copy the page instead of moving it
-     *
-     * @throws UnexpectedValueException If the parent content path is missing
-     * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
-     * @throws ValidationException      If a modified value, or any value if the page is new, is not valid
-     *
-     * @since 2.2.0
-     */
-    protected function write(?string $language = null, bool $copy = false): void
-    {
-        $parentPath = $this->parent() !== null ? $this->parent()->contentPath() : $this->contentType()->path();
-
-        if ($parentPath === null) {
-            throw new UnexpectedValueException('Unexpected missing parent content path');
-        }
-
-        $config = $this->app()->config();
-
-        $language ??= $this->language();
-
-        if ($language !== null && !$this->app()->languages()->available()->has($language)) {
-            throw new InvalidValueException('Invalid page language', 'invalidLanguage');
-        }
-
-        // Copies can have the same wrong values as the original page
-        if ($this->contentPath() === null && !$copy) {
-            $this->setInitialValues();
-            $this->validate();
-        } else {
-            $this->validateModified();
-        }
-
-        $frontmatter = $this->getFrontmatterData();
-
-        $content = str_replace("\r\n", "\n", $this->data['content']);
-
-        $contentTemplate = $this->contentFile() !== null
-            ? Str::before(basename($this->contentFile()->path()), '.')
-            : $this->template()->name();
-
-        $this->setNum();
-
-        $contentDir = $this->num()
-            ? "{$this->num()}-{$this->slug()}"
-            : $this->slug();
-
-        $contentPath = FileSystem::joinPaths($parentPath, $contentDir . '/');
-
-        // The route is checked here since both the parent and the slug may have changed
-        $existingPage = $this->contentType()->find(($this->parent()?->route() ?? '/') . $this->slug() . '/');
-
-        if ($existingPage !== null && $existingPage->contentPath() !== $this->contentPath()) {
-            throw new InvalidValueException('A page with the same route already exists', 'alreadyExists');
-        }
-
-        $differ = $contentPath !== $this->contentPath()
-            || $contentTemplate !== $this->template->name()
-            || $this->contentFile() === null
-            // The published state may be missing from files not written by the page, which then have its default value
-            || $frontmatter !== $this->contentFile()->frontmatter() + ['published' => $this->defaultValues()['published']]
-            || $content !== $this->contentFile()->content()
-            || (string) $language !== (string) $this->language();
-
-        if ($differ) {
-            $filename = $this->template->name();
-
-            if ($language !== null) {
-                $filename .= ".{$language}";
-            }
-
-            $filename .= $config->getString('system.pages.content.extension');
-
-            $fileContent = Str::wrap(Yaml::encode($frontmatter), '---' . PHP_EOL) . $content;
-
-            if ($contentPath !== $this->contentPath()) {
-                if (!FileSystem::isDirectory($contentPath, assertExists: false)) {
-                    FileSystem::createDirectory($contentPath, recursive: true);
-                }
-                if ($this->contentPath() !== null) {
-                    if ($copy) {
-                        FileSystem::copyDirectory($this->contentPath(), $contentPath, overwrite: FileSystem::isEmptyDirectory($contentPath, assertExists: false));
-                    } else {
-                        FileSystem::moveDirectory($this->contentPath(), $contentPath, overwrite: FileSystem::isEmptyDirectory($contentPath, assertExists: false));
-                    }
-                }
-            } elseif ($contentTemplate !== $this->template->name() && $this->contentFile() !== null) {
-                FileSystem::delete($this->contentFile()->path());
-            }
-
-            FileSystem::write($contentPath . $filename, $fileContent);
-
-            $this->updateAfterWriting($contentPath, $filename, $language !== null ? (string) $language : null);
-
-            FileSystem::touch($this->contentType()->path());
-        }
-
-        $this->modifiedKeys = [];
-    }
-
-    /**
-     * Get frontmatter data for saving
-     *
-     * @return array<string, mixed>
-     */
-    protected function getFrontmatterData(): array
-    {
-        // Since `$this->data` already contains everything (including what was in the original frontmatter)
-        // we just use the previous frontmatter to retain the key order and minimize the diff when saving
-        $frontmatter = Arr::override(
-            Arr::undot(array_fill_keys(array_keys($this->contentFile()?->frontmatter() ?? []), null)),
-            ['published' => $this->get('published')],
-            Arr::undot($this->data),
-        );
-
-        foreach (self::IGNORED_FIELD_NAMES as $name) {
-            Arr::remove($frontmatter, $name);
-        }
-
-        foreach ($this->fields() as $field) {
-            if (in_array($field->type(), self::IGNORED_FIELD_TYPES, true)) {
-                Arr::remove($frontmatter, $field->name());
-            }
-        }
-
-        $defaultValues = $this->defaultValues();
-
-        // The value deciding whether the page is public is always written, so that it doesn't change with the scheme
-        unset($defaultValues['published']);
-
-        return Arr::exclude($frontmatter, $defaultValues);
     }
 
     /**
@@ -970,22 +819,10 @@ class Page extends Model implements Stringable
 
     /**
      * Set page num
-     *
-     * If no arguments are passed, new pages are put after their siblings, unless these are sorted by a scheme
      */
     #[Setter]
-    protected function setNum(?int $num = null): void
+    protected function setNum(?int $num): void
     {
-        if (func_num_args() === 0) {
-            $num = $this->num();
-
-            if ($this->contentPath() === null) {
-                $num = $this->parent()?->hasSortedChildren() ?? $this->contentType()->hasSortedTopLevel()
-                    ? null
-                    : $num ?? 1 + (int) max([0, ...$this->pagesOnSameLevel()->everyItem()->num()->values()]);
-            }
-        }
-
         $this->num = $num;
     }
 
@@ -1128,62 +965,6 @@ class Page extends Model implements Stringable
         }
 
         return $template;
-    }
-
-    /**
-     * Get the pages with the same parent, always reading them again
-     *
-     * The children of the parent are cached and may not include the pages added recently
-     */
-    private function pagesOnSameLevel(): PageCollection
-    {
-        return $this->contentType()->under($this->parent()?->relativePath() ?? DIRECTORY_SEPARATOR);
-    }
-
-    /**
-     * Update the page so that it corresponds to the content file just written
-     */
-    private function updateAfterWriting(string $path, string $filename, ?string $language): void
-    {
-        $this->route = null;
-        $this->setPath($path);
-
-        $this->contentFile = new ContentFile(FileSystem::joinPaths($path, $filename));
-
-        $languages = array_map(strval(...), $this->languages->available()->keys());
-
-        if ($language !== null && !in_array($language, $languages, true)) {
-            $languages[] = $language;
-        }
-
-        $this->language = $language !== null ? new Language($language) : null;
-        $this->languages = $this->resolveLanguages($languages);
-
-        $this->data = [
-            ...Arr::undot($this->contentFile->frontmatter()),
-            'content'  => $this->contentFile->content(),
-            'slug'     => $this->slug,
-            'template' => $this->template,
-            'parent'   => $this->parent(),
-        ];
-
-        $this->singleFields = [];
-
-        // These values are determined again when needed
-        unset(
-            $this->fields,
-            $this->files,
-            $this->metadata,
-            $this->responseStatus,
-            $this->lastModifiedTime,
-            $this->status,
-            $this->uid,
-            $this->children,
-            $this->descendants,
-            $this->ancestors,
-            $this->siblings,
-            $this->inclusiveSiblings,
-        );
     }
 
     /**

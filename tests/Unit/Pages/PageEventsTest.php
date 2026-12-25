@@ -135,7 +135,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame(['before', 'after'], $events);
     }
@@ -156,7 +156,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->contentTypeOf($page)->save($page));
         $this->assertSame('blocked', $runtimeException->getMessage());
 
         $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
@@ -174,7 +174,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->delete());
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->contentTypeOf($page)->delete($page));
         $this->assertSame('blocked', $runtimeException->getMessage());
 
         $this->assertDirectoryExists((string) $path);
@@ -190,7 +190,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $duplicate = $page->duplicate(['title' => 'Original override']);
+        $duplicate = $this->contentTypeOf($page)->duplicate($page, ['title' => 'Original override']);
 
         $this->assertSame('From listener', $duplicate->title());
     }
@@ -205,7 +205,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->contentTypeOf($page)->save($page));
         $this->assertSame('after failure', $runtimeException->getMessage());
 
         $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
@@ -231,7 +231,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $page->save();
+        $this->contentTypeOf($page)->save($page);
 
         $this->assertSame(['before' => 'About', 'after' => 'Changed by listener'], $titles);
     }

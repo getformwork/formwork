@@ -380,7 +380,7 @@ final class PagesController extends AbstractController
 
             if ($num !== $page->num()) {
                 $page->set('num', $num);
-                $page->save();
+                $this->pages->save($page);
             }
         }
 
@@ -424,7 +424,7 @@ final class PagesController extends AbstractController
             return $this->redirectToReferer(default: $this->generateRoute('panel.pages'));
         }
 
-        $page->delete(allLanguages: !$routeParams->has('language'));
+        $this->pages->delete($page, allLanguages: !$routeParams->has('language'));
 
         if ($this->request->isXmlHttpRequest()) {
             return JsonResponse::success($this->translate('panel.pages.page.deleted'));
@@ -504,7 +504,7 @@ final class PagesController extends AbstractController
             ? $this->app->languages()->default()
             : null;
 
-        $page->save($language);
+        $this->pages->save($page, $language);
 
         if ($page->contentPath()) {
             $contentHistory = new ContentHistory($page->contentPath());
@@ -522,7 +522,7 @@ final class PagesController extends AbstractController
     {
         $data = [...$formData->toArray(), 'published' => false];
 
-        $duplicatePage = $page->duplicate($data);
+        $duplicatePage = $this->pages->duplicate($page, $data);
 
         if ($duplicatePage->contentPath()) {
             $contentHistory = new ContentHistory($duplicatePage->contentPath());
@@ -548,7 +548,7 @@ final class PagesController extends AbstractController
             $page->set('published', true);
         }
 
-        $page->save($requestData->get('language'));
+        $this->pages->save($page, $requestData->get('language'));
 
         if ($page->contentPath() === null) {
             throw new UnexpectedValueException('Unexpected missing content file');
