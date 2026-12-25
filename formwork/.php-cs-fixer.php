@@ -12,7 +12,6 @@ $config = new Config();
 return $config
     ->setRules([
         '@auto' => true,
-        '@autoPHPMigration' => true,
         'align_multiline_comment' => true,
         'binary_operator_spaces' => ['default' => 'single_space', 'operators' => ['=>' => 'align_single_space_minimal']],
         'class_attributes_separation' => true,
@@ -51,6 +50,7 @@ return $config
         'phpdoc_var_without_name' => true,
         'single_quote' => true,
         'string_implicit_backslashes' => true,
+        'trailing_comma_in_multiline' => ['after_heredoc' => true, 'elements' => ['arguments', 'array_destructuring', 'arrays', 'match', 'parameters']],
     ])
     ->setFinder($finder)
     ->setCacheFile(__DIR__ . '/.php-cs-fixer.cache');
