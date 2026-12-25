@@ -47,7 +47,7 @@ trait ProvidesCommandAssertions
 
         $buffer = new Buffer();
 
-        $instance = new $command($this->bufferedConsole($buffer));
+        $instance = new $command($app, $this->bufferedConsole($buffer));
 
         [$code, $captured] = StandardStreamsFixture::capture(static fn(): int => $instance(['bin/formwork test', ...$arguments]));
 

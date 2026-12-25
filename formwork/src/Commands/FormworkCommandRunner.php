@@ -33,8 +33,10 @@ final class FormworkCommandRunner implements CommandInterface
         ],
     ];
 
-    public function __construct(private CLImate $climate = new CLImate())
-    {
+    public function __construct(
+        private App $app,
+        private CLImate $climate = new CLImate(),
+    ) {
         $this->climate->description(sprintf('<bold>Formwork <cyan>%s</cyan></bold> CLI', App::VERSION));
 
         $this->climate->arguments->add([
@@ -90,7 +92,7 @@ final class FormworkCommandRunner implements CommandInterface
                 /** @var list<string> */
                 $arguments = [sprintf('%s %s', $argv[0], $command), ...array_slice($argv, 2)];
 
-                return (new $commandClass())($arguments);
+                return (new $commandClass($this->app))($arguments);
             } catch (InvalidArgumentException $e) {
                 $this->climate->error($e->getMessage());
                 return 1;

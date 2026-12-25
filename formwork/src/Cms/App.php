@@ -19,23 +19,25 @@ use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Templates\Templates;
-use Formwork\Traits\SingletonClass;
 use Formwork\Translations\Translations;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
+use LogicException;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 final class App
 {
-    use SingletonClass;
-
     /**
      * Current Formwork version
      */
     public const string VERSION = '2.4.3';
+
+    /**
+     * Application instance
+     */
+    private static ?self $instance = null;
 
     /**
      * Installation root path
@@ -53,19 +55,31 @@ final class App
     private bool $loaded = false;
 
     /**
-     * @param ?string $rootPath Installation root path, defaults to the `ROOT_PATH` constant if defined
+     * @param string $rootPath Installation root path
+     *
+     * @throws LogicException If the application has already been created
      */
-    public function __construct(?string $rootPath = null)
+    public function __construct(string $rootPath)
     {
-        $this->initializeSingleton();
-
-        if ($rootPath === null && !defined('ROOT_PATH')) {
-            throw new RuntimeException('ROOT_PATH constant is not defined and no root path was provided');
+        if (self::$instance !== null) {
+            throw new LogicException('The application has already been created');
         }
 
-        $this->rootPath = rtrim($rootPath ?? ROOT_PATH, '/\\');
+        self::$instance = $this;
+
+        $this->rootPath = rtrim($rootPath, '/\\');
 
         $this->container = new Container();
+    }
+
+    /**
+     * Get the application instance
+     *
+     * @throws LogicException If the application has not been created yet
+     */
+    public static function instance(): self
+    {
+        return self::$instance ?? throw new LogicException('The application has not been created yet');
     }
 
     /**
@@ -85,7 +99,7 @@ final class App
      */
     public function systemPath(): string
     {
-        return defined('SYSTEM_PATH') ? SYSTEM_PATH : dirname(__DIR__, 2);
+        return dirname(__DIR__, 2);
     }
 
     /**

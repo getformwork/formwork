@@ -76,9 +76,25 @@ final class AppTest extends TestCase
     public function testOnlyOneApplicationCanBeCreated(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessageIsOrContains('the class is a singleton and cannot be instiantated again');
+        $this->expectExceptionMessageIsOrContains('The application has already been created');
 
-        new App();
+        new App('/another/installation');
+    }
+
+    public function testInstanceIsNotAvailableBeforeTheApplicationIsCreated(): void
+    {
+        $app = App::instance();
+        $reflectionProperty = new ReflectionProperty(App::class, 'instance');
+        $reflectionProperty->setValue(null, null);
+
+        try {
+            $this->expectException(LogicException::class);
+            $this->expectExceptionMessageIsOrContains('The application has not been created yet');
+
+            App::instance();
+        } finally {
+            $reflectionProperty->setValue(null, $app);
+        }
     }
 
     public function testRootPathIsTheOneOfTheTestInstallation(): void

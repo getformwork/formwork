@@ -1,8 +1,9 @@
 #!/usr/bin/env php
 <?php
 
+use Formwork\Cms\App;
 use Formwork\Commands\FormworkCommandRunner;
 
-require dirname(__DIR__) . '/formwork/bootstrap.php';
+require dirname(__DIR__) . '/vendor/autoload.php';
 
-exit((new FormworkCommandRunner())($argv));
+exit((new FormworkCommandRunner(new App(dirname(__DIR__))))($argv));

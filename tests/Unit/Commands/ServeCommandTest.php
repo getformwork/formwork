@@ -2,6 +2,7 @@
 
 namespace Formwork\Tests\Unit\Commands;
 
+use Formwork\Cms\App;
 use Formwork\Commands\ServeCommand;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -28,7 +29,7 @@ final class ServeCommandTest extends TestCase
 
         $this->buffer = new Buffer();
 
-        $this->command = new ServeCommand($this->bufferedConsole($this->buffer));
+        $this->command = new ServeCommand(App::instance(), $this->bufferedConsole($this->buffer));
     }
 
     /**

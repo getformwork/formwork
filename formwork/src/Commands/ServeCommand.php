@@ -60,8 +60,10 @@ final class ServeCommand implements CommandInterface
      */
     private int $exitCode = 0;
 
-    public function __construct(private CLImate $climate = new CLImate())
-    {
+    public function __construct(
+        private App $app,
+        private CLImate $climate = new CLImate(),
+    ) {
         // Fix clear command for terminals that don't clear the scrollback buffer with the default clear command
         $this->climate->style->addCommand('clear', "\033[H\033[2J\033[3J");
     }
@@ -146,8 +148,8 @@ final class ServeCommand implements CommandInterface
             $php,
             '-S',
             "{$this->formatHost($this->host)}:{$this->port}",
-            'formwork/server.php',
-        ], dirname(__DIR__, 3), null, null, 0);
+            $this->app->systemPath() . '/server.php',
+        ], $this->app->rootPath(), null, null, 0);
 
         $this->process->run(function ($type, $buffer): void {
             $this->handleOutput($type, explode("\n", $buffer));

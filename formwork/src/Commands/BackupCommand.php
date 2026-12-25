@@ -16,11 +16,6 @@ use RuntimeException;
 final class BackupCommand implements CommandInterface
 {
     /**
-     * App instance
-     */
-    private App $app;
-
-    /**
      * @var array<string, array{description: string}>
      */
     private array $actions = [
@@ -32,8 +27,10 @@ final class BackupCommand implements CommandInterface
         ],
     ];
 
-    public function __construct(private CLImate $climate = new CLImate())
-    {
+    public function __construct(
+        private App $app,
+        private CLImate $climate = new CLImate(),
+    ) {
         $this->climate->arguments->add([
             'action' => [
                 'description' => 'Backup action to perform (make, list)',
@@ -66,7 +63,6 @@ final class BackupCommand implements CommandInterface
     {
         $argv ??= $_SERVER['argv'] ?? [];
 
-        $this->app = App::instance();
         $this->app->load();
 
         if (count($argv) < 2 || $this->climate->arguments->defined('help', $argv)) {
