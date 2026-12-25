@@ -3,7 +3,6 @@
 namespace Formwork\Tests\Unit\Services\Loaders;
 
 use Formwork\Assets\Assets;
-use Formwork\Authentication\RateLimiter;
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
 use Formwork\Config\Config;
@@ -41,7 +40,6 @@ use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
-use ReflectionProperty;
 use UnexpectedValueException;
 
 /**
@@ -220,24 +218,6 @@ final class PanelServiceLoaderTest extends TestCase
     public function testLoginIsStillReachableWhenThePanelRootIsConfiguredWithoutSlashes(): void
     {
         $this->assertNull($this->gate('panel.login', '/login/', users: ['user'], localhost: false, root: 'panel'));
-    }
-
-    public function testDeprecatedPanelOptionsAreStillApplied(): void
-    {
-        $request = new Request(server: ['REMOTE_ADDR' => '203.0.113.7', 'REQUEST_METHOD' => 'GET']);
-        $container = $this->panelContainer($request, $this->createStub(Users::class));
-        $config = $this->panelConfig(['loginAttempts' => 3, 'loginResetTime' => 60, 'sessionTimeout' => 30]);
-
-        $messages = $this->captureDeprecations(fn() => $this->panelLoader($config, $request, $this->createStub(Users::class))->load($container));
-
-        $this->assertCount(3, $messages);
-
-        $rateLimiter = $container->get(RateLimiter::class);
-        $this->assertInstanceOf(RateLimiter::class, $rateLimiter);
-        $this->assertSame(3, (new ReflectionProperty($rateLimiter, 'limit'))->getValue($rateLimiter));
-        $this->assertSame(60, (new ReflectionProperty($rateLimiter, 'resetTime'))->getValue($rateLimiter));
-        // The session timeout was given in minutes
-        $this->assertSame(1800, (new ReflectionProperty(Session::class, 'duration'))->getValue($request->session()));
     }
 
     public function testPanelOfLoggedInUsersUsesTheirLanguageAndErrorPages(): void

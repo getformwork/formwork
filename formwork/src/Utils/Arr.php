@@ -522,19 +522,6 @@ final class Arr
     }
 
     /**
-     * Return whether the given array is not empty and its keys are not sequential
-     *
-     * @param array<mixed> $array
-     *
-     * @deprecated since 2.4.0 Use built-in `!array_is_list()` instead
-     */
-    public static function isAssociative(array $array): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in !array_is_list() instead.', __METHOD__), E_USER_DEPRECATED);
-        return !array_is_list($array);
-    }
-
-    /**
      * Apply a callback to the given array and return the result
      *
      * The key of each element is passed to the callback as second argument

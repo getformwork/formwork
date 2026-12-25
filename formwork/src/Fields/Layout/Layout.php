@@ -8,11 +8,6 @@ use Formwork\Translations\Translations;
 class Layout
 {
     /**
-     * Layout type
-     */
-    protected string $type = 'sections';
-
-    /**
      * Layout sections collection
      */
     protected SectionCollection $sections;
@@ -27,16 +22,6 @@ class Layout
      * @param Translation|Translations $translation Translation, or translations whose current translation is used
      */
     public function __construct(protected array $data, protected Translation|Translations $translation) {}
-
-    /**
-     * Get layout type
-     *
-     * @deprecated Type property is no longer used and will be removed in Formwork 3.0
-     */
-    public function type(): string
-    {
-        return $this->type;
-    }
 
     /**
      * Get layout sections

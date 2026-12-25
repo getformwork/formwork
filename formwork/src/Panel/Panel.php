@@ -3,7 +3,6 @@
 namespace Formwork\Panel;
 
 use Closure;
-use Formwork\Assets\Assets;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
@@ -73,7 +72,6 @@ final class Panel
         private Users $users,
         private Modals $modals,
         private Translations $translations,
-        private Assets $assets,
         private EventDispatcher $events,
     ) {}
 
@@ -123,28 +121,6 @@ final class Panel
     public function root(): string
     {
         return Uri::normalize(Str::append($this->config->getString('system.panel.root'), '/'));
-    }
-
-    /**
-     * Get the root of the panel
-     *
-     * @deprecated since 2.5.0 Use `root()` instead
-     */
-    public function panelRoot(): string
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::root() instead', __METHOD__, self::class), E_USER_DEPRECATED);
-        return $this->root();
-    }
-
-    /**
-     * Get the URI of the panel
-     *
-     * @deprecated since 2.5.0 Use `uri()` instead
-     */
-    public function panelUri(): string
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::uri() instead', __METHOD__, self::class), E_USER_DEPRECATED);
-        return $this->uri();
     }
 
     /**
@@ -275,17 +251,6 @@ final class Panel
     }
 
     /**
-     * Get the assets
-     *
-     * @deprecated since 2.3.0 Use dependency injection to get the Assets service instead
-     */
-    public function assets(): Assets
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.3.0. Use dependency injection to get the Assets service instead', __METHOD__), E_USER_DEPRECATED);
-        return $this->assets;
-    }
-
-    /**
      * Get the color scheme of the panel
      *
      * If the user is logged in and has set a color scheme, it will be used.
@@ -351,17 +316,6 @@ final class Panel
     }
 
     /**
-     * Get the name of the CSRF token of the panel
-     *
-     * @deprecated since 2.5.0 Use `csrfTokenName()` instead
-     */
-    public function getCsrfTokenName(): string
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::csrfTokenName() instead', __METHOD__, self::class), E_USER_DEPRECATED);
-        return $this->csrfTokenName();
-    }
-
-    /**
      * Get the config of the JavaScript app
      *
      * @return array<string, mixed>
@@ -373,19 +327,6 @@ final class Panel
         return $this->container->call(require $this->config->getString('system.panel.config.app'), [
             'translation' => $this->translations->getCurrent(),
         ]);
-    }
-
-    /**
-     * Get the config of the JavaScript app
-     *
-     * @return array<string, mixed>
-     *
-     * @deprecated since 2.5.0 Use `appConfig()` instead
-     */
-    public function getAppConfig(): array
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.5.0. Use %s::appConfig() instead', __METHOD__, self::class), E_USER_DEPRECATED);
-        return $this->appConfig();
     }
 
     /**

@@ -3,7 +3,6 @@
 namespace Formwork\Tests\Unit\Statistics;
 
 use Formwork\Http\Request;
-use Formwork\Http\Utils\IpAnonymizer;
 use Formwork\Log\Registry;
 use Formwork\Statistics\Statistics;
 use Formwork\Tests\TestCase;
@@ -379,21 +378,6 @@ final class StatisticsTest extends TestCase
 
         $this->assertArrayHasKey('expired', $this->readRegistry('sessions.json'));
         $this->assertArrayHasKey('old-visitor', $this->readRegistry('visitors.json'));
-    }
-
-    public function testLegacyVisitorKeysBasedOnTheAddressAreMigrated(): void
-    {
-        $ip = IpAnonymizer::anonymize('203.0.113.7');
-        $this->writeRegistry('visitors.json', [$ip => date('Ymd')]);
-
-        $this->statistics()->trackVisit();
-
-        $visitors = $this->readRegistry('visitors.json');
-        $this->assertArrayNotHasKey($ip, $visitors);
-        $this->assertCount(1, $visitors);
-        // The visitor was already counted today under the legacy key, so no new unique visit is recorded
-        $this->assertSame(0, $this->statistics()->getUniqueVisits(1)[date('Ymd')]);
-        $this->assertSame(1, $this->statistics()->getVisits(1)[date('Ymd')]);
     }
 
     public function testRegistryFilesCannotEscapeTheStatisticsDirectory(): void

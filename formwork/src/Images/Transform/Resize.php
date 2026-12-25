@@ -29,13 +29,11 @@ final class Resize extends AbstractTransform
     }
 
     /**
-     * The `mode` key is accepted too for backward compatibility
-     *
-     * @param array{width?: int|null, height?: int|null, resizeMode?: ResizeMode, mode?: ResizeMode, ...} $data
+     * @param array{width?: int|null, height?: int|null, resizeMode?: ResizeMode, ...} $data
      */
     public static function fromArray(array $data): self
     {
-        return new self($data['width'] ?? null, $data['height'] ?? null, $data['resizeMode'] ?? $data['mode'] ?? ResizeMode::Cover);
+        return new self($data['width'] ?? null, $data['height'] ?? null, $data['resizeMode'] ?? ResizeMode::Cover);
     }
 
     public function apply(GdImage $gdImage, ImageInfo $imageInfo): GdImage

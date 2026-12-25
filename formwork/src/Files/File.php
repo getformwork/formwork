@@ -242,13 +242,6 @@ class File extends Model implements Arrayable, Stringable
         return $this->uriGenerator->generateAbsolute($this);
     }
 
-    public function toArray(): array
-    {
-        // Use `convertToArray(false)` to avoid including all properties implicitly
-        // as before Formwork 2.4.0
-        return $this->convertToArray(includeAllProperties: false);
-    }
-
     /**
      * Set file scheme
      */

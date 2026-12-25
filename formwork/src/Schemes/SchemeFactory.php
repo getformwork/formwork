@@ -17,10 +17,6 @@ final class SchemeFactory
      */
     public function make(string $id, array $data = []): Scheme
     {
-        if (str_starts_with($id, 'pages.') && isset($data['options']['allowTags'])) {
-            trigger_error('The Scheme option "allowTags" is deprecated since Formwork 2.2.0, use "allowTaxonomy"', E_USER_DEPRECATED);
-            $data['options']['allowTaxonomy'] = $data['options']['allowTags'];
-        }
         return $this->container->build(Scheme::class, compact('id', 'data'));
     }
 }

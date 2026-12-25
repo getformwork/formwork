@@ -137,16 +137,19 @@ class Site extends Model implements Stringable
         return $this;
     }
 
+    #[Getter]
     public function parent(): Page|Site|null
     {
         return $this->parent ??= null;
     }
 
+    #[Getter]
     public function siblings(): PageCollection
     {
         return $this->siblings ??= $this->pageCollectionFactory->make([]);
     }
 
+    #[Getter]
     public function inclusiveSiblings(): PageCollection
     {
         return $this->inclusiveSiblings ??= $this->pageCollectionFactory->make([$this->route() ?? '' => $this]);

@@ -24,13 +24,11 @@ final class Flip extends AbstractTransform
     ) {}
 
     /**
-     * The `direction` key is accepted too for backward compatibility
-     *
-     * @param array{flipDirection?: FlipDirection, direction?: FlipDirection, ...} $data
+     * @param array{flipDirection?: FlipDirection, ...} $data
      */
     public static function fromArray(array $data): self
     {
-        return new self($data['flipDirection'] ?? $data['direction'] ?? throw new InvalidArgumentException('Missing flip direction'));
+        return new self($data['flipDirection'] ?? throw new InvalidArgumentException('Missing flip direction'));
     }
 
     public function apply(GdImage $gdImage, ImageInfo $imageInfo): GdImage

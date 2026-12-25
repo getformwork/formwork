@@ -19,19 +19,6 @@ abstract class AbstractCache implements CacheInterface
     abstract public function defaultTtl(): int|DateInterval|null;
 
     /**
-     * Fetch cached item
-     *
-     * @param non-empty-string $key
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible get() method instead
-     */
-    public function fetch(string $key): mixed
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible get() method instead', __METHOD__), E_USER_DEPRECATED);
-        return $this->get($key);
-    }
-
-    /**
      * Get cached item
      *
      * @template TDefault of mixed
@@ -44,19 +31,6 @@ abstract class AbstractCache implements CacheInterface
      * @return mixed|TDefault
      */
     abstract public function get(string $key, mixed $default = null): mixed;
-
-    /**
-     * Save data to cache
-     *
-     * @param non-empty-string $key
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible set() method instead
-     */
-    public function save(string $key, mixed $value, int|DateInterval|null $ttl = null): void
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible set() method instead', __METHOD__), E_USER_DEPRECATED);
-        $this->set($key, $value, $ttl);
-    }
 
     /**
      * Set data to cache
@@ -82,21 +56,6 @@ abstract class AbstractCache implements CacheInterface
     abstract public function clear(): bool;
 
     /**
-     * Fetch multiple items from cache
-     *
-     * @param list<non-empty-string> $keys
-     *
-     * @return array<non-empty-string, mixed>
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible getMultiple() method instead
-     */
-    public function fetchMultiple(array $keys): array
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible getMultiple() method instead', __METHOD__), E_USER_DEPRECATED);
-        return iterator_to_array($this->getMultiple($keys));
-    }
-
-    /**
      * Get multiple items from cache
      *
      * @param iterable<non-empty-string> $keys
@@ -112,19 +71,6 @@ abstract class AbstractCache implements CacheInterface
             $result[$key] = $this->get($key, $default);
         }
         return $result;
-    }
-
-    /**
-     * Save multiple cache items
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible setMultiple() method instead
-     *
-     * @param array<non-empty-string, mixed> $keysAndValues
-     */
-    public function saveMultiple(iterable $keysAndValues): void
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible setMultiple() method instead', __METHOD__), E_USER_DEPRECATED);
-        $this->setMultiple($keysAndValues);
     }
 
     /**

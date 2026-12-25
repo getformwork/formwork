@@ -142,39 +142,6 @@ final class Str
     private const string INTERPOLATION_REGEX = '/(\\\)?{{([\-._a-z]+)\\\?}}/i';
 
     /**
-     * Return whether $haystack string starts with $needle
-     *
-     * @deprecated since 2.4.0 Use built-in `str_starts_with()` instead
-     */
-    public static function startsWith(string $haystack, string $needle): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in str_starts_with() instead.', __METHOD__), E_USER_DEPRECATED);
-        return str_starts_with($haystack, $needle);
-    }
-
-    /**
-     * Return whether $haystack string ends with $needle
-     *
-     * @deprecated since 2.4.0 Use built-in `str_ends_with()` instead
-     */
-    public static function endsWith(string $haystack, string $needle): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in str_ends_with() instead.', __METHOD__), E_USER_DEPRECATED);
-        return str_ends_with($haystack, $needle);
-    }
-
-    /**
-     * Return whether $haystack string contains $needle (the empty string is always contained)
-     *
-     * @deprecated since 2.4.0 Use built-in `str_contains()` instead
-     */
-    public static function contains(string $haystack, string $needle): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in str_contains() instead.', __METHOD__), E_USER_DEPRECATED);
-        return str_contains($haystack, $needle);
-    }
-
-    /**
      * Return the portion of $haystack before the first occurrence of $needle
      */
     public static function before(string $haystack, string $needle): string

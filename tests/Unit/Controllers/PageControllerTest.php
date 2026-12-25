@@ -476,30 +476,6 @@ final class PageControllerTest extends TestCase
         $this->assertSame(60, $item->expirationTime() - $item->cachedTime());
     }
 
-    public function testDeprecatedCacheEnabledOptionIsStillUsed(): void
-    {
-        $deprecations = $this->captureDeprecations(function (): void {
-            $this->load('/about/', system: ['cache' => ['enabled' => true]]);
-            $this->load('/about/', system: ['cache' => ['enabled' => true]]);
-        });
-
-        $this->assertContains('The "system.cache.enabled" configuration option is deprecated since Formwork 2.4.0. Use "system.cache.stores.pages.enabled" instead.', $deprecations);
-        $this->assertSame(1, $this->renderedPages);
-    }
-
-    public function testDeprecatedPageCacheTimeIsStillUsed(): void
-    {
-        FileSystem::createDirectory($this->site->contentPath() . 'timed');
-        FileSystem::write($this->site->contentPath() . 'timed/page.md', "---\ntitle: Timed\ncache:\n    time: 60\n---\nTimed content\n");
-
-        $deprecations = $this->captureDeprecations(fn() => $this->load('/timed/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]));
-
-        $this->assertContains('The "cache.time" page option is deprecated since Formwork 2.4.0. Use "cache.ttl" instead.', $deprecations);
-        $item = $this->cache->getItem(rawurlencode('/timed/'));
-        $this->assertInstanceOf(CacheItem::class, $item);
-        $this->assertSame(60, $item->expirationTime() - $item->cachedTime());
-    }
-
     public function testCorruptedCacheEntriesAreDiscarded(): void
     {
         $this->cache->set(rawurlencode('/about/'), 'not a response');

@@ -57,9 +57,8 @@ final class HandlerOutputBufferTest extends TestCase
         set_error_handler(static fn(int $severity, string $message): never => throw new ErrorException($message, 0, $severity));
 
         try {
-            // An invalid compression level fails while the output buffer is open: libpng emits a warning, PHP 8.4+ throws a ValueError
-            $exception = PHP_VERSION_ID >= 80400 ? ValueError::class : ErrorException::class;
-            $this->captureException($exception, static fn() => PngHandler::fromGdImage(imagecreatetruecolor(4, 4), ['pngCompression' => 10]));
+            // An invalid compression level fails while the output buffer is open
+            $this->captureException(ValueError::class, static fn() => PngHandler::fromGdImage(imagecreatetruecolor(4, 4), ['pngCompression' => 10]));
         } finally {
             restore_error_handler();
         }

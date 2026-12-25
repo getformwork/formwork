@@ -25,10 +25,9 @@ return [
             'action' => 'Formwork\Controllers\PageController@load',
         ],
         'assets' => [
-            /** @todo require the type param in Formwork >= 3.0.0 */
-            'path'  => '/assets/{type}?/{id}/{name}/',
+            'path'  => '/assets/{type}/{id}/{name}/',
             'where' => [
-                'type' => ['images', null],
+                'type' => ['images'],
             ],
             'action' => 'Formwork\Controllers\AssetsController@asset',
         ],

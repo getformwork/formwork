@@ -30,10 +30,7 @@ class StreamHttpTransport implements HttpTransportInterface
         });
 
         // Headers are kept until the next HTTP request, so those of a previous one must not be taken as the headers of this stream
-        // @todo use the function directly when we drop support for PHP < 8.4
-        if (function_exists('http_clear_last_response_headers')) {
-            http_clear_last_response_headers();
-        }
+        http_clear_last_response_headers();
 
         try {
             if (($handle = @fopen($uri, 'r', false, $context)) === false) {
@@ -49,15 +46,12 @@ class StreamHttpTransport implements HttpTransportInterface
             restore_error_handler();
         }
 
-        // @todo use the function directly when we drop support for PHP < 8.4
-        if (function_exists('http_get_last_response_headers')) {
-            $http_response_header = http_get_last_response_headers();
-        }
+        $headers = http_get_last_response_headers();
 
-        if (!isset($http_response_header) || $http_response_header === []) {
+        if ($headers === null || $headers === []) {
             throw new RuntimeException(sprintf('Cannot get headers for "%s"', $uri));
         }
 
-        return ['handle' => $handle, 'headers' => $http_response_header];
+        return ['handle' => $handle, 'headers' => $headers];
     }
 }

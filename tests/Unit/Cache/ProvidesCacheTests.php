@@ -530,62 +530,6 @@ trait ProvidesCacheTests
         $this->assertTrue($cache->hasMultiple([]));
     }
 
-    public function testDeprecatedFetchReadsValues(): void
-    {
-        $cache = $this->createCache();
-        $cache->set('key', 'value');
-
-        $value = null;
-        $messages = $this->captureDeprecations(static function () use ($cache, &$value): void {
-            $value = $cache->fetch('key');
-        });
-
-        $this->assertSame('value', $value);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('fetch() is deprecated since Formwork 2.4.0', $messages[0]);
-    }
-
-    public function testDeprecatedSaveStoresValues(): void
-    {
-        $cache = $this->createCache();
-
-        $messages = $this->captureDeprecations(static function () use ($cache): void {
-            $cache->save('key', 'value', 60);
-        });
-
-        $this->assertSame('value', $cache->get('key'));
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('save() is deprecated since Formwork 2.4.0', $messages[0]);
-    }
-
-    public function testDeprecatedFetchMultipleReadsValues(): void
-    {
-        $cache = $this->createCache();
-        $cache->setMultiple(['a' => 1, 'b' => 2]);
-
-        $values = null;
-        $messages = $this->captureDeprecations(static function () use ($cache, &$values): void {
-            $values = $cache->fetchMultiple(['a', 'b']);
-        });
-
-        $this->assertSame(['a' => 1, 'b' => 2], $values);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('fetchMultiple() is deprecated since Formwork 2.4.0', $messages[0]);
-    }
-
-    public function testDeprecatedSaveMultipleStoresValues(): void
-    {
-        $cache = $this->createCache();
-
-        $messages = $this->captureDeprecations(static function () use ($cache): void {
-            $cache->saveMultiple(['a' => 1, 'b' => 2]);
-        });
-
-        $this->assertCount(2, $cache);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('saveMultiple() is deprecated since Formwork 2.4.0', $messages[0]);
-    }
-
     public function testObjectsCanBeCached(): void
     {
         $cache = $this->createCache();

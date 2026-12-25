@@ -92,14 +92,6 @@ final class Statistics
 
         $visitor = hash('xxh3', "{$date}|{$ip}|{$userAgent}");
 
-        // Remove legacy trackable visitor key based on IP
-        /** @todo remove this logic in Formwork 3.0.0 */
-        if ($this->registries['visitors']->has($ip)) {
-            $lastVisit = $this->registries['visitors']->get($ip);
-            $this->registries['visitors']->remove($ip);
-            $this->registries['visitors']->set($visitor, $lastVisit);
-        }
-
         if (!$this->registries['visitors']->has($visitor) || $this->registries['visitors']->get($visitor) !== $date) {
             $this->registries['uniqueVisits']->set($date, $todayUniqueVisits + 1);
         }

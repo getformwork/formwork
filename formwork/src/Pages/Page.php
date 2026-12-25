@@ -188,15 +188,6 @@ class Page extends Model implements Stringable
         return (string) ($this->title() ?? $this->slug());
     }
 
-    public function __call(string $name, array $arguments): mixed
-    {
-        if (method_exists($this, $name) && str_starts_with($name, 'set')) {
-            trigger_error(sprintf('Calling page setter methods directly is deprecated since Formwork 2.3.0. Use $page->set(\'%s\', $value) instead of $page->%s($value)', strtolower(Str::after($name, 'set')), $name), E_USER_DEPRECATED);
-            return $this->{$name}(...$arguments);
-        }
-        return parent::__call($name, $arguments);
-    }
-
     /**
      * Return site
      */
@@ -748,28 +739,6 @@ class Page extends Model implements Stringable
     public function isDuplicable(): bool
     {
         return !$this->hasChildren();
-    }
-
-    /**
-     * Return whether the slug is editable
-     *
-     * @deprecated since 2.3.0 Use `!$this->isIndexOrErrorPage()` instead
-     */
-    public function isSlugEditable(): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.3.0. Use !$page->isIndexOrErrorPage() instead.', __METHOD__), E_USER_DEPRECATED);
-        return !$this->isIndexOrErrorPage();
-    }
-
-    /**
-     * Return whether the slug is readonly
-     *
-     * @deprecated since 2.3.0 Use `$this->isIndexOrErrorPage()` instead
-     */
-    public function isSlugReadonly(): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.3.0. Use $page->isIndexOrErrorPage() instead.', __METHOD__), E_USER_DEPRECATED);
-        return $this->isIndexOrErrorPage();
     }
 
     /**

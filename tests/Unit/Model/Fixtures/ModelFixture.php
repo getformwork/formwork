@@ -4,7 +4,6 @@ namespace Formwork\Tests\Unit\Model\Fixtures;
 
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
-use Formwork\Model\Attributes\ReadonlyModelProperty;
 use Formwork\Model\Model;
 use Formwork\Schemes\Scheme;
 
@@ -23,17 +22,9 @@ class ModelFixture extends Model
     public string $internalAlias = 'secret-alias';
 
     /**
-     * Property without accessor attributes (deprecated implicit access)
+     * Property without accessor attributes
      */
-    public string $legacy = 'legacy-value';
-
-    #[ReadonlyModelProperty]
-    public string $locked = 'locked-value';
-
-    /**
-     * Property with an implicit setter method
-     */
-    public string $shout = 'quiet';
+    public string $internal = 'internal-value';
 
     /**
      * @param array<string, mixed> $data
@@ -75,13 +66,11 @@ class ModelFixture extends Model
         $this->data['mode'] = $mode;
     }
 
-    public function legacy(): string
+    /**
+     * Method without accessor attributes
+     */
+    public function internal(): string
     {
-        return 'legacy-from-method';
-    }
-
-    public function setShout(string $value): void
-    {
-        $this->shout = strtoupper($value);
+        return 'internal-from-method';
     }
 }

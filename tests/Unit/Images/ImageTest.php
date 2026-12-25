@@ -5,7 +5,6 @@ namespace Formwork\Tests\Unit\Images;
 use Formwork\Cms\App;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Files\FileFactory;
-use Formwork\Files\FileUriGenerator;
 use Formwork\Images\ColorProfile\ColorProfile;
 use Formwork\Images\Exception\UnsupportedConversionException;
 use Formwork\Images\Exception\UnsupportedTransformsException;
@@ -465,23 +464,6 @@ final class ImageTest extends TestCase
 
         $image->removeExifData();
         $this->assertFalse($image->hasExifData());
-    }
-
-    public function testArraysIncludeTheImageInfo(): void
-    {
-        $image = $this->processableImage();
-        $fileUriGenerator = $this->createStub(FileUriGenerator::class);
-        $fileUriGenerator->method('generate')->willReturn('/files/photo.jpg');
-        $image->setUriGenerator($fileUriGenerator);
-
-        $data = $image->toArray();
-
-        $this->assertSame($image->info()->toArray(), $data['imageInfo']);
-        $this->assertSame('/files/photo.jpg', $data['uri']);
-
-        $keys = array_keys($data);
-        sort($keys);
-        $this->assertSame($keys, array_keys($data));
     }
 
     private function processableImage(): Image

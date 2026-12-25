@@ -68,14 +68,6 @@ final class CacheServiceLoader implements DefinitionAwareServiceLoaderInterface
      */
     private function getPath(string $name): string
     {
-        // The deprecated option takes precedence, as the new one always has a default value
-        if ($name === 'pages' && $this->config->has('system.cache.path')) {
-            /** @todo Remove in Formwork 3.0 */
-            trigger_error('The "system.cache.path" configuration option is deprecated since Formwork 2.4.0. Use "system.cache.stores.pages.path" instead.', E_USER_DEPRECATED);
-
-            return $this->config->getString('system.cache.path');
-        }
-
         return $this->config->getString("system.cache.stores.{$name}.path");
     }
 
@@ -84,14 +76,6 @@ final class CacheServiceLoader implements DefinitionAwareServiceLoaderInterface
      */
     private function getTtl(string $name): ?int
     {
-        // The deprecated option takes precedence, as the new one always has a default value
-        if ($name === 'pages' && $this->config->has('system.cache.time')) {
-            /** @todo Remove in Formwork 3.0 */
-            trigger_error('The "system.cache.time" configuration option is deprecated since Formwork 2.4.0. Use "system.cache.stores.pages.ttl" instead.', E_USER_DEPRECATED);
-
-            return $this->config->getInt('system.cache.time');
-        }
-
         $key = "system.cache.stores.{$name}.ttl";
 
         return $this->config->get($key) === null ? null : $this->config->getInt($key);

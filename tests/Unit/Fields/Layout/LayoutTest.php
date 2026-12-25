@@ -12,11 +12,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(Layout::class)]
 final class LayoutTest extends TestCase
 {
-    public function testTypeIsSections(): void
-    {
-        $this->assertSame('sections', $this->layout([])->type());
-    }
-
     public function testEmptyLayoutHasNoSectionsOrTabs(): void
     {
         $layout = $this->layout([]);

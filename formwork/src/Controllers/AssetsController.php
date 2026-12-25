@@ -4,7 +4,6 @@ namespace Formwork\Controllers;
 
 use Formwork\Http\FileResponse;
 use Formwork\Http\Response;
-use Formwork\Http\ResponseStatus;
 use Formwork\Router\RouteParams;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
@@ -16,11 +15,6 @@ final class AssetsController extends AbstractController
      */
     public function asset(RouteParams $routeParams): Response
     {
-        if (!$routeParams->has('type')) {
-            trigger_error('The "assets" route without a "type" parameter is deprecated since Formwork 2.3.2 and will be removed in a future version', E_USER_DEPRECATED);
-            return $this->redirect($this->router->rewrite(['type' => 'images']), ResponseStatus::MovedPermanently);
-        }
-
         $imagesPath = $this->config->getString('system.images.processPath');
         $path = FileSystem::joinPaths($imagesPath, $routeParams->get('id'), $routeParams->get('name'));
 

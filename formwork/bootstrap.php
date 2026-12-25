@@ -9,9 +9,9 @@ if (!defined('SYSTEM_PATH')) {
 }
 
 // Check PHP version requirements
-if (!version_compare(PHP_VERSION, '8.3.0', '>=')) {
+if (!version_compare(PHP_VERSION, '8.4.0', '>=')) {
     if (PHP_SAPI === 'cli') {
-        printf("Formwork requires PHP 8.3.0 or higher. You are running PHP %s.\n", PHP_VERSION);
+        printf("Formwork requires PHP 8.4.0 or higher. You are running PHP %s.\n", PHP_VERSION);
         exit(1);
     }
     require __DIR__ . '/views/errors/phpversion.php';

@@ -2,6 +2,7 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
+use BadMethodCallException;
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
 use Formwork\Data\Exceptions\InvalidValueException;
@@ -933,16 +934,14 @@ final class PageTest extends TestCase
         $this->assertSame('English', $page->title());
     }
 
-    public function testCallingSetterMethodsDirectlyIsDeprecated(): void
+    public function testProtectedSettersCannotBeCalledDirectly(): void
     {
         $page = $this->temporaryPage('about');
 
-        // @phpstan-ignore method.protected
-        $messages = $this->captureDeprecations(static fn() => $page->setLanguage(null));
+        $this->expectException(BadMethodCallException::class);
 
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString("Use \$page->set('language', \$value)", $messages[0]);
-        $this->assertNull($page->language());
+        // @phpstan-ignore method.protected
+        $page->setLanguage(null);
     }
 
     public function testRemovedResponseStatusIsTheDefaultOne(): void

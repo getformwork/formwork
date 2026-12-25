@@ -557,17 +557,6 @@ class Image extends File
         return $this->process()->info()->height();
     }
 
-    public function toArray(): array
-    {
-        $data = [
-            ...parent::toArray(),
-            'imageInfo' => $this->info()->toArray(), // @todo Remove in Formwork 3.0.0
-            'uri'       => $this->uri(),  // @todo Remove in Formwork 3.0.0
-        ];
-        ksort($data);
-        return $data;
-    }
-
     /**
      * Get image hash based on its path, transforms and format
      *

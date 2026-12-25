@@ -78,27 +78,4 @@ final class TransformSerializationTest extends TestCase
         yield 'sharpen' => [Sharpen::class, new Sharpen()];
         yield 'smoothen' => [Smoothen::class, new Smoothen()];
     }
-
-    /**
-     * @param class-string<TransformInterface> $class
-     * @param array<string, mixed>             $data
-     */
-    #[DataProvider('legacyArrayProvider')]
-    public function testTransformsCanBeRestoredFromArraysWithTheFormerKeys(string $class, array $data, TransformInterface $expected): void
-    {
-        $restored = $class::fromArray($data);
-
-        $this->assertInstanceOf($class, $restored);
-        $this->assertSame($expected->getSpecifier(), $restored->getSpecifier());
-    }
-
-    /**
-     * @return iterable<string, array{class-string<TransformInterface>, array<string, mixed>, TransformInterface}>
-     */
-    public static function legacyArrayProvider(): iterable
-    {
-        yield 'resize' => [Resize::class, ['width' => 50, 'height' => null, 'mode' => ResizeMode::Contain], new Resize(50, null, ResizeMode::Contain)];
-        yield 'blur' => [Blur::class, ['amount' => 5, 'mode' => BlurMode::Gaussian], new Blur(5, BlurMode::Gaussian)];
-        yield 'flip' => [Flip::class, ['direction' => FlipDirection::Vertical], new Flip(FlipDirection::Vertical)];
-    }
 }

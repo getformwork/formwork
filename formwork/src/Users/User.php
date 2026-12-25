@@ -92,11 +92,6 @@ class User extends Model
         return $this->scheme ??= $this->app()->schemes()->get('users.user');
     }
 
-    public function toArray(): array
-    {
-        return $this->convertToArray(includeAllProperties: false);
-    }
-
     /**
      * Return user image
      *

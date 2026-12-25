@@ -2,7 +2,6 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
-use Formwork\Assets\Assets;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Cms\App;
 use Formwork\Cms\Site;
@@ -206,46 +205,6 @@ final class PanelTest extends TestCase
         $modals = $this->createStub(Modals::class);
 
         $this->assertSame($modals, $this->panel(modals: $modals)->modals());
-    }
-
-    public function testAssetsAccessIsDeprecated(): void
-    {
-        $assets = $this->createStub(Assets::class);
-        $panel = $this->panel(assets: $assets);
-
-        $result = null;
-        $messages = $this->captureDeprecations(function () use ($panel, &$result): void {
-            $result = $panel->assets();
-        });
-
-        $this->assertSame($assets, $result);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('deprecated', $messages[0]);
-    }
-
-    #[DataProvider('deprecatedMethodsProvider')]
-    public function testDeprecatedMethodsReturnWhatTheirReplacementsDo(string $method, string $replacement): void
-    {
-        $panel = $this->panel();
-
-        $result = null;
-        $messages = $this->captureDeprecations(function () use ($panel, $method, &$result): void {
-            $result = $panel->{$method}();
-        });
-
-        $this->assertSame($panel->{$replacement}(), $result);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString("{$replacement}()", $messages[0]);
-    }
-
-    /**
-     * @return iterable<string, array{string, string}>
-     */
-    public static function deprecatedMethodsProvider(): iterable
-    {
-        yield 'CSRF token name' => ['getCsrfTokenName', 'csrfTokenName'];
-        yield 'root' => ['panelRoot', 'root'];
-        yield 'URI' => ['panelUri', 'uri'];
     }
 
     #[DataProvider('colorSchemeProvider')]
@@ -497,7 +456,6 @@ final class PanelTest extends TestCase
         array $cookies = [],
         ?User $user = null,
         ?Modals $modals = null,
-        ?Assets $assets = null,
         ?EventDispatcher $events = null,
         bool $previousSession = false,
     ): Panel {
@@ -541,7 +499,6 @@ final class PanelTest extends TestCase
             $users,
             $modals ?? $this->createStub(Modals::class),
             $translations,
-            $assets ?? $this->createStub(Assets::class),
             $events ?? new EventDispatcher(),
         );
 

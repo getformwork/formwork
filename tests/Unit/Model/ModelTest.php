@@ -6,7 +6,6 @@ use BadMethodCallException;
 use Formwork\Cms\App;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
-use Formwork\Model\Attributes\ReadonlyModelProperty;
 use Formwork\Model\Model;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
@@ -87,18 +86,9 @@ final class ModelTest extends TestCase
         $this->assertFalse($this->model()->has('nothing'));
     }
 
-    public function testHasDeprecatesImplicitPropertyChecks(): void
+    public function testHasIgnoresPropertiesAndMethodsWithoutAttributes(): void
     {
-        $model = $this->model();
-        $result = null;
-
-        $messages = $this->modelDeprecations(function () use ($model, &$result): void {
-            $result = $model->has('legacy');
-        });
-
-        $this->assertTrue($result);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('ModelFixture::$legacy', $messages[0]);
+        $this->assertFalse($this->model()->has('internal'));
     }
 
     // get()
@@ -133,7 +123,7 @@ final class ModelTest extends TestCase
     {
         $uninitializedModelFixture = new UninitializedModelFixture(['title' => 'Hello'], $this->scheme());
 
-        $array = $this->exportedWithoutDeprecations($uninitializedModelFixture);
+        $array = $uninitializedModelFixture->toArray();
 
         $this->assertSame('Hello', $array['title']);
     }
@@ -171,44 +161,17 @@ final class ModelTest extends TestCase
         $this->assertSame('default', $model->get('missing.nested.key', 'default'));
     }
 
-    public function testGetDeprecatesImplicitPropertyAccess(): void
-    {
-        $model = $this->model();
-        $result = null;
-
-        $messages = $this->modelDeprecations(function () use ($model, &$result): void {
-            $result = $model->get('locked');
-        });
-
-        $this->assertSame('locked-value', $result);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('implicitly with the get() method is deprecated', $messages[0]);
-    }
-
-    public function testGetDeprecatesImplicitGetterMethodsAndUsesThem(): void
-    {
-        $model = $this->model();
-        $result = null;
-
-        $messages = $this->modelDeprecations(function () use ($model, &$result): void {
-            $result = $model->get('legacy');
-        });
-
-        $this->assertSame('legacy-from-method', $result);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('implicit getter method', $messages[0]);
-    }
-
     public function testGetDoesNotExposeInternalStateAsData(): void
     {
         $model = $this->model(['title' => 'Hello']);
-        $result = null;
 
-        $this->modelDeprecations(function () use ($model, &$result): void {
-            $result = $model->get('dataAccessors', 'default');
-        });
+        $this->assertSame('default', $model->get('dataAccessors', 'default'), 'The accessor cache must not leak through get().');
+    }
 
-        $this->assertSame('default', $result, 'The accessor cache must not leak through get().');
+    public function testGetIgnoresPropertiesAndMethodsWithoutAttributes(): void
+    {
+        $this->assertSame('default', $this->model()->get('internal', 'default'));
+        $this->assertSame('from-data', $this->model(['internal' => 'from-data'])->get('internal'));
     }
 
     // set()
@@ -259,38 +222,14 @@ final class ModelTest extends TestCase
         $model->set('alias', 'overridden');
     }
 
-    public function testSetRejectsReadonlyProperties(): void
+    public function testSetStoresKeysOfPropertiesWithoutAttributesInTheData(): void
     {
         $model = $this->model();
 
-        $this->modelDeprecations(function () use ($model): void {
-            $badMethodCallException = $this->captureException(BadMethodCallException::class, static fn() => $model->set('locked', 'changed'));
-            $this->assertStringContainsString('$locked', $badMethodCallException->getMessage());
-        });
+        $model->set('internal', 'changed');
 
-        $this->assertSame('locked-value', $model->locked);
-    }
-
-    public function testSetDeprecatesImplicitSetterMethodsAndUsesThem(): void
-    {
-        $model = $this->model();
-
-        $messages = $this->modelDeprecations(fn() => $model->set('shout', 'loud'));
-
-        $this->assertSame('LOUD', $model->shout);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('implicit setter method', $messages[0]);
-    }
-
-    public function testSetDeprecatesImplicitPropertyAssignment(): void
-    {
-        $model = $this->model();
-
-        $messages = $this->modelDeprecations(fn() => $model->set('legacy', 'changed'));
-
-        $this->assertSame('changed', $model->legacy);
-        $this->assertCount(1, $messages);
-        $this->assertStringContainsString('implicitly with the set() method is deprecated', $messages[0]);
+        $this->assertSame('internal-value', $model->internal);
+        $this->assertSame(['internal' => 'changed'], $model->data());
     }
 
     public function testSetStoresUnknownKeysInTheData(): void
@@ -397,7 +336,7 @@ final class ModelTest extends TestCase
     {
         $model = $this->model(['zeta' => 1, 'alpha' => 2]);
 
-        $array = $this->exportedWithoutDeprecations($model);
+        $array = $model->toArray();
 
         $keys = array_keys($array);
         $sorted = $keys;
@@ -412,7 +351,7 @@ final class ModelTest extends TestCase
 
     public function testToArrayOmitsNonExportedGetters(): void
     {
-        $array = $this->exportedWithoutDeprecations($this->model());
+        $array = $this->model()->toArray();
 
         $this->assertArrayNotHasKey('hidden', $array);
         $this->assertArrayNotHasKey('alias', $array);
@@ -421,54 +360,31 @@ final class ModelTest extends TestCase
 
     public function testToArrayRemovesDataThatShadowsANonExportedGetter(): void
     {
-        $array = $this->exportedWithoutDeprecations($this->model(['hidden' => 'from-data']));
+        $array = $this->model(['hidden' => 'from-data'])->toArray();
 
         $this->assertArrayNotHasKey('hidden', $array);
     }
 
     public function testToArrayGettersTakePrecedenceOverData(): void
     {
-        $array = $this->exportedWithoutDeprecations($this->model(['slug' => 'from-data']));
+        $array = $this->model(['slug' => 'from-data'])->toArray();
 
         $this->assertSame('initial-slug', $array['slug']);
     }
 
-    public function testToArrayDeprecatesImplicitlyExportedProperties(): void
+    public function testToArrayOmitsPropertiesWithoutAttributes(): void
     {
-        $model = $this->model();
-        $array = [];
-
-        $messages = $this->modelDeprecations(function () use ($model, &$array): void {
-            $array = $model->toArray();
-        });
-
-        $this->assertStringContainsString('toArray() method is deprecated', $messages[0]);
-        $this->assertStringContainsString('ModelFixture::$legacy', $messages[0]);
-        $this->assertStringNotContainsString('dataAccessors', $messages[0]);
-        $this->assertStringNotContainsString('::$data,', $messages[0]);
-        $this->assertSame('legacy-from-method', $array['legacy'], 'The implicit getter method wins over the property.');
+        $this->assertArrayNotHasKey('internal', $this->model()->toArray());
     }
 
     public function testToArrayDoesNotExportTheApplicationInstance(): void
     {
-        $array = $this->exportedWithoutDeprecations($this->model());
+        $array = $this->model()->toArray();
 
         $this->assertArrayNotHasKey('app', $array, 'Exporting a model should never carry the whole application along.');
     }
 
     // Helpers
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function exportedWithoutDeprecations(Model $model): array
-    {
-        $array = [];
-        $this->modelDeprecations(function () use ($model, &$array): void {
-            $array = $model->toArray();
-        });
-        return $array;
-    }
 
     /**
      * @param array<string, mixed> $data
@@ -499,20 +415,5 @@ final class ModelTest extends TestCase
         $scheme = $this->createStub(Scheme::class);
         $scheme->method('fields')->willReturnCallback($fields);
         return $scheme;
-    }
-
-    /**
-     * Capture the deprecations of a callback, leaving out the one about the legacy attribute
-     *
-     * That one is triggered when the model class is first inspected, so which test gets it depends on the execution order
-     *
-     * @return list<string>
-     */
-    private function modelDeprecations(callable $callback): array
-    {
-        return array_values(array_filter(
-            $this->captureDeprecations($callback),
-            static fn(string $message): bool => !str_starts_with($message, ReadonlyModelProperty::class . ' is deprecated'),
-        ));
     }
 }
