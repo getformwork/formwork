@@ -333,7 +333,7 @@ final class PagesController extends AbstractController
             return JsonResponse::error($this->translate('panel.pages.page.cannotMove'), ResponseStatus::InternalServerError);
         }
 
-        if (!$parent->hasChildren()) {
+        if (!$parent->hasChildren() || !$parent->hasOrderableChildren()) {
             return JsonResponse::error($this->translate('panel.pages.page.cannotMove'), ResponseStatus::InternalServerError);
         }
 
@@ -361,7 +361,7 @@ final class PagesController extends AbstractController
             /** @var Page $page */
             $page = $pageCollection->get($route);
 
-            if (!$page->orderable()) {
+            if (!$page->isOrderable()) {
                 continue;
             }
 

@@ -19,6 +19,7 @@ use Formwork\Pages\Events\PageBeforeSaveEvent;
 use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Events\PageRenderEvent;
 use Formwork\Pages\Page;
+use Formwork\Schemes\SchemeFactory;
 use Formwork\Templates\Template;
 use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;
@@ -79,7 +80,6 @@ final class PageTest extends TestCase
         $this->assertTrue($defaults['routable']);
         $this->assertTrue($defaults['searchable']);
         $this->assertTrue($defaults['cacheable']);
-        $this->assertTrue($defaults['allowChildren']);
         $this->assertSame(200, $defaults['responseStatus']);
         $this->assertSame([], $defaults['metadata']);
         $this->assertSame([], $defaults['taxonomy']);
@@ -100,7 +100,7 @@ final class PageTest extends TestCase
         $this->assertFalse($defaults['routable']);
         $this->assertFalse($defaults['cacheable']);
         $this->assertFalse($defaults['listed']);
-        $this->assertFalse($defaults['orderable']);
+        $this->assertFalse($page->isOrderable());
         $this->assertTrue($page->isEmpty());
     }
 
@@ -877,23 +877,23 @@ final class PageTest extends TestCase
         $this->assertStringContainsString('About', $output);
     }
 
-    public function testPagesWithoutANumberAreNeitherListedNorOrderableByDefault(): void
+    public function testPagesWithoutANumberAreNeitherListedByDefaultNorOrderable(): void
     {
-        $defaults = $this->fixturePage('/about')->defaults();
+        $page = $this->fixturePage('/about');
 
-        $this->assertNull($this->fixturePage('/about')->num());
-        $this->assertFalse($defaults['listed']);
-        $this->assertFalse($defaults['orderable']);
+        $this->assertNull($page->num());
+        $this->assertFalse($page->defaults()['listed']);
+        $this->assertFalse($page->isOrderable());
     }
 
-    public function testNumberedPagesAreListedAndOrderableByDefault(): void
+    public function testNumberedPagesAreListedByDefaultAndOrderable(): void
     {
         $page = $this->temporaryPage('1-numbered', $this->siteFromFixture(__DIR__ . '/Fixtures/numbered-site'));
         $defaults = $page->defaults();
 
         $this->assertSame(1, $page->num());
         $this->assertTrue($defaults['listed']);
-        $this->assertTrue($defaults['orderable']);
+        $this->assertTrue($page->isOrderable());
     }
 
     #[DataProvider('validSlugProvider')]
@@ -1122,7 +1122,29 @@ final class PageTest extends TestCase
         $this->assertDirectoryExists($site->contentPath() . '/blog/20240506-dated');
         // Posts without a publish date are numbered by the modification time of their content file
         $this->assertDirectoryExists($site->contentPath() . '/blog/20230304-plain');
-        $this->assertFalse($dated->get('allowChildren'));
+        $this->assertFalse($dated->allowsChildren());
+    }
+
+    public function testTheSchemeDefinesWhetherPagesAllowChildrenAndCanBeReordered(): void
+    {
+        $child = $this->sectionWithScheme([])->children()->first();
+        $this->assertInstanceOf(Page::class, $child);
+        $this->assertTrue($child->isOrderable());
+        $this->assertTrue($child->allowsChildren());
+
+        $child = $this->sectionWithScheme(['children' => ['orderable' => false]])->children()->first();
+        $this->assertInstanceOf(Page::class, $child);
+        $this->assertFalse($child->isOrderable());
+
+        $child = $this->sectionWithScheme([])->children()->first();
+        $this->assertInstanceOf(Page::class, $child);
+        $this->useScheme($child, ['orderable' => false, 'children' => false]);
+        $this->assertFalse($child->isOrderable());
+        $this->assertFalse($child->allowsChildren());
+        // Values in the page are ignored
+        $child->setMultiple(['orderable' => true, 'allowChildren' => true]);
+        $this->assertFalse($child->isOrderable());
+        $this->assertFalse($child->allowsChildren());
     }
 
     public function testMetadataCanBeSetAsACollection(): void
@@ -1174,5 +1196,34 @@ final class PageTest extends TestCase
         FileSystem::assertExists($path);
 
         return new Page(['site' => $site, 'path' => $path], $this->app);
+    }
+
+    /**
+     * Get a page having three children and a scheme with the given options
+     *
+     * @param array<string, mixed> $options
+     */
+    private function sectionWithScheme(array $options): Page
+    {
+        $page = $this->pageAt($this->siteFromFiles([
+            'section/page.md'          => "---\ntitle: Section\n---\n",
+            'section/1-first/page.md'  => "---\ntitle: C\ngroup: 2\n---\n",
+            'section/2-second/page.md' => "---\ntitle: A\ngroup: 2\n---\n",
+            'section/3-third/page.md'  => "---\ntitle: B\ngroup: 1\n---\n",
+        ]), '/section/');
+
+        $this->useScheme($page, $options);
+
+        return $page;
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function useScheme(Page $page, array $options): void
+    {
+        $scheme = $this->app->getService(SchemeFactory::class)->make('pages.custom', ['title' => 'Custom', 'options' => $options, 'fields' => []]);
+
+        new ReflectionProperty(Page::class, 'scheme')->setValue($page, $scheme);
     }
 }

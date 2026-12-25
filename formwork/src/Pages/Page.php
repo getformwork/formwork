@@ -224,8 +224,6 @@ class Page extends Model implements Stringable
             'listed'         => true,
             'searchable'     => true,
             'cacheable'      => true,
-            'orderable'      => true,
-            'allowChildren'  => true,
             'canonicalRoute' => null,
             'headers'        => [],
             'responseStatus' => 200,
@@ -246,16 +244,6 @@ class Page extends Model implements Stringable
         // If the page doesn't have a num, by default it won't be listed
         if ($this->num() === null) {
             $defaults['listed'] = false;
-        }
-
-        // If the page doesn't have a num or numbering is `date`, by default it won't be orderable
-        if ($this->num() === null || $this->scheme->options()->get('num') === 'date') {
-            $defaults['orderable'] = false;
-        }
-
-        // If the page scheme disables children, by default it won't allow children
-        if ($this->scheme()->options()->get('children') === false) {
-            $defaults['allowChildren'] = false;
         }
 
         return $defaults;
@@ -720,6 +708,31 @@ class Page extends Model implements Stringable
     public function isCurrent(): bool
     {
         return $this->site()->currentPage() === $this;
+    }
+
+    /**
+     * Return whether the page scheme allows children
+     *
+     * @since 3.0.0
+     */
+    public function allowsChildren(): bool
+    {
+        return $this->scheme()->options()->get('children') !== false;
+    }
+
+    /**
+     * Return whether the page can be reordered among its siblings
+     *
+     * Pages without a num or numbered by date don't have a position, others can be reordered if allowed by both their scheme and the parent one
+     *
+     * @since 3.0.0
+     */
+    public function isOrderable(): bool
+    {
+        return $this->num() !== null
+            && $this->scheme()->options()->get('num') !== 'date'
+            && $this->scheme()->options()->get('orderable', true)
+            && $this->parent()?->hasOrderableChildren();
     }
 
     /**

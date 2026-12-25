@@ -8,6 +8,7 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
+use Formwork\Schemes\Scheme;
 use Formwork\Utils\FileSystem;
 use RuntimeException;
 
@@ -64,6 +65,11 @@ trait PageTraversal
     abstract public function site(): Site;
 
     /**
+     * Get page or site scheme
+     */
+    abstract public function scheme(): Scheme;
+
+    /**
      * Get parent page or site
      */
     #[Getter]
@@ -117,6 +123,16 @@ trait PageTraversal
         }
 
         return $this->children = $this->site()->retrievePages($this->contentPath());
+    }
+
+    /**
+     * Return whether the page scheme allows the children to be reordered by the users
+     *
+     * @since 3.0.0
+     */
+    public function hasOrderableChildren(): bool
+    {
+        return $this->scheme()->options()->get('children.orderable', true);
     }
 
     /**

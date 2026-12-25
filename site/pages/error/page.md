@@ -3,7 +3,6 @@ title: 'Page Not Found'
 routable: false
 cacheable: false
 icon: page-error
-allowChildren: false
 responseStatus: 404
 ---
 # Error 404

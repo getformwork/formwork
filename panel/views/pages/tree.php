@@ -18,14 +18,14 @@
                         'pages-tree-item',
                         'pages-tree-level-' . ($page->level() - ($root ?? $site)->level()) => $includeChildren,
                         'has-children'     => $page->hasChildren() && !$subtree,
-                        'is-orderable'     => $page->orderable(),
-                        'is-not-orderable' => !$page->orderable(),
+                        'is-orderable'     => $page->isOrderable(),
+                        'is-not-orderable' => !$page->isOrderable(),
                     ])
                     ?>" data-route="<?= $page->route() ?>">
             <div class="pages-tree-row">
                 <div class="pages-tree-item-cell page-details flex">
                     <div class="pages-tree-icon sortable-handle mr-2">
-                        <?php if ($orderable && $page->orderable()) : ?>
+                        <?php if ($orderable && $page->isOrderable()) : ?>
                             <span title="<?= $this->translate('panel.dragToReorder') ?>"><?= $this->icon('grabber') ?></span>
                         <?php endif ?>
                     </div>
@@ -79,7 +79,7 @@
                     'includeChildren' => true,
                     'class'           => 'pages-tree-children',
                     'parent'          => $page,
-                    'orderable'       => $orderable && $page->scheme()->options()->get('children.orderable', true),
+                    'orderable'       => $orderable && $page->hasOrderableChildren(),
                     'headers'         => false,
                 ]) ?>
             <?php endif ?>

@@ -17,6 +17,7 @@ use Formwork\Panel\Controllers\PagesController;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Parsers\Json;
+use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -474,13 +475,14 @@ final class PagesControllerActionsTest extends TestCase
 
     public function testReversedChildrenAreNumberedFromTheLastDisplayedPage(): void
     {
-        // The blog displays its children reversed, posts are replaced by orderable pages
+        // Posts are replaced by orderable pages
         foreach (['20240101-first' => '1-first', '20240102-second' => '2-second', '20240103-third' => '3-third'] as $post => $page) {
             rename($this->pagesPath . "/blog/{$post}", $this->pagesPath . "/blog/{$page}");
             rename($this->pagesPath . "/blog/{$page}/post.md", $this->pagesPath . "/blog/{$page}/page.md");
         }
 
         $this->numberPages();
+        $this->useBlogOptions(['children' => ['reverse' => true]]);
 
         $response = $this->call($this->controller(input: ['order' => Json::encode(['/blog/first/', '/blog/third/', '/blog/second/']), 'parent' => '/blog/']), 'reorder');
 
@@ -598,6 +600,16 @@ final class PagesControllerActionsTest extends TestCase
             'contentPath' => $this->pagesPath,
         ]]);
         $this->site->load();
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function useBlogOptions(array $options): void
+    {
+        $scheme = App::instance()->getService(SchemeFactory::class)->make('pages.custom', ['title' => 'Custom', 'options' => $options, 'fields' => []]);
+
+        new ReflectionProperty(Page::class, 'scheme')->setValue($this->site->findPage('blog'), $scheme);
     }
 
     /**

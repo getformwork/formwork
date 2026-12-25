@@ -70,7 +70,7 @@ final class TestInstallation
         $pages = [
             'index/page.md'                => ['title' => 'Home'],
             'about/page.md'                => ['title' => 'About'],
-            'error/page.md'                => ['title' => 'Page Not Found', 'routable' => false, 'cacheable' => false, 'allowChildren' => false, 'responseStatus' => 404],
+            'error/page.md'                => ['title' => 'Page Not Found', 'routable' => false, 'cacheable' => false, 'responseStatus' => 404],
             'blog/blog.md'                 => ['title' => 'Blog', 'postsPerPage' => 2],
             'blog/20240101-first/post.md'  => ['title' => 'First', 'publishDate' => '2024-01-01 00:00:00', 'taxonomy' => ['tag' => ['ideas']]],
             'blog/20240102-second/post.md' => ['title' => 'Second', 'publishDate' => '2024-01-02 00:00:00', 'taxonomy' => ['tag' => ['ideas', 'news']]],

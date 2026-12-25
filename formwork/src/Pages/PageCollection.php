@@ -95,7 +95,7 @@ class PageCollection extends AbstractCollection implements Paginable
      */
     public function allowingChildren(): static
     {
-        return $this->filterBy('allowChildren');
+        return $this->filter(fn(Page $page): bool => $page->allowsChildren());
     }
 
     /**
