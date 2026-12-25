@@ -43,7 +43,7 @@ final class App
     /**
      * Current Formwork version
      */
-    public const string VERSION = '2.4.3';
+    public const string VERSION = '3.0.0-dev';
 
     /**
      * Service providers of the core

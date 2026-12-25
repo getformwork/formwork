@@ -109,14 +109,22 @@ final class UpdaterTest extends TestCase
         $this->assertTrue($updater->checkUpdates(force: true));
     }
 
-    public function testOlderReleasesAreNotInstalled(): void
+    #[DataProvider('olderReleasesProvider')]
+    public function testOlderReleasesAreNotInstalled(string $version): void
+    {
+        $this->assertTrue($this->updater(client: $this->clientWithRelease($version))->checkUpdates(force: true));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function olderReleasesProvider(): iterable
     {
         $semVer = SemVer::fromString(App::VERSION);
-        $older = $semVer->patch() > 0
-            ? sprintf('%d.%d.%d', $semVer->major(), $semVer->minor(), $semVer->patch() - 1)
-            : sprintf('%d.%d.%d', $semVer->major(), max($semVer->minor() - 1, 0), 0);
 
-        $this->assertTrue($this->updater(client: $this->clientWithRelease($older))->checkUpdates(force: true));
+        // Releases of the previous major are still published, but must never replace a newer installation
+        yield 'patch of the previous major' => [sprintf('%d.4.4', $semVer->major() - 1)];
+        yield 'last minor of the previous major' => [sprintf('%d.99.0', $semVer->major() - 1)];
     }
 
     public function testMajorReleasesAreNotOfferedAsUpdates(): void
