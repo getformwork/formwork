@@ -62,14 +62,14 @@ final class DataSetterTest extends TestCase
     public function testGetterOnlyKeysCannotBeSet(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot set getter-only key slug');
+        $this->expectExceptionMessageIsOrContains('Cannot set getter-only key slug');
         new DataAccessorsFixture()->set('slug', 'other');
     }
 
     public function testAccessorKeysCannotBeRemoved(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot remove getter- or setter-backed key title');
+        $this->expectExceptionMessageIsOrContains('Cannot remove getter- or setter-backed key title');
         new DataAccessorsFixture()->remove('title');
     }
 }

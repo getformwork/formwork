@@ -275,7 +275,7 @@ final class HtmlSanitizerTest extends TestCase
     public function testInvalidUnicodeIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid data to sanitize');
+        $this->expectExceptionMessageIsOrContains('Invalid data to sanitize');
 
         new HtmlSanitizer()->sanitize("<p>\xff</p>");
     }

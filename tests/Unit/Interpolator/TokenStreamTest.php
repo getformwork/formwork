@@ -47,7 +47,7 @@ final class TokenStreamTest extends TestCase
         $this->assertTrue($stream->current()->test(Token::TYPE_END));
 
         $this->expectException(SyntaxError::class);
-        $this->expectExceptionMessage('Unexpected end at position 4');
+        $this->expectExceptionMessageIsOrContains('Unexpected end at position 4');
         $stream->consume();
     }
 
@@ -74,7 +74,7 @@ final class TokenStreamTest extends TestCase
         $stream = $this->stream();
 
         $this->expectException(SyntaxError::class);
-        $this->expectExceptionMessage('Unexpected token "a" of type identifier, expected token of type number at position 0');
+        $this->expectExceptionMessageIsOrContains('Unexpected token "a" of type identifier, expected token of type number at position 0');
         $stream->expect(Token::TYPE_NUMBER);
     }
 
@@ -84,7 +84,7 @@ final class TokenStreamTest extends TestCase
         $stream->consume();
 
         $this->expectException(SyntaxError::class);
-        $this->expectExceptionMessage('Unexpected token "(" of type punctuation, expected token ")" of type punctuation at position 1');
+        $this->expectExceptionMessageIsOrContains('Unexpected token "(" of type punctuation, expected token ")" of type punctuation at position 1');
         $stream->expect(Token::TYPE_PUNCTUATION, ')');
     }
 
@@ -114,7 +114,7 @@ final class TokenStreamTest extends TestCase
         $stream = $this->stream();
 
         $this->expectException(SyntaxError::class);
-        $this->expectExceptionMessage('Unexpected token "a" of type identifier, expected end at position 0');
+        $this->expectExceptionMessageIsOrContains('Unexpected token "a" of type identifier, expected end at position 0');
         $stream->expectEnd();
     }
 

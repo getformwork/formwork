@@ -57,7 +57,7 @@ final class TextTest extends TestCase
     {
         Environment::disableExtension('mbstring');
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('requires the extension "mbstring" to be enabled');
+        $this->expectExceptionMessageIsOrContains('requires the extension "mbstring" to be enabled');
         Text::truncate('Hello World!', 5);
     }
 

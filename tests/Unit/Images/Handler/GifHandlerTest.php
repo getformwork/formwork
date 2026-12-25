@@ -103,7 +103,7 @@ final class GifHandlerTest extends TestCase
         $handler = new GifHandler(substr(GdImagesFixture::gif(), 0, 30));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         $handler->getInfo();
     }

@@ -235,7 +235,7 @@ final class UpdaterTest extends TestCase
         $updater = $this->updater(client: $this->clientReturning('{}'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot fetch latest Formwork release data');
+        $this->expectExceptionMessageIsOrContains('Cannot fetch latest Formwork release data');
 
         $updater->checkUpdates(force: true);
     }
@@ -245,7 +245,7 @@ final class UpdaterTest extends TestCase
         $updater = $this->updater(client: $this->clientReturning('{"message": "API rate limit exceeded", "documentation_url": "https://docs.github.com"}'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot fetch latest Formwork release data');
+        $this->expectExceptionMessageIsOrContains('Cannot fetch latest Formwork release data');
 
         $updater->checkUpdates(force: true);
     }
@@ -255,7 +255,7 @@ final class UpdaterTest extends TestCase
         $updater = $this->updater(client: $this->clientWithRelease($this->tag(minor: 1), publishedAt: 'yesterday'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot parse release date');
+        $this->expectExceptionMessageIsOrContains('Cannot parse release date');
 
         $updater->checkUpdates(force: true);
     }
@@ -296,7 +296,7 @@ final class UpdaterTest extends TestCase
 
     public function testUpdateDoesNothingWhenAlreadyUpToDate(): void
     {
-        $client = $this->clientWithRelease(App::VERSION, mock: true);
+        $client = $this->clientWithRelease(App::VERSION, expectedFetches: 1);
         $this->assertInstanceOf(MockObject::class, $client);
         $client->expects($this->never())->method('download');
         $updater = $this->updater(client: $client);
@@ -350,7 +350,7 @@ final class UpdaterTest extends TestCase
     public function testConcurrentUpdatesAreRejected(): void
     {
         FileSystem::write($this->tempFile . '.lock', (string) time());
-        $client = $this->clientWithRelease($this->tag(minor: 1), mock: true);
+        $client = $this->clientWithRelease($this->tag(minor: 1), expectedFetches: 1);
         $this->assertInstanceOf(MockObject::class, $client);
         $client->expects($this->never())->method('download');
         $updater = $this->updater(['lockTimeout' => 300], $client);
@@ -365,12 +365,12 @@ final class UpdaterTest extends TestCase
     {
         FileSystem::write($this->tempFile . '.lock', '1');
         touch($this->tempFile . '.lock', time() - 3600);
-        $client = $this->clientWithRelease($this->tag(minor: 1), mock: true);
+        $client = $this->clientWithRelease($this->tag(minor: 1), expectedFetches: 1);
         $this->assertInstanceOf(MockObject::class, $client);
         $client->expects($this->once())->method('download')->willThrowException(new RuntimeException('stop here'));
         $updater = $this->updater(['lockTimeout' => 300], $client);
 
-        $this->expectExceptionMessage('stop here');
+        $this->expectExceptionMessageIsOrContains('stop here');
 
         $updater->update(force: true);
     }
@@ -437,7 +437,7 @@ final class UpdaterTest extends TestCase
         $updater = $this->updaterWithRelease(['checksum' => hash('sha256', 'other')]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Downloaded archive does not match the expected checksum');
+        $this->expectExceptionMessageIsOrContains('Downloaded archive does not match the expected checksum');
 
         $this->call($updater, 'verifyArchiveChecksum', $this->tempFile);
     }
@@ -458,7 +458,7 @@ final class UpdaterTest extends TestCase
         $updater = $this->updaterWithRelease(['checksum' => '']);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Downloaded archive does not match the expected checksum');
+        $this->expectExceptionMessageIsOrContains('Downloaded archive does not match the expected checksum');
 
         $this->call($updater, 'verifyArchiveChecksum', $this->tempFile);
     }
@@ -577,24 +577,24 @@ final class UpdaterTest extends TestCase
      *
      * @return Client&Stub
      */
-    private function clientWithRelease(string $tag, array $assets = [], string $publishedAt = '2024-05-01T10:00:00Z', ?int $expectedFetches = null, bool $mock = false): Client
+    private function clientWithRelease(string $tag, array $assets = [], string $publishedAt = '2024-05-01T10:00:00Z', ?int $expectedFetches = null): Client
     {
-        return $this->clientReturning($this->releaseJson($tag, $assets, $publishedAt), $expectedFetches, $mock);
+        return $this->clientReturning($this->releaseJson($tag, $assets, $publishedAt), $expectedFetches);
     }
 
     /**
      * @return Client&Stub
      */
-    private function clientReturning(string $json, ?int $expectedFetches = null, bool $mock = false): Client
+    private function clientReturning(string $json, ?int $expectedFetches = null): Client
     {
-        if ($expectedFetches === null && !$mock) {
+        if ($expectedFetches === null) {
             $client = $this->createStub(Client::class);
             $client->method('fetch')->willReturnCallback(fn(): Response => $this->response($json));
             return $client;
         }
 
         $client = $this->createMock(Client::class);
-        $client->expects($expectedFetches === null ? $this->any() : $this->exactly($expectedFetches))->method('fetch')
+        $client->expects($this->exactly($expectedFetches))->method('fetch')
             ->willReturnCallback(fn(): Response => $this->response($json));
         return $client;
     }

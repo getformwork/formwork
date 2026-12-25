@@ -54,7 +54,7 @@ final class ModalButtonTest extends TestCase
     public function testLabelIsRequired(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected empty button label');
+        $this->expectExceptionMessageIsOrContains('Unexpected empty button label');
 
         new ModalButton(['action' => 'submit'], $this->translation());
     }

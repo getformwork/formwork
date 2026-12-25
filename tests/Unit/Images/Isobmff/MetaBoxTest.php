@@ -48,7 +48,7 @@ final class MetaBoxTest extends TestCase
     public function testRequiredChildrenAreReported(Closure $require, string $type): void
     {
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage(sprintf('AVIF file does not contain a required "%s" box', $type));
+        $this->expectExceptionMessageIsOrContains(sprintf('AVIF file does not contain a required "%s" box', $type));
 
         $require($this->meta([]));
     }
@@ -92,7 +92,7 @@ final class MetaBoxTest extends TestCase
         $this->assertNull($this->meta([])->primaryItemId());
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('AVIF file does not define a primary item');
+        $this->expectExceptionMessageIsOrContains('AVIF file does not define a primary item');
 
         $this->meta([])->requirePrimaryItemId();
     }

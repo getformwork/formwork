@@ -62,7 +62,7 @@ final class MethodsTest extends TestCase
         $objectWithMethods = new ObjectWithMethodsFixture(['defined' => static fn() => null]);
 
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Call to undefined method ' . ObjectWithMethodsFixture::class . '::missing()');
+        $this->expectExceptionMessageIsOrContains('Call to undefined method ' . ObjectWithMethodsFixture::class . '::missing()');
         $objectWithMethods->missing();
     }
 
@@ -81,7 +81,7 @@ final class MethodsTest extends TestCase
         }]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('method failed');
+        $this->expectExceptionMessageIsOrContains('method failed');
         $objectWithMethods->fail();
     }
 

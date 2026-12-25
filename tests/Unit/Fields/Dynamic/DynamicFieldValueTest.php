@@ -196,7 +196,7 @@ final class DynamicFieldValueTest extends TestCase
         $dynamicFieldValue = new DynamicFieldValue('value', 'x', new Field('f', []));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('must be set to a valid Closure');
+        $this->expectExceptionMessageIsOrContains('must be set to a valid Closure');
 
         $dynamicFieldValue->value();
     }

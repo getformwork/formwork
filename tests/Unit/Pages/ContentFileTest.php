@@ -39,7 +39,7 @@ final class ContentFileTest extends TestCase
         FileSystem::write($path, 'not a page');
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage("Invalid page format in \"{$path}\"");
+        $this->expectExceptionMessageIsOrContains("Invalid page format in \"{$path}\"");
         new ContentFile($path);
     }
 

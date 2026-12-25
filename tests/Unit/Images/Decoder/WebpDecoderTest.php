@@ -64,7 +64,7 @@ final class WebpDecoderTest extends TestCase
         $data = 'not a WebP image';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid WebP data');
+        $this->expectExceptionMessageIsOrContains('Invalid WebP data');
 
         iterator_to_array(new WebpDecoder()->decode($data));
     }
@@ -74,7 +74,7 @@ final class WebpDecoderTest extends TestCase
         $data = 'RIFF' . pack('V', 4) . 'WAVE';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid WebP data');
+        $this->expectExceptionMessageIsOrContains('Invalid WebP data');
 
         iterator_to_array(new WebpDecoder()->decode($data));
     }
@@ -84,7 +84,7 @@ final class WebpDecoderTest extends TestCase
         $data = 'RIFF' . pack('V', 20) . 'WEBP' . 'EXIF' . pack('V', 100) . 'short';
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         iterator_to_array(new WebpDecoder()->decode($data));
     }

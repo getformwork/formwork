@@ -65,7 +65,7 @@ final class FormTest extends TestCase
         $form = $this->createForm('contact');
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Form "contact" has not been submitted yet.');
+        $this->expectExceptionMessageIsOrContains('Form "contact" has not been submitted yet.');
 
         $form->data();
     }
@@ -75,7 +75,7 @@ final class FormTest extends TestCase
         $form = $this->createForm('contact');
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Form "contact" has not been submitted yet.');
+        $this->expectExceptionMessageIsOrContains('Form "contact" has not been submitted yet.');
 
         $form->uploadedFiles();
     }
@@ -121,7 +121,7 @@ final class FormTest extends TestCase
         $form->processRequest($request);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Form "contact" has already been processed.');
+        $this->expectExceptionMessageIsOrContains('Form "contact" has already been processed.');
 
         $form->processRequest($request);
     }
@@ -540,7 +540,7 @@ final class FormTest extends TestCase
         $form = $this->createForm('contact', $fields);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('No destination specified for file upload.');
+        $this->expectExceptionMessageIsOrContains('No destination specified for file upload.');
 
         $form->processRequest($this->createRequest(RequestMethod::POST, files: [
             'attachment' => $this->uploadData(),

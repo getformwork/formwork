@@ -52,7 +52,7 @@ final class FileCollectionTest extends TestCase
     public function testCollectionRejectsNonFileItems(): void
     {
         $this->expectException(TypeError::class);
-        $this->expectExceptionMessage('must be of type Formwork\Files\File, string given');
+        $this->expectExceptionMessageIsOrContains('must be of type Formwork\Files\File, string given');
 
         new FileCollection($this->unchecked(['not a File']));
     }
@@ -110,7 +110,7 @@ final class FileCollectionTest extends TestCase
     public function testItemsThatAreNotFilesAreRejected(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         new FileCollection($this->unchecked(['item' => new stdClass()]));
     }
@@ -118,7 +118,7 @@ final class FileCollectionTest extends TestCase
     public function testFileCollectionsCannotBeChanged(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be set only to associative and mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be set only to associative and mutable collections');
 
         new FileCollection([])->set('file', new File('/files/file.txt'));
     }

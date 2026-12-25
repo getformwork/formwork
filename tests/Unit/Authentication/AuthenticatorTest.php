@@ -143,7 +143,7 @@ final class AuthenticatorTest extends TestCase
     public function testWrongPasswordsAreRejected(): void
     {
         $this->expectException(AuthenticationFailedException::class);
-        $this->expectExceptionMessage('Authentication failed for "user"');
+        $this->expectExceptionMessageIsOrContains('Authentication failed for "user"');
         $this->authenticator()->login('user', 'wrong-password');
     }
 
@@ -158,7 +158,7 @@ final class AuthenticatorTest extends TestCase
     public function testUnknownUsersAreRejectedLikeWrongPasswords(): void
     {
         $this->expectException(AuthenticationFailedException::class);
-        $this->expectExceptionMessage('Authentication failed for "nobody"');
+        $this->expectExceptionMessageIsOrContains('Authentication failed for "nobody"');
         $this->authenticator()->login('nobody', 'whatever');
     }
 

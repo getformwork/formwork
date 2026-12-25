@@ -45,7 +45,7 @@ final class UriTest extends TestCase
     public function testDefaultPortRejectsUnknownSchemes(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown scheme "sch"');
+        $this->expectExceptionMessageIsOrContains('Unknown scheme "sch"');
         Uri::getDefaultPort('sch');
     }
 
@@ -60,7 +60,7 @@ final class UriTest extends TestCase
     public function testIsDefaultPortRejectsUnknownSchemes(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown scheme "sch"');
+        $this->expectExceptionMessageIsOrContains('Unknown scheme "sch"');
         Uri::isDefaultPort(80, 'sch');
     }
 
@@ -114,7 +114,7 @@ final class UriTest extends TestCase
     public function testParseRejectsMalformedUris(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid URI "/;c:354/"');
+        $this->expectExceptionMessageIsOrContains('Invalid URI "/;c:354/"');
         Uri::parse('/;c:354/');
     }
 

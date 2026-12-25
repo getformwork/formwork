@@ -59,7 +59,7 @@ final class AvifDecoderTest extends TestCase
         $data = 'short';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid AVIF data');
+        $this->expectExceptionMessageIsOrContains('Invalid AVIF data');
 
         iterator_to_array(new AvifDecoder()->decode($data));
     }
@@ -69,7 +69,7 @@ final class AvifDecoderTest extends TestCase
         $data = $this->box('meta', 'avif');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('missing ftyp box');
+        $this->expectExceptionMessageIsOrContains('missing ftyp box');
 
         iterator_to_array(new AvifDecoder()->decode($data));
     }
@@ -79,7 +79,7 @@ final class AvifDecoderTest extends TestCase
         $data = $this->box('ftyp', 'heic');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('unsupported brand');
+        $this->expectExceptionMessageIsOrContains('unsupported brand');
 
         iterator_to_array(new AvifDecoder()->decode($data));
     }
@@ -89,7 +89,7 @@ final class AvifDecoderTest extends TestCase
         $data = $this->box('ftyp', 'avif') . pack('N', 100) . 'meta' . 'short';
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         iterator_to_array(new AvifDecoder()->decode($data));
     }
@@ -99,7 +99,7 @@ final class AvifDecoderTest extends TestCase
         $data = $this->box('ftyp', 'avif') . pack('N', 4) . 'meta';
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid box size');
+        $this->expectExceptionMessageIsOrContains('Invalid box size');
 
         iterator_to_array(new AvifDecoder()->decode($data));
     }
@@ -109,7 +109,7 @@ final class AvifDecoderTest extends TestCase
         $data = $this->box('ftyp', 'avif') . "\x00\x00";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         iterator_to_array(new AvifDecoder()->decode($data));
     }

@@ -33,7 +33,7 @@ final class TranslationTest extends TestCase
         $this->assertFalse($translation->has('missing'));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid language string "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid language string "missing"');
         $translation->translate('missing');
     }
 
@@ -187,7 +187,7 @@ final class TranslationTest extends TestCase
     public function testGetStringsReportsMissingStrings(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid language string "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid language string "missing"');
         new Translation('en', [])->getStrings('missing');
     }
 

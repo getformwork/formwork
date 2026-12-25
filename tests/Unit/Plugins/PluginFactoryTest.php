@@ -50,7 +50,7 @@ final class PluginFactoryTest extends TestCase
         FileSystem::createDirectory($path, recursive: true);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Plugin class file');
+        $this->expectExceptionMessageIsOrContains('Plugin class file');
 
         $this->factory->make($path);
     }
@@ -62,7 +62,7 @@ final class PluginFactoryTest extends TestCase
         FileSystem::write($path . '/factory-wrong.php', "<?php\nnamespace Formwork\\Plugins;\nclass SomethingElsePlugin extends Plugin {}\n");
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Plugin class "Formwork\Plugins\FactoryWrongPlugin" not found');
+        $this->expectExceptionMessageIsOrContains('Plugin class "Formwork\Plugins\FactoryWrongPlugin" not found');
 
         $this->factory->make($path);
     }
@@ -74,7 +74,7 @@ final class PluginFactoryTest extends TestCase
         FileSystem::write($path . '/factory-notplugin.php', "<?php\nnamespace Formwork\\Plugins;\nclass FactoryNotpluginPlugin {}\n");
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Plugin class "Formwork\Plugins\FactoryNotpluginPlugin" not found');
+        $this->expectExceptionMessageIsOrContains('Plugin class "Formwork\Plugins\FactoryNotpluginPlugin" not found');
 
         $this->factory->make($path);
     }
@@ -86,7 +86,7 @@ final class PluginFactoryTest extends TestCase
         FileSystem::write($path . '/Factory_Invalid.php', "<?php\nnamespace Formwork\\Plugins;\nclass FactoryInvalidPlugin extends Plugin {}\n");
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid plugin id "Factory_Invalid"');
+        $this->expectExceptionMessageIsOrContains('Invalid plugin id "Factory_Invalid"');
 
         $this->factory->make($path);
     }

@@ -422,7 +422,7 @@ final class AvifHandlerTest extends TestCase
         $handler = $this->handler(AvifFileFixture::create()->asSequence()->withColorProfile($this->colorProfileData())->withExif($this->exifData()));
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('Modifying AVIF image sequences is not supported');
+        $this->expectExceptionMessageIsOrContains('Modifying AVIF image sequences is not supported');
 
         $this->modify($handler, $method);
     }
@@ -443,7 +443,7 @@ final class AvifHandlerTest extends TestCase
         $handler = new AvifHandler(AvifFileFixture::box('ftyp', 'avif' . pack('N', 0) . 'avif'));
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('AVIF file does not contain a meta box');
+        $this->expectExceptionMessageIsOrContains('AVIF file does not contain a meta box');
 
         $handler->setExifData(new ExifData($this->exifData()));
     }
@@ -453,7 +453,7 @@ final class AvifHandlerTest extends TestCase
         $handler = $this->handler(AvifFileFixture::create()->withoutPrimaryItem());
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('AVIF file does not define a primary item');
+        $this->expectExceptionMessageIsOrContains('AVIF file does not define a primary item');
 
         $handler->setColorProfile(new ColorProfile($this->colorProfileData()));
     }
@@ -463,7 +463,7 @@ final class AvifHandlerTest extends TestCase
         $handler = $this->handler(AvifFileFixture::create()->withoutItemProperties());
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('AVIF file does not contain a required "iprp" box');
+        $this->expectExceptionMessageIsOrContains('AVIF file does not contain a required "iprp" box');
 
         $handler->setColorProfile(new ColorProfile($this->colorProfileData()));
     }

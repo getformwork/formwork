@@ -81,7 +81,7 @@ final class TranslationsTest extends TestCase
         $translations = $this->translations();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid translation code "fr"');
+        $this->expectExceptionMessageIsOrContains('Invalid translation code "fr"');
         $translations->get('fr');
     }
 
@@ -114,7 +114,7 @@ final class TranslationsTest extends TestCase
         $translations = $this->translations();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid language string "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid language string "missing"');
         $translations->get('en')->translate('missing');
     }
 
@@ -124,7 +124,7 @@ final class TranslationsTest extends TestCase
         $translations->loadFromPath($this->path);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid translation code "fr"');
+        $this->expectExceptionMessageIsOrContains('Invalid translation code "fr"');
         $translations->get('it');
     }
 
@@ -198,7 +198,7 @@ final class TranslationsTest extends TestCase
         $translations = $this->translations();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid translation code "xx"');
+        $this->expectExceptionMessageIsOrContains('Invalid translation code "xx"');
         $translations->getMultiple(['it', 'xx']);
     }
 

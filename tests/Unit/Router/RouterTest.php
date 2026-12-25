@@ -65,7 +65,7 @@ final class RouterTest extends TestCase
         $router = $this->router('/');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid URI "https://"');
+        $this->expectExceptionMessageIsOrContains('Invalid URI "https://"');
         $router->setRequest('https://');
     }
 
@@ -161,7 +161,7 @@ final class RouterTest extends TestCase
         $router->addRoute('feed', $route)->action(static fn(): Response => new Response('feed'));
 
         $this->expectException(RouteNotFoundException::class);
-        $this->expectExceptionMessage('No route matches');
+        $this->expectExceptionMessageIsOrContains('No route matches');
 
         $router->dispatch();
     }
@@ -182,7 +182,7 @@ final class RouterTest extends TestCase
         $router->addRoute('home', '/')->action('not-callable');
 
         $this->expectException(InvalidRouteException::class);
-        $this->expectExceptionMessage('Invalid callback');
+        $this->expectExceptionMessageIsOrContains('Invalid callback');
         $router->dispatch();
     }
 
@@ -191,7 +191,7 @@ final class RouterTest extends TestCase
         $router = $this->router('/missing');
 
         $this->expectException(RouteNotFoundException::class);
-        $this->expectExceptionMessage('No route matches with "/missing/"');
+        $this->expectExceptionMessageIsOrContains('No route matches with "/missing/"');
         $router->dispatch();
     }
 
@@ -272,7 +272,7 @@ final class RouterTest extends TestCase
         $this->assertSame('/admin/dashboard/', $router->generate('admin', []));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Route "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Route "missing" does not exist');
         $router->generate('missing', []);
     }
 
@@ -282,7 +282,7 @@ final class RouterTest extends TestCase
         $router->addRoute('user', '/users/{id:digits}');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Non-optional parameter "id" requires a value to generate route');
+        $this->expectExceptionMessageIsOrContains('Non-optional parameter "id" requires a value to generate route');
         $router->generate('user', []);
     }
 
@@ -292,7 +292,7 @@ final class RouterTest extends TestCase
         $router->addRoute('user', '/users/{id:digits}');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid value for param "id"');
+        $this->expectExceptionMessageIsOrContains('Invalid value for param "id"');
         $router->generate('user', ['id' => 'abc']);
     }
 
@@ -302,7 +302,7 @@ final class RouterTest extends TestCase
         $router->addRoute('user', '/users/{id:digits}');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid value for param "id"');
+        $this->expectExceptionMessageIsOrContains('Invalid value for param "id"');
         $router->generate('user', ['id' => '%41']);
     }
 
@@ -340,7 +340,7 @@ final class RouterTest extends TestCase
         $router = $this->router('/');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot rewrite current route: router has not dispatched the request yet');
+        $this->expectExceptionMessageIsOrContains('Cannot rewrite current route: router has not dispatched the request yet');
         $router->rewrite([]);
     }
 
@@ -509,7 +509,7 @@ final class RouterTest extends TestCase
     public function testRoutesCannotBeGeneratedWithParametersOfUnknownRoutes(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Route "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Route "missing" does not exist');
         $this->router('/')->generateWith('missing', []);
     }
 

@@ -56,16 +56,15 @@ trait BuildsPanelClient
 
         $app = App::instance();
 
-        $outputLevel = ob_get_level();
         $sessionName = session_name();
+
+        // Error pages discard all the output buffers, including the one of PHPUnit
+        $this->suspendOutputBuffering();
 
         try {
             return $app->handle($request);
         } finally {
-            // Error pages discard all the output buffers, including the one of PHPUnit
-            while (ob_get_level() < $outputLevel) {
-                ob_start();
-            }
+            $this->resumeOutputBuffering();
 
             // PHP supports only one session per process: keep its id as a browser keeps its cookie
             session_name((string) $sessionName);

@@ -84,7 +84,7 @@ final class ArrTest extends TestCase
     public function testSetReportsSegmentsThatAreNotArrays(array $data, string $key, string $message): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         Arr::set($data, $key, 'value');
     }
 
@@ -277,7 +277,7 @@ final class ArrTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot replace 1 items from offset 1: some keys in the replacement array are the same of the resulting array');
+        $this->expectExceptionMessageIsOrContains('Cannot replace 1 items from offset 1: some keys in the replacement array are the same of the resulting array');
         Arr::splice($data, 1, 1, ['country' => 'Canada']);
     }
 
@@ -672,7 +672,7 @@ final class ArrTest extends TestCase
     public function testFlattenRejectsNegativeDepths(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('expects a non-negative depth');
+        $this->expectExceptionMessageIsOrContains('expects a non-negative depth');
         Arr::flatten([], depth: -1);
     }
 
@@ -775,14 +775,14 @@ final class ArrTest extends TestCase
     public function testSortRejectsInvalidDirections(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('only accepts SORT_ASC and SORT_DESC as "direction" option');
+        $this->expectExceptionMessageIsOrContains('only accepts SORT_ASC and SORT_DESC as "direction" option');
         Arr::sort([], direction: $this->unchecked(123));
     }
 
     public function testSortRejectsInvalidTypes(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('only accepts SORT_REGULAR, SORT_NUMERIC, SORT_STRING and SORT_NATURAL as "type" option');
+        $this->expectExceptionMessageIsOrContains('only accepts SORT_REGULAR, SORT_NUMERIC, SORT_STRING and SORT_NATURAL as "type" option');
         Arr::sort([], type: $this->unchecked(123));
     }
 
@@ -802,7 +802,7 @@ final class ArrTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot sort array: the $sortBy array must have the same number of items as the array to sort');
+        $this->expectExceptionMessageIsOrContains('Cannot sort array: the $sortBy array must have the same number of items as the array to sort');
         Arr::sort($data, sortBy: []);
     }
 
@@ -820,7 +820,7 @@ final class ArrTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot sort array: key "test" from the $sortBy array is not present in the array to sort');
+        $this->expectExceptionMessageIsOrContains('Cannot sort array: key "test" from the $sortBy array is not present in the array to sort');
         Arr::sort($data, sortBy: ['roles' => 0, 'permissions' => 1, 'cache' => 2, 'notifications' => 3, 'test' => 4]);
     }
 
@@ -863,7 +863,7 @@ final class ArrTest extends TestCase
     public function testFromRejectsInvalidTypes(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot convert to array an object of type string');
+        $this->expectExceptionMessageIsOrContains('Cannot convert to array an object of type string');
         Arr::from('invalid_value');
     }
 
@@ -908,7 +908,7 @@ final class ArrTest extends TestCase
     public function testZipRejectsNonArrays(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('All elements of the $arrays parameter must be arrays');
+        $this->expectExceptionMessageIsOrContains('All elements of the $arrays parameter must be arrays');
         /** @phpstan-ignore argument.type */
         Arr::zip([['a'], 'invalid_value']);
     }

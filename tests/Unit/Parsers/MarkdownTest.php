@@ -82,7 +82,7 @@ final class MarkdownTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid CommonMark extension "stdClass"');
+        $this->expectExceptionMessageIsOrContains('Invalid CommonMark extension "stdClass"');
         Markdown::parse('', $options);
     }
 

@@ -39,7 +39,7 @@ final class ContentHistoryItemTest extends TestCase
     public function testUnknownEventIsRejected(): void
     {
         $this->expectException(ValueError::class);
-        $this->expectExceptionMessage('"deleted" is not a valid backing value for enum Formwork\Panel\ContentHistory\ContentHistoryEvent');
+        $this->expectExceptionMessageIsOrContains('"deleted" is not a valid backing value for enum Formwork\Panel\ContentHistory\ContentHistoryEvent');
 
         ContentHistoryItem::fromArray(['event' => 'deleted', 'user' => 'admin', 'time' => 1]);
     }

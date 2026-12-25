@@ -63,7 +63,7 @@ final class UserCollectionTest extends TestCase
         $users = $this->users();
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type Formwork\Users\User, string given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type Formwork\Users\User, string given');
         $users->set('user', $this->unchecked('not a user'));
     }
 

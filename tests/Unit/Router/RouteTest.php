@@ -61,7 +61,7 @@ final class RouteTest extends TestCase
         $route = new Route('submit', '/submit');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Router\Route::methods() accepts only unnamed arguments');
+        $this->expectExceptionMessageIsOrContains('Formwork\Router\Route::methods() accepts only unnamed arguments');
 
         $route->methods(method: 'POST');
     }
@@ -82,7 +82,7 @@ final class RouteTest extends TestCase
         $route = new Route('endpoint', '/endpoint');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Router\Route::types() accepts only unnamed arguments');
+        $this->expectExceptionMessageIsOrContains('Formwork\Router\Route::types() accepts only unnamed arguments');
 
         $route->types(type: 'XHR');
     }

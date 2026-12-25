@@ -64,7 +64,7 @@ final class UploadedFileTest extends TestCase
     public function testMoveRejectsTooLongFileNames(): void
     {
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('File name too long');
+        $this->expectExceptionMessageIsOrContains('File name too long');
 
         $this->uploadedFile(UPLOAD_ERR_OK)->move(TESTS_TMP_PATH, str_repeat('a', FileSystem::MAX_NAME_LENGTH + 1));
     }
@@ -72,7 +72,7 @@ final class UploadedFileTest extends TestCase
     public function testMoveRejectsTooLongDestinationPaths(): void
     {
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Destination path too long');
+        $this->expectExceptionMessageIsOrContains('Destination path too long');
 
         $this->uploadedFile(UPLOAD_ERR_OK)->move(str_repeat('a/', (int) (FileSystem::MAX_PATH_LENGTH / 2)), 'file.txt');
     }

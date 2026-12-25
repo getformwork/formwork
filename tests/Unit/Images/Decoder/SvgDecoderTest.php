@@ -64,7 +64,7 @@ final class SvgDecoderTest extends TestCase
         $data = '<svg width="10"';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid SVG data');
+        $this->expectExceptionMessageIsOrContains('Invalid SVG data');
 
         iterator_to_array(new SvgDecoder()->decode($data));
     }
@@ -73,7 +73,7 @@ final class SvgDecoderTest extends TestCase
     public function testInvalidDataIsNotDecoded(string $data): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid SVG data');
+        $this->expectExceptionMessageIsOrContains('Invalid SVG data');
 
         iterator_to_array(new SvgDecoder()->decode($data));
     }

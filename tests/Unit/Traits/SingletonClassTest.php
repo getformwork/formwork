@@ -61,7 +61,7 @@ final class SingletonClassTest extends TestCase
         new EagerSingletonFixture();
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('the class is a singleton and cannot be instiantated again');
+        $this->expectExceptionMessageIsOrContains('the class is a singleton and cannot be instiantated again');
         new EagerSingletonFixture();
     }
 

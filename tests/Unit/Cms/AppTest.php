@@ -75,7 +75,7 @@ final class AppTest extends TestCase
     public function testOnlyOneApplicationCanBeCreated(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('the class is a singleton and cannot be instiantated again');
+        $this->expectExceptionMessageIsOrContains('the class is a singleton and cannot be instiantated again');
 
         new App();
     }
@@ -259,14 +259,15 @@ final class AppTest extends TestCase
         try {
             $request = new Request(server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/broken/', 'SCRIPT_NAME' => '/index.php', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']);
 
-            $outputBufferLevel = ob_get_level();
             $this->expectErrorLog();
 
-            $response = $app->handle($request);
+            // Error responses clean all the output buffers, including the one of PHPUnit
+            $this->suspendOutputBuffering();
 
-            // Error responses clean all the output buffers, including the ones of PHPUnit
-            while (ob_get_level() < $outputBufferLevel) {
-                ob_start();
+            try {
+                $response = $app->handle($request);
+            } finally {
+                $this->resumeOutputBuffering();
             }
 
             $this->assertSame(ResponseStatus::InternalServerError, $response->status());
@@ -356,7 +357,7 @@ final class AppTest extends TestCase
     public function testUnknownMagicCallsAreRejected(): void
     {
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Call to undefined method ' . App::class . '::nothingLikeThis()');
+        $this->expectExceptionMessageIsOrContains('Call to undefined method ' . App::class . '::nothingLikeThis()');
 
         App::instance()->nothingLikeThis();
     }

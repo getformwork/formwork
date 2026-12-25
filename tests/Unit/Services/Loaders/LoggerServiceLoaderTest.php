@@ -147,7 +147,7 @@ final class LoggerServiceLoaderTest extends TestCase
     public function testUnknownHandlerTypesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown log handler type: syslog');
+        $this->expectExceptionMessageIsOrContains('Unknown log handler type: syslog');
 
         $this->load([['type' => 'syslog']]);
     }
@@ -155,7 +155,7 @@ final class LoggerServiceLoaderTest extends TestCase
     public function testHandlersWithoutATypeAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown log handler type: ');
+        $this->expectExceptionMessageIsOrContains('Unknown log handler type: ');
 
         $this->load([['path' => TESTS_TMP_PATH . '/app.log']]);
     }
@@ -163,7 +163,7 @@ final class LoggerServiceLoaderTest extends TestCase
     public function testUnknownFormattersAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown log formatter: xml');
+        $this->expectExceptionMessageIsOrContains('Unknown log formatter: xml');
 
         $this->load([['type' => 'file', 'path' => TESTS_TMP_PATH . '/app.log', 'formatter' => 'xml']]);
     }

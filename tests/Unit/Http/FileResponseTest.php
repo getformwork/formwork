@@ -158,7 +158,7 @@ final class FileResponseTest extends TestCase
         $fileResponse = new FileResponse($this->fixturePath());
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot set filename for inline file response');
+        $this->expectExceptionMessageIsOrContains('Cannot set filename for inline file response');
         $fileResponse->setFilename('download.txt');
     }
 

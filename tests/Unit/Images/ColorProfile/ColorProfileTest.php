@@ -105,7 +105,7 @@ final class ColorProfileTest extends TestCase
     public function testInvalidProfilesAreRejected(string $data): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid ICC profile data');
+        $this->expectExceptionMessageIsOrContains('Invalid ICC profile data');
 
         new ColorProfile($data);
     }
@@ -173,7 +173,7 @@ final class ColorProfileTest extends TestCase
         $profile = new ColorProfile(substr_replace($this->profile([]), $value, $offset, strlen($value)));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $profile->{$method}();
     }

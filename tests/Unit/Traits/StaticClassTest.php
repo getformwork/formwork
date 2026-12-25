@@ -14,7 +14,7 @@ final class StaticClassTest extends TestCase
     public function testStaticClassesCannotBeInstantiated(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot construct ' . StaticUtilityFixture::class . ', the class is static');
+        $this->expectExceptionMessageIsOrContains('Cannot construct ' . StaticUtilityFixture::class . ', the class is static');
         new StaticUtilityFixture();
     }
 

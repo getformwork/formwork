@@ -176,7 +176,7 @@ final class FileHandlerTest extends TestCase
         $fileHandler = new FileHandler(TESTS_TMP_PATH . '/blocked/file/app.log');
 
         $this->expectException(FileSystemException::class);
-        $this->expectExceptionMessage('Cannot create directory');
+        $this->expectExceptionMessageIsOrContains('Cannot create directory');
         $fileHandler->handle(new DateTimeImmutable(), 'info', 'message', []);
     }
 

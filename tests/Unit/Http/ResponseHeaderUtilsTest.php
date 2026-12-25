@@ -15,7 +15,7 @@ final class ResponseHeaderUtilsTest extends TestCase
     public function testRedirectRejectsNonRedirectionStatuses(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('only 3XX statuses are allowed');
+        $this->expectExceptionMessageIsOrContains('only 3XX statuses are allowed');
         Header::redirect('/next', ResponseStatus::OK);
     }
 

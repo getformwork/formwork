@@ -92,7 +92,7 @@ final class FileUriGeneratorTest extends TestCase
         $generator = $this->generator($this->config(), $this->createStub(UriGenerator::class));
 
         $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('missing file generator');
+        $this->expectExceptionMessageIsOrContains('missing file generator');
         $generator->generate(new File('/outside/file.txt'));
     }
 

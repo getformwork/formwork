@@ -50,7 +50,7 @@ final class StreamHttpTransportTest extends TestCase
         FileSystem::write(TESTS_TMP_PATH . '/file.txt', 'content');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot get headers for "file://' . TESTS_TMP_PATH . '/file.txt"');
+        $this->expectExceptionMessageIsOrContains('Cannot get headers for "file://' . TESTS_TMP_PATH . '/file.txt"');
         new StreamHttpTransport()->open('file://' . TESTS_TMP_PATH . '/file.txt', []);
     }
 

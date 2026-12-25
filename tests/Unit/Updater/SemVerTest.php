@@ -44,7 +44,7 @@ final class SemVerTest extends TestCase
     public function testNegativeComponentsAreRejected(int $major, int $minor, int $patch): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$major, $minor and $patch arguments must be non-negative integers');
+        $this->expectExceptionMessageIsOrContains('$major, $minor and $patch arguments must be non-negative integers');
 
         new SemVer($major, $minor, $patch);
     }
@@ -130,7 +130,7 @@ final class SemVerTest extends TestCase
     public function testUnknownPrereleaseTagsAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid prerelease tag');
+        $this->expectExceptionMessageIsOrContains('Invalid prerelease tag');
 
         new SemVer(1, 0, 0, 'nightly');
     }
@@ -231,7 +231,7 @@ final class SemVerTest extends TestCase
     public function testInvalidOperatorsAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid operator');
+        $this->expectExceptionMessageIsOrContains('Invalid operator');
 
         SemVer::fromString('1.0.0')->compareWithString('1.0.0', '=>');
     }
@@ -239,7 +239,7 @@ final class SemVerTest extends TestCase
     public function testVersionCompareOperatorAliasesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid operator for version comparison: "lt". Use one of the following: "<", "<=", "==", ">=", ">", "!=", "~", "^"');
+        $this->expectExceptionMessageIsOrContains('Invalid operator for version comparison: "lt". Use one of the following: "<", "<=", "==", ">=", ">", "!=", "~", "^"');
 
         SemVer::fromString('1.0.0')->compareWithString('1.0.0', 'lt');
     }
@@ -247,7 +247,7 @@ final class SemVerTest extends TestCase
     public function testInvalidVersionStringsAreRejectedByCompareWithString(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid version string: "nope"');
+        $this->expectExceptionMessageIsOrContains('Invalid version string: "nope"');
 
         SemVer::fromString('1.0.0')->compareWithString('nope', '==');
     }

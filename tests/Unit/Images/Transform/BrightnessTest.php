@@ -36,7 +36,7 @@ final class BrightnessTest extends TestCase
     public function testAmountMustBeInRange(int $amount): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("\$amount value must be in range -255-+255, {$amount} given");
+        $this->expectExceptionMessageIsOrContains("\$amount value must be in range -255-+255, {$amount} given");
         new Brightness($amount);
     }
 

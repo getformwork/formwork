@@ -36,7 +36,7 @@ final class CollectionTest extends TestCase
         $mutableCollection = Collection::from(['itemA', 'itemB'], mutable: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot convert an already mutable collection to mutable');
+        $this->expectExceptionMessageIsOrContains('Cannot convert an already mutable collection to mutable');
         $mutableCollection->toMutable();
     }
 
@@ -55,28 +55,28 @@ final class CollectionTest extends TestCase
         $immutableCollection = Collection::from(['itemA', 'itemB'], mutable: false);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot convert an already immutable collection to immutable');
+        $this->expectExceptionMessageIsOrContains('Cannot convert an already immutable collection to immutable');
         $immutableCollection->toImmutable();
     }
 
     public function testOfRejectsMismatchingTypes(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
         Collection::of('string', ['item1', 2, 'item3']);
     }
 
     public function testOfRejectsAssociativeCollectionsFromLists(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Associative collections cannot be created from non-associative data');
+        $this->expectExceptionMessageIsOrContains('Associative collections cannot be created from non-associative data');
         Collection::of('string', ['item1', 'item2'], associative: true);
     }
 
     public function testOfRejectsNonAssociativeCollectionsFromAssociativeData(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Non-associative collections cannot be created from associative data');
+        $this->expectExceptionMessageIsOrContains('Non-associative collections cannot be created from associative data');
         Collection::of('string', ['key1' => 'item1', 'key2' => 'item2'], associative: false);
     }
 
@@ -98,7 +98,7 @@ final class CollectionTest extends TestCase
     public function testFromRejectsMismatchingTypesInStrictMode(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot create a typed collection with data of different types');
+        $this->expectExceptionMessageIsOrContains('Cannot create a typed collection with data of different types');
         Collection::from(['item1', 2, 'item3'], typed: true);
     }
 
@@ -222,7 +222,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['first', 'second', 'third']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Only associative collections support keys');
+        $this->expectExceptionMessageIsOrContains('Only associative collections support keys');
         $collection->keyOf('second');
     }
 
@@ -238,7 +238,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from([10, 20, 30]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Only associative collections support keys');
+        $this->expectExceptionMessageIsOrContains('Only associative collections support keys');
         $collection->keys();
     }
 
@@ -592,7 +592,7 @@ final class CollectionTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Unknown filter "invalidComparison"');
+        $this->expectExceptionMessageIsOrContains('Unknown filter "invalidComparison"');
         $collection->filterBy('value', 'invalidComparison', 20);
     }
 
@@ -605,7 +605,7 @@ final class CollectionTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Unexpected third argument passed');
+        $this->expectExceptionMessageIsOrContains('Unexpected third argument passed');
         $collection->filterBy('value', fn($value) => $value > 15, 20);
     }
 
@@ -758,7 +758,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['a', 'b'], typed: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type string to be added, int given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type string to be added, int given');
         $collection->with(42);
     }
 
@@ -796,7 +796,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['a', 'b'], typed: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type string to be added, int given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type string to be added, int given');
 
         $collection->union(Collection::from([1, 2]));
     }
@@ -811,7 +811,7 @@ final class CollectionTest extends TestCase
         $this->assertSame([1, 'two', 3, 'four'], $collection->values());
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type int|string to be added, float given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type int|string to be added, float given');
 
         $collection->add(5.5);
     }
@@ -819,7 +819,7 @@ final class CollectionTest extends TestCase
     public function testUnionTypedCollectionsRejectInitialDataOfOtherTypes(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         Collection::of('int|string', [1, 2.5]);
     }
@@ -832,7 +832,7 @@ final class CollectionTest extends TestCase
         $this->assertSame(['a' => 1, 'b' => 'two'], $collection->toArray());
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type int|string, null given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type int|string, null given');
 
         $collection->set('c', null);
     }
@@ -909,7 +909,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['item1', 'item2'], mutable: false);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be added only to mutable and non-associative collections');
+        $this->expectExceptionMessageIsOrContains('Values can be added only to mutable and non-associative collections');
         $collection->add('item3');
     }
 
@@ -918,7 +918,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['key1' => 'value1', 'key2' => 'value2'], mutable: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be added only to mutable and non-associative collections');
+        $this->expectExceptionMessageIsOrContains('Values can be added only to mutable and non-associative collections');
         $collection->add('value3');
     }
 
@@ -927,7 +927,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::of('int', mutable: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type int to be added, string given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type int to be added, string given');
         $collection->add('notAnInteger');
     }
 
@@ -955,7 +955,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['item1', 'item2', 'item3'], mutable: false);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be pulled only from mutable and non-associative collections');
+        $this->expectExceptionMessageIsOrContains('Values can be pulled only from mutable and non-associative collections');
         $collection->pull('item2');
     }
 
@@ -964,7 +964,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['key1' => 'value1', 'key2' => 'value2'], mutable: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be pulled only from mutable and non-associative collections');
+        $this->expectExceptionMessageIsOrContains('Values can be pulled only from mutable and non-associative collections');
         $collection->pull('value1');
     }
 
@@ -1017,7 +1017,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['value1', 'value2', 'value3']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value presence can be checked only in associative collections');
+        $this->expectExceptionMessageIsOrContains('Value presence can be checked only in associative collections');
         $collection->has('key1');
     }
 
@@ -1036,7 +1036,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['value1', 'value2', 'value3']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be get only from associative collections');
+        $this->expectExceptionMessageIsOrContains('Values can be get only from associative collections');
         $collection->get('key1');
     }
 
@@ -1055,7 +1055,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['value1', 'value2', 'value3'], mutable: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be set only to associative and mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be set only to associative and mutable collections');
         $collection->set('key1', 'newValue1');
     }
 
@@ -1064,7 +1064,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['key1' => 'value1', 'key2' => 'value2'], mutable: false);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be set only to associative and mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be set only to associative and mutable collections');
         $collection->set('key2', 'newValue2');
     }
 
@@ -1074,7 +1074,7 @@ final class CollectionTest extends TestCase
         $collection->set('key1', 10);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type int, string given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type int, string given');
         $collection->set('key2', 'notAnInteger');
     }
 
@@ -1092,7 +1092,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['value1', 'value2', 'value3'], mutable: true);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be removed only from associative and mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be removed only from associative and mutable collections');
         $collection->remove('key1');
     }
 
@@ -1101,7 +1101,7 @@ final class CollectionTest extends TestCase
         $collection = Collection::from(['key1' => 'value1', 'key2' => 'value2'], mutable: false);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be removed only from associative and mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be removed only from associative and mutable collections');
         $collection->remove('key2');
     }
 
@@ -1121,7 +1121,7 @@ final class CollectionTest extends TestCase
         $collection2 = Collection::from(['b' => 'item3', 'c' => 'item4']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be merged only into mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be merged only into mutable collections');
         $collection1->merge($collection2);
     }
 
@@ -1131,7 +1131,7 @@ final class CollectionTest extends TestCase
         $collection2 = Collection::from(['b' => 'item3', 'c' => 'item4']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Collections cannot be merged if their associativeness is different');
+        $this->expectExceptionMessageIsOrContains('Collections cannot be merged if their associativeness is different');
         $collection1->merge($collection2);
     }
 
@@ -1146,7 +1146,7 @@ final class CollectionTest extends TestCase
         $collection2->add('four');
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Collections with data of different types cannot be merged');
+        $this->expectExceptionMessageIsOrContains('Collections with data of different types cannot be merged');
         $collection1->merge($collection2);
     }
 

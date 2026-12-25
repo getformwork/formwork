@@ -64,7 +64,7 @@ final class AssetCollectionTest extends TestCase
     public function testOnlyAssetsCanBeAdded(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Value must be of type Formwork\Assets\Asset, string given');
+        $this->expectExceptionMessageIsOrContains('Value must be of type Formwork\Assets\Asset, string given');
 
         $this->collection->set('invalid', $this->unchecked('not an asset'));
     }

@@ -39,7 +39,7 @@ final class MimeTypeTest extends TestCase
     {
         Environment::disableExtension('fileinfo');
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('requires the extension "fileinfo" to be enabled');
+        $this->expectExceptionMessageIsOrContains('requires the extension "fileinfo" to be enabled');
         MimeType::fromFile(__DIR__ . '/Fixtures/files/mimetype/sample.html');
     }
 
@@ -84,7 +84,7 @@ final class MimeTypeTest extends TestCase
     public function testFromFileRejectsMissingFilesDirectoriesAndEmptyPaths(string $path): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('does not exist or is not readable');
+        $this->expectExceptionMessageIsOrContains('does not exist or is not readable');
         MimeType::fromFile($path);
     }
 

@@ -68,7 +68,7 @@ final class ImageTest extends TestCase
 
         // The missing URI generator is reported only when an URI is requested
         $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('Cannot generate file uri: generator not set');
+        $this->expectExceptionMessageIsOrContains('Cannot generate file uri: generator not set');
         $processed->uri();
     }
 
@@ -98,7 +98,7 @@ final class ImageTest extends TestCase
         $image = $this->svgImage();
 
         $this->expectException(UnsupportedConversionException::class);
-        $this->expectExceptionMessage('Unsupported image conversion from image/svg+xml to image/png');
+        $this->expectExceptionMessageIsOrContains('Unsupported image conversion from image/svg+xml to image/png');
         $image->saveAs(TESTS_TMP_PATH . '/converted.png', 'image/png');
     }
 
@@ -176,7 +176,7 @@ final class ImageTest extends TestCase
         $image = new Image($path, []);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage("The file \"{$path}\" does not exist or is not readable");
+        $this->expectExceptionMessageIsOrContains("The file \"{$path}\" does not exist or is not readable");
         $image->info();
     }
 
@@ -392,7 +392,7 @@ final class ImageTest extends TestCase
         $image = $this->processableImage();
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type image/bmp');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type image/bmp');
         $image->process('image/bmp');
     }
 
@@ -401,7 +401,7 @@ final class ImageTest extends TestCase
         $image = $this->jpegImage();
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type image/bmp');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type image/bmp');
         $image->saveAs(TESTS_TMP_PATH . '/image.bmp', 'image/bmp');
     }
 
@@ -414,7 +414,7 @@ final class ImageTest extends TestCase
         $this->assertSame('image/bmp', $image->mimeType());
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type');
         $image->info();
     }
 
@@ -427,7 +427,7 @@ final class ImageTest extends TestCase
         $this->assertSame('text/plain', $image->mimeType());
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type');
         $image->info();
     }
 
@@ -436,7 +436,7 @@ final class ImageTest extends TestCase
         $image = $this->svgImage()->resize(8, 8);
 
         $this->expectException(UnsupportedTransformsException::class);
-        $this->expectExceptionMessage('Image type image/svg+xml does not support transformations');
+        $this->expectExceptionMessageIsOrContains('Image type image/svg+xml does not support transformations');
         $image->saveAs(TESTS_TMP_PATH . '/resized.svg');
     }
 

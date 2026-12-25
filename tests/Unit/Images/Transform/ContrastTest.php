@@ -37,7 +37,7 @@ final class ContrastTest extends TestCase
     public function testAmountMustBeInRange(int $amount): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("\$amount value must be in range -100-+100, {$amount} given");
+        $this->expectExceptionMessageIsOrContains("\$amount value must be in range -100-+100, {$amount} given");
         new Contrast($amount);
     }
 

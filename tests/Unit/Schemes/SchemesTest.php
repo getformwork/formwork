@@ -49,7 +49,7 @@ final class SchemesTest extends TestCase
     public function testUnknownSchemeIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid scheme "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid scheme "missing"');
 
         $this->schemes->get('missing');
     }
@@ -120,7 +120,7 @@ final class SchemesTest extends TestCase
         $this->writeScheme('a', "title: A\n");
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid scheme "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid scheme "missing"');
 
         $this->schemes->getMultiple(['a', 'missing']);
     }

@@ -202,7 +202,7 @@ final class RequestTest extends TestCase
         $invalidRequest = $this->request(['SERVER_NAME' => 'not a valid host']);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid host: "not a valid host"');
+        $this->expectExceptionMessageIsOrContains('Invalid host: "not a valid host"');
         $invalidRequest->host();
     }
 
@@ -292,7 +292,7 @@ final class RequestTest extends TestCase
         $request = $this->request(['HTTP_HOST' => '../../etc', 'SERVER_NAME' => 'server.test']);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid host: "../../etc"');
+        $this->expectExceptionMessageIsOrContains('Invalid host: "../../etc"');
         $request->host();
     }
 

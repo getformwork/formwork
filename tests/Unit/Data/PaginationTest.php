@@ -133,7 +133,7 @@ final class PaginationTest extends TestCase
         $pagination = new Pagination(Collection::from(range(1, 50)), 10);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Current page must be between 1 and 5');
+        $this->expectExceptionMessageIsOrContains('Current page must be between 1 and 5');
 
         $pagination->setCurrentPage($currentPage);
     }
@@ -152,7 +152,7 @@ final class PaginationTest extends TestCase
     public function testNonPositiveLengthsAreRejected(int $length): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Pagination length must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Pagination length must be greater than 0');
         new Pagination(Collection::from(range(1, 5)), $length);
     }
 

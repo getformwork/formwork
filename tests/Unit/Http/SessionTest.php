@@ -58,7 +58,7 @@ final class SessionTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage('Session already started');
+            $this->expectExceptionMessageIsOrContains('Session already started');
             $session->start();
         } finally {
             $session->save();
@@ -76,7 +76,7 @@ final class SessionTest extends TestCase
 
         try {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage('is reserved');
+            $this->expectExceptionMessageIsOrContains('is reserved');
             $operation($session);
         } finally {
             $session->save();
@@ -122,7 +122,7 @@ final class SessionTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage($message);
+            $this->expectExceptionMessageIsOrContains($message);
             $change($session);
         } finally {
             $session->save();

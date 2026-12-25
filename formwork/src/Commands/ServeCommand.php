@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Formwork\Cms\App;
 use Formwork\Utils\Constraint;
 use League\CLImate\CLImate;
+use RuntimeException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use UnexpectedValueException;
@@ -137,7 +138,9 @@ final class ServeCommand implements CommandInterface
     {
         $this->startTime = microtime(true);
 
-        $php = new PhpExecutableFinder()->find();
+        if (($php = new PhpExecutableFinder()->find()) === false) {
+            throw new RuntimeException('Cannot find the PHP executable');
+        }
 
         $this->process = new Process([
             $php,

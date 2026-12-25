@@ -54,7 +54,7 @@ final class ViewTest extends TestCase
     public function testMissingViewsAreReported(): void
     {
         $this->expectException(ViewResolutionException::class);
-        $this->expectExceptionMessage('View "missing" not found');
+        $this->expectExceptionMessageIsOrContains('View "missing" not found');
         $this->view('missing');
     }
 
@@ -145,7 +145,7 @@ final class ViewTest extends TestCase
     public function testLayoutCannotBeSetTwice(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('layout for the view "double-layout" is already set');
+        $this->expectExceptionMessageIsOrContains('layout for the view "double-layout" is already set');
         $this->view('double-layout')->render();
     }
 
@@ -171,28 +171,28 @@ final class ViewTest extends TestCase
     public function testUndefinedBlocksAreReported(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The block "missing" is undefined');
+        $this->expectExceptionMessageIsOrContains('The block "missing" is undefined');
         $this->view('unknown-block')->render();
     }
 
     public function testContentBlockIsReserved(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The block "content" is reserved');
+        $this->expectExceptionMessageIsOrContains('The block "content" is reserved');
         $this->view('reserved')->render();
     }
 
     public function testBlocksMustBeClosed(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Incomplete blocks found: "x"');
+        $this->expectExceptionMessageIsOrContains('Incomplete blocks found: "x"');
         $this->view('incomplete')->render();
     }
 
     public function testEndWithoutAnOpenBlockIsReported(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('There are no blocks to end');
+        $this->expectExceptionMessageIsOrContains('There are no blocks to end');
         $this->view('unmatched-end')->render();
     }
 
@@ -266,7 +266,7 @@ final class ViewTest extends TestCase
         $this->captureException(RenderingException::class, $view->render(...));
 
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Incomplete blocks found: "x". Use');
+        $this->expectExceptionMessageIsOrContains('Incomplete blocks found: "x". Use');
         $view->render();
     }
 

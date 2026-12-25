@@ -106,7 +106,7 @@ final class PanelTest extends TestCase
     public function testRouteOutsideThePanelRootIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('The request URI is outside the panel root');
+        $this->expectExceptionMessageIsOrContains('The request URI is outside the panel root');
 
         $this->panel(server: ['REQUEST_URI' => '/other/pages/'])->route();
     }
@@ -114,7 +114,7 @@ final class PanelTest extends TestCase
     public function testRouteOfASiblingPathWithTheSamePrefixIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('The request URI is outside the panel root');
+        $this->expectExceptionMessageIsOrContains('The request URI is outside the panel root');
 
         $this->panel(server: ['REQUEST_URI' => '/panelist/pages/'])->route();
     }
@@ -144,7 +144,7 @@ final class PanelTest extends TestCase
     public function testUserIsRequired(): void
     {
         $this->expectException(UserNotLoggedException::class);
-        $this->expectExceptionMessage('No user is logged in');
+        $this->expectExceptionMessageIsOrContains('No user is logged in');
 
         $this->panel()->user();
     }
@@ -195,7 +195,7 @@ final class PanelTest extends TestCase
     public function testInvalidNotificationTypesAreRejected(): void
     {
         $this->expectException(ValueError::class);
-        $this->expectExceptionMessage('"bogus" is not a valid backing value for enum Formwork\Http\Session\MessageType');
+        $this->expectExceptionMessageIsOrContains('"bogus" is not a valid backing value for enum Formwork\Http\Session\MessageType');
 
         $this->panel()->notify('Hello', 'bogus');
     }

@@ -187,7 +187,7 @@ final class StrTest extends TestCase
     public function testChunkRejectsNonPositiveLengths(int $length): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('$length must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('$length must be greater than 0');
 
         Str::chunk('Hello, world!', $length, ' ');
     }

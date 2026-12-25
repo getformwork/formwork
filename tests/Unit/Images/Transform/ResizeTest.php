@@ -148,7 +148,7 @@ final class ResizeTest extends TestCase
     public function testDimensionsMustBeValid(?int $width, ?int $height, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         new Resize($width, $height);
     }
 
@@ -169,7 +169,7 @@ final class ResizeTest extends TestCase
     public function testImagesCannotBeResizedToNothing(array $source, string $message): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         new Resize(10, 10, ResizeMode::Contain)->apply(imagecreatetruecolor(...$source), new ImageInfo(['hasAlphaChannel' => false]));
     }
 

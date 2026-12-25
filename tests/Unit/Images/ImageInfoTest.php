@@ -57,7 +57,7 @@ final class ImageInfoTest extends TestCase
     public function testUnknownPropertiesAreRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid property "depth"');
+        $this->expectExceptionMessageIsOrContains('Invalid property "depth"');
         // @phpstan-ignore argument.type
         new ImageInfo(['depth' => 8]);
     }

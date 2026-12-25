@@ -15,7 +15,7 @@ final class IpAnonymizerTest extends TestCase
     public function testInvalidIpAddressesAreRejected(string $address): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot pack IP address');
+        $this->expectExceptionMessageIsOrContains('Cannot pack IP address');
         IpAnonymizer::anonymize($address);
     }
 
@@ -56,14 +56,14 @@ final class IpAnonymizerTest extends TestCase
     public function testIPv6AddressesAreRejectedAsIPv4(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid IPv4 address 2001:db8::1234');
+        $this->expectExceptionMessageIsOrContains('Invalid IPv4 address 2001:db8::1234');
         IpAnonymizer::anonymizeIPv4('2001:db8::1234');
     }
 
     public function testIPv4AddressesAreRejectedAsIPv6(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid IPv6 address 203.0.113.7');
+        $this->expectExceptionMessageIsOrContains('Invalid IPv6 address 203.0.113.7');
         IpAnonymizer::anonymizeIPv6('203.0.113.7');
     }
 

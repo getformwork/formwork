@@ -39,14 +39,14 @@ final class CompiledRouteTest extends TestCase
     public function testCompilationRejectsParametersWithoutSeparator(): void
     {
         $this->expectException(InvalidRouteException::class);
-        $this->expectExceptionMessage('Parameter "id" must be preceded by a separator');
+        $this->expectExceptionMessageIsOrContains('Parameter "id" must be preceded by a separator');
         $this->compile(new Route('invalid', '/users{id}'));
     }
 
     public function testCompilationRejectsRepeatedParameters(): void
     {
         $this->expectException(InvalidRouteException::class);
-        $this->expectExceptionMessage('Parameter "id" cannot be used more than once');
+        $this->expectExceptionMessageIsOrContains('Parameter "id" cannot be used more than once');
         $this->compile(new Route('invalid', '/users/{id}/{id}'));
     }
 

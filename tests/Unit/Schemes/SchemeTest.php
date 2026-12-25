@@ -391,7 +391,7 @@ final class SchemeTest extends TestCase
     public function testExtendingAnUnknownSchemeIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid scheme "ghost"');
+        $this->expectExceptionMessageIsOrContains('Invalid scheme "ghost"');
 
         $this->makeScheme('child', ['extend' => 'ghost']);
     }
@@ -399,7 +399,7 @@ final class SchemeTest extends TestCase
     public function testASchemeCannotExtendItself(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot be extended by itself');
+        $this->expectExceptionMessageIsOrContains('cannot be extended by itself');
 
         $this->makeScheme('self', ['extend' => 'self']);
     }
@@ -409,7 +409,7 @@ final class SchemeTest extends TestCase
         $scheme = $this->makeScheme('self', []);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Scheme "self" cannot be extended by itself');
+        $this->expectExceptionMessageIsOrContains('Scheme "self" cannot be extended by itself');
 
         $scheme->extend($scheme);
     }
@@ -420,7 +420,7 @@ final class SchemeTest extends TestCase
         $this->writeScheme('b', "extend: a\n");
 
         $this->expectException(RecursionException::class);
-        $this->expectExceptionMessage('Recursion in the extension of the scheme');
+        $this->expectExceptionMessageIsOrContains('Recursion in the extension of the scheme');
 
         $this->schemes->get('a');
     }

@@ -94,7 +94,7 @@ final class AssetsTest extends TestCase
     public function testUnknownNamespacesAreRejected(): void
     {
         $this->expectException(AssetResolutionException::class);
-        $this->expectExceptionMessage('namespace "unknown" not defined');
+        $this->expectExceptionMessageIsOrContains('namespace "unknown" not defined');
 
         $this->assets->get('@unknown/file.css');
     }
@@ -102,7 +102,7 @@ final class AssetsTest extends TestCase
     public function testNamespaceWithoutPathIsRejected(): void
     {
         $this->expectException(AssetResolutionException::class);
-        $this->expectExceptionMessage('invalid namespaced syntax');
+        $this->expectExceptionMessageIsOrContains('invalid namespaced syntax');
 
         $this->assets->get('@panel');
     }

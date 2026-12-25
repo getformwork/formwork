@@ -84,7 +84,7 @@ final class AbstractHandlerTest extends TestCase
         $exposedHandler = new ExposedHandlerFixture(new JsonFormatter());
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid log level: "verbose"');
+        $this->expectExceptionMessageIsOrContains('Invalid log level: "verbose"');
         $exposedHandler->accepts('verbose');
     }
 

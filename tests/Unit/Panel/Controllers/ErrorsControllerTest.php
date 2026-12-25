@@ -29,18 +29,17 @@ final class ErrorsControllerTest extends TestCase
 {
     use BuildsPanelControllers;
 
-    private int $outputBufferLevel;
-
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->outputBufferLevel = ob_get_level();
+        // Error responses discard every active output buffer, including the one of PHPUnit
+        $this->suspendOutputBuffering();
     }
 
     protected function tearDown(): void
     {
-        $this->restoreOutputBuffers();
+        $this->resumeOutputBuffering();
 
         $this->closePanelSession();
         parent::tearDown();
@@ -205,8 +204,6 @@ final class ErrorsControllerTest extends TestCase
             return true;
         }))->willReturn($this->createStub(View::class));
 
-        $this->restoreOutputBuffers();
-
         $this->makeController(ErrorsController::class, services: [ViewFactory::class => $viewFactory], user: $user, users: $users, realErrorsController: true, previousSession: true)->{$method}();
 
         /** @var ?array{href: string, label: string} $action */
@@ -219,8 +216,6 @@ final class ErrorsControllerTest extends TestCase
      */
     private function controller(array $server = [], array $system = []): ErrorsController
     {
-        $this->restoreOutputBuffers();
-
         return $this->makeController(ErrorsController::class, system: $system, realErrorsController: true, server: $server);
     }
 
@@ -233,15 +228,5 @@ final class ErrorsControllerTest extends TestCase
 
         /** @var array<mixed> */
         return new ReflectionMethod($controller, 'getTrace')->invoke($controller, $throwable);
-    }
-
-    /**
-     * Error responses clean all the output buffers, including the ones of PHPUnit
-     */
-    private function restoreOutputBuffers(): void
-    {
-        while (ob_get_level() < $this->outputBufferLevel) {
-            ob_start();
-        }
     }
 }

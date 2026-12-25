@@ -68,7 +68,7 @@ final class TokenizerTest extends TestCase
     public function testUnexpectedCharactersAreRejected(string $input, string $message): void
     {
         $this->expectException(SyntaxError::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         Tokenizer::tokenizeString($input);
     }
 

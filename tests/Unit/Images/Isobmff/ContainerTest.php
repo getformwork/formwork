@@ -43,7 +43,7 @@ final class ContainerTest extends TestCase
         $this->assertNull($container->meta());
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('AVIF file does not contain a meta box');
+        $this->expectExceptionMessageIsOrContains('AVIF file does not contain a meta box');
 
         $container->requireMeta();
     }
@@ -96,7 +96,7 @@ final class ContainerTest extends TestCase
         $container = $this->parse(AvifFileFixture::create()->withRawExif('data')->withExtentOverride(AvifFileFixture::EXIF_ID, length: 0));
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('Item extents without an explicit length are not supported');
+        $this->expectExceptionMessageIsOrContains('Item extents without an explicit length are not supported');
 
         $container->itemData(AvifFileFixture::EXIF_ID);
     }
@@ -110,7 +110,7 @@ final class ContainerTest extends TestCase
         $container = $this->parse(AvifFileFixture::create()->withRawExif('data')->withExtentOverride(AvifFileFixture::EXIF_ID, ...$override));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Item extent exceeds the available data');
+        $this->expectExceptionMessageIsOrContains('Item extent exceeds the available data');
 
         $container->itemData(AvifFileFixture::EXIF_ID);
     }
@@ -260,7 +260,7 @@ final class ContainerTest extends TestCase
         $container = $this->parse(AvifFileFixture::create()->asSequence());
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('Modifying AVIF image sequences is not supported');
+        $this->expectExceptionMessageIsOrContains('Modifying AVIF image sequences is not supported');
 
         $container->toString();
     }

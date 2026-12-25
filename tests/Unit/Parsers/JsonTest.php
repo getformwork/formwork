@@ -54,7 +54,7 @@ final class JsonTest extends TestCase
     public function testParseRejectsInvalidJson(): void
     {
         $this->expectException(JsonException::class);
-        $this->expectExceptionMessage('Syntax error');
+        $this->expectExceptionMessageIsOrContains('Syntax error');
 
         Json::parse('{"title": ');
     }

@@ -89,7 +89,7 @@ final class WebpHandlerTest extends TestCase
         $handler = new WebpHandler(GdImagesFixture::webpFile(GdImagesFixture::webpChunk('VP8L', "\x2f\x00")));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         $handler->getInfo();
     }
@@ -99,7 +99,7 @@ final class WebpHandlerTest extends TestCase
         $handler = new WebpHandler(GdImagesFixture::webpFile(GdImagesFixture::webpChunk('VP8X', "\x00\x00")));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid VP8X chunk');
+        $this->expectExceptionMessageIsOrContains('Invalid VP8X chunk');
 
         $handler->getInfo();
     }

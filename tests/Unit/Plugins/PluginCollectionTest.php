@@ -25,7 +25,7 @@ final class PluginCollectionTest extends TestCase
     public function testOnlyPluginsAreAccepted(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         new PluginCollection($this->unchecked(['demo' => new stdClass()]));
     }
@@ -33,7 +33,7 @@ final class PluginCollectionTest extends TestCase
     public function testItemsThatAreNotPluginsAreRejected(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         new PluginCollection($this->unchecked(['item' => new stdClass()]));
     }

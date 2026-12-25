@@ -213,7 +213,7 @@ final class ParserTest extends TestCase
     public function testInvalidExpressionsAreRejected(string $expression, string $message): void
     {
         $this->expectException(SyntaxError::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         $this->parse($expression);
     }
 

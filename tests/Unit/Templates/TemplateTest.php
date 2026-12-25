@@ -33,7 +33,7 @@ final class TemplateTest extends TestCase
     public function testRenderingRequiresAPageVariable(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Missing "page" variable');
+        $this->expectExceptionMessageIsOrContains('Missing "page" variable');
 
         $this->template('plain')->render(['title' => 'x']);
     }
@@ -77,7 +77,7 @@ final class TemplateTest extends TestCase
     public function testControllersReturningSomethingOtherThanAnArrayAreRejected(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The controller of the template "invalid" must return an array of variables, string returned');
+        $this->expectExceptionMessageIsOrContains('The controller of the template "invalid" must return an array of variables, string returned');
 
         $this->template('invalid')->render(['page' => $this->page()]);
     }
@@ -85,7 +85,7 @@ final class TemplateTest extends TestCase
     public function testControllersCannotOverrideThePage(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The controller of the template "pageoverriding" cannot override the following variables: "page"');
+        $this->expectExceptionMessageIsOrContains('The controller of the template "pageoverriding" cannot override the following variables: "page"');
 
         $this->template('pageoverriding')->render(['page' => $this->page()]);
     }
@@ -93,7 +93,7 @@ final class TemplateTest extends TestCase
     public function testControllersCannotOverrideTheTemplateVariables(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The controller of the template "siteoverriding" cannot override the following variables: "site"');
+        $this->expectExceptionMessageIsOrContains('The controller of the template "siteoverriding" cannot override the following variables: "site"');
 
         $this->template('siteoverriding', ['site' => $this->createStub(Site::class)])->render(['page' => $this->page()]);
     }
@@ -116,7 +116,7 @@ final class TemplateTest extends TestCase
         $site->method('currentPage')->willReturn(null);
 
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Invalid current page');
+        $this->expectExceptionMessageIsOrContains('Invalid current page');
 
         $this->template('redirecting', site: $site)->render(['page' => $this->page(current: true)]);
     }

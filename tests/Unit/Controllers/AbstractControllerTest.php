@@ -164,7 +164,7 @@ final class AbstractControllerTest extends TestCase
     public function testOnlyControllersCanBeForwardedTo(string $class): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Controllers must extend');
+        $this->expectExceptionMessageIsOrContains('Controllers must extend');
 
         $this->controller()->forwardTo($class, 'anything');
     }
@@ -172,7 +172,7 @@ final class AbstractControllerTest extends TestCase
     public function testNonExistentClassesCannotBeForwardedTo(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Controllers must extend');
+        $this->expectExceptionMessageIsOrContains('Controllers must extend');
 
         $this->controller()->forwardTo('Nothing\Like\This', 'anything');
     }

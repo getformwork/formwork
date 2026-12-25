@@ -112,7 +112,7 @@ final class GifDecoderTest extends TestCase
         $data = 'not a GIF image';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid GIF data');
+        $this->expectExceptionMessageIsOrContains('Invalid GIF data');
 
         iterator_to_array(new GifDecoder()->decode($data));
     }
@@ -122,7 +122,7 @@ final class GifDecoderTest extends TestCase
         $data = "GIF89a\x03\x00";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         iterator_to_array(new GifDecoder()->decode($data));
     }
@@ -132,7 +132,7 @@ final class GifDecoderTest extends TestCase
         $data = 'GIF89a' . self::SCREEN . "\x00\x00";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         iterator_to_array(new GifDecoder()->decode($data));
     }
@@ -142,7 +142,7 @@ final class GifDecoderTest extends TestCase
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00" . substr(self::IMAGE, 0, -2);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         iterator_to_array(new GifDecoder()->decode($data));
     }
@@ -152,7 +152,7 @@ final class GifDecoderTest extends TestCase
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00?";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected block introducer');
+        $this->expectExceptionMessageIsOrContains('Unexpected block introducer');
 
         iterator_to_array(new GifDecoder()->decode($data));
     }

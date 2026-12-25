@@ -134,7 +134,7 @@ final class ContainerTest extends TestCase
         $container->define(MultipleAttributesDependentServiceFixture::class);
 
         $this->expectException(ContainerException::class);
-        $this->expectExceptionMessage('Multiple #[Service] attributes found for argument $service');
+        $this->expectExceptionMessageIsOrContains('Multiple #[Service] attributes found for argument $service');
         $container->get(MultipleAttributesDependentServiceFixture::class);
     }
 
@@ -191,7 +191,7 @@ final class ContainerTest extends TestCase
         });
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('factory failed');
+        $this->expectExceptionMessageIsOrContains('factory failed');
         $container->get('factory');
     }
 
@@ -257,7 +257,7 @@ final class ContainerTest extends TestCase
         $container = new Container();
 
         $this->expectException(ContainerException::class);
-        $this->expectExceptionMessage('The parameter value for the variadic argument $values must be an array');
+        $this->expectExceptionMessageIsOrContains('The parameter value for the variadic argument $values must be an array');
         $container->call(static fn(string ...$values): array => $values, ['values' => 'invalid']);
     }
 
@@ -441,7 +441,7 @@ final class ContainerTest extends TestCase
         })->lazy(false);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('eager failure');
+        $this->expectExceptionMessageIsOrContains('eager failure');
         $container->resolveEagerServices();
     }
 
@@ -515,7 +515,7 @@ final class ContainerTest extends TestCase
         $container->alias('one', 'two');
 
         $this->expectException(ContainerException::class);
-        $this->expectExceptionMessage('Circular service alias detected: "two" -> "one" -> "two"');
+        $this->expectExceptionMessageIsOrContains('Circular service alias detected: "two" -> "one" -> "two"');
         $container->alias('two', 'one');
     }
 
@@ -557,7 +557,7 @@ final class ContainerTest extends TestCase
         $container = new Container();
 
         $this->expectException(ContainerException::class);
-        $this->expectExceptionMessage('Circular service alias detected: "same" -> "same"');
+        $this->expectExceptionMessageIsOrContains('Circular service alias detected: "same" -> "same"');
         $container->alias('same', 'same');
     }
 
@@ -697,7 +697,7 @@ final class ContainerTest extends TestCase
         $container->define('second')->loader(RecursiveLoaderFixture::class)->parameter('other', 'first');
 
         $this->expectException(ServiceResolutionException::class);
-        $this->expectExceptionMessage('Already resolving "first". Resolution stack: "first", "second"');
+        $this->expectExceptionMessageIsOrContains('Already resolving "first". Resolution stack: "first", "second"');
         $container->get('first');
     }
 
@@ -718,7 +718,7 @@ final class ContainerTest extends TestCase
         $serviceDefinition = new Container()->define('service', new SimpleServiceFixture());
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Instantiated object cannot have loaders');
+        $this->expectExceptionMessageIsOrContains('Instantiated object cannot have loaders');
         $serviceDefinition->loader(TestServiceLoaderFixture::class);
     }
 
@@ -728,7 +728,7 @@ final class ContainerTest extends TestCase
         $container->define('loaded')->loader(SimpleServiceFixture::class);
 
         $this->expectException(ServiceResolutionException::class);
-        $this->expectExceptionMessage('Invalid loader');
+        $this->expectExceptionMessageIsOrContains('Invalid loader');
         $container->get('loaded');
     }
 
@@ -739,7 +739,7 @@ final class ContainerTest extends TestCase
         $container->define(FailingResolutionAwareLoaderFixture::class);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('resolution callback failed');
+        $this->expectExceptionMessageIsOrContains('resolution callback failed');
         $container->get('loaded');
     }
 
@@ -760,7 +760,7 @@ final class ContainerTest extends TestCase
         $container = new Container();
 
         $this->expectException(ServiceNotFoundException::class);
-        $this->expectExceptionMessage('missing');
+        $this->expectExceptionMessageIsOrContains('missing');
         $container->get('missing');
     }
 
@@ -769,7 +769,7 @@ final class ContainerTest extends TestCase
         $container = new Container();
 
         $this->expectException(ServiceResolutionException::class);
-        $this->expectExceptionMessage('Trying to resolve undefined service "missing"');
+        $this->expectExceptionMessageIsOrContains('Trying to resolve undefined service "missing"');
         $container->resolve('missing');
     }
 
@@ -812,7 +812,7 @@ final class ContainerTest extends TestCase
         $container->define(DependentOnMissingServiceFixture::class);
 
         $this->expectException(ServiceNotFoundException::class);
-        $this->expectExceptionMessage('Cannot instantiate argument $dependency: no container definition satisfies the parameter type "Formwork\Tests\Unit\Services\Fixtures\UnknownDependency" and no default value is available');
+        $this->expectExceptionMessageIsOrContains('Cannot instantiate argument $dependency: no container definition satisfies the parameter type "Formwork\Tests\Unit\Services\Fixtures\UnknownDependency" and no default value is available');
         $container->get(DependentOnMissingServiceFixture::class);
     }
 
@@ -871,7 +871,7 @@ final class ContainerTest extends TestCase
         $container->define(ScalarDependentServiceFixture::class);
 
         $this->expectException(ContainerException::class);
-        $this->expectExceptionMessage('Cannot instantiate argument $value: no default value is available');
+        $this->expectExceptionMessageIsOrContains('Cannot instantiate argument $value: no default value is available');
         $container->get(ScalarDependentServiceFixture::class);
     }
 
@@ -882,7 +882,7 @@ final class ContainerTest extends TestCase
         $container->define(CircularBFixture::class);
 
         $this->expectException(ServiceResolutionException::class);
-        $this->expectExceptionMessage('Already resolving "Formwork\Tests\Unit\Services\Fixtures\CircularAFixture". Resolution stack: "Formwork\Tests\Unit\Services\Fixtures\CircularAFixture", "Formwork\Tests\Unit\Services\Fixtures\CircularBFixture"');
+        $this->expectExceptionMessageIsOrContains('Already resolving "Formwork\Tests\Unit\Services\Fixtures\CircularAFixture". Resolution stack: "Formwork\Tests\Unit\Services\Fixtures\CircularAFixture", "Formwork\Tests\Unit\Services\Fixtures\CircularBFixture"');
         $container->get(CircularAFixture::class);
     }
 
@@ -975,7 +975,7 @@ final class ContainerTest extends TestCase
         $container->get('alias');
 
         $this->expectException(ContainerException::class);
-        $this->expectExceptionMessage('Cannot redefine service "service": already resolved');
+        $this->expectExceptionMessageIsOrContains('Cannot redefine service "service": already resolved');
         $container->define('service', new SimpleServiceFixture());
     }
 

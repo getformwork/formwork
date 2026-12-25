@@ -26,7 +26,7 @@ final class ColorizeTest extends TestCase
     public function testColorComponentsMustBeInRange(int $red, int $green, int $blue, int $alpha, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         new Colorize($red, $green, $blue, $alpha);
     }
 

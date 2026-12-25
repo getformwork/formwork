@@ -26,8 +26,6 @@ final class ErrorsControllerTest extends TestCase
 {
     use BuildsControllers;
 
-    private int $outputBufferLevel;
-
     private string|false $originalErrorLog;
 
     private string $errorLog;
@@ -36,9 +34,9 @@ final class ErrorsControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->outputBufferLevel = ob_get_level();
+        // Error responses discard every active output buffer, including the one of PHPUnit
+        $this->suspendOutputBuffering();
 
-        // Error responses discard every active output buffer, including the ones used by the test runner
         $this->errorLog = TESTS_TMP_PATH . '/error.log';
         FileSystem::write($this->errorLog, '');
         $this->originalErrorLog = ini_get('error_log');
@@ -47,9 +45,7 @@ final class ErrorsControllerTest extends TestCase
     protected function tearDown(): void
     {
         ini_set('error_log', $this->originalErrorLog === false ? '' : $this->originalErrorLog);
-        while (ob_get_level() < $this->outputBufferLevel) {
-            ob_start();
-        }
+        $this->resumeOutputBuffering();
         parent::tearDown();
     }
 
@@ -151,6 +147,7 @@ final class ErrorsControllerTest extends TestCase
 
     public function testPendingOutputIsDiscarded(): void
     {
+        ob_start();
         echo 'partial output that must not be sent';
         ob_start();
         echo 'more output';

@@ -40,7 +40,7 @@ final class FlipTest extends TestCase
     public function testDirectionIsRequiredToRestoreFromArrays(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Missing flip direction');
+        $this->expectExceptionMessageIsOrContains('Missing flip direction');
         Flip::fromArray([]);
     }
 }

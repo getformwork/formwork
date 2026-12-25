@@ -122,7 +122,7 @@ final class AbstractHandlerTest extends TestCase
         $handler = new SvgHandler('<svg xmlns="http://www.w3.org/2000/svg"/>');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Image handler of type ' . SvgHandler::class . ' does not support transforms for the current image');
+        $this->expectExceptionMessageIsOrContains('Image handler of type ' . SvgHandler::class . ' does not support transforms for the current image');
         $handler->process();
     }
 
@@ -131,7 +131,7 @@ final class AbstractHandlerTest extends TestCase
         $handler = new PngHandler(GdImagesFixture::png());
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid handler of type string, only instances of ' . AbstractHandler::class . ' are allowed');
+        $this->expectExceptionMessageIsOrContains('Invalid handler of type string, only instances of ' . AbstractHandler::class . ' are allowed');
         $handler->process(null, stdClass::class);
     }
 
@@ -142,7 +142,7 @@ final class AbstractHandlerTest extends TestCase
         $handler = new PngHandler($header . GdImagesFixture::pngChunk('IDAT', 'Not compressed data') . GdImagesFixture::pngChunk('IEND', ''));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid image data');
+        $this->expectExceptionMessageIsOrContains('Invalid image data');
         $handler->process(new TransformCollection());
     }
 

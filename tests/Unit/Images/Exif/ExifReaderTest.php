@@ -210,7 +210,7 @@ final class ExifReaderTest extends TestCase
     public function testDataWithoutTagsCannotBeRead(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot read EXIF data');
+        $this->expectExceptionMessageIsOrContains('Cannot read EXIF data');
         $data = 'Not EXIF data';
         new ExifReader()->read($data);
     }

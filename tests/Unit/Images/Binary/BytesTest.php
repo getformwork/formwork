@@ -30,7 +30,7 @@ final class BytesTest extends TestCase
     public function testUnpackingBeyondTheDataIsNotAllowed(int $offset, int $size): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         Bytes::unpack('abc', $offset, $size);
     }
@@ -77,7 +77,7 @@ final class BytesTest extends TestCase
     public function testInvalidReplacementsAreNotApplied(array $replacements): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid replacement range');
+        $this->expectExceptionMessageIsOrContains('Invalid replacement range');
 
         Bytes::replace('abcd', $replacements);
     }

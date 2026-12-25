@@ -103,7 +103,7 @@ final class PageStatusTest extends TestCase
         $page = $this->pageWith("publishDate:\n  - 2000-01-01");
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid publish date');
+        $this->expectExceptionMessageIsOrContains('Invalid publish date');
 
         $page->status();
     }

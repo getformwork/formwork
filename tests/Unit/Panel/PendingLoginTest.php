@@ -98,7 +98,7 @@ final class PendingLoginTest extends TestCase
         $pendingLogin->start($this->user, ['panel.first']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot complete a login with steps to complete');
+        $this->expectExceptionMessageIsOrContains('Cannot complete a login with steps to complete');
 
         $pendingLogin->complete();
     }
@@ -106,7 +106,7 @@ final class PendingLoginTest extends TestCase
     public function testLoginsCannotBeCompletedWithoutAPendingLogin(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot complete a login without a pending login');
+        $this->expectExceptionMessageIsOrContains('Cannot complete a login without a pending login');
 
         $this->pendingLogin()->complete();
     }

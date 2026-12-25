@@ -75,7 +75,7 @@ final class PluginsTest extends TestCase
     public function testInvalidPluginsAreReportedWhenLoading(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Plugin class file');
+        $this->expectExceptionMessageIsOrContains('Plugin class file');
 
         $this->plugins->load('missing', $this->pluginsPath . '/missing');
     }
@@ -83,7 +83,7 @@ final class PluginsTest extends TestCase
     public function testInitializingAnUnknownPluginIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid plugin "ghost"');
+        $this->expectExceptionMessageIsOrContains('Invalid plugin "ghost"');
 
         $this->plugins->initialize('ghost');
     }

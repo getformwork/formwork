@@ -66,7 +66,7 @@ final class PasswordTest extends TestCase
     public function testPasswordsWithANullByteAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Password cannot contain null bytes');
+        $this->expectExceptionMessageIsOrContains('Password cannot contain null bytes');
 
         Password::hash("pass\0word");
     }
@@ -74,7 +74,7 @@ final class PasswordTest extends TestCase
     public function testLongPasswordsAreNotSilentlyTruncated(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Password exceeds the maximum supported length');
+        $this->expectExceptionMessageIsOrContains('Password exceeds the maximum supported length');
 
         // bcrypt only accepts up to 72 bytes
         Password::hash(str_repeat('a', 80) . 'one');

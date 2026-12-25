@@ -66,7 +66,7 @@ final class FileUploaderTest extends TestCase
         $fileUploader = new FileUploader($this->config(['jpg']), new FileFactory(new Container(), $this->config(['jpg'])));
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid mime type text/plain');
+        $this->expectExceptionMessageIsOrContains('Invalid mime type text/plain');
         $fileUploader->upload($uploadedFile, TESTS_TMP_PATH);
     }
 
@@ -78,7 +78,7 @@ final class FileUploaderTest extends TestCase
         $fileUploader = new FileUploader($this->config(['txt'], ['/allowed']), new FileFactory(new Container(), $this->config(['txt'], ['/allowed'])));
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid destination path');
+        $this->expectExceptionMessageIsOrContains('Invalid destination path');
         $fileUploader->upload($uploadedFile, '/outside');
     }
 
@@ -93,7 +93,7 @@ final class FileUploaderTest extends TestCase
         );
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid destination path');
+        $this->expectExceptionMessageIsOrContains('Invalid destination path');
         $fileUploader->upload($this->movableUpload($temp, 'payload.txt'), TESTS_TMP_PATH . '/allowed/../outside');
     }
 
@@ -108,7 +108,7 @@ final class FileUploaderTest extends TestCase
         );
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid destination path');
+        $this->expectExceptionMessageIsOrContains('Invalid destination path');
         $fileUploader->upload($this->movableUpload($temp, 'payload.txt'), TESTS_TMP_PATH . '/allowed-evil');
     }
 
@@ -169,7 +169,7 @@ final class FileUploaderTest extends TestCase
         $fileUploader = new FileUploader($this->config(['jpg']), new FileFactory(new Container(), $this->config(['jpg'])));
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid mime type text/plain');
+        $this->expectExceptionMessageIsOrContains('Invalid mime type text/plain');
         $fileUploader->upload($uploadedFile, TESTS_TMP_PATH);
     }
 
@@ -185,7 +185,7 @@ final class FileUploaderTest extends TestCase
         $restricted = new FileUploader($this->config(['txt']), new FileFactory(new Container(), $this->config(['txt'])));
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid mime type text/plain');
+        $this->expectExceptionMessageIsOrContains('Invalid mime type text/plain');
         $restricted->upload($this->movableUpload($temp, 'payload.txt'), TESTS_TMP_PATH, allowedMimeTypes: ['image/png']);
     }
 
@@ -200,7 +200,7 @@ final class FileUploaderTest extends TestCase
         $fileFactory = new FileFactory($this->fileFactoryContainer(new File(TESTS_TMP_PATH . '/payload.txt')), $this->config(['txt']));
 
         $this->expectException(TranslatedException::class);
-        $this->expectExceptionMessage('Invalid file name');
+        $this->expectExceptionMessageIsOrContains('Invalid file name');
         new FileUploader($this->config(['txt']), $fileFactory)->upload($uploaded, TESTS_TMP_PATH);
     }
 
@@ -381,9 +381,9 @@ final class FileUploaderTest extends TestCase
 
     private function fileFactoryContainer(File $file): Container
     {
-        $container = $this->createMock(Container::class);
+        $container = $this->createStub(Container::class);
         $container->method('build')->willReturn($file);
-        $container->method('get')->with(FileUriGenerator::class)->willReturn($this->createStub(FileUriGenerator::class));
+        $container->method('get')->willReturnMap([[FileUriGenerator::class, $this->createStub(FileUriGenerator::class)]]);
         return $container;
     }
 }

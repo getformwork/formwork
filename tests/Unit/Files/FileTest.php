@@ -138,7 +138,7 @@ final class FileTest extends TestCase
     {
         $file = new File(TESTS_TMP_PATH . '/sample.txt');
         $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('generator not set');
+        $this->expectExceptionMessageIsOrContains('generator not set');
         $file->uri();
     }
 
@@ -147,7 +147,7 @@ final class FileTest extends TestCase
         $file = new File(TESTS_TMP_PATH . '/sample.txt');
 
         $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('Cannot generate file absolute uri: generator not set');
+        $this->expectExceptionMessageIsOrContains('Cannot generate file absolute uri: generator not set');
         $file->absoluteUri();
     }
 

@@ -36,7 +36,7 @@ final class RouteFilterCollectionTest extends TestCase
     public function testItemsThatAreNotRouteFiltersAreRejected(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         new RouteFilterCollection($this->unchecked(['item' => new stdClass()]));
     }

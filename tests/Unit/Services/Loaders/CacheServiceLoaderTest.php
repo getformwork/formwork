@@ -44,7 +44,7 @@ final class CacheServiceLoaderTest extends TestCase
         unset($options[$option]);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage(sprintf('Config value for key "system.cache.stores.plugin.%s" is not a string, got null', $option));
+        $this->expectExceptionMessageIsOrContains(sprintf('Config value for key "system.cache.stores.plugin.%s" is not a string, got null', $option));
 
         $this->manager(['plugin' => $options]);
     }
@@ -67,7 +67,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testEmptyPathsAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid "path" option for cache "pages": expected non-empty string');
+        $this->expectExceptionMessageIsOrContains('Invalid "path" option for cache "pages": expected non-empty string');
 
         $this->manager(['pages' => $this->filesOptions('')]);
     }
@@ -75,7 +75,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testUnknownHandlersAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache handler "redis" is not supported');
+        $this->expectExceptionMessageIsOrContains('Cache handler "redis" is not supported');
 
         $this->manager(['pages' => $this->arrayOptions(['handler' => 'redis'])]);
     }
@@ -83,7 +83,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testHandlerNamesAreMatchedExactly(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache handler "ARRAY" is not supported');
+        $this->expectExceptionMessageIsOrContains('Cache handler "ARRAY" is not supported');
 
         $this->manager(['pages' => $this->arrayOptions(['handler' => 'ARRAY'])]);
     }
@@ -124,7 +124,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testNonIntegerTimeToLiveIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Config value for key "system.cache.stores.pages.ttl" is not an integer, got string');
+        $this->expectExceptionMessageIsOrContains('Config value for key "system.cache.stores.pages.ttl" is not an integer, got string');
 
         $this->manager(['pages' => $this->arrayOptions(['ttl' => '60'])]);
     }
@@ -132,7 +132,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testNonArrayCacheConfigIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Config value for key "system.cache.stores.pages.handler" is not a string, got null');
+        $this->expectExceptionMessageIsOrContains('Config value for key "system.cache.stores.pages.handler" is not a string, got null');
 
         $this->manager(['pages' => 'files']);
     }
@@ -140,7 +140,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testInvalidCacheNamesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache name "Invalid" is not valid');
+        $this->expectExceptionMessageIsOrContains('Cache name "Invalid" is not valid');
 
         $this->manager(['Invalid' => $this->arrayOptions()]);
     }

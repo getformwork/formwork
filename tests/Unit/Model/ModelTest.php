@@ -208,7 +208,7 @@ final class ModelTest extends TestCase
         $model = $this->model();
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot set getter-only key "summary"');
+        $this->expectExceptionMessageIsOrContains('Cannot set getter-only key "summary"');
 
         $model->set('summary', 'overridden');
     }
@@ -325,7 +325,7 @@ final class ModelTest extends TestCase
         $model = $this->model();
 
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Call to undefined method ' . ModelFixture::class . '::nothing()');
+        $this->expectExceptionMessageIsOrContains('Call to undefined method ' . ModelFixture::class . '::nothing()');
 
         $model->nothing();
     }

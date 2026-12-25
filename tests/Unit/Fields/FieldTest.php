@@ -103,7 +103,7 @@ final class FieldTest extends TestCase
     public function testFieldsCannotContainOtherFields(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Fields may not have other fields inside');
+        $this->expectExceptionMessageIsOrContains('Fields may not have other fields inside');
 
         new Field('group', ['type' => 'text', 'fields' => []]);
     }

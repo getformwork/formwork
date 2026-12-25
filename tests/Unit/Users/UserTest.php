@@ -117,7 +117,7 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user']);
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage('at least 8 characters');
+        $this->expectExceptionMessageIsOrContains('at least 8 characters');
         $testableUser->set('password', 'short');
     }
 
@@ -136,7 +136,7 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user']);
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage('Password cannot contain null bytes');
+        $this->expectExceptionMessageIsOrContains('Password cannot contain null bytes');
 
         $testableUser->set('password', "pass\0word-long");
     }
@@ -165,7 +165,7 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user']);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('User "user" has no password hash set');
+        $this->expectExceptionMessageIsOrContains('User "user" has no password hash set');
         $testableUser->verifyPassword($password);
     }
 
@@ -236,7 +236,7 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot change username of an existing user');
+        $this->expectExceptionMessageIsOrContains('Cannot change username of an existing user');
         $testableUser->set('username', 'another-user');
     }
 
@@ -458,7 +458,7 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user', 'role' => 'ghost']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('invalid role assigned: "ghost"');
+        $this->expectExceptionMessageIsOrContains('invalid role assigned: "ghost"');
         $testableUser->role();
     }
 
@@ -467,7 +467,7 @@ final class UserTest extends TestCase
         $testableUser = $this->makeUser(['username' => 'user', 'role' => null]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('has no role assigned');
+        $this->expectExceptionMessageIsOrContains('has no role assigned');
         $testableUser->role();
     }
 

@@ -125,7 +125,7 @@ final class FieldFactoryTest extends TestCase
         FileSystem::write($this->fieldsPath . '/orphan.php', "<?php\nreturn fn() => ['extend' => 'does-not-exist'];\n");
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Field type "does-not-exist" does not exist');
+        $this->expectExceptionMessageIsOrContains('Field type "does-not-exist" does not exist');
 
         $this->fieldFactory->make('t', ['type' => 'orphan']);
     }

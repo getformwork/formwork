@@ -215,7 +215,7 @@ final class ConstraintTest extends TestCase
     public function testInvalidRegexesAreReported(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid regex "(unclosed"');
+        $this->expectExceptionMessageIsOrContains('Invalid regex "(unclosed"');
         Constraint::matchesRegex('hello', '(unclosed');
     }
 

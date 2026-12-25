@@ -56,7 +56,7 @@ final class TemplatesServiceLoaderTest extends TestCase
         FileSystem::write(TESTS_TMP_PATH . '/templates/orphan.php', 'orphan');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('pages.orphan');
+        $this->expectExceptionMessageIsOrContains('pages.orphan');
 
         $this->load();
     }

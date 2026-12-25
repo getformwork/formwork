@@ -37,7 +37,7 @@ final class CropTest extends TestCase
     public function testAreaMustBeValid(int $originX, int $originY, int $width, int $height, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         new Crop($originX, $originY, $width, $height);
     }
 

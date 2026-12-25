@@ -60,7 +60,7 @@ final class ModalFactoryTest extends TestCase
     public function testModalWithoutADefinitionIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected missing title');
+        $this->expectExceptionMessageIsOrContains('Unexpected missing title');
 
         $this->factory()->make('missing');
     }
@@ -102,7 +102,7 @@ final class ModalFactoryTest extends TestCase
     public function testPluginModalsAreNotLookedForWithoutTheNamespace(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected missing title');
+        $this->expectExceptionMessageIsOrContains('Unexpected missing title');
 
         $this->factory($this->plugins())->make('foo');
     }
@@ -110,7 +110,7 @@ final class ModalFactoryTest extends TestCase
     public function testModalsOfPluginsNotInitializedAreRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unknown namespace "plugin:modals-idle" of the modal "@plugin:modals-idle.foo"');
+        $this->expectExceptionMessageIsOrContains('Unknown namespace "plugin:modals-idle" of the modal "@plugin:modals-idle.foo"');
 
         $this->factory($this->plugins())->make('@plugin:modals-idle.foo');
     }

@@ -234,7 +234,7 @@ final class PageTest extends TestCase
         $page = new Page(['site' => $site, 'path' => $path, 'language' => 'it'], $this->app);
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage('Invalid page language "fr"');
+        $this->expectExceptionMessageIsOrContains('Invalid page language "fr"');
         $page->set('language', 'fr');
     }
 
@@ -364,7 +364,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage('Invalid page template');
+        $this->expectExceptionMessageIsOrContains('Invalid page template');
         $page->set('template', 'does-not-exist');
     }
 
@@ -380,7 +380,7 @@ final class PageTest extends TestCase
         $this->assertSame($page, $child->parent());
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage('Invalid parent');
+        $this->expectExceptionMessageIsOrContains('Invalid parent');
         $child->set('parent', '/missing-parent');
     }
 
@@ -571,7 +571,7 @@ final class PageTest extends TestCase
         $page = new Page(['site' => $site], $this->app);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected missing parent');
+        $this->expectExceptionMessageIsOrContains('Unexpected missing parent');
         $page->save();
     }
 
@@ -603,7 +603,7 @@ final class PageTest extends TestCase
         $reflectionProperty->setValue($page, false);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unable to reload, the page has not been loaded yet');
+        $this->expectExceptionMessageIsOrContains('Unable to reload, the page has not been loaded yet');
         $page->reload();
     }
 
@@ -769,7 +769,7 @@ final class PageTest extends TestCase
         $this->assertFalse($page->isDuplicable());
         $this->assertFalse($page->isDeletable());
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot delete a non-deletable page');
+        $this->expectExceptionMessageIsOrContains('Cannot delete a non-deletable page');
         $page->delete();
     }
 
@@ -959,7 +959,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Site already set for the page');
+        $this->expectExceptionMessageIsOrContains('Site already set for the page');
         $page->setSite($this->fixtureSite);
     }
 
@@ -970,7 +970,7 @@ final class PageTest extends TestCase
         $this->temporaryPage('parent/child', site: $site);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot duplicate a non-duplicable page');
+        $this->expectExceptionMessageIsOrContains('Cannot duplicate a non-duplicable page');
         $page->duplicate();
     }
 
@@ -1030,7 +1030,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage('Invalid page language');
+        $this->expectExceptionMessageIsOrContains('Invalid page language');
         $page->save('xx');
     }
 
@@ -1084,7 +1084,7 @@ final class PageTest extends TestCase
         $page = $this->fixturePage($route);
 
         $this->expectException(InvalidValueException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         $page->set($key, $value);
     }
 
@@ -1133,7 +1133,7 @@ final class PageTest extends TestCase
         $page = $this->pageAt($this->siteFromFiles(['about/page.md' => "---\ntitle: About\nunpublishDate:\n  - 2000-01-01\n---\n"]), '/about/');
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid unpublish date');
+        $this->expectExceptionMessageIsOrContains('Invalid unpublish date');
         $page->status();
     }
 

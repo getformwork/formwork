@@ -60,7 +60,7 @@ final class RegistryTest extends TestCase
     public function testUndefinedKeysAreReported(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Undefined key "missing"');
+        $this->expectExceptionMessageIsOrContains('Undefined key "missing"');
         new Registry($this->file)->get('missing');
     }
 
