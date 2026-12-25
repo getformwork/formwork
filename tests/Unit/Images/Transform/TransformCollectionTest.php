@@ -26,6 +26,6 @@ final class TransformCollectionTest extends TestCase
 
     public function testEmptyCollectionsHaveEmptySpecifiers(): void
     {
-        $this->assertSame('', (new TransformCollection())->getSpecifier());
+        $this->assertSame('', new TransformCollection()->getSpecifier());
     }
 }

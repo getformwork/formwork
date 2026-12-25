@@ -22,7 +22,7 @@ final class ParserTest extends TestCase
     public function testParseTokenStreamIsEquivalentToParse(): void
     {
         $this->assertEquals(
-            (new Parser(Tokenizer::tokenizeString('a.b(1)')))->parse(),
+            new Parser(Tokenizer::tokenizeString('a.b(1)'))->parse(),
             Parser::parseTokenStream(Tokenizer::tokenizeString('a.b(1)')),
         );
     }

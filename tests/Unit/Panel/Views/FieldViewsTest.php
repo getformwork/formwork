@@ -75,21 +75,21 @@ final class FieldViewsTest extends TestCase
     {
         $document = $this->document($this->render('text', [], self::HOSTILE));
 
-        $this->assertSame(self::HOSTILE, (new DOMXPath($document))->evaluate('string(//input/@value)'));
+        $this->assertSame(self::HOSTILE, new DOMXPath($document)->evaluate('string(//input/@value)'));
     }
 
     public function testTagsAreRenderedAsACommaSeparatedValue(): void
     {
         $document = $this->document($this->render('tags', [], ['first', self::HOSTILE]));
 
-        $this->assertSame('first, ' . self::HOSTILE, (new DOMXPath($document))->evaluate('string(//input/@value)'));
+        $this->assertSame('first, ' . self::HOSTILE, new DOMXPath($document)->evaluate('string(//input/@value)'));
     }
 
     public function testTagOptionsAreRenderedAsEscapedJson(): void
     {
         $document = $this->document($this->render('tags', ['options' => ['plain', self::HOSTILE]], []));
 
-        $options = (new DOMXPath($document))->evaluate('string(//input/@data-options)');
+        $options = new DOMXPath($document)->evaluate('string(//input/@data-options)');
 
         $this->assertSame(['plain', self::HOSTILE], json_decode((string) $options, true));
     }
@@ -98,14 +98,14 @@ final class FieldViewsTest extends TestCase
     {
         $document = $this->document($this->render('textarea', [], self::HOSTILE));
 
-        $this->assertSame(self::HOSTILE, (new DOMXPath($document))->evaluate('string(//textarea)'));
+        $this->assertSame(self::HOSTILE, new DOMXPath($document)->evaluate('string(//textarea)'));
     }
 
     public function testLabelIsRenderedAsText(): void
     {
         $document = $this->document($this->render('text', ['label' => self::HOSTILE], ''));
 
-        $this->assertSame(self::HOSTILE . ':', (new DOMXPath($document))->evaluate('string(//label)'));
+        $this->assertSame(self::HOSTILE . ':', new DOMXPath($document)->evaluate('string(//label)'));
     }
 
     public function testSelectOptionLabelsAreRenderedAsText(): void
@@ -242,7 +242,7 @@ final class FieldViewsTest extends TestCase
         $field = $this->app->getService(FieldFactory::class)->make('field', ['type' => $type, ...$config]);
         $field->set('value', $value);
 
-        $panel = (new ReflectionClass(Panel::class))->newInstanceWithoutConstructor();
+        $panel = new ReflectionClass(Panel::class)->newInstanceWithoutConstructor();
 
         $methods = [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($this->app),

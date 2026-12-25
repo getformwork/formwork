@@ -556,13 +556,13 @@ final class UpdaterTest extends TestCase
     private function updaterWithRelease(array $release): Updater
     {
         $updater = $this->updater();
-        (new ReflectionProperty($updater, 'release'))->setValue($updater, $release + ['name' => 'x', 'tag' => '9.9.9', 'date' => 0, 'archive' => 'x']);
+        new ReflectionProperty($updater, 'release')->setValue($updater, $release + ['name' => 'x', 'tag' => '9.9.9', 'date' => 0, 'archive' => 'x']);
         return $updater;
     }
 
     private function call(Updater $updater, string $method, mixed ...$arguments): mixed
     {
-        return (new ReflectionMethod($updater, $method))->invoke($updater, ...$arguments);
+        return new ReflectionMethod($updater, $method)->invoke($updater, ...$arguments);
     }
 
     private function tag(int $major = 0, int $minor = 0): string

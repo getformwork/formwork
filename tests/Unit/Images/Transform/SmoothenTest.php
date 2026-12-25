@@ -16,7 +16,7 @@ final class SmoothenTest extends TestCase
         $gdImage = imagecreatetruecolor(3, 3);
         imagesetpixel($gdImage, 1, 1, 0xFFFFFF);
 
-        $gdImage = (new Smoothen())->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Smoothen()->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([85, 21, 21], [
             imagecolorat($gdImage, 1, 1) & 0xFF,

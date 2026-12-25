@@ -220,14 +220,14 @@ final class PageEventsTest extends TestCase
 
         $this->app->events()->on('pageBeforeSave', function (PageBeforeSaveEvent $pageBeforeSaveEvent) use (&$titles, $page, $file): void {
             if ($pageBeforeSaveEvent->page() === $page) {
-                $titles['before'] = (new ContentFile($file))->frontmatter()['title'];
+                $titles['before'] = new ContentFile($file)->frontmatter()['title'];
                 $page->set('title', 'Changed by listener');
             }
         });
 
         $this->app->events()->on('pageAfterSave', function (PageAfterSaveEvent $pageAfterSaveEvent) use (&$titles, $page, $file): void {
             if ($pageAfterSaveEvent->page() === $page) {
-                $titles['after'] = (new ContentFile($file))->frontmatter()['title'];
+                $titles['after'] = new ContentFile($file)->frontmatter()['title'];
             }
         });
 

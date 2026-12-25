@@ -471,6 +471,6 @@ final class StatisticsTest extends TestCase
      */
     private function readRegistry(string $filename): array
     {
-        return (new Registry(FileSystem::joinPaths($this->path, $filename)))->toArray();
+        return new Registry(FileSystem::joinPaths($this->path, $filename))->toArray();
     }
 }

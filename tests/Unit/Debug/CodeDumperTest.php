@@ -20,7 +20,7 @@ final class CodeDumperTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new ReflectionProperty(CodeDumper::class, 'stylesDumped'))->setValue(null, false);
+        new ReflectionProperty(CodeDumper::class, 'stylesDumped')->setValue(null, false);
     }
 
     public function testLinesAroundTheTargetAreShown(): void

@@ -29,7 +29,7 @@ final class ExceptionThrownEventTest extends TestCase
         $exception = new Exception('failure');
         $request = $this->request();
 
-        $data = (new ExceptionThrownEvent($exception, $request))->data();
+        $data = new ExceptionThrownEvent($exception, $request)->data();
 
         $this->assertSame(['throwable' => $exception, 'request' => $request], $data);
     }

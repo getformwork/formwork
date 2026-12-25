@@ -59,13 +59,13 @@ final class DataAccessorsTest extends TestCase
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Multiple getters registered for data key "slug".');
-        (new DataDuplicateGettersFixture())->get('slug');
+        new DataDuplicateGettersFixture()->get('slug');
     }
 
     public function testKeysCannotHaveMoreThanOneSetter(): void
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Multiple setters registered for data key "slug".');
-        (new DataDuplicateSettersFixture())->set('slug', 'other');
+        new DataDuplicateSettersFixture()->set('slug', 'other');
     }
 }

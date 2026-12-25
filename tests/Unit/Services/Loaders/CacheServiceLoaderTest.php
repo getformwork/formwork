@@ -156,7 +156,7 @@ final class CacheServiceLoaderTest extends TestCase
 
         $config = new Config(['system' => ['cache' => [...['stores' => $cache], ...$options]]], resolved: true);
 
-        return (new CacheServiceLoader($config))->load($container);
+        return new CacheServiceLoader($config)->load($container);
     }
 
     /**

@@ -68,7 +68,7 @@ final class ServeCommandTest extends TestCase
     #[DataProvider('helperProvider')]
     public function testHelpersReturnTheExpectedValues(string $method, array $arguments, mixed $expected): void
     {
-        $this->assertSame($expected, (new ReflectionMethod($this->command, $method))->invoke($this->command, ...$arguments));
+        $this->assertSame($expected, new ReflectionMethod($this->command, $method)->invoke($this->command, ...$arguments));
     }
 
     /**
@@ -105,7 +105,7 @@ final class ServeCommandTest extends TestCase
     {
         $this->expectException(UnexpectedValueException::class);
 
-        (new ReflectionMethod($this->command, $method))->invoke($this->command, ...$arguments);
+        new ReflectionMethod($this->command, $method)->invoke($this->command, ...$arguments);
     }
 
     /**
@@ -123,8 +123,8 @@ final class ServeCommandTest extends TestCase
     #[DataProvider('serverOutputProvider')]
     public function testServerOutputIsFormattedByType(string $stream, array $lines, string $expected): void
     {
-        (new ReflectionProperty($this->command, 'startTime'))->setValue($this->command, microtime(true));
-        (new ReflectionMethod($this->command, 'handleOutput'))->invoke($this->command, $stream, $lines);
+        new ReflectionProperty($this->command, 'startTime')->setValue($this->command, microtime(true));
+        new ReflectionMethod($this->command, 'handleOutput')->invoke($this->command, $stream, $lines);
 
         $this->assertStringContainsString($expected, $this->buffer->get());
         $this->assertSame($expected === '', $this->buffer->get() === '');
@@ -148,15 +148,15 @@ final class ServeCommandTest extends TestCase
 
     public function testServersListeningOnAllInterfacesShowTheirRemoteAddresses(): void
     {
-        (new ReflectionProperty($this->command, 'host'))->setValue($this->command, '0.0.0.0');
-        (new ReflectionProperty($this->command, 'startTime'))->setValue($this->command, microtime(true));
+        new ReflectionProperty($this->command, 'host')->setValue($this->command, '0.0.0.0');
+        new ReflectionProperty($this->command, 'startTime')->setValue($this->command, microtime(true));
 
-        (new ReflectionMethod($this->command, 'handleOutput'))->invoke($this->command, 'err', ['[Thu Jan  1 00:00:00 2026] PHP 8.3.0 Development Server (http://0.0.0.0:8000) started']);
+        new ReflectionMethod($this->command, 'handleOutput')->invoke($this->command, 'err', ['[Thu Jan  1 00:00:00 2026] PHP 8.3.0 Development Server (http://0.0.0.0:8000) started']);
 
         $this->assertStringContainsString('Listening on http://0.0.0.0:8000/', $this->buffer->get());
         $this->assertStringContainsString('Press CTRL+C to stop', $this->buffer->get());
 
-        $remoteAddresses = (new ReflectionMethod($this->command, 'getLocalNetworkIps'))->invoke($this->command);
+        $remoteAddresses = new ReflectionMethod($this->command, 'getLocalNetworkIps')->invoke($this->command);
         $this->assertIsArray($remoteAddresses);
 
         foreach ($remoteAddresses as $remoteAddress) {
@@ -169,7 +169,7 @@ final class ServeCommandTest extends TestCase
     {
         $time = '[Thu Jan  1 00:00:00 2026] ';
 
-        (new ReflectionMethod($this->command, 'handleOutput'))->invoke($this->command, 'err', ["{$time}127.0.0.1:50001 Accepted", "{$time}127.0.0.1:50001 Closing"]);
+        new ReflectionMethod($this->command, 'handleOutput')->invoke($this->command, 'err', ["{$time}127.0.0.1:50001 Accepted", "{$time}127.0.0.1:50001 Closing"]);
 
         $this->assertSame('', $this->buffer->get());
     }
@@ -184,7 +184,7 @@ final class ServeCommandTest extends TestCase
         });
 
         try {
-            $formatted = (new ReflectionMethod($this->command, 'formatTime'))->invoke($this->command, 125.7);
+            $formatted = new ReflectionMethod($this->command, 'formatTime')->invoke($this->command, 125.7);
         } finally {
             restore_error_handler();
         }

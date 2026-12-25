@@ -18,7 +18,7 @@ trait BuildsStatistics
 {
     protected function statistics(): Statistics
     {
-        return (new ReflectionClass(Statistics::class))->newInstanceWithoutConstructor();
+        return new ReflectionClass(Statistics::class)->newInstanceWithoutConstructor();
     }
 
     /**

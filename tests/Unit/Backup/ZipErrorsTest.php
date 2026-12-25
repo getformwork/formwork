@@ -51,7 +51,7 @@ final class ZipErrorsTest extends TestCase
     {
         file_put_contents(TESTS_TMP_PATH . '/not-a-zip.zip', 'plain text');
 
-        $status = (new ZipArchive())->open(TESTS_TMP_PATH . '/not-a-zip.zip', ZipArchive::RDONLY);
+        $status = new ZipArchive()->open(TESTS_TMP_PATH . '/not-a-zip.zip', ZipArchive::RDONLY);
 
         $this->assertNotTrue($status);
         $this->assertArrayHasKey($status, ZipErrors::ERROR_MESSAGES);

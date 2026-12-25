@@ -715,7 +715,7 @@ final class ContainerTest extends TestCase
 
     public function testObjectDefinitionsCannotAlsoHaveLoaders(): void
     {
-        $serviceDefinition = (new Container())->define('service', new SimpleServiceFixture());
+        $serviceDefinition = new Container()->define('service', new SimpleServiceFixture());
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Instantiated object cannot have loaders');

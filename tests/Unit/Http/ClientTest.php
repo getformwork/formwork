@@ -46,7 +46,7 @@ final class ClientTest extends TestCase
 
     public function testResponseHeaderParserHandlesRedirectChains(): void
     {
-        $responses = (new ExposedClientFixture())->split([
+        $responses = new ExposedClientFixture()->split([
             'HTTP/1.1 301 Moved Permanently',
             'location: https://example.test/next',
             'HTTP/1.1 200 OK',
@@ -68,7 +68,7 @@ final class ClientTest extends TestCase
     {
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Unexpected header field: headers must come after an HTTP status line');
-        (new ExposedClientFixture())->split(['Content-Type: text/plain']);
+        new ExposedClientFixture()->split(['Content-Type: text/plain']);
     }
 
     public function testFetchHeadersReturnsOnlyTheHeaders(): void
@@ -275,7 +275,7 @@ final class ClientTest extends TestCase
 
     public function testContextOptionsReflectTheRequestOptions(): void
     {
-        $context = (new ExposedClientFixture())->contextOptions([
+        $context = new ExposedClientFixture()->contextOptions([
             'version'   => 1.0,
             'method'    => 'POST',
             'headers'   => ['X-Test' => 'value'],
@@ -319,7 +319,7 @@ final class ClientTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('File "' . TESTS_TMP_PATH . '/missing-ca.pem" not found');
-        (new ExposedClientFixture())->contextOptions($this->requestOptions(TESTS_TMP_PATH . '/missing-ca.pem'));
+        new ExposedClientFixture()->contextOptions($this->requestOptions(TESTS_TMP_PATH . '/missing-ca.pem'));
     }
 
     public function testUnreadableCaBundleIsRejected(): void
@@ -334,7 +334,7 @@ final class ClientTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('The given CA bundle is not readable');
-        (new ExposedClientFixture())->contextOptions($this->requestOptions($bundle));
+        new ExposedClientFixture()->contextOptions($this->requestOptions($bundle));
     }
 
     public function testDownloadsAreNotMovedOverDirectories(): void

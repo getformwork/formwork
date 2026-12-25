@@ -23,14 +23,14 @@ final class TextFormatterTest extends TestCase
 
     public function testChannelIsPrefixedToTheLevel(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', 'message', [], 'panel');
+        $line = new TextFormatter()->format($this->date, 'info', 'message', [], 'panel');
 
         $this->assertSame('[2025-01-02 03:04:05.123456] panel.INFO: message', $line);
     }
 
     public function testLinesContainTheTimestampLevelAndMessage(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', 'Something happened', []);
+        $line = new TextFormatter()->format($this->date, 'info', 'Something happened', []);
 
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: Something happened', $line);
     }
@@ -38,7 +38,7 @@ final class TextFormatterTest extends TestCase
     #[DataProvider('levelProvider')]
     public function testLevelsAreUppercased(string $level): void
     {
-        $line = (new TextFormatter())->format($this->date, $this->unchecked($level), 'message', []);
+        $line = new TextFormatter()->format($this->date, $this->unchecked($level), 'message', []);
 
         $this->assertStringContainsString(': message', $line);
         $this->assertStringContainsString('] default.' . strtoupper($level) . ':', $line);
@@ -56,42 +56,42 @@ final class TextFormatterTest extends TestCase
 
     public function testPlaceholdersAreInterpolated(): void
     {
-        $line = (new TextFormatter(false))->format($this->date, 'info', 'User {username} logged in', ['username' => 'user']);
+        $line = new TextFormatter(false)->format($this->date, 'info', 'User {username} logged in', ['username' => 'user']);
 
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: User user logged in', $line);
     }
 
     public function testContextIsAppendedAsJson(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', 'message', ['a' => 1, 'b' => ['c' => true]]);
+        $line = new TextFormatter()->format($this->date, 'info', 'message', ['a' => 1, 'b' => ['c' => true]]);
 
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: message {"a":1,"b":{"c":true}}', $line);
     }
 
     public function testContextCanBeOmitted(): void
     {
-        $line = (new TextFormatter(false))->format($this->date, 'info', 'message', ['a' => 1]);
+        $line = new TextFormatter(false)->format($this->date, 'info', 'message', ['a' => 1]);
 
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: message', $line);
     }
 
     public function testEmptyContextIsNotAppended(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', 'message', []);
+        $line = new TextFormatter()->format($this->date, 'info', 'message', []);
 
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: message', $line);
     }
 
     public function testDatesInTheContextAreFormattedLikeTheTimestamp(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', 'message', ['when' => $this->date]);
+        $line = new TextFormatter()->format($this->date, 'info', 'message', ['when' => $this->date]);
 
         $this->assertStringContainsString('"when":"2025-01-02 03:04:05.123456"', $line);
     }
 
     public function testExceptionsInTheContextAreDescribed(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'error', 'message', ['exception' => new RuntimeException('failure', 3)]);
+        $line = new TextFormatter()->format($this->date, 'error', 'message', ['exception' => new RuntimeException('failure', 3)]);
 
         $this->assertStringContainsString('"class":"RuntimeException"', $line);
         $this->assertStringContainsString('"message":"failure"', $line);
@@ -101,7 +101,7 @@ final class TextFormatterTest extends TestCase
     {
         $date = new DateTimeImmutable('2025-01-02 03:04:05.000000', new DateTimeZone('Europe/Rome'));
 
-        $line = (new TextFormatter())->format($date, 'info', 'message', []);
+        $line = new TextFormatter()->format($date, 'info', 'message', []);
 
         $this->assertStringStartsWith('[2025-01-02 03:04:05.000000]', $line);
     }
@@ -112,7 +112,7 @@ final class TextFormatterTest extends TestCase
     #[DataProvider('multilineProvider')]
     public function testEntriesAreAlwaysASingleLine(string $message, array $context): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', $message, $context);
+        $line = new TextFormatter()->format($this->date, 'info', $message, $context);
 
         $this->assertDoesNotMatchRegularExpression('/[\r\n]/', $line, 'Line breaks in logged data must not be able to forge log entries');
     }
@@ -132,7 +132,7 @@ final class TextFormatterTest extends TestCase
 
     public function testInvalidUtf8DoesNotMakeLoggingFail(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', "invalid \xff byte", ['value' => "\xff"]);
+        $line = new TextFormatter()->format($this->date, 'info', "invalid \xff byte", ['value' => "\xff"]);
 
         // Invalid bytes are kept in the message and replaced with U+FFFD only in the JSON of the context
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: invalid ' . "\xff" . ' byte {"value":"\ufffd"}', $line);
@@ -140,7 +140,7 @@ final class TextFormatterTest extends TestCase
 
     public function testNonFiniteNumbersDoNotMakeLoggingFail(): void
     {
-        $line = (new TextFormatter())->format($this->date, 'info', 'message', ['value' => INF, 'other' => NAN]);
+        $line = new TextFormatter()->format($this->date, 'info', 'message', ['value' => INF, 'other' => NAN]);
 
         // Values that JSON cannot represent are replaced with 0
         $this->assertSame('[2025-01-02 03:04:05.123456] default.INFO: message {"value":0,"other":0}', $line);

@@ -108,7 +108,7 @@ final class ActionTest extends TestCase
     #[DataProvider('typeProvider')]
     public function testTypeDependsOnTheUriUnlessGiven(array $data, string $type): void
     {
-        $this->assertSame($type, (new Action('foo', $data))->type());
+        $this->assertSame($type, new Action('foo', $data)->type());
     }
 
     /**

@@ -16,7 +16,7 @@ final class JpegDecoderTest extends TestCase
     {
         $data = "\xff\xd8" . GdImagesFixture::jpegSegment(0xe1, 'abc') . "\xff\xd9";
 
-        $segments = iterator_to_array((new JpegDecoder())->decode($data), false);
+        $segments = iterator_to_array(new JpegDecoder()->decode($data), false);
 
         $this->assertSame([0xd8, 0xe1, 0xd9], array_column($segments, 'type'));
         $this->assertSame([null, 'abc', null], array_column($segments, 'value'));
@@ -30,7 +30,7 @@ final class JpegDecoderTest extends TestCase
         $scan = "\x12\xff\x00\x34\xff\xd0\x56";
         $data = "\xff\xd8" . GdImagesFixture::jpegSegment(0xda, $header) . $scan . GdImagesFixture::jpegSegment(0xfe, 'comment') . "\xff\xd9";
 
-        $segments = iterator_to_array((new JpegDecoder())->decode($data), false);
+        $segments = iterator_to_array(new JpegDecoder()->decode($data), false);
 
         $this->assertSame([0xd8, 0xda, 0xfe, 0xd9], array_column($segments, 'type'));
         $this->assertSame($header . $scan, $segments[1]['value']);
@@ -41,7 +41,7 @@ final class JpegDecoderTest extends TestCase
     {
         $data = "\xff\xd8\xff\xff\xff" . chr(0xfe) . pack('n', 4) . 'ab' . "\xff\xd9";
 
-        $segments = iterator_to_array((new JpegDecoder())->decode($data), false);
+        $segments = iterator_to_array(new JpegDecoder()->decode($data), false);
 
         $this->assertSame([0xd8, 0xfe, 0xd9], array_column($segments, 'type'));
         $this->assertSame('ab', $segments[1]['value']);
@@ -51,21 +51,21 @@ final class JpegDecoderTest extends TestCase
     {
         $data = "\xff\xd8\xff\x00" . GdImagesFixture::jpegSegment(0xfe, 'comment') . "\xff\xd9";
 
-        $this->assertSame([0xd8, 0xfe, 0xd9], array_column(iterator_to_array((new JpegDecoder())->decode($data), false), 'type'));
+        $this->assertSame([0xd8, 0xfe, 0xd9], array_column(iterator_to_array(new JpegDecoder()->decode($data), false), 'type'));
     }
 
     public function testDataAfterTheEndOfImageMarkerIsIgnored(): void
     {
         $data = "\xff\xd8\xff\xd9" . 'trailing garbage';
 
-        $this->assertCount(2, iterator_to_array((new JpegDecoder())->decode($data)));
+        $this->assertCount(2, iterator_to_array(new JpegDecoder()->decode($data)));
     }
 
     public function testRealImagesAreDecoded(): void
     {
         $data = GdImagesFixture::jpeg();
 
-        $types = array_column(iterator_to_array((new JpegDecoder())->decode($data), false), 'type');
+        $types = array_column(iterator_to_array(new JpegDecoder()->decode($data), false), 'type');
 
         $this->assertSame(0xd8, $types[0]);
         $this->assertContains(0xda, $types);
@@ -79,7 +79,7 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid JPEG data');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 
     public function testTruncatedMarkersAreNotDecoded(): void
@@ -89,7 +89,7 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Unexpected end of data');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 
     public function testSegmentsLongerThanTheDataAreNotDecoded(): void
@@ -99,7 +99,7 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Invalid segment size');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 
     public function testSegmentsWithAnInvalidSizeAreNotDecoded(): void
@@ -109,7 +109,7 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Invalid segment size');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 
     public function testUnterminatedScansAreNotDecoded(): void
@@ -119,7 +119,7 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Segment end not found');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 
     public function testScansEndingWithAMarkerPrefixAreNotDecoded(): void
@@ -129,7 +129,7 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Segment end not found');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 
     public function testDataWithoutMarkersAfterTheStartIsNotDecoded(): void
@@ -139,6 +139,6 @@ final class JpegDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid JPEG data');
 
-        iterator_to_array((new JpegDecoder())->decode($data));
+        iterator_to_array(new JpegDecoder()->decode($data));
     }
 }

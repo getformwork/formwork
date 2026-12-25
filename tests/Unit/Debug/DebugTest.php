@@ -421,8 +421,8 @@ final class DebugTest extends TestCase
 
     private function resetState(): void
     {
-        (new ReflectionProperty(Debug::class, 'refs'))->setValue(null, []);
-        (new ReflectionProperty(Debug::class, 'counter'))->setValue(null, 0);
-        (new ReflectionProperty(Debug::class, 'stylesDumped'))->setValue(null, false);
+        new ReflectionProperty(Debug::class, 'refs')->setValue(null, []);
+        new ReflectionProperty(Debug::class, 'counter')->setValue(null, 0);
+        new ReflectionProperty(Debug::class, 'stylesDumped')->setValue(null, false);
     }
 }

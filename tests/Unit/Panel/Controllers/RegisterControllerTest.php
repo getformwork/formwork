@@ -59,7 +59,7 @@ final class RegisterControllerTest extends TestCase
         $this->register(method: 'GET');
 
         $this->assertInstanceOf(Request::class, $this->panelRequest);
-        $this->assertTrue((new CsrfToken($this->panelRequest))->has('panel'));
+        $this->assertTrue(new CsrfToken($this->panelRequest)->has('panel'));
     }
 
     /**

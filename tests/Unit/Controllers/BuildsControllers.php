@@ -88,6 +88,6 @@ trait BuildsControllers
      */
     protected function fileOf(FileResponse $response): string
     {
-        return (string) (new ReflectionProperty($response, 'path'))->getValue($response);
+        return (string) new ReflectionProperty($response, 'path')->getValue($response);
     }
 }

@@ -35,7 +35,7 @@ final class RouteTest extends TestCase
     {
         $action = static fn(): Response => new Response('ok');
         $parameters = ['layout' => 'minimal', 'cache' => false];
-        $route = (new Route('home', '/'))->action($action)->actionParameters($parameters);
+        $route = new Route('home', '/')->action($action)->actionParameters($parameters);
 
         $this->assertSame($route, $route->action($action));
         $this->assertSame($action, $route->getAction());

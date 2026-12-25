@@ -28,7 +28,7 @@ class Layout
      */
     public function sections(): SectionCollection
     {
-        return $this->sections ??= (new SectionCollection($this->data['sections'] ?? []))
+        return $this->sections ??= new SectionCollection($this->data['sections'] ?? [])
             ->each(fn(Section $section) => $this->translation instanceof Translations ? $section->setTranslations($this->translation) : $section->setTranslation($this->translation))
             ->sortBy('order');
     }
@@ -40,7 +40,7 @@ class Layout
      */
     public function tabs(): TabCollection
     {
-        return $this->tabs ??= (new TabCollection($this->data['tabs'] ?? []))
+        return $this->tabs ??= new TabCollection($this->data['tabs'] ?? [])
             ->each(fn(Tab $tab) => $this->translation instanceof Translations ? $tab->setTranslations($this->translation) : $tab->setTranslation($this->translation))
             ->sortBy('order');
     }

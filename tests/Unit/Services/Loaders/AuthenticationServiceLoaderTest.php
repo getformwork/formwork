@@ -26,23 +26,23 @@ final class AuthenticationServiceLoaderTest extends TestCase
     {
         $container = $this->container(maxAttempts: 7, resetTime: 321);
 
-        $authenticator = (new AuthenticationServiceLoader($container->get(Config::class)))->load($container);
+        $authenticator = new AuthenticationServiceLoader($container->get(Config::class))->load($container);
 
         $this->assertInstanceOf(Authenticator::class, $authenticator);
         $rateLimiter = $container->get(RateLimiter::class);
-        $this->assertSame(7, (new ReflectionProperty($rateLimiter, 'limit'))->getValue($rateLimiter));
-        $this->assertSame(321, (new ReflectionProperty($rateLimiter, 'resetTime'))->getValue($rateLimiter));
+        $this->assertSame(7, new ReflectionProperty($rateLimiter, 'limit')->getValue($rateLimiter));
+        $this->assertSame(321, new ReflectionProperty($rateLimiter, 'resetTime')->getValue($rateLimiter));
     }
 
     public function testRegistryIsStoredInTheConfiguredPath(): void
     {
         $container = $this->container(maxAttempts: 3, resetTime: 60);
-        (new AuthenticationServiceLoader($container->get(Config::class)))->load($container);
+        new AuthenticationServiceLoader($container->get(Config::class))->load($container);
 
-        $registry = (new ReflectionProperty(RateLimiter::class, 'registry'))->getValue($container->get(RateLimiter::class));
+        $registry = new ReflectionProperty(RateLimiter::class, 'registry')->getValue($container->get(RateLimiter::class));
 
         $this->assertInstanceOf(Registry::class, $registry);
-        $this->assertSame(TESTS_TMP_PATH . '/registry/accessAttempts.json', (new ReflectionProperty($registry, 'filename'))->getValue($registry));
+        $this->assertSame(TESTS_TMP_PATH . '/registry/accessAttempts.json', new ReflectionProperty($registry, 'filename')->getValue($registry));
     }
 
     public function testEachLoadUsesTheSameRateLimiterOfTheContainer(): void

@@ -18,7 +18,7 @@ final class ContrastTest extends TestCase
         $gdImage = imagecreatetruecolor(1, 1);
         imagesetpixel($gdImage, 0, 0, 0x804020);
 
-        $gdImage = (new Contrast($amount))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Contrast($amount)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame($expected, imagecolorat($gdImage, 0, 0));
     }

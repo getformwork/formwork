@@ -61,7 +61,7 @@ final class FileHandlerTest extends TestCase
     {
         $file = FileSystem::joinPaths(TESTS_TMP_PATH, 'deeply', 'nested', 'logs', 'app.log');
 
-        (new FileHandler($file))->handle(new DateTimeImmutable(), 'info', 'message', []);
+        new FileHandler($file)->handle(new DateTimeImmutable(), 'info', 'message', []);
 
         $this->assertFileExists($file);
     }
@@ -71,14 +71,14 @@ final class FileHandlerTest extends TestCase
         FileSystem::createDirectory(dirname($this->file));
         FileSystem::write($this->file, "existing line\n");
 
-        (new FileHandler($this->file, new TextFormatter(false)))->handle(new DateTimeImmutable('2025-01-02 03:04:05.000000 UTC'), 'info', 'new', []);
+        new FileHandler($this->file, new TextFormatter(false))->handle(new DateTimeImmutable('2025-01-02 03:04:05.000000 UTC'), 'info', 'new', []);
 
         $this->assertSame("existing line\n[2025-01-02 03:04:05.000000] default.INFO: new\n", FileSystem::read($this->file));
     }
 
     public function testJsonFormatterIsTheDefault(): void
     {
-        (new FileHandler($this->file))->handle(new DateTimeImmutable('2025-01-02 03:04:05.000000 UTC'), 'info', 'message', ['a' => 1]);
+        new FileHandler($this->file)->handle(new DateTimeImmutable('2025-01-02 03:04:05.000000 UTC'), 'info', 'message', ['a' => 1]);
 
         $entry = json_decode(trim(FileSystem::read($this->file)), true);
 
@@ -88,7 +88,7 @@ final class FileHandlerTest extends TestCase
 
     public function testCustomFormattersAreUsed(): void
     {
-        (new FileHandler($this->file, new TextFormatter()))->handle(new DateTimeImmutable('2025-01-02 03:04:05.000000 UTC'), 'info', 'message', []);
+        new FileHandler($this->file, new TextFormatter())->handle(new DateTimeImmutable('2025-01-02 03:04:05.000000 UTC'), 'info', 'message', []);
 
         $this->assertStringStartsWith('[2025-01-02 03:04:05.000000] default.INFO: message', FileSystem::read($this->file));
     }
@@ -131,7 +131,7 @@ final class FileHandlerTest extends TestCase
             }
         };
 
-        (new FileHandler($this->file, $formatter))->handle(new DateTimeImmutable(), 'info', 'message', [], 'panel');
+        new FileHandler($this->file, $formatter)->handle(new DateTimeImmutable(), 'info', 'message', [], 'panel');
 
         $this->assertSame("info: message\n", FileSystem::read($this->file));
     }
@@ -163,7 +163,7 @@ final class FileHandlerTest extends TestCase
     {
         $message = str_repeat('x', 100000);
 
-        (new FileHandler($this->file, new TextFormatter(false)))->handle(new DateTimeImmutable(), 'info', $message, []);
+        new FileHandler($this->file, new TextFormatter(false))->handle(new DateTimeImmutable(), 'info', $message, []);
 
         $this->assertStringContainsString($message . "\n", FileSystem::read($this->file));
     }

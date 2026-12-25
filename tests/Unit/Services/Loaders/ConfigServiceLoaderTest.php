@@ -199,7 +199,7 @@ final class ConfigServiceLoaderTest extends TestCase
     {
         $request = $this->request('uncached.test');
 
-        $config = (new ConfigServiceLoader($request, App::instance()))->load(new Container());
+        $config = new ConfigServiceLoader($request, App::instance())->load(new Container());
 
         $this->assertSame($config->getInt('system.session.duration'), $this->sessionDuration($request));
     }
@@ -235,7 +235,7 @@ final class ConfigServiceLoaderTest extends TestCase
 
     private function load(string $host): Config
     {
-        return (new ConfigServiceLoader($this->request($host), App::instance()))->load(new Container());
+        return new ConfigServiceLoader($this->request($host), App::instance())->load(new Container());
     }
 
     private function sessionDuration(Request $request): int

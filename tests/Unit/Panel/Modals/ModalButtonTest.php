@@ -46,9 +46,9 @@ final class ModalButtonTest extends TestCase
 
     public function testOnlySubmitButtonsSubmitTheForm(): void
     {
-        $this->assertSame('button', (new ModalButton(['action' => 'dismiss', 'label' => 'Cancel'], $this->translation()))->formType());
-        $this->assertSame('button', (new ModalButton(['action' => 'command', 'label' => 'Run'], $this->translation()))->formType());
-        $this->assertSame('submit', (new ModalButton(['action' => 'submit', 'label' => 'Send'], $this->translation()))->formType());
+        $this->assertSame('button', new ModalButton(['action' => 'dismiss', 'label' => 'Cancel'], $this->translation())->formType());
+        $this->assertSame('button', new ModalButton(['action' => 'command', 'label' => 'Run'], $this->translation())->formType());
+        $this->assertSame('submit', new ModalButton(['action' => 'submit', 'label' => 'Send'], $this->translation())->formType());
     }
 
     public function testLabelIsRequired(): void

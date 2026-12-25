@@ -45,7 +45,7 @@ final class NodeInterpolatorTest extends TestCase
     {
         $this->expectException(InterpolationException::class);
         $this->expectExceptionMessage('Unexpected node of type number');
-        (new NodeInterpolator(new NumberNode(1), []))->interpolate();
+        new NodeInterpolator(new NumberNode(1), [])->interpolate();
     }
 
     #[DataProvider('arrayAccessProvider')]
@@ -368,7 +368,7 @@ final class NodeInterpolatorTest extends TestCase
             null,
         );
 
-        $result = (new NodeInterpolator($identifierNode, ['join' => static fn(array $parts): string => implode('-', $parts)]))->interpolate();
+        $result = new NodeInterpolator($identifierNode, ['join' => static fn(array $parts): string => implode('-', $parts)])->interpolate();
 
         $this->assertSame('a-2', $result);
     }
@@ -380,7 +380,7 @@ final class NodeInterpolatorTest extends TestCase
 
         $this->expectException(InterpolationException::class);
         $this->expectExceptionMessage('Invalid array key type "arguments"');
-        (new NodeInterpolator($identifierNode, ['identity' => static fn(mixed $value): mixed => $value]))->interpolate();
+        new NodeInterpolator($identifierNode, ['identity' => static fn(mixed $value): mixed => $value])->interpolate();
     }
 
     public function testTraversingWithAnInvalidNodeIsRejected(): void
@@ -389,7 +389,7 @@ final class NodeInterpolatorTest extends TestCase
 
         $this->expectException(InterpolationException::class);
         $this->expectExceptionMessage('Invalid array key');
-        (new NodeInterpolator($identifierNode, ['data' => [1]]))->interpolate();
+        new NodeInterpolator($identifierNode, ['data' => [1]])->interpolate();
     }
 
     /**
@@ -397,6 +397,6 @@ final class NodeInterpolatorTest extends TestCase
      */
     private function interpolate(string $expression, array $vars): mixed
     {
-        return (new NodeInterpolator(Parser::parseTokenStream(Tokenizer::tokenizeString($expression)), $vars))->interpolate();
+        return new NodeInterpolator(Parser::parseTokenStream(Tokenizer::tokenizeString($expression)), $vars)->interpolate();
     }
 }

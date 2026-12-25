@@ -143,7 +143,7 @@ final class FileUploaderTest extends TestCase
         $file = new File(TESTS_TMP_PATH . '/photo.txt');
         $fileFactory = new FileFactory($this->fileFactoryContainer($file), $this->config(['txt'], [TESTS_TMP_PATH]));
 
-        $this->assertSame($file, (new FileUploader($this->config(['txt'], [TESTS_TMP_PATH]), $fileFactory))->upload($uploaded, TESTS_TMP_PATH));
+        $this->assertSame($file, new FileUploader($this->config(['txt'], [TESTS_TMP_PATH]), $fileFactory)->upload($uploaded, TESTS_TMP_PATH));
     }
 
     public function testUploadAcceptsSubdirectoriesOfTheBaseDestinations(): void
@@ -201,7 +201,7 @@ final class FileUploaderTest extends TestCase
 
         $this->expectException(TranslatedException::class);
         $this->expectExceptionMessage('Invalid file name');
-        (new FileUploader($this->config(['txt']), $fileFactory))->upload($uploaded, TESTS_TMP_PATH);
+        new FileUploader($this->config(['txt']), $fileFactory)->upload($uploaded, TESTS_TMP_PATH);
     }
 
     public function testUploadedSvgImagesAreSanitized(): void

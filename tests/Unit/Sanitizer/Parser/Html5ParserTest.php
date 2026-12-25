@@ -12,7 +12,7 @@ final class Html5ParserTest extends TestCase
 {
     public function testFragmentIsParsed(): void
     {
-        $fragment = (new Html5Parser())->parse('<p>Hello <b>world</b></p>');
+        $fragment = new Html5Parser()->parse('<p>Hello <b>world</b></p>');
 
         $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
         $this->assertInstanceOf(DOMElement::class, $fragment->firstChild);
@@ -33,7 +33,7 @@ final class Html5ParserTest extends TestCase
 
     public function testEmptyInputProducesAnEmptyFragment(): void
     {
-        $fragment = (new Html5Parser())->parse('');
+        $fragment = new Html5Parser()->parse('');
 
         $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
         $this->assertFalse($fragment->hasChildNodes());
@@ -80,7 +80,7 @@ final class Html5ParserTest extends TestCase
 
     public function testInvalidUtf8BytesAreReplaced(): void
     {
-        $fragment = (new Html5Parser())->parse("<p>caf\xE9</p>");
+        $fragment = new Html5Parser()->parse("<p>caf\xE9</p>");
 
         $this->assertSame("caf\u{FFFD}", $fragment?->textContent);
     }

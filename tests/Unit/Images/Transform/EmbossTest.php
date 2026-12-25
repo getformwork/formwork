@@ -17,7 +17,7 @@ final class EmbossTest extends TestCase
         imagefill($gdImage, 0, 0, 0x404040);
         imagesetpixel($gdImage, 1, 1, 0xC0C0C0);
 
-        $gdImage = (new Emboss())->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Emboss()->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([127, 127], [
             imagecolorat($gdImage, 1, 1) & 0xFF,

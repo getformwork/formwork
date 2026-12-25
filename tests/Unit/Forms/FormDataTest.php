@@ -21,6 +21,6 @@ final class FormDataTest extends TestCase
 
     public function testFormDataWithoutValuesIsEmpty(): void
     {
-        $this->assertTrue((new FormData([]))->isEmpty());
+        $this->assertTrue(new FormData([])->isEmpty());
     }
 }

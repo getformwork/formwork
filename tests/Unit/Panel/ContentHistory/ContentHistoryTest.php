@@ -29,7 +29,7 @@ final class ContentHistoryTest extends TestCase
 
     public function testPathIsExposed(): void
     {
-        $this->assertSame(TESTS_TMP_PATH, (new ContentHistory(TESTS_TMP_PATH))->path());
+        $this->assertSame(TESTS_TMP_PATH, new ContentHistory(TESTS_TMP_PATH)->path());
     }
 
     public function testHistoryDoesNotExistUntilItIsSaved(): void
@@ -180,7 +180,7 @@ final class ContentHistoryTest extends TestCase
 
     public function testEmptyHistoryIsSavedAsEmptyList(): void
     {
-        (new ContentHistory(TESTS_TMP_PATH))->save();
+        new ContentHistory(TESTS_TMP_PATH)->save();
 
         $this->assertSame([], Json::parse(FileSystem::read($this->historyFile)));
     }

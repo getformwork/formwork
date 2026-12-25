@@ -127,7 +127,7 @@ final class FileResponseTest extends TestCase
         $fileResponse = new FileResponse($this->fixturePath(), autoEtag: true);
         $etag = $fileResponse->prepare($this->request())->headers()->get('ETag');
 
-        $conditional = (new FileResponse($this->fixturePath(), autoEtag: true))->prepare($this->request(server: ['HTTP_IF_NONE_MATCH' => (string) $etag]));
+        $conditional = new FileResponse($this->fixturePath(), autoEtag: true)->prepare($this->request(server: ['HTTP_IF_NONE_MATCH' => (string) $etag]));
 
         $this->assertSame(ResponseStatus::NotModified, $conditional->status());
         $this->assertSame('', $conditional->content());
@@ -150,7 +150,7 @@ final class FileResponseTest extends TestCase
 
     public function testFilesAreServedInlineUnlessDownloaded(): void
     {
-        $this->assertSame('inline', (new FileResponse($this->fixturePath()))->headers()->get('Content-Disposition'));
+        $this->assertSame('inline', new FileResponse($this->fixturePath())->headers()->get('Content-Disposition'));
     }
 
     public function testInlineFileResponseRejectsDownloadFilenameChanges(): void
@@ -181,15 +181,15 @@ final class FileResponseTest extends TestCase
         touch($first, 1_700_000_000);
         touch($second, 1_700_000_000);
 
-        $fileResponse = (new FileResponse($first, autoEtag: true, autoLastModified: true))->prepare($this->request());
-        $secondResponse = (new FileResponse($second, autoEtag: true, autoLastModified: true))->prepare($this->request());
+        $fileResponse = new FileResponse($first, autoEtag: true, autoLastModified: true)->prepare($this->request());
+        $secondResponse = new FileResponse($second, autoEtag: true, autoLastModified: true)->prepare($this->request());
 
         $this->assertSame('Tue, 14 Nov 2023 22:13:20 GMT', $fileResponse->headers()->get('Last-Modified'));
         $this->assertNotSame($fileResponse->headers()->get('ETag'), $secondResponse->headers()->get('ETag'));
 
         touch($first, 1_700_000_100);
         clearstatcache();
-        $modifiedResponse = (new FileResponse($first, autoEtag: true))->prepare($this->request());
+        $modifiedResponse = new FileResponse($first, autoEtag: true)->prepare($this->request());
         $this->assertNotSame($fileResponse->headers()->get('ETag'), $modifiedResponse->headers()->get('ETag'));
     }
 

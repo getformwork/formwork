@@ -25,14 +25,14 @@ final class MetadataTest extends TestCase
 
     public function testNameIsLowercased(): void
     {
-        $this->assertSame('og:title', (new Metadata('OG:Title', 'x'))->name());
+        $this->assertSame('og:title', new Metadata('OG:Title', 'x')->name());
     }
 
     public function testContentIsNotAltered(): void
     {
         $content = '<script>alert("x")</script> & "quoted"';
 
-        $this->assertSame($content, (new Metadata('description', $content))->content());
+        $this->assertSame($content, new Metadata('description', $content)->content());
     }
 
     #[DataProvider('prefixProvider')]
@@ -68,15 +68,15 @@ final class MetadataTest extends TestCase
 
     public function testCharsetIsRecognized(): void
     {
-        $this->assertTrue((new Metadata('charset', 'utf-8'))->isCharset());
-        $this->assertTrue((new Metadata('CHARSET', 'utf-8'))->isCharset());
-        $this->assertFalse((new Metadata('description', 'utf-8'))->isCharset());
+        $this->assertTrue(new Metadata('charset', 'utf-8')->isCharset());
+        $this->assertTrue(new Metadata('CHARSET', 'utf-8')->isCharset());
+        $this->assertFalse(new Metadata('description', 'utf-8')->isCharset());
     }
 
     #[DataProvider('httpEquivProvider')]
     public function testHttpEquivDirectivesAreRecognized(string $name, bool $expected): void
     {
-        $this->assertSame($expected, (new Metadata($name, 'x'))->isHTTPEquiv());
+        $this->assertSame($expected, new Metadata($name, 'x')->isHTTPEquiv());
     }
 
     /**

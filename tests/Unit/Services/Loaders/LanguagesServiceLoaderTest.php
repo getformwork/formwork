@@ -87,6 +87,6 @@ final class LanguagesServiceLoaderTest extends TestCase
         $container->define(Request::class, $request);
         $languagesFactory = new LanguagesFactory($container, $request);
 
-        return (new LanguagesServiceLoader($config, $this->translations, $languagesFactory))->load($container);
+        return new LanguagesServiceLoader($config, $this->translations, $languagesFactory)->load($container);
     }
 }

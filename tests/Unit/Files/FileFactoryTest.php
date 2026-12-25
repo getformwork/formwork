@@ -35,7 +35,7 @@ final class FileFactoryTest extends TestCase
         $container->expects($this->once())->method('get')->with(FileUriGenerator::class)->willReturn($uriGenerator);
         $config = new Config(['system' => ['files' => ['metadataExtension' => '.meta.yaml']]], resolved: true);
 
-        $result = (new FileFactory($container, $config))->make($path);
+        $result = new FileFactory($container, $config)->make($path);
 
         $this->assertSame($file, $result);
         $this->assertSame('Example', $result->get('caption'));
@@ -80,7 +80,7 @@ final class FileFactoryTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('only instances of Formwork\Files\File are allowed');
-        (new FileFactory($container, $config))->make($path);
+        new FileFactory($container, $config)->make($path);
     }
 
     public function testMakeCallsTheAssociatedFactoryMethodOnTheBuiltObject(): void

@@ -18,7 +18,7 @@ final class BrightnessTest extends TestCase
         $gdImage = imagecreatetruecolor(1, 1);
         imagesetpixel($gdImage, 0, 0, 0x804020);
 
-        $gdImage = (new Brightness($amount))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Brightness($amount)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame($expected, imagecolorat($gdImage, 0, 0));
     }

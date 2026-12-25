@@ -54,7 +54,7 @@ final class PluginManifestTest extends TestCase
             'license'     => null,
             'version'     => '1.0.0',
             'config'      => [],
-        ], (new PluginManifest(['title' => 'Demo', 'version' => '1.0.0']))->toArray());
+        ], new PluginManifest(['title' => 'Demo', 'version' => '1.0.0'])->toArray());
     }
 
     public function testUnknownPropertiesAreRejected(): void

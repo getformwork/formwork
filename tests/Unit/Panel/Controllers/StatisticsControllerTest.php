@@ -40,7 +40,7 @@ final class StatisticsControllerTest extends TestCase
 
     public function testDownloadRequiresThePermission(): void
     {
-        $attributes = (new ReflectionMethod(StatisticsController::class, 'download'))->getAttributes(Permission::class);
+        $attributes = new ReflectionMethod(StatisticsController::class, 'download')->getAttributes(Permission::class);
 
         $this->assertCount(1, $attributes);
         $this->assertSame(['panel.statistics.download'], $attributes[0]->getArguments());
@@ -54,7 +54,7 @@ final class StatisticsControllerTest extends TestCase
         $this->assertInstanceOf(FileResponse::class, $response);
         $this->assertMatchesRegularExpression('/^attachment;.*statistics-\d{8}-\d{6}\.zip/', $response->headers()->get('Content-Disposition', ''));
 
-        $file = (new ReflectionProperty(FileResponse::class, 'path'))->getValue($response);
+        $file = new ReflectionProperty(FileResponse::class, 'path')->getValue($response);
         $zipArchive = new ZipArchive();
         $this->assertTrue($zipArchive->open($file));
 

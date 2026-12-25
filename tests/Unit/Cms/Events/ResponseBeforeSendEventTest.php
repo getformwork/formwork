@@ -28,7 +28,7 @@ final class ResponseBeforeSendEventTest extends TestCase
         $response = new Response('content');
         $request = $this->request();
 
-        $this->assertSame(['response' => $response, 'request' => $request], (new ResponseBeforeSendEvent($response, $request))->data());
+        $this->assertSame(['response' => $response, 'request' => $request], new ResponseBeforeSendEvent($response, $request)->data());
     }
 
     private function request(): Request

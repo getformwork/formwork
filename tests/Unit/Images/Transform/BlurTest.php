@@ -37,7 +37,7 @@ final class BlurTest extends TestCase
         $gdImage = imagecreatetruecolor(3, 3);
         imagesetpixel($gdImage, 1, 1, 0xFFFFFF);
 
-        $gdImage = (new Blur(1, $blurMode))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Blur(1, $blurMode)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([$center, $side, $corner], [
             imagecolorat($gdImage, 1, 1) & 0xFF,

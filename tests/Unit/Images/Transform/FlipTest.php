@@ -22,7 +22,7 @@ final class FlipTest extends TestCase
         $gdImage = imagecreatetruecolor(4, 2);
         imagesetpixel($gdImage, 0, 0, 0xFF0000);
 
-        $gdImage = (new Flip($flipDirection))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Flip($flipDirection)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame(0xFF0000, imagecolorat($gdImage, ...$expected));
     }

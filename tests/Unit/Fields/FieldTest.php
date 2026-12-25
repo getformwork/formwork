@@ -122,15 +122,15 @@ final class FieldTest extends TestCase
 
     public function testFormNameUsesBracketNotationForDottedNames(): void
     {
-        $this->assertSame('name', (new Field('name', ['type' => 'text']))->formName());
-        $this->assertSame('user[address][city]', (new Field('user.address.city', ['type' => 'text']))->formName());
-        $this->assertSame('custom', (new Field('name', ['type' => 'text', 'formName' => 'custom']))->formName());
+        $this->assertSame('name', new Field('name', ['type' => 'text'])->formName());
+        $this->assertSame('user[address][city]', new Field('user.address.city', ['type' => 'text'])->formName());
+        $this->assertSame('custom', new Field('name', ['type' => 'text', 'formName' => 'custom'])->formName());
     }
 
     public function testLabelFallsBackToTheFieldName(): void
     {
-        $this->assertSame('name', (new Field('name', ['type' => 'text']))->label());
-        $this->assertSame('Full name', (new Field('name', ['type' => 'text', 'label' => 'Full name']))->label());
+        $this->assertSame('name', new Field('name', ['type' => 'text'])->label());
+        $this->assertSame('Full name', new Field('name', ['type' => 'text', 'label' => 'Full name'])->label());
     }
 
     public function testValueFallsBackToTheDefaultValue(): void
@@ -163,8 +163,8 @@ final class FieldTest extends TestCase
     {
         $fieldCollection = new FieldCollection();
 
-        $this->assertSame($fieldCollection, (new Field('name', ['type' => 'text'], $fieldCollection))->parent());
-        $this->assertNull((new Field('name', ['type' => 'text']))->parent());
+        $this->assertSame($fieldCollection, new Field('name', ['type' => 'text'], $fieldCollection)->parent());
+        $this->assertNull(new Field('name', ['type' => 'text'])->parent());
     }
 
     public function testTranslatableKeysAreInterpolatedWithTheCurrentTranslation(): void
@@ -251,7 +251,7 @@ final class FieldTest extends TestCase
 
     public function testKeysEndingWithAtAreComputedFromTheirExpression(): void
     {
-        $loader = (new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized() ? DynamicFieldValue::$varsLoader : null;
+        $loader = new ReflectionProperty(DynamicFieldValue::class, 'varsLoader')->isInitialized() ? DynamicFieldValue::$varsLoader : null;
         DynamicFieldValue::$varsLoader = static fn(): array => ['site' => ['title' => 'Formwork']];
 
         try {

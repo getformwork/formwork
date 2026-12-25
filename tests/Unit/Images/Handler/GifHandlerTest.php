@@ -23,7 +23,7 @@ final class GifHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new GifHandler(GdImagesFixture::gif()))->getInfo();
+        $info = new GifHandler(GdImagesFixture::gif())->getInfo();
 
         $this->assertSame('image/gif', $info->mimeType());
         $this->assertSame(40, $info->width());

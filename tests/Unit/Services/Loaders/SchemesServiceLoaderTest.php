@@ -26,7 +26,7 @@ final class SchemesServiceLoaderTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->originalLoader = (new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized() ? DynamicFieldValue::$varsLoader : null;
+        $this->originalLoader = new ReflectionProperty(DynamicFieldValue::class, 'varsLoader')->isInitialized() ? DynamicFieldValue::$varsLoader : null;
 
         FileSystem::createDirectory(TESTS_TMP_PATH . '/schemes/system/pages', recursive: true);
         FileSystem::createDirectory(TESTS_TMP_PATH . '/schemes/site', recursive: true);

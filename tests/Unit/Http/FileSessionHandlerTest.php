@@ -55,14 +55,14 @@ final class FileSessionHandlerTest extends TestCase
             ini_set('session.save_path', (string) $savePath);
         }
 
-        $this->assertSame(FileSystem::normalizePath(sys_get_temp_dir()), (new ReflectionProperty($fileSessionHandler, 'path'))->getValue($fileSessionHandler));
+        $this->assertSame(FileSystem::normalizePath(sys_get_temp_dir()), new ReflectionProperty($fileSessionHandler, 'path')->getValue($fileSessionHandler));
     }
 
     public function testSessionsCannotBeOpenedIfTheirDirectoryCannotBeCreated(): void
     {
         FileSystem::write(TESTS_TMP_PATH . '/file', '');
 
-        $this->assertFalse((new FileSessionHandler(TESTS_TMP_PATH . '/file/sessions'))->open('', 'formwork'));
+        $this->assertFalse(new FileSessionHandler(TESTS_TMP_PATH . '/file/sessions')->open('', 'formwork'));
     }
 
     public function testSessionsCannotBeReadOrWrittenWithoutTheirDirectory(): void
@@ -109,7 +109,7 @@ final class FileSessionHandlerTest extends TestCase
 
     public function testDestroyingMissingSessionsSucceeds(): void
     {
-        $this->assertTrue((new FileSessionHandler(TESTS_TMP_PATH))->destroy('missing'));
+        $this->assertTrue(new FileSessionHandler(TESTS_TMP_PATH)->destroy('missing'));
     }
 
     public function testTimestampOfMissingSessionsIsUpdatedByWritingThem(): void
@@ -151,7 +151,7 @@ final class FileSessionHandlerTest extends TestCase
 
     public function testGarbageCollectionWithoutTheDirectoryDeletesNothing(): void
     {
-        $this->assertSame(0, (new FileSessionHandler(TESTS_TMP_PATH . '/missing'))->gc(0));
+        $this->assertSame(0, new FileSessionHandler(TESTS_TMP_PATH . '/missing')->gc(0));
     }
 
     public function testSessionsThatCannotBeDeletedAreReported(): void
@@ -247,6 +247,6 @@ final class FileSessionHandlerTest extends TestCase
         $this->assertTrue($fileSessionHandler->destroy('id'));
 
         // Another handler can lock a new file with the same ID right away
-        $this->assertTrue((new FileSessionHandler(TESTS_TMP_PATH))->write('id', 'data'));
+        $this->assertTrue(new FileSessionHandler(TESTS_TMP_PATH)->write('id', 'data'));
     }
 }

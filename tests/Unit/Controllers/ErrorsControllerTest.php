@@ -205,7 +205,7 @@ final class ErrorsControllerTest extends TestCase
      */
     private function exceptionWithTrace(ErrorException $errorException, array $frames): ErrorException
     {
-        (new ReflectionProperty(Exception::class, 'trace'))->setValue($errorException, $frames);
+        new ReflectionProperty(Exception::class, 'trace')->setValue($errorException, $frames);
         return $errorException;
     }
 
@@ -216,7 +216,7 @@ final class ErrorsControllerTest extends TestCase
     {
         $controller = $this->controller();
 
-        return (new ReflectionMethod($controller, 'getTrace'))->invoke($controller, $throwable);
+        return new ReflectionMethod($controller, 'getTrace')->invoke($controller, $throwable);
     }
 
     private function controller(bool $debug = false, bool $xhr = false, string $ip = '203.0.113.7'): ErrorsController

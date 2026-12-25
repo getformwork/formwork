@@ -114,7 +114,7 @@ final class CacheManagerTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(sprintf('Cache name "%s" is not valid', $name));
-        (new CacheManager())->add($name, new ArrayCache());
+        new CacheManager()->add($name, new ArrayCache());
     }
 
     /**
@@ -136,7 +136,7 @@ final class CacheManagerTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage(sprintf('Cache name "%s" is reserved', $name));
-        (new CacheManager())->add($name, new ArrayCache());
+        new CacheManager()->add($name, new ArrayCache());
     }
 
     /**

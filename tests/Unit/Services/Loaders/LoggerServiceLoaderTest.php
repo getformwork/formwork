@@ -102,11 +102,11 @@ final class LoggerServiceLoaderTest extends TestCase
     {
         $logger = $this->load([$config]);
 
-        $handlers = (new ReflectionProperty(Logger::class, 'handlers'))->getValue($logger);
+        $handlers = new ReflectionProperty(Logger::class, 'handlers')->getValue($logger);
 
         $this->assertCount(1, $handlers);
         $this->assertInstanceOf($handler, $handlers[0]);
-        $this->assertInstanceOf($formatter, (new ReflectionProperty($handlers[0], 'formatter'))->getValue($handlers[0]));
+        $this->assertInstanceOf($formatter, new ReflectionProperty($handlers[0], 'formatter')->getValue($handlers[0]));
     }
 
     /**
@@ -185,6 +185,6 @@ final class LoggerServiceLoaderTest extends TestCase
         $container->define(Container::class, $container);
         $config = new Config(['system' => ['logs' => ['handlers' => $handlers]]], resolved: true);
 
-        return (new LoggerServiceLoader($container, $config))->load($container);
+        return new LoggerServiceLoader($container, $config)->load($container);
     }
 }

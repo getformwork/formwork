@@ -47,7 +47,7 @@ final class AssetTest extends TestCase
 
     public function testUriIsNormalized(): void
     {
-        $this->assertSame('/assets/style.css', (new Asset($this->path, '/assets//style.css'))->uri());
+        $this->assertSame('/assets/style.css', new Asset($this->path, '/assets//style.css')->uri());
     }
 
     public function testVersionIsTheHexModificationTime(): void
@@ -79,7 +79,7 @@ final class AssetTest extends TestCase
 
     public function testMimeTypeIsDetectedFromTheFile(): void
     {
-        $this->assertSame('text/css', (new Asset($this->path, '/assets/style.css'))->mimeType());
+        $this->assertSame('text/css', new Asset($this->path, '/assets/style.css')->mimeType());
     }
 
     public function testContentIsReadFromDisk(): void

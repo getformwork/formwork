@@ -163,7 +163,7 @@ class FileUploader
     protected function sanitizeSvg(string $path): void
     {
         try {
-            $data = (new SvgSanitizer())->sanitize(FileSystem::read($path));
+            $data = new SvgSanitizer()->sanitize(FileSystem::read($path));
         } catch (InvalidArgumentException|UnexpectedValueException $e) {
             throw new TranslatedException(sprintf('Cannot sanitize SVG image: %s', $e->getMessage()), 'upload.error.invalidSvg', previous: $e);
         }

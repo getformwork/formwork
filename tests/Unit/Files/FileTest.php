@@ -64,7 +64,7 @@ final class FileTest extends TestCase
         $path = TESTS_TMP_PATH . '/' . $filename;
         FileSystem::write($path, $content);
 
-        $this->assertSame($expectedType, (new File($path))->type());
+        $this->assertSame($expectedType, new File($path)->type());
     }
 
     /**
@@ -197,7 +197,7 @@ final class FileTest extends TestCase
         FileSystem::write($path, 'hello');
         FileSystem::write($meta, "title: stale\n");
 
-        (new File($path))->save();
+        new File($path)->save();
 
         $this->assertFileDoesNotExist($meta);
     }

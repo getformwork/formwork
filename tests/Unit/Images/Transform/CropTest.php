@@ -18,7 +18,7 @@ final class CropTest extends TestCase
         $gdImage = imagecreatetruecolor(4, 4);
         imagesetpixel($gdImage, 2, 1, 0xFF0000);
 
-        $gdImage = (new Crop(2, 1, 2, 3))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Crop(2, 1, 2, 3)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([2, 3], [imagesx($gdImage), imagesy($gdImage)]);
         $this->assertSame(0xFF0000, imagecolorat($gdImage, 0, 0));
@@ -27,7 +27,7 @@ final class CropTest extends TestCase
     public function testTransparencyIsPreserved(): void
     {
         // The fixture has a transparent 10x10 corner
-        $gdImage = (new Crop(0, 0, 20, 20))->apply(GdImagesFixture::image(), new ImageInfo(['hasAlphaChannel' => true]));
+        $gdImage = new Crop(0, 0, 20, 20)->apply(GdImagesFixture::image(), new ImageInfo(['hasAlphaChannel' => true]));
 
         $this->assertSame(127, imagecolorat($gdImage, 2, 2) >> 24);
         $this->assertSame(0, imagecolorat($gdImage, 15, 15) >> 24);

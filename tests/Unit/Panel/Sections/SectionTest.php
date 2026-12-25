@@ -63,7 +63,7 @@ final class SectionTest extends TestCase
     #[DataProvider('classesProvider')]
     public function testClassesCanBeGivenAsAList(array|string $classes, string $expected): void
     {
-        $this->assertSame($expected, (new Section('foo', ['class' => $classes]))->class());
+        $this->assertSame($expected, new Section('foo', ['class' => $classes])->class());
     }
 
     /**
@@ -96,7 +96,7 @@ final class SectionTest extends TestCase
     {
         $vars = fn() => ['key' => 'value'];
 
-        $resolved = (new Section('foo', ['view' => '@panel.foo', 'title' => fn() => 'Foo', 'vars' => $vars]))->resolve(fn(Closure $closure) => $closure(), except: ['vars']);
+        $resolved = new Section('foo', ['view' => '@panel.foo', 'title' => fn() => 'Foo', 'vars' => $vars])->resolve(fn(Closure $closure) => $closure(), except: ['vars']);
 
         $this->assertSame('Foo', $resolved->title());
         $this->assertSame($vars, $resolved->toArray()['vars']);

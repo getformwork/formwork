@@ -17,7 +17,7 @@ final class ScaleTest extends TestCase
 {
     public function testScaledDimensionsAreRoundedDown(): void
     {
-        $gdImage = (new Scale(0.5))->apply(imagecreatetruecolor(11, 7), new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Scale(0.5)->apply(imagecreatetruecolor(11, 7), new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([5, 3], [imagesx($gdImage), imagesy($gdImage)]);
     }
@@ -33,6 +33,6 @@ final class ScaleTest extends TestCase
     {
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Unexpected non-positive calculated height');
-        (new Scale(0.1))->apply(imagecreatetruecolor(20, 5), new ImageInfo(['hasAlphaChannel' => false]));
+        new Scale(0.1)->apply(imagecreatetruecolor(20, 5), new ImageInfo(['hasAlphaChannel' => false]));
     }
 }

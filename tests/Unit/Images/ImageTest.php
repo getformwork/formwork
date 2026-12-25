@@ -226,7 +226,7 @@ final class ImageTest extends TestCase
     {
         $image = $this->jpegImage()->square();
 
-        $this->assertSame((new Resize(100, 100))->getSpecifier(), $this->transforms($image)->getSpecifier());
+        $this->assertSame(new Resize(100, 100)->getSpecifier(), $this->transforms($image)->getSpecifier());
     }
 
     public function testImagesWithoutTransformsAreNotProcessed(): void

@@ -27,7 +27,7 @@ final class ModelTest extends TestCase
     {
         $scheme = $this->scheme();
 
-        $this->assertSame($scheme, (new ModelFixture([], $scheme))->scheme());
+        $this->assertSame($scheme, new ModelFixture([], $scheme)->scheme());
     }
 
     public function testFieldsAreCreatedLazilyAndCached(): void
@@ -141,7 +141,7 @@ final class ModelTest extends TestCase
             return new FieldCollection(['title' => $field]);
         });
 
-        $this->assertSame('returned:raw', (new ModelFixture(['title' => 'raw'], $scheme))->get('title'));
+        $this->assertSame('returned:raw', new ModelFixture(['title' => 'raw'], $scheme)->get('title'));
     }
 
     public function testGetFallsBackToTheDataAndSupportsNestedKeys(): void

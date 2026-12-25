@@ -123,7 +123,7 @@ final class PanelServiceLoaderTest extends TestCase
     {
         [$class, $method] = explode('@', $action);
 
-        $attributes = (new ReflectionMethod($class, $method))->getAttributes(Permission::class);
+        $attributes = new ReflectionMethod($class, $method)->getAttributes(Permission::class);
 
         if (in_array($name, self::ACTIONS_WITHOUT_PERMISSION, true)) {
             $this->assertSame([], $attributes, sprintf('Route "%s" is listed as not requiring a permission', $name));
@@ -241,7 +241,7 @@ final class PanelServiceLoaderTest extends TestCase
 
             $this->assertSame('it', $translations->getCurrent()->code());
             // The errors of the panel are shown by its own controller
-            $this->assertSame(ErrorsController::class, (new ReflectionMethod($container, 'resolveAlias'))->invoke($container, ErrorsControllerInterface::class));
+            $this->assertSame(ErrorsController::class, new ReflectionMethod($container, 'resolveAlias')->invoke($container, ErrorsControllerInterface::class));
         } finally {
             $translations->setCurrent($current);
         }
@@ -298,11 +298,11 @@ final class PanelServiceLoaderTest extends TestCase
     {
         $loader = $this->loader($users, $localhost, $loggedIn, $root);
 
-        $route = (new Route($name, $path))->prefix($prefix);
+        $route = new Route($name, $path)->prefix($prefix);
         $original = static fn(): string => 'original action';
         $routeActionResolvedEvent = new RouteActionResolvedEvent($route, $original);
 
-        (new ReflectionMethod($loader, 'onRouteActionResolved'))->invoke($loader, $routeActionResolvedEvent);
+        new ReflectionMethod($loader, 'onRouteActionResolved')->invoke($loader, $routeActionResolvedEvent);
 
         $action = $routeActionResolvedEvent->action();
         if ($action === $original) {

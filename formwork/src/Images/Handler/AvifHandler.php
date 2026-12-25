@@ -319,7 +319,7 @@ final class AvifHandler extends AbstractHandler
             return null;
         }
 
-        $tiff = substr($item, self::EXIF_OFFSET_SIZE + (new ByteReader($item))->uint(self::EXIF_OFFSET_SIZE));
+        $tiff = substr($item, self::EXIF_OFFSET_SIZE + new ByteReader($item)->uint(self::EXIF_OFFSET_SIZE));
 
         return $tiff === '' ? null : $tiff;
     }

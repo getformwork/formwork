@@ -16,12 +16,12 @@ final class ServiceDefinitionTest extends TestCase
 {
     public function testNameIsTheOneOfTheDefinedService(): void
     {
-        $this->assertSame('service', (new Container())->define('service')->getName());
+        $this->assertSame('service', new Container()->define('service')->getName());
     }
 
     public function testParametersCanBeAddedAndRead(): void
     {
-        $serviceDefinition = (new Container())->define('service')
+        $serviceDefinition = new Container()->define('service')
             ->parameter('options.enabled', true)
             ->parameter('options.name', 'example');
 
@@ -35,7 +35,7 @@ final class ServiceDefinitionTest extends TestCase
 
     public function testParameterReplacementUsesTheLatestValue(): void
     {
-        $serviceDefinition = (new Container())->define('service')
+        $serviceDefinition = new Container()->define('service')
             ->parameter('option', 'first')
             ->parameter('option', 'second');
 
@@ -69,7 +69,7 @@ final class ServiceDefinitionTest extends TestCase
 
     public function testNewDefinitionsStartWithoutAObjectOrLoader(): void
     {
-        $serviceDefinition = (new Container())->define('service');
+        $serviceDefinition = new Container()->define('service');
 
         $this->assertNull($serviceDefinition->getObject());
         $this->assertNull($serviceDefinition->getLoader());
@@ -79,7 +79,7 @@ final class ServiceDefinitionTest extends TestCase
     public function testDirectObjectDefinitionsExposeTheirObject(): void
     {
         $simpleService = new SimpleServiceFixture();
-        $serviceDefinition = (new Container())->define('service', $simpleService);
+        $serviceDefinition = new Container()->define('service', $simpleService);
 
         $this->assertSame($simpleService, $serviceDefinition->getObject());
     }
@@ -105,12 +105,12 @@ final class ServiceDefinitionTest extends TestCase
 
     public function testDefinitionsAreLazyByDefault(): void
     {
-        $this->assertTrue((new Container())->define(SimpleServiceFixture::class)->isLazy());
+        $this->assertTrue(new Container()->define(SimpleServiceFixture::class)->isLazy());
     }
 
     public function testLazinessCanBeChangedAndRestored(): void
     {
-        $serviceDefinition = (new Container())->define(SimpleServiceFixture::class);
+        $serviceDefinition = new Container()->define(SimpleServiceFixture::class);
 
         $serviceDefinition->lazy(false);
         $this->assertFalse($serviceDefinition->isLazy());
@@ -132,7 +132,7 @@ final class ServiceDefinitionTest extends TestCase
 
     public function testObjectDefinitionsRejectLoaders(): void
     {
-        $serviceDefinition = (new Container())->define('service', new SimpleServiceFixture());
+        $serviceDefinition = new Container()->define('service', new SimpleServiceFixture());
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Instantiated object cannot have loaders');

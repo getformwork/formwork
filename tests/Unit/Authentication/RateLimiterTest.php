@@ -324,7 +324,7 @@ final class RateLimiterTest extends TestCase
     {
         $this->endRequests();
 
-        return (new Registry($this->registryFile))->toArray();
+        return new Registry($this->registryFile)->toArray();
     }
 
     private function storedAttempts(): int

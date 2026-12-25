@@ -515,7 +515,7 @@ final class PageControllerTest extends TestCase
         // The current page is fixed once per request, so every controller gets its own site
         $freshSite = $this->siteFromPath((string) $this->site->contentPath());
         if ($this->languages !== null) {
-            (new ReflectionProperty(Site::class, 'languages'))->setValue($freshSite, $this->languages);
+            new ReflectionProperty(Site::class, 'languages')->setValue($freshSite, $this->languages);
         }
         foreach ($this->siteSettings as $key => $value) {
             $freshSite->set($key, $value);
@@ -525,11 +525,11 @@ final class PageControllerTest extends TestCase
         $templates = [];
         foreach ($freshSite->templates() as $name => $template) {
             $templates[$name] = clone $template;
-            (new ReflectionProperty(Template::class, 'site'))->setValue($templates[$name], $freshSite);
+            new ReflectionProperty(Template::class, 'site')->setValue($templates[$name], $freshSite);
             $vars = new ReflectionProperty(Template::class, 'vars');
             $vars->setValue($templates[$name], ['site' => $freshSite] + $vars->getValue($template));
         }
-        (new ReflectionProperty(Site::class, 'templates'))->setValue($freshSite, new Templates($templates));
+        new ReflectionProperty(Site::class, 'templates')->setValue($freshSite, new Templates($templates));
 
         // `Users::loggedIn()` returns the user (if any) of the test
         $users = $this->createStub(Users::class);

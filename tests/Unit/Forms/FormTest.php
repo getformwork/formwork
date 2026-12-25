@@ -99,7 +99,7 @@ final class FormTest extends TestCase
         $this->assertFalse($form->isValid());
         $this->assertSame(ResponseStatus::OK, $form->getResponseStatus());
         /** @var array<string, mixed> $values */
-        $values = (new FieldCollection($fields))->extract('value');
+        $values = new FieldCollection($fields)->extract('value');
         $this->assertSame(['name' => 'original'], $values);
     }
 

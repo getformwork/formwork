@@ -91,7 +91,7 @@ final class StatisticsController extends AbstractController
 
         $zipArchive->close();
 
-        return (new FileResponse($file, download: true, deleteAfterSend: true))
+        return new FileResponse($file, download: true, deleteAfterSend: true)
             ->setFilename(sprintf('%s.zip', implode('-', array_filter(['statistics', Str::slug((string) $this->site->title()), date('Ymd-His')]))));
     }
 }

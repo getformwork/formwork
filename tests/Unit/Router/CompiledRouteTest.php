@@ -28,7 +28,7 @@ final class CompiledRouteTest extends TestCase
 
     public function testCompilationNormalizesThePathAndListsParametersInOrder(): void
     {
-        $route = (new Route('user', 'users/{id:digits}/{tab}?'))->prefix('admin');
+        $route = new Route('user', 'users/{id:digits}/{tab}?')->prefix('admin');
 
         $compiledRoute = $this->compile($route);
 

@@ -176,7 +176,7 @@ final class PageTest extends TestCase
         $this->assertInstanceOf(Template::class, $pageTemplate);
         $template = clone $pageTemplate;
         $templates = new Templates([...$site->templates()->toArray(), 'blog-post' => $template]);
-        (new ReflectionProperty(Site::class, 'templates'))->setValue($site, $templates);
+        new ReflectionProperty(Site::class, 'templates')->setValue($site, $templates);
 
         $page = new Page(['site' => $site, 'path' => $path], $this->app);
 
@@ -978,7 +978,7 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('directory-only');
 
-        $this->assertNull((new Page(['site' => $this->fixtureSite], $this->app))->lastModifiedTime());
+        $this->assertNull(new Page(['site' => $this->fixtureSite], $this->app)->lastModifiedTime());
         $this->assertSame(FileSystem::lastModifiedTime((string) $page->path()), $page->lastModifiedTime());
     }
 
@@ -1047,7 +1047,7 @@ final class PageTest extends TestCase
     public function testUnchangedPagesAreSavedInAnotherLanguage(): void
     {
         $site = $this->siteFromFixture();
-        (new ReflectionProperty(Site::class, 'languages'))->setValue($site, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
+        new ReflectionProperty(Site::class, 'languages')->setValue($site, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
         $path = FileSystem::joinPaths((string) $site->contentPath(), 'localized') . '/';
         FileSystem::delete($path . 'page.it.md');
 

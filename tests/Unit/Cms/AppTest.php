@@ -98,12 +98,12 @@ final class AppTest extends TestCase
     public function testLoadingTwiceDoesNothing(): void
     {
         $app = App::instance();
-        $container = (new ReflectionProperty($app, 'container'))->getValue($app);
-        $resolved = (new ReflectionProperty($container, 'resolved'))->getValue($container);
+        $container = new ReflectionProperty($app, 'container')->getValue($app);
+        $resolved = new ReflectionProperty($container, 'resolved')->getValue($container);
 
         $app->load();
 
-        $this->assertSame(array_keys($resolved), array_keys((new ReflectionProperty($container, 'resolved'))->getValue($container)));
+        $this->assertSame(array_keys($resolved), array_keys(new ReflectionProperty($container, 'resolved')->getValue($container)));
     }
 
     public function testUnloadingStartsTheNextLoadFromScratch(): void
@@ -577,7 +577,7 @@ final class AppTest extends TestCase
         restore_error_handler();
 
         // The error handler is installed when the application runs
-        (new ReflectionMethod(App::class, 'loadErrorHandler'))->invoke(App::instance());
+        new ReflectionMethod(App::class, 'loadErrorHandler')->invoke(App::instance());
 
         $handler = set_error_handler(static fn(): bool => false);
         restore_error_handler();

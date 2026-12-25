@@ -320,7 +320,7 @@ final class ConfigTest extends TestCase
 
         $this->expectException(ConfigLoadingException::class);
         $this->expectExceptionMessage('Unsupported config file type "txt"');
-        (new Config(resolved: true))->loadFromPath(TESTS_TMP_PATH);
+        new Config(resolved: true)->loadFromPath(TESTS_TMP_PATH);
     }
 
     public function testLoadFileRejectsMissingFiles(): void
@@ -329,7 +329,7 @@ final class ConfigTest extends TestCase
 
         $this->expectException(ConfigLoadingException::class);
         $this->expectExceptionMessage(sprintf('Config file "%s" does not exist', $path));
-        (new Config())->loadFile($path);
+        new Config()->loadFile($path);
     }
 
     public function testLoadFileRejectsUnsupportedExtensions(): void
@@ -339,7 +339,7 @@ final class ConfigTest extends TestCase
 
         $this->expectException(ConfigLoadingException::class);
         $this->expectExceptionMessage('Unsupported config file type "json"');
-        (new Config())->loadFile($path);
+        new Config()->loadFile($path);
     }
 
     public function testFromArrayReconstructsAResolvedConfig(): void

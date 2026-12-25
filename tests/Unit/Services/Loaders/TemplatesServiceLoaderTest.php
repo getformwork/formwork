@@ -77,6 +77,6 @@ final class TemplatesServiceLoaderTest extends TestCase
 
         $templateFactory = new TemplateFactory($container, App::instance(), $config, App::instance()->schemes());
 
-        return (new TemplatesServiceLoader($config, $templateFactory))->load($container);
+        return new TemplatesServiceLoader($config, $templateFactory)->load($container);
     }
 }

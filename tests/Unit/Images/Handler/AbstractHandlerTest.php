@@ -112,7 +112,7 @@ final class AbstractHandlerTest extends TestCase
         $transformCollection = new TransformCollection();
         $transformCollection->add(new Resize(20, 15));
 
-        $processed = (new PngHandler(GdImagesFixture::png()))->process($transformCollection);
+        $processed = new PngHandler(GdImagesFixture::png())->process($transformCollection);
 
         $this->assertSame([20, 15], [$processed->getInfo()->width(), $processed->getInfo()->height()]);
     }

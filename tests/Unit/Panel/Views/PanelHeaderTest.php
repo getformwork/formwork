@@ -49,8 +49,8 @@ final class PanelHeaderTest extends TestCase
         $domDocument = $this->document($this->renderHeader('Site', true));
         $without = $this->document($this->renderHeader('Site', false));
 
-        $this->assertEqualsWithDelta(1.0, (new DOMXPath($domDocument))->evaluate('count(//a[@href="/panel/options/site/"])'), PHP_FLOAT_EPSILON);
-        $this->assertEqualsWithDelta(0.0, (new DOMXPath($without))->evaluate('count(//a[@href="/panel/options/site/"])'), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(1.0, new DOMXPath($domDocument)->evaluate('count(//a[@href="/panel/options/site/"])'), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0, new DOMXPath($without)->evaluate('count(//a[@href="/panel/options/site/"])'), PHP_FLOAT_EPSILON);
     }
 
     private function renderHeader(string $siteTitle, bool $canEditSite): string

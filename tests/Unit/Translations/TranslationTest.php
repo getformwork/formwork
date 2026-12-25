@@ -14,7 +14,7 @@ final class TranslationTest extends TestCase
 {
     public function testCodeIsExposed(): void
     {
-        $this->assertSame('it', (new Translation('it', []))->code());
+        $this->assertSame('it', new Translation('it', [])->code());
     }
 
     public function testStringsCanBeTranslated(): void
@@ -188,7 +188,7 @@ final class TranslationTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid language string "missing"');
-        (new Translation('en', []))->getStrings('missing');
+        new Translation('en', [])->getStrings('missing');
     }
 
     public function testAllStringsIncludeTheOnesOfTheFallback(): void
@@ -201,7 +201,7 @@ final class TranslationTest extends TestCase
 
     public function testAllStringsWithoutFallback(): void
     {
-        $this->assertSame(['a' => 'A'], (new Translation('en', ['a' => 'A']))->getAllStrings());
+        $this->assertSame(['a' => 'A'], new Translation('en', ['a' => 'A'])->getAllStrings());
     }
 
     public function testAllStringsDoNotMergeListsOfTheFallback(): void

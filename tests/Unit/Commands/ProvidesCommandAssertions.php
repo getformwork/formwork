@@ -75,7 +75,7 @@ trait ProvidesCommandAssertions
      */
     protected function assertBinary(array $arguments, int $exitCode, array $expectations = []): void
     {
-        $process = new Process([(new PhpExecutableFinder())->find() ?: 'php', dirname(__DIR__, 3) . '/bin/formwork', ...$arguments]);
+        $process = new Process([new PhpExecutableFinder()->find() ?: 'php', dirname(__DIR__, 3) . '/bin/formwork', ...$arguments]);
         $process->setTimeout(60);
         $process->run();
 

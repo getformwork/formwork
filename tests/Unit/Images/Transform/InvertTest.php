@@ -15,7 +15,7 @@ final class InvertTest extends TestCase
         $gdImage = imagecreatetruecolor(1, 1);
         imagesetpixel($gdImage, 0, 0, 0x804020);
 
-        $gdImage = (new Invert())->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Invert()->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame(0x7FBFDF, imagecolorat($gdImage, 0, 0));
     }

@@ -22,12 +22,12 @@ final class DomSanitizerTest extends TestCase
 
     public function testPlainTextIsPreserved(): void
     {
-        $this->assertSame('Plain text', (new DomSanitizer())->sanitize('Plain text'));
+        $this->assertSame('Plain text', new DomSanitizer()->sanitize('Plain text'));
     }
 
     public function testEmptyStringIsSanitizedToAnEmptyString(): void
     {
-        $this->assertSame('', (new DomSanitizer())->sanitize(''));
+        $this->assertSame('', new DomSanitizer()->sanitize(''));
     }
 
     public function testConfigMethodsAreFluent(): void
@@ -43,7 +43,7 @@ final class DomSanitizerTest extends TestCase
 
     public function testOnlyAllowedElementsAndAttributesArePreserved(): void
     {
-        $domSanitizer = (new DomSanitizer())
+        $domSanitizer = new DomSanitizer()
             ->allowedElements(['p', 'b'])
             ->allowedAttributes(['title']);
 
@@ -54,21 +54,21 @@ final class DomSanitizerTest extends TestCase
 
     public function testAllowedListsAreReplacedAndNotMerged(): void
     {
-        $domSanitizer = (new DomSanitizer())->allowedElements(['p'])->allowedElements(['div']);
+        $domSanitizer = new DomSanitizer()->allowedElements(['p'])->allowedElements(['div']);
 
         $this->assertSame('<div>kept</div>', $domSanitizer->sanitize('<p>removed</p><div>kept</div>'));
     }
 
     public function testDisallowedElementsAreRemovedWithTheirContent(): void
     {
-        $domSanitizer = (new DomSanitizer())->allowedElements(['p']);
+        $domSanitizer = new DomSanitizer()->allowedElements(['p']);
 
         $this->assertSame('<p>kept</p>', $domSanitizer->sanitize('<p>kept</p><script>alert(1)</script><div><p>nested</p></div>'));
     }
 
     public function testDisallowedElementsCanBeEscapedInsteadOfRemoved(): void
     {
-        $domSanitizer = (new DomSanitizer())
+        $domSanitizer = new DomSanitizer()
             ->allowedElements(['p'])
             ->sanitizeElementsMethod(SanitizeElementsMethod::Escape);
 
@@ -79,7 +79,7 @@ final class DomSanitizerTest extends TestCase
 
     public function testChildrenOfAllowedElementsAreSanitizedRecursively(): void
     {
-        $domSanitizer = (new DomSanitizer())
+        $domSanitizer = new DomSanitizer()
             ->allowedElements(['div', 'p', 'span'])
             ->allowedAttributes(['title']);
 
@@ -90,7 +90,7 @@ final class DomSanitizerTest extends TestCase
 
     public function testAttributesOfEscapedElementsAreNotRenderedAsMarkup(): void
     {
-        $domSanitizer = (new DomSanitizer())
+        $domSanitizer = new DomSanitizer()
             ->allowedElements(['p'])
             ->sanitizeElementsMethod(SanitizeElementsMethod::Escape);
 
@@ -105,12 +105,12 @@ final class DomSanitizerTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid data to sanitize');
 
-        (new DomSanitizer())->sanitize("<p>\xff</p>");
+        new DomSanitizer()->sanitize("<p>\xff</p>");
     }
 
     public function testUriAttributesAreNotCheckedUnlessDeclared(): void
     {
-        $domSanitizer = (new DomSanitizer())->allowedElements(['a'])->allowedAttributes(['href']);
+        $domSanitizer = new DomSanitizer()->allowedElements(['a'])->allowedAttributes(['href']);
 
         $this->assertSame('<a href="javascript:alert(1)">x</a>', $domSanitizer->sanitize('<a href="javascript:alert(1)">x</a>'));
     }
@@ -195,7 +195,7 @@ final class DomSanitizerTest extends TestCase
 
     public function testEveryDeclaredUriAttributeIsChecked(): void
     {
-        $uriAttributeSanitizer = (new UriAttributeSanitizerFixture())
+        $uriAttributeSanitizer = new UriAttributeSanitizerFixture()
             ->allowedElements(['a', 'img'])
             ->allowedAttributes(['href', 'src', 'title']);
 
@@ -206,7 +206,7 @@ final class DomSanitizerTest extends TestCase
 
     private function uriSanitizer(): UriAttributeSanitizerFixture
     {
-        return (new UriAttributeSanitizerFixture())
+        return new UriAttributeSanitizerFixture()
             ->allowedElements(['a'])
             ->allowedAttributes(['href']);
     }

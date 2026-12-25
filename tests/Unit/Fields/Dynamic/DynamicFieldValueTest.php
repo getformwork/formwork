@@ -26,7 +26,7 @@ final class DynamicFieldValueTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->originalLoader = (new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized() ? DynamicFieldValue::$varsLoader : null;
+        $this->originalLoader = new ReflectionProperty(DynamicFieldValue::class, 'varsLoader')->isInitialized() ? DynamicFieldValue::$varsLoader : null;
     }
 
     protected function tearDown(): void
@@ -102,7 +102,7 @@ final class DynamicFieldValueTest extends TestCase
         $this->useVars(['x' => 1]);
         $field = new Field('title', ['label' => 'My label']);
 
-        $this->assertSame('title', (new DynamicFieldValue('value', 'this.name', $field))->value());
+        $this->assertSame('title', new DynamicFieldValue('value', 'this.name', $field)->value());
     }
 
     public function testThisCannotBeReplacedByLoadedVars(): void
@@ -110,7 +110,7 @@ final class DynamicFieldValueTest extends TestCase
         $this->useVars(['this' => 'hijacked']);
         $field = new Field('title', []);
 
-        $this->assertSame('title', (new DynamicFieldValue('value', 'this.name', $field))->value());
+        $this->assertSame('title', new DynamicFieldValue('value', 'this.name', $field)->value());
     }
 
     public function testModelIsExposedUnderBothItsIdentifierAndModel(): void
@@ -129,8 +129,8 @@ final class DynamicFieldValueTest extends TestCase
         $fieldCollection->setModel($model);
         $field = new Field('f', [], $fieldCollection);
 
-        $this->assertSame('From model', (new DynamicFieldValue('value', 'widget.title', $field))->value());
-        $this->assertSame('From model', (new DynamicFieldValue('value', 'model.title', $field))->value());
+        $this->assertSame('From model', new DynamicFieldValue('value', 'widget.title', $field)->value());
+        $this->assertSame('From model', new DynamicFieldValue('value', 'model.title', $field)->value());
     }
 
     public function testModelVariablesAreUndefinedWithoutAModel(): void
@@ -140,7 +140,7 @@ final class DynamicFieldValueTest extends TestCase
 
         $this->expectException(InterpolationException::class);
 
-        (new DynamicFieldValue('value', 'model.title', $field))->value();
+        new DynamicFieldValue('value', 'model.title', $field)->value();
     }
 
     public function testRecursiveComputationIsDetected(): void
@@ -189,7 +189,7 @@ final class DynamicFieldValueTest extends TestCase
     #[RunInSeparateProcess]
     public function testComputingWithoutALoaderIsRejected(): void
     {
-        if ((new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized()) {
+        if (new ReflectionProperty(DynamicFieldValue::class, 'varsLoader')->isInitialized()) {
             $this->markTestSkipped('The application already registered a vars loader.');
         }
 

@@ -20,7 +20,7 @@ final class WebpHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new WebpHandler(GdImagesFixture::webp()))->getInfo();
+        $info = new WebpHandler(GdImagesFixture::webp())->getInfo();
 
         $this->assertSame('image/webp', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -264,7 +264,7 @@ final class WebpHandlerTest extends TestCase
 
     public function testTransformsAndMetadataAreSupported(): void
     {
-        $this->assertTrue((new WebpHandler(GdImagesFixture::webp()))->supportsTransforms());
+        $this->assertTrue(new WebpHandler(GdImagesFixture::webp())->supportsTransforms());
         $this->assertTrue(WebpHandler::supportsColorProfile());
         $this->assertTrue(WebpHandler::supportsExifData());
     }

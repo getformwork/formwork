@@ -87,7 +87,7 @@ final class PageUriTest extends TestCase
     public function testLanguagePrefixIsAddedOnlyWhenNeeded(array $languages, bool|string $includeLanguage, string $expected): void
     {
         $root = rtrim(App::instance()->request()->root(), '/');
-        (new ReflectionProperty(Site::class, 'languages'))->setValue($this->site, new Languages(['available' => ['en' => 'en', 'it' => 'it'], 'default' => 'en', ...$languages]));
+        new ReflectionProperty(Site::class, 'languages')->setValue($this->site, new Languages(['available' => ['en' => 'en', 'it' => 'it'], 'default' => 'en', ...$languages]));
 
         $this->assertSame($root . $expected, $this->pageAt($this->site, '/blog')->uri(includeLanguage: $includeLanguage));
     }

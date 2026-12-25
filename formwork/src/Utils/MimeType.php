@@ -1309,7 +1309,7 @@ final class MimeType
             throw new RuntimeException(sprintf('%s() requires the extension "dom" to be enabled', __METHOD__));
         }
 
-        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($file);
+        $mimeType = new finfo(FILEINFO_MIME_TYPE)->file($file);
 
         $extension = strtolower(FileSystem::extension($file));
 

@@ -19,7 +19,7 @@ final class StreamHttpTransportTest extends TestCase
     {
         $port = $this->freePort();
 
-        $connectionException = $this->captureException(ConnectionException::class, static fn() => (new StreamHttpTransport())->open('http://127.0.0.1:' . $port, ['http' => ['timeout' => 1, 'ignore_errors' => true]]));
+        $connectionException = $this->captureException(ConnectionException::class, static fn() => new StreamHttpTransport()->open('http://127.0.0.1:' . $port, ['http' => ['timeout' => 1, 'ignore_errors' => true]]));
         $this->assertStringContainsString(sprintf('Cannot connect to "http://127.0.0.1:%s"', $port), $connectionException->getMessage());
         $this->assertStringContainsString('#0 ', $connectionException->getMessage());
     }
@@ -35,7 +35,7 @@ final class StreamHttpTransportTest extends TestCase
         try {
             $this->waitForServer($process, $port);
 
-            $connection = (new StreamHttpTransport())->open("http://127.0.0.1:{$port}/", ['http' => ['timeout' => 5]]);
+            $connection = new StreamHttpTransport()->open("http://127.0.0.1:{$port}/", ['http' => ['timeout' => 5]]);
 
             $this->assertSame('HTTP/1.1 200 OK', $connection['headers'][0]);
             $this->assertContains('X-Test: yes', $connection['headers']);
@@ -51,7 +51,7 @@ final class StreamHttpTransportTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Cannot get headers for "file://' . TESTS_TMP_PATH . '/file.txt"');
-        (new StreamHttpTransport())->open('file://' . TESTS_TMP_PATH . '/file.txt', []);
+        new StreamHttpTransport()->open('file://' . TESTS_TMP_PATH . '/file.txt', []);
     }
 
     public function testTheErrorHandlerIsRestoredAfterAFailedConnection(): void
@@ -61,7 +61,7 @@ final class StreamHttpTransportTest extends TestCase
 
         $port = $this->freePort();
 
-        $this->captureException(ConnectionException::class, static fn() => (new StreamHttpTransport())->open('http://127.0.0.1:' . $port, ['http' => ['timeout' => 1]]));
+        $this->captureException(ConnectionException::class, static fn() => new StreamHttpTransport()->open('http://127.0.0.1:' . $port, ['http' => ['timeout' => 1]]));
 
         $current = set_error_handler(static fn(): bool => true);
         restore_error_handler();

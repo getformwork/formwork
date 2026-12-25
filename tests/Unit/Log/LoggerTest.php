@@ -20,7 +20,7 @@ final class LoggerTest extends TestCase
 {
     public function testDefaultChannelIsDefault(): void
     {
-        $this->assertSame('default', (new Logger())->channel());
+        $this->assertSame('default', new Logger()->channel());
     }
 
     public function testRecordsCarryTheChannelOfTheLogger(): void
@@ -60,7 +60,7 @@ final class LoggerTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new Logger())->info('message');
+        new Logger()->info('message');
     }
 
     public function testRecordsAreForwardedToTheHandlers(): void

@@ -49,7 +49,7 @@ final class SiteTemplatesTest extends TestCase
         $document = $this->document($this->render(siteTitle: $title));
 
         $this->assertSame('Page | ' . $title, $document->getElementsByTagName('title')->item(0)?->textContent);
-        $this->assertSame($title, trim((new DOMXPath($document))->evaluate('string(//a[contains(@class, "menu-header")])')));
+        $this->assertSame($title, trim(new DOMXPath($document)->evaluate('string(//a[contains(@class, "menu-header")])')));
         $this->assertNoInjectedMarkup($document);
     }
 

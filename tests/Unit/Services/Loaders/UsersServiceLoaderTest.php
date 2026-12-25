@@ -123,7 +123,7 @@ final class UsersServiceLoaderTest extends TestCase
 
     public function testActionsArePreservedWhenTheUserHasTheirPermission(): void
     {
-        $restricted = (new PermissionActionsFixture())->restricted(...);
+        $restricted = new PermissionActionsFixture()->restricted(...);
 
         $this->assertSame($restricted, $this->authorize($restricted, $this->userWith(['panel.test' => true])));
     }
@@ -134,7 +134,7 @@ final class UsersServiceLoaderTest extends TestCase
     #[DataProvider('missingPermissionsProvider')]
     public function testActionsAreForbiddenWhenTheUserLacksTheirPermission(array $permissions): void
     {
-        $restricted = (new PermissionActionsFixture())->restricted(...);
+        $restricted = new PermissionActionsFixture()->restricted(...);
 
         $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, $this->userWith($permissions))()->status());
     }
@@ -151,7 +151,7 @@ final class UsersServiceLoaderTest extends TestCase
 
     public function testActionsAreForbiddenWhenNobodyIsLoggedIn(): void
     {
-        $restricted = (new PermissionActionsFixture())->restricted(...);
+        $restricted = new PermissionActionsFixture()->restricted(...);
 
         $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, null)()->status());
     }
@@ -166,7 +166,7 @@ final class UsersServiceLoaderTest extends TestCase
 
     public function testActionsWithoutAPermissionAreNeverReplacedNorLoadUsers(): void
     {
-        $open = (new PermissionActionsFixture())->open(...);
+        $open = new PermissionActionsFixture()->open(...);
 
         $this->assertSame($open, $this->authorize($open, null, usersAreAvailable: false));
     }

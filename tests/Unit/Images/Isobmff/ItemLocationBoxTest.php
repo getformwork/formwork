@@ -170,7 +170,7 @@ final class ItemLocationBoxTest extends TestCase
 
     public function testTheBoxIsEncodedWithItsOwnType(): void
     {
-        $this->assertSame(ItemLocationBox::TYPE, (new ItemLocationBox())->toBox()->type);
+        $this->assertSame(ItemLocationBox::TYPE, new ItemLocationBox()->toBox()->type);
     }
 
     public function testWideIdentifiersRaiseTheEncodedVersion(): void

@@ -35,7 +35,7 @@ final class TokenTest extends TestCase
 
     public function testTokensCanHaveNoValue(): void
     {
-        $this->assertNull((new Token(Token::TYPE_END, null, 0))->value());
+        $this->assertNull(new Token(Token::TYPE_END, null, 0)->value());
     }
 
     #[DataProvider('stringRepresentationProvider')]

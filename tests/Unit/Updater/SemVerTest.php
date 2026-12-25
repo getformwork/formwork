@@ -120,11 +120,11 @@ final class SemVerTest extends TestCase
 
     public function testPrereleaseTagsAreNormalized(): void
     {
-        $this->assertSame('alpha', (new SemVer(1, 0, 0, 'a'))->prerelease());
-        $this->assertSame('beta.1', (new SemVer(1, 0, 0, 'b.1'))->prerelease());
-        $this->assertSame('RC', (new SemVer(1, 0, 0, 'rc'))->prerelease());
-        $this->assertSame('pl', (new SemVer(1, 0, 0, 'p'))->prerelease());
-        $this->assertSame('pl', (new SemVer(1, 0, 0, 'patch'))->prerelease());
+        $this->assertSame('alpha', new SemVer(1, 0, 0, 'a')->prerelease());
+        $this->assertSame('beta.1', new SemVer(1, 0, 0, 'b.1')->prerelease());
+        $this->assertSame('RC', new SemVer(1, 0, 0, 'rc')->prerelease());
+        $this->assertSame('pl', new SemVer(1, 0, 0, 'p')->prerelease());
+        $this->assertSame('pl', new SemVer(1, 0, 0, 'patch')->prerelease());
     }
 
     public function testUnknownPrereleaseTagsAreRejected(): void

@@ -100,7 +100,7 @@ final class SingletonClassTest extends TestCase
     private function resetInstances(): void
     {
         foreach (self::FIXTURES as $fixture) {
-            (new ReflectionProperty($fixture, 'instances'))->setValue(null, []);
+            new ReflectionProperty($fixture, 'instances')->setValue(null, []);
         }
     }
 }

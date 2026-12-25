@@ -73,7 +73,7 @@ final class TranslationsTest extends TestCase
     public function testMissingFilesAreReported(): void
     {
         $this->expectException(FileNotFoundException::class);
-        (new Translations($this->config('en')))->load($this->path . '/missing.yaml');
+        new Translations($this->config('en'))->load($this->path . '/missing.yaml');
     }
 
     public function testUnknownTranslationsAreReported(): void

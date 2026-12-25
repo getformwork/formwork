@@ -184,6 +184,6 @@ final class LanguagesFactoryTest extends TestCase
 
         $request = new Request(server: $server);
 
-        return (new LanguagesFactory(new Container(), $request))->make($config);
+        return new LanguagesFactory(new Container(), $request)->make($config);
     }
 }

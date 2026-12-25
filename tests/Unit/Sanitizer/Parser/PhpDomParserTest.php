@@ -15,7 +15,7 @@ final class PhpDomParserTest extends TestCase
 {
     public function testWellFormedMarkupIsParsedIntoAFragment(): void
     {
-        $fragment = (new PhpDomParser())->parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>');
+        $fragment = new PhpDomParser()->parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>');
 
         $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
         $this->assertInstanceOf(DOMElement::class, $fragment->firstChild);
@@ -40,12 +40,12 @@ final class PhpDomParserTest extends TestCase
     #[DataProvider('malformedMarkupProvider')]
     public function testMalformedMarkupYieldsNull(string $markup): void
     {
-        $this->assertNull((new PhpDomParser())->parse($markup));
+        $this->assertNull(new PhpDomParser()->parse($markup));
     }
 
     public function testMalformedMarkupDoesNotEmitWarnings(): void
     {
-        $this->assertNull((new PhpDomParser())->parse('<svg><unclosed></svg>'));
+        $this->assertNull(new PhpDomParser()->parse('<svg><unclosed></svg>'));
     }
 
     public function testEmptyInputIsNotValidMarkup(): void
@@ -54,12 +54,12 @@ final class PhpDomParserTest extends TestCase
         $this->markTestSkipped('Recent libxml versions accept empty strings as document fragments.');
 
         // @phpstan-ignore deadCode.unreachable
-        $this->assertNull((new PhpDomParser())->parse(''));
+        $this->assertNull(new PhpDomParser()->parse(''));
     }
 
     public function testTextOnlyInputIsAccepted(): void
     {
-        $fragment = (new PhpDomParser())->parse('just text');
+        $fragment = new PhpDomParser()->parse('just text');
 
         $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
         $this->assertSame('just text', $fragment->textContent);
@@ -114,7 +114,7 @@ final class PhpDomParserTest extends TestCase
     public function testSerializingADocumentReturnsItsRootElement(): void
     {
         $phpDomParser = new PhpDomParser();
-        $document = (new ReflectionProperty($phpDomParser, 'dom'))->getValue($phpDomParser);
+        $document = new ReflectionProperty($phpDomParser, 'dom')->getValue($phpDomParser);
         $this->assertInstanceOf(DOMDocument::class, $document);
         $document->loadXML('<root><child/></root>');
 
@@ -145,7 +145,7 @@ final class PhpDomParserTest extends TestCase
 
     public function testEntitiesDefinedInTheRemovedDoctypeMakeTheMarkupInvalid(): void
     {
-        $this->assertNull((new PhpDomParser())->parse('<!DOCTYPE svg [<!ENTITY x "y">]><svg xmlns="http://www.w3.org/2000/svg">&x;</svg>'));
+        $this->assertNull(new PhpDomParser()->parse('<!DOCTYPE svg [<!ENTITY x "y">]><svg xmlns="http://www.w3.org/2000/svg">&x;</svg>'));
     }
 
     public function testSpecialCharactersAreEscapedWhenSerializing(): void

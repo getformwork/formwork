@@ -22,26 +22,26 @@ final class SvgSanitizerTest extends TestCase
     {
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M0 0h16v16H0z" fill="#000"/></svg>';
 
-        $this->assertSame($svg, (new SvgSanitizer())->sanitize($svg));
+        $this->assertSame($svg, new SvgSanitizer()->sanitize($svg));
     }
 
     public function testSvgNamespaceIsAddedWhenMissing(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg><circle r="5"/></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg><circle r="5"/></svg>');
 
         $this->assertSame('<svg ' . self::NAMESPACE_ATTRIBUTE . '><circle r="5"/></svg>', $svg);
     }
 
     public function testNamespaceIsNotDuplicated(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><circle r="5"/></svg>');
 
         $this->assertSame(1, substr_count($svg, 'xmlns='));
     }
 
     public function testAttributesArePreservedWhenTheNamespaceIsAdded(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg width="10" height="20" viewBox="0 0 10 20"><circle r="5"/></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg width="10" height="20" viewBox="0 0 10 20"><circle r="5"/></svg>');
 
         $this->assertStringContainsString('width="10"', $svg);
         $this->assertStringContainsString('height="20"', $svg);
@@ -52,20 +52,20 @@ final class SvgSanitizerTest extends TestCase
     {
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/></svg>';
 
-        $this->assertSame($svg, (new SvgSanitizer())->sanitize($svg));
+        $this->assertSame($svg, new SvgSanitizer()->sanitize($svg));
     }
 
     public function testEntitiesInTextArePreserved(): void
     {
         $svg = '<svg xmlns="http://www.w3.org/2000/svg"><text>a &amp; b &lt;c&gt;</text></svg>';
 
-        $this->assertSame($svg, (new SvgSanitizer())->sanitize($svg));
+        $this->assertSame($svg, new SvgSanitizer()->sanitize($svg));
     }
 
     #[DataProvider('dangerousMarkupProvider')]
     public function testDangerousMarkupIsRemoved(string $input, string $expectedFragment): void
     {
-        $svg = (new SvgSanitizer())->sanitize($input);
+        $svg = new SvgSanitizer()->sanitize($input);
 
         $this->assertStringContainsString('<svg ' . self::NAMESPACE_ATTRIBUTE, $svg);
         $this->assertStringContainsString($expectedFragment, $svg);
@@ -89,7 +89,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testSafeLinksArePreserved(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg><a href="https://example.test/page"><text>x</text></a></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg><a href="https://example.test/page"><text>x</text></a></svg>');
 
         $this->assertStringContainsString('<a href="https://example.test/page">', $svg);
     }
@@ -97,7 +97,7 @@ final class SvgSanitizerTest extends TestCase
     #[DataProvider('unsafeSmilAttributeNameProvider')]
     public function testSmilAnimationsCannotTargetUriOrUnknownAttributes(string $element, string $attributeName): void
     {
-        $svg = (new SvgSanitizer())->sanitize(
+        $svg = new SvgSanitizer()->sanitize(
             '<svg><a><' . $element . ' attributeName="' . $attributeName . '" to="javascript:alert(1)" values="javascript:alert(1)"/><text>x</text></a></svg>',
         );
 
@@ -128,7 +128,7 @@ final class SvgSanitizerTest extends TestCase
     #[DataProvider('safeSmilAttributeNameProvider')]
     public function testSmilAnimationsOfSafeAttributesArePreserved(string $element, string $attributeName): void
     {
-        $svg = (new SvgSanitizer())->sanitize(
+        $svg = new SvgSanitizer()->sanitize(
             '<svg><circle><' . $element . ' attributeName="' . $attributeName . '" from="1" to="5" dur="1s"/></circle></svg>',
         );
 
@@ -148,7 +148,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testAttributeNameOutsideSmilElementsIsNotTreatedAsSmil(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg><circle attributeName="href" r="5"/></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg><circle attributeName="href" r="5"/></svg>');
 
         $this->assertStringNotContainsString('javascript', $svg);
         $this->assertStringContainsString('r="5"', $svg);
@@ -156,7 +156,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testSmilElementsDoNotInheritSafeAttributeNamesFromSiblings(): void
     {
-        $svg = (new SvgSanitizer())->sanitize(
+        $svg = new SvgSanitizer()->sanitize(
             '<svg><circle><animate attributeName="r" to="5"/><animate attributeName="href" to="javascript:alert(1)"/></circle></svg>',
         );
 
@@ -167,7 +167,7 @@ final class SvgSanitizerTest extends TestCase
     public function testEveryUriAttributeOfTheReferenceIsRejectedAsSmilTarget(): void
     {
         foreach (SvgReference::URI_ATTRIBUTES as $attribute) {
-            $svg = (new SvgSanitizer())->sanitize('<svg><a><set attributeName="' . $attribute . '" to="javascript:alert(1)"/></a></svg>');
+            $svg = new SvgSanitizer()->sanitize('<svg><a><set attributeName="' . $attribute . '" to="javascript:alert(1)"/></a></svg>');
 
             $this->assertStringNotContainsString('attributeName', $svg, $attribute);
         }
@@ -180,7 +180,7 @@ final class SvgSanitizerTest extends TestCase
     public function testInvalidDocumentsAreRejected(string $input, string $exception = UnexpectedValueException::class): void
     {
         $this->expectException($exception);
-        (new SvgSanitizer())->sanitize($input);
+        new SvgSanitizer()->sanitize($input);
     }
 
     /**
@@ -201,7 +201,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testCdataSectionIsConvertedToText(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[.a > b{fill:red}]]></style></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[.a > b{fill:red}]]></style></svg>');
 
         $this->assertStringNotContainsString('CDATA', $svg);
         $this->assertStringContainsString('.a &gt; b{fill:red}', $svg);
@@ -209,7 +209,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testCommentInsideStyleIsRemoved(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><!--><img src=x onerror=alert(1)>--></style></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><!--><img src=x onerror=alert(1)>--></style></svg>');
 
         $this->assertStringNotContainsString('<img', $svg);
         $this->assertStringNotContainsString('<!--', $svg);
@@ -217,14 +217,14 @@ final class SvgSanitizerTest extends TestCase
 
     public function testStyleWithEscapedLessThanCharacterInCdataIsPreserved(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[[title="<a"]{fill:red}]]></style></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><![CDATA[[title="<a"]{fill:red}]]></style></svg>');
 
         $this->assertStringContainsString('[title="&lt;a"]{fill:red}', $svg);
     }
 
     public function testProcessingInstructionInsideStyleIsRemoved(): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><?x ><img src=x onerror=alert(1)>?></style></svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg"><style><?x ><img src=x onerror=alert(1)>?></style></svg>');
 
         $this->assertStringNotContainsString('<img', $svg);
         $this->assertStringNotContainsString('<?x', $svg);
@@ -232,7 +232,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testStyleWithMarkupIsRemovedWhenSerializedAsHtml(): void
     {
-        $svg = (new SvgSanitizer(new Html5Parser()))->sanitize('<svg><style><img src=x onerror=alert(1)></style></svg>');
+        $svg = new SvgSanitizer(new Html5Parser())->sanitize('<svg><style><img src=x onerror=alert(1)></style></svg>');
 
         $this->assertStringNotContainsString('<img', $svg);
     }
@@ -240,7 +240,7 @@ final class SvgSanitizerTest extends TestCase
     #[DataProvider('styleSerializedAsHtmlProvider')]
     public function testStylesSerializedAsHtmlAreCheckedInsideCdataSections(string $style, bool $kept): void
     {
-        $svg = (new SvgSanitizer(new Html5Parser()))->sanitize("<svg><style>{$style}</style></svg>");
+        $svg = new SvgSanitizer(new Html5Parser())->sanitize("<svg><style>{$style}</style></svg>");
 
         $this->assertSame($kept, str_contains($svg, '<style>'));
     }
@@ -260,7 +260,7 @@ final class SvgSanitizerTest extends TestCase
     #[DataProvider('hiddenMarkupProvider')]
     public function testCommentsAndProcessingInstructionsAreRemoved(string $content): void
     {
-        $svg = (new SvgSanitizer())->sanitize('<svg xmlns="http://www.w3.org/2000/svg">' . $content . '</svg>');
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg">' . $content . '</svg>');
 
         $this->assertStringNotContainsString('<img', $svg);
         $this->assertStringNotContainsString('<?x', $svg);
@@ -283,6 +283,6 @@ final class SvgSanitizerTest extends TestCase
     {
         $svg = '<svg xmlns="http://www.w3.org/2000/svg"><g><!-- a note, with a-dash --><path d="M0 0"/></g></svg>';
 
-        $this->assertSame($svg, (new SvgSanitizer())->sanitize($svg));
+        $this->assertSame($svg, new SvgSanitizer()->sanitize($svg));
     }
 }

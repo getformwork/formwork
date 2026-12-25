@@ -34,7 +34,7 @@ final class LanguagesTest extends TestCase
 
     public function testSingleLanguageIsNotMultiple(): void
     {
-        $this->assertFalse((new Languages(['available' => ['en']]))->hasMultiple());
+        $this->assertFalse(new Languages(['available' => ['en']])->hasMultiple());
     }
 
     public function testDefaultLanguageIsResolvedFromTheAvailableOnes(): void

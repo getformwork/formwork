@@ -12,8 +12,8 @@ final class FilesDataTest extends TestCase
 {
     public function testEmptyDataIsEmpty(): void
     {
-        $this->assertTrue((new FilesData([]))->isEmpty());
-        $this->assertSame([], (new FilesData([]))->getAll());
+        $this->assertTrue(new FilesData([])->isEmpty());
+        $this->assertSame([], new FilesData([])->getAll());
     }
 
     public function testFilesWithoutAnUploadAreEmpty(): void

@@ -16,7 +16,7 @@ final class ResizeTest extends TestCase
 {
     public function testSpecifierListsTheArgumentsOfTheTransform(): void
     {
-        $this->assertSame('Resize(width: 50, height: 25, resizeMode: \Formwork\Images\Transform\ResizeMode::Cover)', (new Resize(50, 25))->getSpecifier());
+        $this->assertSame('Resize(width: 50, height: 25, resizeMode: \Formwork\Images\Transform\ResizeMode::Cover)', new Resize(50, 25)->getSpecifier());
     }
 
     public function testMissingDimensionsAreComputedForEachImage(): void
@@ -30,7 +30,7 @@ final class ResizeTest extends TestCase
         $this->assertSame([50, 100], [imagesx($portrait), imagesy($portrait)]);
         $this->assertSame([50, 25], [imagesx($landscape), imagesy($landscape)]);
 
-        $byHeight = (new Resize(height: 50))->apply(imagecreatetruecolor(200, 100), new ImageInfo(['hasAlphaChannel' => false]));
+        $byHeight = new Resize(height: 50)->apply(imagecreatetruecolor(200, 100), new ImageInfo(['hasAlphaChannel' => false]));
         $this->assertSame([100, 50], [imagesx($byHeight), imagesy($byHeight)]);
 
         // The transform is not changed, so it identifies the same processed images in the cache
@@ -44,7 +44,7 @@ final class ResizeTest extends TestCase
     #[DataProvider('resizeModeProvider')]
     public function testResizeModesDetermineTheDimensions(ResizeMode $resizeMode, array $source, array $expected): void
     {
-        $gdImage = (new Resize(50, 50, $resizeMode))->apply(imagecreatetruecolor(...$source), new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Resize(50, 50, $resizeMode)->apply(imagecreatetruecolor(...$source), new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame($expected, [imagesx($gdImage), imagesy($gdImage)]);
     }
@@ -73,7 +73,7 @@ final class ResizeTest extends TestCase
         $gdImage = imagecreatetruecolor(200, 100);
         imagefilledrectangle($gdImage, 0, 0, 49, 99, 0xFF0000);
 
-        $gdImage = (new Resize(50, 50, $resizeMode))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Resize(50, 50, $resizeMode)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame($expected, imagecolorat($gdImage, ...$pixel));
     }
@@ -92,7 +92,7 @@ final class ResizeTest extends TestCase
         $gdImage = imagecreatetruecolor(200, 100);
         imagefill($gdImage, 0, 0, 0xFF0000);
 
-        $gdImage = (new Resize(50, 50, ResizeMode::Center))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => true]));
+        $gdImage = new Resize(50, 50, ResizeMode::Center)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => true]));
 
         // The image is 25 pixels high, so it is moved down by 12 pixels
         $this->assertSame(0x7F000000, imagecolorat($gdImage, 25, 11));
@@ -106,7 +106,7 @@ final class ResizeTest extends TestCase
         $gdImage = imagecreatetruecolor(100, 200);
         imagefill($gdImage, 0, 0, 0xFF0000);
 
-        $gdImage = (new Resize(50, 50, ResizeMode::Center))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => true]));
+        $gdImage = new Resize(50, 50, ResizeMode::Center)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => true]));
 
         $this->assertSame(0x7F000000, imagecolorat($gdImage, 11, 25));
         $this->assertSame(0xFF0000, imagecolorat($gdImage, 12, 25));
@@ -129,7 +129,7 @@ final class ResizeTest extends TestCase
                 : imagefilledrectangle($gdImage, $i * 100, 0, $i * 100 + 99, 99, $color);
         }
 
-        $gdImage = (new Resize(50, 50, ResizeMode::Cover))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Resize(50, 50, ResizeMode::Cover)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame(0x00FF00, imagecolorat($gdImage, 1, 1));
         $this->assertSame(0x00FF00, imagecolorat($gdImage, 48, 48));
@@ -170,7 +170,7 @@ final class ResizeTest extends TestCase
     {
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage($message);
-        (new Resize(10, 10, ResizeMode::Contain))->apply(imagecreatetruecolor(...$source), new ImageInfo(['hasAlphaChannel' => false]));
+        new Resize(10, 10, ResizeMode::Contain)->apply(imagecreatetruecolor(...$source), new ImageInfo(['hasAlphaChannel' => false]));
     }
 
     /**

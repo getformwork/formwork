@@ -16,7 +16,7 @@ final class WebpDecoderTest extends TestCase
     {
         $data = GdImagesFixture::webpFile(GdImagesFixture::webpChunk('VP8X', str_repeat("\x00", 10)), GdImagesFixture::webpChunk('EXIF', 'abc'));
 
-        $chunks = iterator_to_array((new WebpDecoder())->decode($data), false);
+        $chunks = iterator_to_array(new WebpDecoder()->decode($data), false);
 
         $this->assertSame(['VP8X', 'EXIF'], array_column($chunks, 'type'));
         $this->assertSame([12, 30], array_column($chunks, 'offset'));
@@ -28,7 +28,7 @@ final class WebpDecoderTest extends TestCase
     {
         $data = GdImagesFixture::webpFile(GdImagesFixture::webpChunk('ICCP', 'abc'), GdImagesFixture::webpChunk('EXIF', 'de'));
 
-        $chunks = iterator_to_array((new WebpDecoder())->decode($data), false);
+        $chunks = iterator_to_array(new WebpDecoder()->decode($data), false);
 
         $this->assertSame(['abc', 'de'], array_column($chunks, 'value'));
         $this->assertSame(24, $chunks[0]['position']);
@@ -38,7 +38,7 @@ final class WebpDecoderTest extends TestCase
     {
         $data = substr(GdImagesFixture::webpFile(GdImagesFixture::webpChunk('EXIF', 'abc')), 0, -1);
 
-        $chunks = iterator_to_array((new WebpDecoder())->decode($data), false);
+        $chunks = iterator_to_array(new WebpDecoder()->decode($data), false);
 
         $this->assertSame(['abc'], array_column($chunks, 'value'));
     }
@@ -47,14 +47,14 @@ final class WebpDecoderTest extends TestCase
     {
         $data = GdImagesFixture::webpFile(GdImagesFixture::webpChunk('EXIF', 'ab')) . GdImagesFixture::webpChunk('EXIF', 'cd');
 
-        $this->assertCount(1, iterator_to_array((new WebpDecoder())->decode($data)));
+        $this->assertCount(1, iterator_to_array(new WebpDecoder()->decode($data)));
     }
 
     public function testRealImagesAreDecoded(): void
     {
         $data = GdImagesFixture::webp();
 
-        $types = array_column(iterator_to_array((new WebpDecoder())->decode($data), false), 'type');
+        $types = array_column(iterator_to_array(new WebpDecoder()->decode($data), false), 'type');
 
         $this->assertSame(['VP8X', 'ALPH', 'VP8 '], $types);
     }
@@ -66,7 +66,7 @@ final class WebpDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid WebP data');
 
-        iterator_to_array((new WebpDecoder())->decode($data));
+        iterator_to_array(new WebpDecoder()->decode($data));
     }
 
     public function testRiffFilesOfAnotherTypeAreNotDecoded(): void
@@ -76,7 +76,7 @@ final class WebpDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid WebP data');
 
-        iterator_to_array((new WebpDecoder())->decode($data));
+        iterator_to_array(new WebpDecoder()->decode($data));
     }
 
     public function testChunksLongerThanTheDataAreNotDecoded(): void
@@ -86,6 +86,6 @@ final class WebpDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Unexpected end of data');
 
-        iterator_to_array((new WebpDecoder())->decode($data));
+        iterator_to_array(new WebpDecoder()->decode($data));
     }
 }

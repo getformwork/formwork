@@ -201,7 +201,7 @@ final class PluginTest extends TestCase
         $plugin->initialize();
         $plugin->initialize();
 
-        $this->assertSame(1, (new ReflectionProperty($plugin, 'services'))->getValue($plugin));
+        $this->assertSame(1, new ReflectionProperty($plugin, 'services')->getValue($plugin));
     }
 
     public function testManifestConfigIsLoadedAsDefaults(): void
@@ -265,7 +265,7 @@ final class PluginTest extends TestCase
 
         $viewFactory = $this->createMock(ViewFactory::class);
         $viewFactory->expects($this->once())->method('setResolutionPaths')->with(['plugin:resources-demo' => $plugin->path() . '/views']);
-        $container = (new ReflectionProperty(Plugin::class, 'container'))->getValue($plugin);
+        $container = new ReflectionProperty(Plugin::class, 'container')->getValue($plugin);
         $container->define(ViewFactory::class, $viewFactory);
 
         // The plugin loads its resources into the services of the application, which are restored afterwards
@@ -274,7 +274,7 @@ final class PluginTest extends TestCase
 
         foreach ($services as $service) {
             foreach (['storage', 'data'] as $property) {
-                $state[] = [$service, $property, (new ReflectionProperty($service, $property))->getValue($service)];
+                $state[] = [$service, $property, new ReflectionProperty($service, $property)->getValue($service)];
             }
         }
 
@@ -287,7 +287,7 @@ final class PluginTest extends TestCase
             $this->assertSame(App::instance()->schemes()->get('plugins.resources-demo'), $plugin->scheme());
         } finally {
             foreach ($state as [$service, $property, $value]) {
-                (new ReflectionProperty($service, $property))->setValue($service, $value);
+                new ReflectionProperty($service, $property)->setValue($service, $value);
             }
         }
     }

@@ -120,6 +120,6 @@ final class FileCollectionTest extends TestCase
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Values can be set only to associative and mutable collections');
 
-        (new FileCollection([]))->set('file', new File('/files/file.txt'));
+        new FileCollection([])->set('file', new File('/files/file.txt'));
     }
 }

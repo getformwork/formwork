@@ -128,7 +128,7 @@ trait BuildsUploads
         $fileUriGenerator = new FileUriGenerator($config, new Request(), $app->getService(UriGenerator::class));
 
         // The associations of the file types are the ones of the application
-        $associations = (new ReflectionProperty(FileFactory::class, 'associations'))->getValue($app->getService(FileFactory::class));
+        $associations = new ReflectionProperty(FileFactory::class, 'associations')->getValue($app->getService(FileFactory::class));
 
         return new FileUploader($config, new FileFactory(new UriGeneratorContainerFixture($app->getService(Container::class), $fileUriGenerator), $app->config(), $associations));
     }

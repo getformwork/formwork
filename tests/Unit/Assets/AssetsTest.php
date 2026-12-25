@@ -111,7 +111,7 @@ final class AssetsTest extends TestCase
     {
         $this->expectException(AssetResolutionException::class);
 
-        (new Assets())->get('file.css');
+        new Assets()->get('file.css');
     }
 
     public function testResolutionPathsCanBeExtendedWithoutLosingPreviousOnes(): void

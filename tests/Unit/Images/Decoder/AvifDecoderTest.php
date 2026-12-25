@@ -15,7 +15,7 @@ final class AvifDecoderTest extends TestCase
     {
         $data = $this->box('ftyp', 'avif') . $this->box('meta', 'abc') . $this->box('mdat', '');
 
-        $boxes = iterator_to_array((new AvifDecoder())->decode($data), false);
+        $boxes = iterator_to_array(new AvifDecoder()->decode($data), false);
 
         $this->assertSame(['ftyp', 'meta', 'mdat'], array_column($boxes, 'type'));
         $this->assertSame(['avif', 'abc', ''], array_column($boxes, 'value'));
@@ -28,7 +28,7 @@ final class AvifDecoderTest extends TestCase
         $large = pack('N', 1) . 'free' . pack('J', 19) . 'abc';
         $data = $this->box('ftyp', 'avis') . $large;
 
-        $boxes = iterator_to_array((new AvifDecoder())->decode($data), false);
+        $boxes = iterator_to_array(new AvifDecoder()->decode($data), false);
 
         $this->assertSame('abc', $boxes[1]['value']);
         $this->assertSame(19, $boxes[1]['size']);
@@ -38,7 +38,7 @@ final class AvifDecoderTest extends TestCase
     {
         $data = $this->box('ftyp', 'avif') . pack('N', 0) . 'mdat' . 'payload';
 
-        $boxes = iterator_to_array((new AvifDecoder())->decode($data), false);
+        $boxes = iterator_to_array(new AvifDecoder()->decode($data), false);
 
         $this->assertSame('payload', $boxes[1]['value']);
         $this->assertSame(strlen($data), $boxes[1]['position']);
@@ -48,7 +48,7 @@ final class AvifDecoderTest extends TestCase
     {
         $data = (string) file_get_contents(__DIR__ . '/../Fixtures/image.avif');
 
-        $types = array_column(iterator_to_array((new AvifDecoder())->decode($data), false), 'type');
+        $types = array_column(iterator_to_array(new AvifDecoder()->decode($data), false), 'type');
 
         $this->assertSame('ftyp', $types[0]);
         $this->assertContains('meta', $types);
@@ -61,7 +61,7 @@ final class AvifDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid AVIF data');
 
-        iterator_to_array((new AvifDecoder())->decode($data));
+        iterator_to_array(new AvifDecoder()->decode($data));
     }
 
     public function testDataWithoutTheFileTypeBoxIsNotDecoded(): void
@@ -71,7 +71,7 @@ final class AvifDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('missing ftyp box');
 
-        iterator_to_array((new AvifDecoder())->decode($data));
+        iterator_to_array(new AvifDecoder()->decode($data));
     }
 
     public function testUnsupportedBrandsAreNotDecoded(): void
@@ -81,7 +81,7 @@ final class AvifDecoderTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('unsupported brand');
 
-        iterator_to_array((new AvifDecoder())->decode($data));
+        iterator_to_array(new AvifDecoder()->decode($data));
     }
 
     public function testBoxesLongerThanTheDataAreNotDecoded(): void
@@ -91,7 +91,7 @@ final class AvifDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Unexpected end of data');
 
-        iterator_to_array((new AvifDecoder())->decode($data));
+        iterator_to_array(new AvifDecoder()->decode($data));
     }
 
     public function testBoxesSmallerThanTheirHeaderAreNotDecoded(): void
@@ -101,7 +101,7 @@ final class AvifDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Invalid box size');
 
-        iterator_to_array((new AvifDecoder())->decode($data));
+        iterator_to_array(new AvifDecoder()->decode($data));
     }
 
     public function testTruncatedBoxHeadersAreNotDecoded(): void
@@ -111,7 +111,7 @@ final class AvifDecoderTest extends TestCase
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Unexpected end of data');
 
-        iterator_to_array((new AvifDecoder())->decode($data));
+        iterator_to_array(new AvifDecoder()->decode($data));
     }
 
     private function box(string $type, string $payload): string

@@ -12,7 +12,7 @@ final class LoggerManagerTest extends TestCase
 {
     public function testLoggersAreNamedAfterTheirChannel(): void
     {
-        $this->assertSame('cache', (new LoggerManager())->get('cache')->channel());
+        $this->assertSame('cache', new LoggerManager()->get('cache')->channel());
     }
 
     public function testTheSameLoggerIsReturnedForAChannel(): void

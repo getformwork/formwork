@@ -27,7 +27,7 @@ final class RoleTest extends TestCase
 
     public function testPlainTitlesAreReturnedAsTheyAre(): void
     {
-        $this->assertSame('Editor', (new Role('editor', 'Editor', new Permissions([]), $this->translations()))->title());
+        $this->assertSame('Editor', new Role('editor', 'Editor', new Permissions([]), $this->translations())->title());
     }
 
     public function testTitlesAreTranslatedWithTheCurrentTranslation(): void

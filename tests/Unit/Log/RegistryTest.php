@@ -61,7 +61,7 @@ final class RegistryTest extends TestCase
     {
         $this->expectException(UnexpectedValueException::class);
         $this->expectExceptionMessage('Undefined key "missing"');
-        (new Registry($this->file))->get('missing');
+        new Registry($this->file)->get('missing');
     }
 
     public function testSettingAKeyAgainReplacesTheValue(): void
@@ -126,7 +126,7 @@ final class RegistryTest extends TestCase
 
         unset($registry);
 
-        $this->assertSame(['key' => 'value'], (new Registry($this->file))->toArray());
+        $this->assertSame(['key' => 'value'], new Registry($this->file)->toArray());
     }
 
     public function testUnchangedRegistriesAreNotRewrittenWhenDestroyed(): void
@@ -157,7 +157,7 @@ final class RegistryTest extends TestCase
         $registry->remove('a');
         $registry->save();
 
-        $this->assertSame(['b' => 2], (new Registry($this->file))->toArray());
+        $this->assertSame(['b' => 2], new Registry($this->file)->toArray());
     }
 
     public function testExistingFilesAreLoadedBeforeBeingModified(): void
@@ -228,7 +228,7 @@ final class RegistryTest extends TestCase
         $registry->set('key', null);
         $registry->save();
 
-        $this->assertTrue((new Registry($this->file))->has('key'));
+        $this->assertTrue(new Registry($this->file)->has('key'));
     }
 
     public function testIntegerLikeKeysAreSupported(): void
@@ -237,7 +237,7 @@ final class RegistryTest extends TestCase
         $registry->set('20250102', 5);
         $registry->save();
 
-        $this->assertSame(5, (new Registry($this->file))->get('20250102'));
+        $this->assertSame(5, new Registry($this->file)->get('20250102'));
     }
 
     public function testInvalidJsonIsReported(): void
@@ -246,7 +246,7 @@ final class RegistryTest extends TestCase
         FileSystem::write($this->file, '{not json');
 
         $this->expectException(JsonException::class);
-        (new Registry($this->file))->toArray();
+        new Registry($this->file)->toArray();
     }
 
     public function testFailedLoadsDoNotOverwriteTheFile(): void
@@ -295,6 +295,6 @@ final class RegistryTest extends TestCase
         FileSystem::write($this->file, '{"key":"external"}');
         $registry->save();
 
-        $this->assertSame('value', (new Registry($this->file))->get('key'));
+        $this->assertSame('value', new Registry($this->file)->get('key'));
     }
 }

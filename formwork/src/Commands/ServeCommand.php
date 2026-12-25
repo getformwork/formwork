@@ -137,7 +137,7 @@ final class ServeCommand implements CommandInterface
     {
         $this->startTime = microtime(true);
 
-        $php = (new PhpExecutableFinder())->find();
+        $php = new PhpExecutableFinder()->find();
 
         $this->process = new Process([
             $php,

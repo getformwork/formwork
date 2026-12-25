@@ -38,6 +38,6 @@ final class TranslatedExceptionTest extends TestCase
 
     public function testEmptyLanguageStringsAreAllowed(): void
     {
-        $this->assertSame('', (new TranslatedException('message', ''))->getLanguageString());
+        $this->assertSame('', new TranslatedException('message', '')->getLanguageString());
     }
 }

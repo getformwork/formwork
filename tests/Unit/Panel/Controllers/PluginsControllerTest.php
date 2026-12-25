@@ -52,7 +52,7 @@ final class PluginsControllerTest extends TestCase
     protected function tearDown(): void
     {
         if ($this->originalPlugins !== null) {
-            (new ReflectionProperty(AbstractCollection::class, 'data'))->setValue(App::instance()->plugins(), $this->originalPlugins);
+            new ReflectionProperty(AbstractCollection::class, 'data')->setValue(App::instance()->plugins(), $this->originalPlugins);
             $this->originalPlugins = null;
         }
 
@@ -215,7 +215,7 @@ final class PluginsControllerTest extends TestCase
             }
         };
         $plugins = new Plugins(App::instance()->config(), App::instance()->getService(PluginFactory::class), $events);
-        (new ReflectionProperty(AbstractCollection::class, 'data'))->setValue($plugins, ['beta' => $plugin]);
+        new ReflectionProperty(AbstractCollection::class, 'data')->setValue($plugins, ['beta' => $plugin]);
 
         $this->controller(services: [EventDispatcher::class => $events])->enable(new RouteParams(['id' => 'beta']), $plugins);
         $this->controller(services: [EventDispatcher::class => $events])->disable(new RouteParams(['id' => 'beta']), $plugins);

@@ -19,7 +19,7 @@ final class JpegHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new JpegHandler(GdImagesFixture::jpeg()))->getInfo();
+        $info = new JpegHandler(GdImagesFixture::jpeg())->getInfo();
 
         $this->assertSame('image/jpeg', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -262,7 +262,7 @@ final class JpegHandlerTest extends TestCase
 
     public function testTransformsAndMetadataAreSupported(): void
     {
-        $this->assertTrue((new JpegHandler(GdImagesFixture::jpeg()))->supportsTransforms());
+        $this->assertTrue(new JpegHandler(GdImagesFixture::jpeg())->supportsTransforms());
         $this->assertTrue(JpegHandler::supportsColorProfile());
         $this->assertTrue(JpegHandler::supportsExifData());
     }

@@ -277,7 +277,7 @@ final class RequestTest extends TestCase
 
     public function testHostIsMissingWithoutHeaderAndServerData(): void
     {
-        $this->assertNull((new Request(server: ['REQUEST_METHOD' => 'GET']))->host());
+        $this->assertNull(new Request(server: ['REQUEST_METHOD' => 'GET'])->host());
     }
 
     public function testHostHeaderTakesPrecedenceOverServerName(): void

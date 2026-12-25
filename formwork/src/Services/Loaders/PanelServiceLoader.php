@@ -135,7 +135,7 @@ final class PanelServiceLoader implements DefinitionAwareServiceLoaderInterface,
             }
 
             // The current step of a pending login is reachable before the user is logged in
-            if ($route->getName() === (new PendingLogin($this->request->session(), $this->users, $this->config->getInt('system.authentication.pendingLogin.duration')))->step()) {
+            if ($route->getName() === new PendingLogin($this->request->session(), $this->users, $this->config->getInt('system.authentication.pendingLogin.duration'))->step()) {
                 return;
             }
 

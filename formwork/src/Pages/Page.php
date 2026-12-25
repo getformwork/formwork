@@ -857,7 +857,7 @@ class Page extends Model implements Stringable
             'preferred' => $site->languages()->preferred(),
         ]);
 
-        $this->files ??= (new FileCollection($files))->sort();
+        $this->files ??= new FileCollection($files)->sort();
 
         $this->data = Arr::override(
             $this->defaults(),

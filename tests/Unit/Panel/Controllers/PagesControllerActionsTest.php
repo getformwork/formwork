@@ -216,7 +216,7 @@ final class PagesControllerActionsTest extends TestCase
         $this->assertOutcome(['to' => 'panel.pages.edit', 'notices' => ['success']], $response);
         $this->assertStringContainsString('About us', FileSystem::read((string) $page?->contentFile()?->path()));
 
-        $item = (new ContentHistory((string) $page?->contentPath()))->lastItem();
+        $item = new ContentHistory((string) $page?->contentPath())->lastItem();
 
         $this->assertInstanceOf(ContentHistoryItem::class, $item);
         $this->assertSame('tester', $item->user());
@@ -367,7 +367,7 @@ final class PagesControllerActionsTest extends TestCase
         $directory = glob($this->pagesPath . '/*fresh', GLOB_ONLYDIR)[0] ?? '';
 
         $this->assertStringContainsString('published: false', FileSystem::read(glob($directory . '/*.md')[0] ?? ''));
-        $this->assertTrue((new ContentHistory($directory))->isJustCreated());
+        $this->assertTrue(new ContentHistory($directory)->isJustCreated());
     }
 
     public function testPagesCanBeDuplicated(): void
@@ -591,7 +591,7 @@ final class PagesControllerActionsTest extends TestCase
             ...App::instance()->config()->getArray('site'),
             'contentPath' => $this->pagesPath,
         ]]);
-        (new ReflectionProperty(Site::class, 'languages'))->setValue($this->site, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
+        new ReflectionProperty(Site::class, 'languages')->setValue($this->site, new Languages(['available' => ['en', 'it'], 'default' => 'en']));
         $this->site->load();
     }
 

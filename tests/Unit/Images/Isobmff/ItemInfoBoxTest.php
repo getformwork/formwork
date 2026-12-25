@@ -47,7 +47,7 @@ final class ItemInfoBoxTest extends TestCase
 
     public function testUnknownChildrenAreIgnored(): void
     {
-        $payload = Box::fullBoxHeader(0) . Bytes::pack(2, 2) . $this->entry(1, 'av01')->encode() . (new Box('free', 'ignored'))->encode();
+        $payload = Box::fullBoxHeader(0) . Bytes::pack(2, 2) . $this->entry(1, 'av01')->encode() . new Box('free', 'ignored')->encode();
         $box = ItemInfoBox::fromBox(new Box(ItemInfoBox::TYPE, $payload));
 
         $this->assertSame([1], $box->idsByType('av01'));

@@ -32,7 +32,7 @@ final class PermissionsTest extends TestCase
     #[DataProvider('inheritanceProvider')]
     public function testPermissionsAreInheritedFromTheUpperLevel(array $map, string $permission, bool $expected): void
     {
-        $this->assertSame($expected, (new Permissions($map))->has($permission));
+        $this->assertSame($expected, new Permissions($map)->has($permission));
     }
 
     /**
@@ -56,7 +56,7 @@ final class PermissionsTest extends TestCase
 
     public function testEmptyPermissionNamesAreNotGranted(): void
     {
-        $this->assertFalse((new Permissions(['panel' => true]))->has(''));
+        $this->assertFalse(new Permissions(['panel' => true])->has(''));
     }
 
     public function testPermissionNamesAreCaseSensitive(): void

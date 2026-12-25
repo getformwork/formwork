@@ -12,7 +12,7 @@ abstract class AbstractTransform implements TransformInterface
     {
         $data = [];
 
-        foreach ((new ReflectionClass($this))->getProperties() as $reflectionProperty) {
+        foreach (new ReflectionClass($this)->getProperties() as $reflectionProperty) {
             $data[$reflectionProperty->getName()] = $reflectionProperty->getValue($this);
         }
 

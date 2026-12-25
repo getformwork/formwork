@@ -208,7 +208,7 @@ final class UsersControllerTest extends TestCase
             $app->getService(Schemes::class),
             $app->getService(FieldFactory::class),
         );
-        (new ReflectionProperty(Model::class, 'scheme'))->setValue($user, $scheme);
+        new ReflectionProperty(Model::class, 'scheme')->setValue($user, $scheme);
         $user->save();
 
         $current = $this->createStub(User::class);
@@ -222,7 +222,7 @@ final class UsersControllerTest extends TestCase
         $fields->setValues(['title' => 'untitled', ...$submitted], null);
         $this->assertTrue($fields->isValid());
 
-        (new ReflectionMethod($this->controller, 'updateUser'))->invoke($this->controller, $user, new FormData($fields->extract('value')));
+        new ReflectionMethod($this->controller, 'updateUser')->invoke($this->controller, $user, new FormData($fields->extract('value')));
 
         $saved = $this->savedUser('subject');
 

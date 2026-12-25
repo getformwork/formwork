@@ -23,7 +23,7 @@ final class PngHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new PngHandler(GdImagesFixture::png()))->getInfo();
+        $info = new PngHandler(GdImagesFixture::png())->getInfo();
 
         $this->assertSame('image/png', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -45,7 +45,7 @@ final class PngHandlerTest extends TestCase
         imagepng($image);
         $data = (string) ob_get_clean();
 
-        $info = (new PngHandler($data))->getInfo();
+        $info = new PngHandler($data)->getInfo();
 
         $this->assertSame(ColorSpace::Palette, $info->colorSpace());
         $this->assertSame(3, $info->colorNumber());
@@ -58,7 +58,7 @@ final class PngHandlerTest extends TestCase
     public function testColorTypesDetermineTheColorSpaceAndTheAlphaChannel(int $colorType, ColorSpace $colorSpace, bool $hasAlphaChannel): void
     {
         $header = pack('NN', 8, 8) . chr(8) . chr($colorType) . "\x00\x00\x00";
-        $info = (new PngHandler(self::HEADER . GdImagesFixture::pngChunk('IHDR', $header) . GdImagesFixture::pngChunk('IEND', '')))->getInfo();
+        $info = new PngHandler(self::HEADER . GdImagesFixture::pngChunk('IHDR', $header) . GdImagesFixture::pngChunk('IEND', ''))->getInfo();
 
         $this->assertSame($colorSpace, $info->colorSpace());
         $this->assertSame($hasAlphaChannel, $info->hasAlphaChannel());
@@ -78,7 +78,7 @@ final class PngHandlerTest extends TestCase
 
     public function testTransformsAndMetadataAreSupported(): void
     {
-        $this->assertTrue((new PngHandler(GdImagesFixture::png()))->supportsTransforms());
+        $this->assertTrue(new PngHandler(GdImagesFixture::png())->supportsTransforms());
         $this->assertTrue(PngHandler::supportsColorProfile());
         $this->assertTrue(PngHandler::supportsExifData());
     }

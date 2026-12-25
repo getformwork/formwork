@@ -168,6 +168,6 @@ final class AssetsControllerTest extends TestCase
 
     private function responseFile(FileResponse $fileResponse): string
     {
-        return (string) (new ReflectionProperty(FileResponse::class, 'path'))->getValue($fileResponse);
+        return (string) new ReflectionProperty(FileResponse::class, 'path')->getValue($fileResponse);
     }
 }

@@ -464,7 +464,7 @@ final class ToolsControllerTest extends TestCase
     {
         $controller = $this->controller();
 
-        return (new ReflectionMethod($controller, $method))->invoke($controller);
+        return new ReflectionMethod($controller, $method)->invoke($controller);
     }
 
     /**
@@ -520,6 +520,6 @@ final class ToolsControllerTest extends TestCase
     {
         $controller = $this->logsController();
 
-        return (new ReflectionMethod($controller, $method))->invoke($controller, ...$arguments);
+        return new ReflectionMethod($controller, $method)->invoke($controller, ...$arguments);
     }
 }

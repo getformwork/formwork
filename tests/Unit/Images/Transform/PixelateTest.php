@@ -16,7 +16,7 @@ final class PixelateTest extends TestCase
         imagesetpixel($gdImage, 0, 0, 0xFF0000);
         imagesetpixel($gdImage, 3, 3, 0x00FF00);
 
-        $gdImage = (new Pixelate(2))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Pixelate(2)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([0xFF0000, 0xFF0000, 0x000000, 0x000000], [
             imagecolorat($gdImage, 0, 0),

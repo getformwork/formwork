@@ -42,7 +42,7 @@ final class UsersServiceLoader implements DefinitionAwareServiceLoaderInterface,
     public static function onDefined(Container $container): void
     {
         $container->get(EventDispatcher::class)->on('routeActionResolved', static function (RouteActionResolvedEvent $routeActionResolvedEvent) use ($container): void {
-            $attributes = (new ReflectionFunction($routeActionResolvedEvent->action()))->getAttributes(Permission::class);
+            $attributes = new ReflectionFunction($routeActionResolvedEvent->action())->getAttributes(Permission::class);
 
             if ($attributes === []) {
                 return;

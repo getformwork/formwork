@@ -104,7 +104,7 @@ final class PluginsTest extends TestCase
 
         $plugin = $this->plugins->get('listenA');
         $this->assertTrue($plugin?->isInitialized());
-        $this->assertSame(['customEvent'], (new ReflectionProperty($plugin, 'received'))->getValue());
+        $this->assertSame(['customEvent'], new ReflectionProperty($plugin, 'received')->getValue());
     }
 
     public function testInitializingAPluginTwiceDoesNotRegisterItsListenersTwice(): void
@@ -124,7 +124,7 @@ final class PluginsTest extends TestCase
 
         $plugin = $this->plugins->get('listenB');
         $this->assertInstanceOf(Plugin::class, $plugin);
-        $this->assertSame(1, (new ReflectionProperty($plugin, 'calls'))->getValue());
+        $this->assertSame(1, new ReflectionProperty($plugin, 'calls')->getValue());
     }
 
     public function testPluginInitializationErrorsPropagate(): void

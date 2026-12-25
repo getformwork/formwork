@@ -90,7 +90,7 @@ final class ColorProfileTest extends TestCase
         $truncatedMluc = "mluc\x00\x00\x00\x00" . pack('NN', 5, 12);
 
         foreach ([$truncatedDesc, $outOfRangeMluc, $truncatedMluc] as $value) {
-            $this->assertSame('', (new ColorProfile($this->profile(['desc' => $value])))->name());
+            $this->assertSame('', new ColorProfile($this->profile(['desc' => $value]))->name());
         }
     }
 
@@ -98,7 +98,7 @@ final class ColorProfileTest extends TestCase
     {
         $desc = "desc\x00\x00\x00\x00" . pack('N', 1000) . "Short\x00";
 
-        $this->assertSame('Short', (new ColorProfile($this->profile(['desc' => $desc])))->name());
+        $this->assertSame('Short', new ColorProfile($this->profile(['desc' => $desc]))->name());
     }
 
     #[DataProvider('invalidProfileProvider')]

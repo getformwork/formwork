@@ -20,7 +20,7 @@ final class SchemeFactoryTest extends TestCase
             ->with(Scheme::class, ['id' => 'pages.post', 'data' => ['title' => 'Post']])
             ->willReturn($scheme);
 
-        $this->assertSame($scheme, (new SchemeFactory($container))->make('pages.post', ['title' => 'Post']));
+        $this->assertSame($scheme, new SchemeFactory($container)->make('pages.post', ['title' => 'Post']));
     }
 
     public function testDataDefaultsToAnEmptyArray(): void
@@ -31,6 +31,6 @@ final class SchemeFactoryTest extends TestCase
             ->with(Scheme::class, ['id' => 'files.file', 'data' => []])
             ->willReturn($this->createStub(Scheme::class));
 
-        (new SchemeFactory($container))->make('files.file');
+        new SchemeFactory($container)->make('files.file');
     }
 }

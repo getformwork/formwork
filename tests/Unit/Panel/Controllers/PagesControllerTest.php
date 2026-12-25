@@ -66,7 +66,7 @@ final class PagesControllerTest extends TestCase
             $app->getService(Schemes::class),
             $app->getService(FieldFactory::class),
         );
-        (new ReflectionProperty(Model::class, 'scheme'))->setValue($page, $scheme);
+        new ReflectionProperty(Model::class, 'scheme')->setValue($page, $scheme);
 
         // Mimic the form, which submits every field
         $fields = $page->fields();
@@ -83,7 +83,7 @@ final class PagesControllerTest extends TestCase
         $reflectionMethod = new ReflectionMethod($pagesController, 'updatePage');
         $reflectionMethod->invoke($pagesController, $page, $formData, new RequestData(['slug' => 'about', 'language' => null]));
 
-        $frontmatter = (new ContentFile($contentPath))->frontmatter();
+        $frontmatter = new ContentFile($contentPath)->frontmatter();
 
         $saved = array_intersect_key($frontmatter, array_flip([...array_keys($existing), ...array_map(static fn(string $name): string => explode('.', $name)[0], array_keys(self::formSaveFields()))]));
 

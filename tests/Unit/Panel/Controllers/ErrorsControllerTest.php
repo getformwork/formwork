@@ -173,7 +173,7 @@ final class ErrorsControllerTest extends TestCase
         // Errors are converted to exceptions by the error handler of the application
         $displayErrors = ini_get('display_errors');
         $errorReporting = error_reporting(E_ALL);
-        (new ReflectionMethod(App::class, 'loadErrorHandler'))->invoke(App::instance());
+        new ReflectionMethod(App::class, 'loadErrorHandler')->invoke(App::instance());
 
         try {
             $errorException = $this->captureException(ErrorException::class, static fn(): bool => trigger_error('Warning', E_USER_WARNING));
@@ -232,7 +232,7 @@ final class ErrorsControllerTest extends TestCase
         $controller = $this->controller();
 
         /** @var array<mixed> */
-        return (new ReflectionMethod($controller, 'getTrace'))->invoke($controller, $throwable);
+        return new ReflectionMethod($controller, 'getTrace')->invoke($controller, $throwable);
     }
 
     /**

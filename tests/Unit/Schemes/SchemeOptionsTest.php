@@ -30,6 +30,6 @@ final class SchemeOptionsTest extends TestCase
 
     public function testToArrayReturnsTheOptions(): void
     {
-        $this->assertSame(['a' => 1], (new SchemeOptions(['a' => 1]))->toArray());
+        $this->assertSame(['a' => 1], new SchemeOptions(['a' => 1])->toArray());
     }
 }

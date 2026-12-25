@@ -24,6 +24,6 @@ final class RateLimitExceededExceptionTest extends TestCase
 
     public function testResetTimeIsZeroByDefault(): void
     {
-        $this->assertSame(0, (new RateLimitExceededException())->getResetTime());
+        $this->assertSame(0, new RateLimitExceededException()->getResetTime());
     }
 }

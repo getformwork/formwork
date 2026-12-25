@@ -24,10 +24,10 @@ final class MetaBoxTest extends TestCase
     {
         $meta = $this->meta([
             new Box('hdlr', 'handler'),
-            (new ItemInfoBox())->toBox(),
-            (new ItemLocationBox())->toBox(),
+            new ItemInfoBox()->toBox(),
+            new ItemLocationBox()->toBox(),
             new Box(ItemPropertiesBox::TYPE, Box::encodeAll([new Box('ipco', '')])),
-            (new ItemReferenceBox())->toBox(),
+            new ItemReferenceBox()->toBox(),
         ]);
 
         $this->assertInstanceOf(ItemInfoBox::class, $meta->find(ItemInfoBox::class));
@@ -106,7 +106,7 @@ final class MetaBoxTest extends TestCase
     public function testTheItemLocationsAndTheItemDataAreReplaced(): void
     {
         $locations = new ItemLocationBox(0, 4, [1 => new ItemLocation(1, 0, 0, [new Extent(8, 4)])]);
-        $meta = $this->meta([new Box('hdlr', 'handler'), (new ItemLocationBox())->toBox(), new Box('idat', 'old')]);
+        $meta = $this->meta([new Box('hdlr', 'handler'), new ItemLocationBox()->toBox(), new Box('idat', 'old')]);
 
         $replaced = $meta->withItemData($locations, 'new');
 
@@ -117,7 +117,7 @@ final class MetaBoxTest extends TestCase
 
     public function testTheItemDataBoxIsRemovedWhenItBecomesEmpty(): void
     {
-        $meta = $this->meta([(new ItemLocationBox())->toBox(), new Box('idat', 'old')]);
+        $meta = $this->meta([new ItemLocationBox()->toBox(), new Box('idat', 'old')]);
 
         $this->assertNull($meta->withItemData(new ItemLocationBox(), '')->idat());
     }
