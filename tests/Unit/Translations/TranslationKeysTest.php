@@ -18,12 +18,12 @@ final class TranslationKeysTest extends TestCase
     /**
      * Directories containing code that references translation strings
      */
-    private const array SOURCE_DIRECTORIES = ['formwork/src', 'formwork/views', 'formwork/fields', 'panel/config', 'panel/views'];
+    private const array SOURCE_DIRECTORIES = ['src', 'views', 'fields', 'panel/config', 'panel/views'];
 
     /**
      * Files of the English translation strings, which are the reference for every other language
      */
-    private const array TRANSLATION_FILES = ['formwork/translations/en.yaml', 'panel/translations/en.yaml'];
+    private const array TRANSLATION_FILES = ['translations/en.yaml', 'panel/translations/en.yaml'];
 
     /**
      * @return iterable<string, array{string}>
@@ -70,7 +70,7 @@ final class TranslationKeysTest extends TestCase
      */
     public static function pageErrorKeysProvider(): iterable
     {
-        preg_match_all('/new InvalidValueException\([^;]*?,\s*\'([A-Za-z]+)\'\)/', FileSystem::read(self::path('formwork/src/Pages/Page.php')), $matches);
+        preg_match_all('/new InvalidValueException\([^;]*?,\s*\'([A-Za-z]+)\'\)/', FileSystem::read(self::path('src/Pages/Page.php')), $matches);
 
         foreach (array_unique($matches[1]) as $identifier) {
             foreach (['cannotCreate', 'cannotEdit'] as $action) {

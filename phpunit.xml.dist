@@ -22,11 +22,11 @@
 
     <source>
         <include>
-            <directory suffix=".php">./formwork/src</directory>
+            <directory suffix=".php">./src</directory>
         </include>
         <exclude>
-            <directory suffix=".php">./formwork/src/Images/Exif/tables</directory>
-            <directory suffix=".php">./formwork/src/Utils/scripts</directory>
+            <directory suffix=".php">./src/Images/Exif/tables</directory>
+            <directory suffix=".php">./src/Utils/scripts</directory>
         </exclude>
     </source>
 

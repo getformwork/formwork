@@ -62,7 +62,7 @@ final class LoginNotificationViewTest extends TestCase
 
         $app = App::instance();
 
-        $view = new View('@panel._login.notification', ['panel' => $panel], ['panel' => TestInstallation::rootPath() . '/panel/views'], [
+        $view = new View('@panel._login.notification', ['panel' => $panel], ['panel' => TestInstallation::systemPath() . '/panel/views'], [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($app),
             'icon' => static fn(string $icon): string => '',
         ]);

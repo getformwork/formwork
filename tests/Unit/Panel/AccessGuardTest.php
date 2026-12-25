@@ -79,7 +79,7 @@ final class AccessGuardTest extends TestCase
     public static function panelRoutesProvider(): iterable
     {
         /** @var array{routes: array<string, array{path: string}>} $data */
-        $data = Php::parseFile(TestInstallation::rootPath() . '/panel/config/routes/routes.php');
+        $data = Php::parseFile(TestInstallation::systemPath() . '/panel/config/routes/routes.php');
 
         foreach ($data['routes'] as $name => $route) {
             yield $name => [$name, $route['path']];
@@ -92,7 +92,7 @@ final class AccessGuardTest extends TestCase
     public static function panelActionProvider(): iterable
     {
         /** @var array{routes: array<string, array{action?: mixed}>} $data */
-        $data = Php::parseFile(TestInstallation::rootPath() . '/panel/config/routes/routes.php');
+        $data = Php::parseFile(TestInstallation::systemPath() . '/panel/config/routes/routes.php');
 
         foreach ($data['routes'] as $name => $route) {
             if (is_string($route['action'] ?? null) && str_contains($route['action'], '@')) {

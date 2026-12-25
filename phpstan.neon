@@ -1,22 +1,23 @@
 includes:
     - phpstan-baseline.neon
     - phar://phpstan.phar/conf/bleedingEdge.neon
-    - ../vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
 parameters:
     level: 8
     paths:
-        - ../
+        - .
     excludePaths:
         - views
-        - ../cache
-        - ../panel/node_modules(?)
-        - ../panel/views
-        - ../site/templates
-        - ../site/plugins
-        - ../tests/*/Fixtures/*
-        - ../vendor
+        - cache
+        - panel/node_modules(?)
+        - panel/views
+        - site/templates
+        - site/plugins
+        - tests/Fixtures
+        - tests/*/Fixtures/*
+        - vendor
     scanFiles:
-        - ../index.php
+        - index.php
     ignoreErrors:
         - '#^Call to an undefined method Formwork\\Collections\\CollectionDataProxy#'
         - '#^Call to an undefined method Formwork\\Fields\\Field::#'
@@ -26,7 +27,7 @@ parameters:
         -
             message: '#^Call to method PHPUnit\\Framework\\Assert::assert#'
             identifier: method.alreadyNarrowedType
-            path: ../tests
+            path: tests
         -
             message: '#^Call to an undefined method Formwork\\Tests\\Unit\\[A-Za-z]+\\Fixtures\\#'
-            path: ../tests
+            path: tests

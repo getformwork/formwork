@@ -356,7 +356,7 @@ final class ToolsController extends AbstractController
     }
 
     /**
-     * Get composer.json data
+     * Get the data of Formwork's composer.json
      *
      * @return array<string, mixed>
      */
@@ -365,10 +365,7 @@ final class ToolsController extends AbstractController
         if (isset($this->composerJson)) {
             return $this->composerJson;
         }
-        if (FileSystem::exists($this->app->rootPath() . '/composer.json')) {
-            return $this->composerJson = Json::parseFile($this->app->rootPath() . '/composer.json');
-        }
-        return $this->composerJson = [];
+        return $this->composerJson = Json::parseFile($this->app->systemPath() . '/composer.json');
     }
 
     /**

@@ -351,7 +351,7 @@ final class AuthenticationControllerTest extends TestCase
         $schemes = App::instance()->getService(Schemes::class);
 
         if (!$schemes->has('forms.login')) {
-            $schemes->loadFromPath(TestInstallation::rootPath() . '/panel/schemes');
+            $schemes->loadFromPath(TestInstallation::systemPath() . '/panel/schemes');
         }
 
         return $schemes;

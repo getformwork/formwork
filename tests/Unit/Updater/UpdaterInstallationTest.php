@@ -112,17 +112,17 @@ final class UpdaterInstallationTest extends TestCase
         $this->assertStringContainsString('invalid destination', $runtimeException->getMessage());
 
         $this->assertFileDoesNotExist(TESTS_TMP_PATH . '/outside.txt');
-        $this->assertFileDoesNotExist(dirname(TestInstallation::rootPath()) . '/outside.txt');
+        $this->assertFileDoesNotExist(dirname(TestInstallation::systemPath()) . '/outside.txt');
     }
 
     public function testTheRealInstallationIsNeverTouched(): void
     {
-        $before = FileSystem::read(TestInstallation::rootPath() . '/index.php');
+        $before = FileSystem::read(TestInstallation::systemPath() . '/composer.json');
 
         $this->updater()->update(force: true);
 
-        $this->assertSame($before, FileSystem::read(TestInstallation::rootPath() . '/index.php'));
-        $this->assertFileDoesNotExist(TestInstallation::rootPath() . '/formwork/src/Added.php');
+        $this->assertSame($before, FileSystem::read(TestInstallation::systemPath() . '/composer.json'));
+        $this->assertFileDoesNotExist(TestInstallation::systemPath() . '/formwork');
     }
 
     private function updater(): Updater

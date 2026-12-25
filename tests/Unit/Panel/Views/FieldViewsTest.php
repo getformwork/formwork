@@ -268,7 +268,7 @@ final class FieldViewsTest extends TestCase
 
         $methods = [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($this->app),
-            ...(require TestInstallation::rootPath() . '/panel/config/views/methods.php')($this->app, $panel),
+            ...(require TestInstallation::systemPath() . '/panel/config/views/methods.php')($this->app, $panel),
             // Icons are loaded from the panel assets, which are not needed here
             'icon' => static fn(string $icon): string => '<svg data-icon="' . $icon . '"></svg>',
             // The translations of the panel are not loaded
@@ -278,7 +278,7 @@ final class FieldViewsTest extends TestCase
         $view = new View(
             $name,
             [...$vars, 'app' => $this->app, 'site' => $this->app->site()],
-            ['' => TestInstallation::rootPath() . '/site/templates', 'panel' => TestInstallation::rootPath() . '/panel/views'],
+            ['' => $this->app->rootPath() . '/site/templates', 'panel' => TestInstallation::systemPath() . '/panel/views'],
             $methods,
         );
 

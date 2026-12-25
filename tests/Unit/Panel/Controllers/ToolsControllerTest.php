@@ -57,8 +57,9 @@ final class ToolsControllerTest extends TestCase
             }
         }
 
+        // The requirements are those of Formwork, not of the site
         FileSystem::write($root . '/composer.json', Json::encode([
-            'require' => ['php' => '>=8.3', 'ext-mbstring' => '*', 'ext-zip' => '*', 'league/commonmark' => '^2.4'],
+            'require' => ['getformwork/formwork' => '^3.0'],
         ]));
         FileSystem::write($root . '/composer.lock', Json::encode([
             'packages' => [['name' => 'league/commonmark', 'version' => '2.4.0']],

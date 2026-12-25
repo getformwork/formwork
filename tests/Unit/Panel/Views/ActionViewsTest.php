@@ -184,7 +184,7 @@ final class ActionViewsTest extends TestCase
 
         $app = App::instance();
 
-        $view = new View($name, ['panel' => $panel, ...$vars], ['panel' => TestInstallation::rootPath() . '/panel/views'], [
+        $view = new View($name, ['panel' => $panel, ...$vars], ['panel' => TestInstallation::systemPath() . '/panel/views'], [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($app),
             'translate' => static fn(string $key): string => $key,
             'icon'      => static fn(string $icon): string => '',

@@ -55,7 +55,7 @@ final class PanelHeaderTest extends TestCase
 
     private function renderHeader(string $siteTitle, bool $canEditSite): string
     {
-        $layout = FileSystem::read(TestInstallation::rootPath() . '/panel/views/layouts/panel.php');
+        $layout = FileSystem::read(TestInstallation::systemPath() . '/panel/views/layouts/panel.php');
 
         $this->assertSame(1, preg_match('#<header class="panel-header">.*?</header>#s', $layout, $matches), 'Header not found in the panel layout');
 

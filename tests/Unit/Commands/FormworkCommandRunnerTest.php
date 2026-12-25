@@ -6,6 +6,7 @@ use Formwork\App;
 use Formwork\Commands\FormworkCommandRunner;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
+use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -49,5 +50,14 @@ final class FormworkCommandRunnerTest extends TestCase
     public function testBinaryRunsTheCommands(): void
     {
         $this->assertBinary(['cache', 'bogus'], 1, ['Invalid action: bogus.']);
+    }
+
+    public function testBinaryRunsOverTheSiteFormworkIsInstalledIn(): void
+    {
+        $rootPath = App::instance()->rootPath();
+        FileSystem::createDirectory($rootPath . '/backup');
+        FileSystem::write($rootPath . '/backup/of-the-site.zip', '');
+
+        $this->assertBinary(['backup', 'list'], 0, ['of-the-site.zip']);
     }
 }

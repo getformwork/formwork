@@ -68,14 +68,17 @@ trait ProvidesCommandAssertions
     }
 
     /**
-     * Run `bin/formwork` in a separate process, as it terminates the script and runs the commands with their own console
+     * Run `bin/formwork` over the installation of the tests, in a separate process as it terminates the script and
+     * runs the commands with their own console
      *
      * @param list<string> $arguments
      * @param list<string> $expectations
      */
     protected function assertBinary(array $arguments, int $exitCode, array $expectations = []): void
     {
-        $process = new Process([new PhpExecutableFinder()->find() ?: 'php', dirname(__DIR__, 3) . '/bin/formwork', ...$arguments]);
+        $vendorPath = $this->createVendor(App::instance()->rootPath());
+
+        $process = new Process([new PhpExecutableFinder()->find() ?: 'php', $vendorPath . '/bin/formwork', ...$arguments]);
         $process->setTimeout(60);
         $process->run();
 
@@ -87,11 +90,41 @@ trait ProvidesCommandAssertions
     {
         $root = App::instance()->rootPath();
 
-        foreach (['backup', 'updates.json', 'update.zip'] as $file) {
+        foreach (['backup', 'updates.json', 'update.zip', 'vendor'] as $file) {
             if (FileSystem::exists("{$root}/{$file}")) {
                 FileSystem::delete("{$root}/{$file}", recursive: true);
             }
         }
+    }
+
+    /**
+     * Create the files written by Composer when Formwork is installed in the `vendor` folder of a site
+     */
+    private function createVendor(string $rootPath): string
+    {
+        $vendorPath = $rootPath . '/vendor';
+        $systemPath = App::instance()->systemPath();
+
+        FileSystem::createDirectory($vendorPath . '/bin', recursive: true);
+        FileSystem::createDirectory($vendorPath . '/composer');
+
+        FileSystem::write($vendorPath . '/composer/installed.php', <<<'PHP'
+            <?php return ['root' => ['name' => 'example/site', 'install_path' => __DIR__ . '/../../'], 'versions' => []];
+            PHP);
+
+        FileSystem::write($vendorPath . '/autoload.php', <<<PHP
+            <?php
+            require '{$systemPath}/vendor/autoload.php';
+            (new Composer\\Autoload\\ClassLoader(__DIR__))->register(true);
+            PHP);
+
+        FileSystem::write($vendorPath . '/bin/formwork', <<<PHP
+            <?php
+            \$GLOBALS['_composer_autoload_path'] = __DIR__ . '/../autoload.php';
+            include '{$systemPath}/bin/formwork';
+            PHP);
+
+        return $vendorPath;
     }
 
     /**

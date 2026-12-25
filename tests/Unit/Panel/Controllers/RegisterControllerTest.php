@@ -148,7 +148,7 @@ final class RegisterControllerTest extends TestCase
         $schemes = $app->getService(Schemes::class);
 
         if (!$schemes->has('forms.register')) {
-            $schemes->loadFromPath(TestInstallation::rootPath() . '/panel/schemes');
+            $schemes->loadFromPath(TestInstallation::systemPath() . '/panel/schemes');
         }
 
         $siteUsers = $this->createStub(Users::class);

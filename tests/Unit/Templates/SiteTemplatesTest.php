@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Templates;
 use DOMDocument;
 use DOMXPath;
 use Formwork\App;
+use Formwork\Assets\Assets;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
@@ -148,12 +149,20 @@ final class SiteTemplatesTest extends TestCase
         $page = new Page(['site' => $site, 'path' => FileSystem::joinPaths($path, 'about') . '/'], $this->app);
         $page->set('title', $pageTitle);
 
-        $methods = (require TestInstallation::systemPath() . '/config/views/methods.php')($this->app);
+        $templatesPath = TestInstallation::systemPath() . '/site/templates';
+
+        $assets = new Assets();
+        $assets->setResolutionPaths(['template' => ['path' => $templatesPath . '/assets', 'uri' => '/site/templates/assets/']]);
+
+        $methods = [
+            ...(require TestInstallation::systemPath() . '/config/views/methods.php')($this->app),
+            'assets' => static fn(): Assets => $assets,
+        ];
 
         $view = new View(
             '@fixtures.page',
             ['page' => $page, 'site' => $site, 'app' => $this->app],
-            ['' => TestInstallation::rootPath() . '/site/templates', 'fixtures' => __DIR__ . '/Fixtures'],
+            ['' => $templatesPath, 'fixtures' => __DIR__ . '/Fixtures'],
             $methods,
         );
 

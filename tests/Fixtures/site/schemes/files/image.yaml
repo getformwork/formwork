@@ -1,0 +1,8 @@
+title: Image
+
+extend: files.file
+
+fields:
+    alt:
+        type: text
+        label: Alternative text

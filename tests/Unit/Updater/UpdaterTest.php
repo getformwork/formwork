@@ -406,7 +406,7 @@ final class UpdaterTest extends TestCase
         $zipArchive->addFromString($entry, 'malicious payload');
         $zipArchive->close();
 
-        foreach ([dirname(TestInstallation::rootPath()) . '/formwork-zipslip-parent.txt', '/tmp/formwork-zipslip-deep.txt', dirname(TestInstallation::rootPath()) . '/formwork-zipslip-nested.txt', '/tmp/formwork-zipslip-absolute.txt', dirname(TestInstallation::rootPath()) . '/formwork-sibling/zipslip.txt'] as $marker) {
+        foreach ([dirname(TestInstallation::systemPath()) . '/formwork-zipslip-parent.txt', '/tmp/formwork-zipslip-deep.txt', dirname(TestInstallation::systemPath()) . '/formwork-zipslip-nested.txt', '/tmp/formwork-zipslip-absolute.txt', dirname(TestInstallation::systemPath()) . '/formwork-sibling/zipslip.txt'] as $marker) {
             $this->markers[] = $marker;
             $this->assertFileDoesNotExist($marker);
         }
@@ -555,7 +555,7 @@ final class UpdaterTest extends TestCase
             'cleanupAfterInstall' => false,
             'ignore'              => [],
             ...$options,
-        ], TestInstallation::rootPath(), $client ?? new Client());
+        ], TestInstallation::systemPath(), $client ?? new Client());
     }
 
     /**

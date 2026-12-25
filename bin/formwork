@@ -1,9 +1,12 @@
 #!/usr/bin/env php
 <?php
 
+use Composer\InstalledVersions;
 use Formwork\App;
 use Formwork\Commands\FormworkCommandRunner;
 
-require dirname(__DIR__) . '/vendor/autoload.php';
+// The path is given by Composer when Formwork is installed in the `vendor` folder of a site
+require $_composer_autoload_path ?? dirname(__DIR__) . '/vendor/autoload.php';
 
-exit((new FormworkCommandRunner(new App(dirname(__DIR__))))($argv));
+// The site is the root package, wherever its `vendor` folder is
+exit((new FormworkCommandRunner(new App(realpath(InstalledVersions::getRootPackage()['install_path']))))($argv));

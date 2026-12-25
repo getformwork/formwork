@@ -243,7 +243,7 @@ trait BuildsPanelControllers
         if (!isset(self::$panelTranslations[$fallback])) {
             $translations = new Translations($config);
             $translations->loadFromPath(TestInstallation::systemPath() . '/translations');
-            $translations->loadFromPath(TestInstallation::rootPath() . '/panel/translations');
+            $translations->loadFromPath(TestInstallation::systemPath() . '/panel/translations');
             // Parse the English translation once, the copies share it
             $translations->setCurrent('en');
             self::$panelTranslations[$fallback] = $translations;

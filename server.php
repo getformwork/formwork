@@ -3,18 +3,12 @@
 $root = $_SERVER['DOCUMENT_ROOT'];
 $path = $_SERVER['SCRIPT_NAME'];
 
-// Emulate the `mod_rewrite` rules defined in .htaccess
-if ($path !== '/index.php' && is_file($root . $path)) {
-    switch (true) {
-        case preg_match('~^/(panel|backup|bin|cache|formwork|logs|site|tests|vendor)/.*~i', $path):
-        case preg_match('~^/(.*)\.(md|yml|yaml|json|neon)/?$~i', $path):
-        case preg_match('~^/(LICENSE|composer\.lock|phpunit\.xml(\.dist)?)/?$~i', $path):
-        case preg_match('~(^|/)\.(?!well-known)/?~i', $path):
-            break;
-
-        default:
-            return false;
-    }
+// Serve only the files allowed by the `mod_rewrite` rules defined in .htaccess
+if (
+    is_file($root . $path)
+    && preg_match('~^/(?!.*\.(?i:php\d?|phtml|phar)(/|$))(assets/|\.well-known/|[^/.][^/]*\.(html|ico|jpe?g|png|svg|txt|webmanifest|webp|xml)$)~', $path)
+) {
+    return false;
 }
 
 // Log requests to the console as if they were not rewritten

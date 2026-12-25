@@ -32,7 +32,7 @@ final class PanelRoutesTest extends TestCase
 
         // Panel assets are built from the sources and not versioned, and pages cannot be rendered without them
         foreach (['css/panel.min.css', 'js/app.min.js'] as $asset) {
-            if (!is_file(TestInstallation::rootPath() . '/panel/assets/' . $asset)) {
+            if (!is_file(TestInstallation::systemPath() . '/panel/assets/' . $asset)) {
                 $this->markTestSkipped('The assets of the Panel are not built.');
             }
         }
@@ -123,7 +123,7 @@ final class PanelRoutesTest extends TestCase
             ...($script ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : []),
         ]), new EventDispatcher());
 
-        $router->loadFromFile(TestInstallation::rootPath() . '/panel/config/routes/routes.php', prefix: '/panel');
+        $router->loadFromFile(TestInstallation::systemPath() . '/panel/config/routes/routes.php', prefix: '/panel');
 
         // Only the matched route matters: filters need the services of the panel and actions are replaced
         foreach ($router->filters()->toArray() as $filter) {

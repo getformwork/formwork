@@ -37,7 +37,7 @@ return RectorConfig::configure()
         importShortClasses: false,
     )
     ->withPaths([
-        dirname(__DIR__),
+        __DIR__,
     ])
     ->withRules([
         StrictInArrayRector::class,
@@ -47,13 +47,14 @@ return RectorConfig::configure()
     ->withSkip([
         __DIR__ . '/rector',
         __DIR__ . '/views',
-        dirname(__DIR__) . '/cache',
-        dirname(__DIR__) . '/panel/node_modules/*',
-        dirname(__DIR__) . '/panel/views',
-        dirname(__DIR__) . '/site/templates',
-        dirname(__DIR__) . '/site/plugins',
-        dirname(__DIR__) . '/tests/Unit/*/Fixtures/*',
-        dirname(__DIR__) . '/vendor',
+        __DIR__ . '/cache',
+        __DIR__ . '/panel/node_modules/*',
+        __DIR__ . '/panel/views',
+        __DIR__ . '/site/templates',
+        __DIR__ . '/site/plugins',
+        __DIR__ . '/tests/Fixtures',
+        __DIR__ . '/tests/Unit/*/Fixtures/*',
+        __DIR__ . '/vendor',
         AddArrowFunctionReturnTypeRector::class,
         AddClosureNeverReturnTypeRector::class,
         AddClosureVoidReturnTypeWhereNoReturnRector::class,
@@ -65,7 +66,7 @@ return RectorConfig::configure()
         ExplicitNullableObjectInstanceRector::class,
         ReadOnlyPropertyRector::class,
         RemoveAlwaysTrueIfConditionRector::class => [
-            dirname(__DIR__) . '/formwork/src/Users/Password.php',
+            __DIR__ . '/src/Users/Password.php',
         ],
         RemoveDefaultValueFromAssignedPropertyRector::class,
         RemovePhpVersionIdCheckRector::class,

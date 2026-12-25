@@ -2,30 +2,26 @@
 
 namespace Formwork\Tests;
 
-use Formwork\Parsers\Yaml;
 use Formwork\Utils\FileSystem;
 
 final class TestInstallation
 {
     /**
-     * Directories of `site` copied from the real installation
+     * Path of the site copied into the temporary installations
      */
-    private const array SKELETON = ['schemes', 'templates', 'users/roles'];
+    private const string SITE_PATH = __DIR__ . '/Fixtures/site';
 
     /**
-     * Root path of the real installation the tests are run from
+     * Directories of the site that are expected to exist, even if there is nothing to copy into them
      */
-    public static function rootPath(): string
-    {
-        return dirname(__DIR__);
-    }
+    private const array EMPTY_DIRECTORIES = ['config/plugins', 'files', 'plugins', 'sessions', 'users/accounts', 'users/images'];
 
     /**
-     * Formwork system path of the real installation the tests are run from
+     * Path of Formwork, the system path of the temporary installations
      */
     public static function systemPath(): string
     {
-        return self::rootPath() . '/formwork';
+        return dirname(__DIR__);
     }
 
     /**
@@ -33,25 +29,13 @@ final class TestInstallation
      */
     public static function create(): string
     {
-        $rootPath = self::rootPath();
         $root = sys_get_temp_dir() . '/formwork-tests-' . getmypid() . '-' . bin2hex(random_bytes(4));
 
-        foreach (self::SKELETON as $directory) {
-            FileSystem::copyDirectory($rootPath . '/site/' . $directory, $root . '/site/' . $directory);
-        }
+        FileSystem::copyDirectory(self::SITE_PATH, $root . '/site');
 
-        foreach (['config/plugins', 'files', 'pages', 'plugins', 'sessions', 'users/accounts', 'users/images'] as $directory) {
+        foreach (self::EMPTY_DIRECTORIES as $directory) {
             FileSystem::createDirectory($root . '/site/' . $directory, recursive: true);
         }
-
-        self::createPages($root . '/site/pages');
-
-        FileSystem::copy($rootPath . '/site/config/site.yaml', $root . '/site/config/site.yaml');
-
-        // The panel is not part of the skeleton, the configuration points to the real one
-        $system = Yaml::parseFile($rootPath . '/site/config/system.yaml');
-        $system['panel']['path'] = $rootPath . '/panel';
-        FileSystem::write($root . '/site/config/system.yaml', Yaml::encode($system));
 
         register_shutdown_function(static function () use ($root): void {
             if (FileSystem::isDirectory($root, assertExists: false)) {
@@ -60,26 +44,5 @@ final class TestInstallation
         });
 
         return $root;
-    }
-
-    /**
-     * Create the small content tree the tests rely on
-     */
-    private static function createPages(string $path): void
-    {
-        $pages = [
-            'index/page.md'                => ['title' => 'Home'],
-            'about/page.md'                => ['title' => 'About'],
-            'error/page.md'                => ['title' => 'Page Not Found', 'routable' => false, 'cacheable' => false, 'responseStatus' => 404],
-            'blog/blog.md'                 => ['title' => 'Blog', 'postsPerPage' => 2],
-            'blog/20240101-first/post.md'  => ['title' => 'First', 'publishDate' => '2024-01-01 00:00:00', 'taxonomy' => ['tag' => ['ideas']]],
-            'blog/20240102-second/post.md' => ['title' => 'Second', 'publishDate' => '2024-01-02 00:00:00', 'taxonomy' => ['tag' => ['ideas', 'news']]],
-            'blog/20240103-third/post.md'  => ['title' => 'Third', 'publishDate' => '2024-01-03 00:00:00'],
-        ];
-
-        foreach ($pages as $file => $data) {
-            FileSystem::createDirectory(dirname($path . '/' . $file), recursive: true);
-            FileSystem::write($path . '/' . $file, "---\n" . Yaml::encode($data) . "---\n" . $data['title'] . " content\n");
-        }
     }
 }

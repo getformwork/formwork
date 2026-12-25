@@ -146,7 +146,7 @@ final class ModalFactoryTest extends TestCase
 
         $config = new Config(['system' => array_replace_recursive($app->config()->get('system'), ['panel' => ['paths' => ['modals' => $this->modalsPath]]])], resolved: true);
         $translations = new Translations($config);
-        $translations->loadFromPath(dirname(__DIR__, 4) . '/formwork/translations');
+        $translations->loadFromPath(dirname(__DIR__, 4) . '/translations');
         $translations->setCurrent('en');
 
         $app->getService(Schemes::class);

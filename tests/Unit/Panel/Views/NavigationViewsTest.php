@@ -77,7 +77,7 @@ final class NavigationViewsTest extends TestCase
 
         $app = App::instance();
 
-        $view = new View("@panel._navigation.{$partial}", ['panel' => $panel, 'items' => NavigationItemCollection::fromArray($items), 'location' => null, 'current' => null], ['panel' => TestInstallation::rootPath() . '/panel/views'], [
+        $view = new View("@panel._navigation.{$partial}", ['panel' => $panel, 'items' => NavigationItemCollection::fromArray($items), 'location' => null, 'current' => null], ['panel' => TestInstallation::systemPath() . '/panel/views'], [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($app),
             'icon' => static fn(string $icon): string => '',
         ]);

@@ -103,7 +103,7 @@ final class SectionViewsTest extends TestCase
 
         $app = App::instance();
 
-        $view = new View('@panel._sections', ['panel' => $panel, 'group' => 'foo.index'], ['panel' => TestInstallation::rootPath() . '/panel/views', 'fixtures' => __DIR__ . '/Fixtures'], [
+        $view = new View('@panel._sections', ['panel' => $panel, 'group' => 'foo.index'], ['panel' => TestInstallation::systemPath() . '/panel/views', 'fixtures' => __DIR__ . '/Fixtures'], [
             ...(require TestInstallation::systemPath() . '/config/views/methods.php')($app),
             'translate' => static fn(string $key): string => $key,
             'icon'      => static fn(string $icon): string => '',

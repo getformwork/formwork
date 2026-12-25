@@ -8,17 +8,13 @@ AddDefaultCharset utf-8
     ## Enable rewrite rules
     RewriteEngine on
 
-    ## Let all URI be processed by index.php
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^.* index.php [L]
+    ## Serve only the public files: assets, `.well-known` and those in the root like `robots.txt`
+    ## Add here any other public folder
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^(?!.*\.(?i:php\d?|phtml|phar)(/|$))(assets/|\.well-known/|[^/.][^/]*\.(html|ico|jpe?g|png|svg|txt|webmanifest|webp|xml)$) - [L]
 
-    ## Prevent direct access to Formwork folders
-    RewriteRule ^(panel|backup|bin|cache|formwork|logs|site|tests|vendor)/.* index.php [L,NC]
-
-    ## Prevent access to specific files
-    RewriteRule ^(.*)\.(md|yml|yaml|json|neon)/?$ index.php [L,NC]
-    RewriteRule ^(LICENSE|composer\.lock|phpunit\.xml(\.dist)?)/?$ index.php [L,NC]
-    RewriteRule (^|/)\.(?!well-known)/? index.php [L,NC]
+    ## Let everything else be processed by index.php
+    RewriteRule ^ index.php [L]
 </IfModule>
 
 ## Disable access to directory indexes

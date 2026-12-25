@@ -54,7 +54,7 @@ final class DependenciesTest extends TestCase
 
     public function testBaseCodeDoesNotDependOnTheRestOfFormwork(): void
     {
-        $sourcePath = dirname(__DIR__, 2) . '/formwork/src';
+        $sourcePath = dirname(__DIR__, 2) . '/src';
         $violations = [];
 
         foreach (self::BASE_NAMESPACES as $namespace) {

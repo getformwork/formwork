@@ -109,7 +109,7 @@ final class AppTest extends TestCase
 
     public function testSystemPathIsTheDirectoryOfFormwork(): void
     {
-        $this->assertSame(dirname(__DIR__, 2) . '/formwork', App::instance()->systemPath());
+        $this->assertSame(dirname(__DIR__, 2), App::instance()->systemPath());
         $this->assertDirectoryExists(App::instance()->systemPath() . '/config');
     }
 

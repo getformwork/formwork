@@ -14,7 +14,7 @@ final class UpgradeConfigTest extends TestCase
 {
     public function testRenamedClassesExistOnlyWithTheirNewName(): void
     {
-        $config = FileSystem::read(dirname(__DIR__, 2) . '/formwork/rector/3.0.php');
+        $config = FileSystem::read(dirname(__DIR__, 2) . '/rector/3.0.php');
 
         preg_match_all("/'(Formwork\\\\[^']+)' *=> '(Formwork\\\\[^']+)'/", $config, $matches, PREG_SET_ORDER);
 

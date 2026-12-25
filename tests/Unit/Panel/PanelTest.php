@@ -482,7 +482,7 @@ final class PanelTest extends TestCase
 
         $translations = new Translations($config);
         $translations->loadFromPath(TestInstallation::systemPath() . '/translations');
-        $translations->loadFromPath(TestInstallation::rootPath() . '/panel/translations');
+        $translations->loadFromPath(TestInstallation::systemPath() . '/panel/translations');
         $translations->setCurrent('en');
 
         $users = $this->createStub(Users::class);

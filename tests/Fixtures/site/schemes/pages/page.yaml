@@ -1,0 +1,76 @@
+title: Page
+
+layout:
+    sections:
+        page:
+            fields: [title, content, files]
+
+        attributes:
+            fields: [published, publishDate, unpublishDate, routable, listed, cacheable, slug, parent, template]
+
+fields:
+    title:
+        type: text
+        label: Title
+        required: true
+
+    content:
+        type: markdown
+        label: Content
+
+    published:
+        type: checkbox
+        label: Published
+        default: true
+
+    publishDate:
+        type: date
+        label: Publish date
+        default: null
+
+    unpublishDate:
+        type: date
+        label: Unpublish date
+        default: null
+
+    routable:
+        type: checkbox
+        label: Routable
+        default: true
+
+    listed:
+        type: checkbox
+        label: Listed
+        default: true
+
+    cacheable:
+        type: checkbox
+        label: Cacheable
+        default: true
+
+    slug:
+        type: slug
+        label: Slug
+        required: true
+        readonly@: page.isLocked
+        source: title
+        autoUpdate: false
+
+    parent:
+        type: page
+        label: Parent
+        collection@: site.descendants.allowingChildren.withoutPageAndDescendants(page)
+        allowSite: true
+
+    template:
+        type: template
+        label: Template
+        required: true
+        default@: site.get('defaultTemplate', 'default')
+
+    files:
+        type: upload
+        label: Files
+        multiple: true
+        listFiles: true
+        collection@: page.files
