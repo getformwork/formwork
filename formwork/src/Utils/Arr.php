@@ -606,12 +606,7 @@ final class Arr
      */
     public static function every(array $array, callable $callback): bool
     {
-        foreach ($array as $key => $value) {
-            if (!$callback($value, $key)) {
-                return false;
-            }
-        }
-        return true;
+        return array_all($array, $callback);
     }
 
     /**
@@ -623,12 +618,7 @@ final class Arr
      */
     public static function some(array $array, callable $callback): bool
     {
-        foreach ($array as $key => $value) {
-            if ($callback($value, $key)) {
-                return true;
-            }
-        }
-        return false;
+        return array_any($array, $callback);
     }
 
     /**

@@ -283,13 +283,7 @@ final class AvifHandler extends AbstractHandler
      */
     private function hasAlphaChannel(array $properties): bool
     {
-        foreach ($properties as $property) {
-            if ($property->type === 'auxC' && str_contains(explode("\x00", substr($property->payload, 4), 2)[0], 'alpha')) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($properties, fn(Box $property) => $property->type === 'auxC' && str_contains(explode("\x00", substr($property->payload, 4), 2)[0], 'alpha'));
     }
 
     /**
