@@ -23,8 +23,11 @@ class SelectField extends Field
 
     public function toValue(): int|float|string
     {
-        $value = $this->value();
+        return $this->toComparable($this->value());
+    }
 
+    public function toComparable(mixed $value): int|float|string
+    {
         return match (true) {
             is_numeric($value) => $value + 0,
             is_string($value)  => $value,

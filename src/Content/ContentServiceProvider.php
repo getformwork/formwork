@@ -11,6 +11,7 @@ use Formwork\Fields\FieldTypes;
 use Formwork\Languages\Languages;
 use Formwork\Languages\LanguagesFactory;
 use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\PaginationFactory;
 use Formwork\Schemes\SchemeFactory;
@@ -55,6 +56,9 @@ final class ContentServiceProvider implements ServiceProviderInterface
         $container->define(Site::class)
             ->parameter('data', static fn(Config $config) => [...$config->getArray('site'), 'contentPath' => $config->getString('system.pages.path')])
             ->onResolved(static fn(Site $site) => $site->load());
+
+        $container->define(ContentTypes::class)
+            ->onResolved(static fn(ContentTypes $contentTypes) => $contentTypes->add('pages', static fn(Site $site): PageContentType => $site->pageContentType()));
 
         $container->define(TemplateFactory::class);
 

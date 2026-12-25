@@ -1,7 +1,7 @@
 <?php
 
+use Formwork\App;
 use Formwork\Parsers\Json;
-use Formwork\Site;
 use Formwork\Statistics\Statistics;
 use Formwork\Translations\Translation;
 
@@ -21,7 +21,7 @@ return fn(Translation $translation) => [
         'lastModifiedPages' => [
             'title' => $translation->translate('panel.dashboard.lastModifiedPages'),
             'view'  => '@panel.dashboard.sections.last-modified-pages',
-            'vars'  => fn(Site $site) => ['pages' => $site->descendants()->sortBy('lastModifiedTime', direction: SORT_DESC)->limit(5)],
+            'vars'  => fn(App $app) => ['pages' => $app->content('pages')->query()->sortBy('lastModifiedTime', SORT_DESC)->limit(5)->get()],
         ],
     ],
 ];

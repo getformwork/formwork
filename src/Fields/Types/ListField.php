@@ -35,14 +35,10 @@ abstract class ListField extends Field
     }
 
     /**
-     * Return the items of the field value as strings
-     *
      * @return list<string>
      */
-    protected function listValue(): array
+    public function toComparable(mixed $value): array
     {
-        $value = $this->value();
-
         if (is_string($value)) {
             $value = $this->split($value);
         }
@@ -52,6 +48,16 @@ abstract class ListField extends Field
         }
 
         return array_values(array_map(strval(...), array_filter($value, static fn($item): bool => is_scalar($item) && $item !== '')));
+    }
+
+    /**
+     * Return the items of the field value as strings
+     *
+     * @return list<string>
+     */
+    protected function listValue(): array
+    {
+        return $this->toComparable($this->value());
     }
 
     /**

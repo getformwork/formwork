@@ -234,6 +234,30 @@ class Model implements Arrayable
     }
 
     /**
+     * Get the values of the keys missing from the data of the models with the given scheme
+     *
+     * They are the default values of the scheme fields, unless these are empty, and the ones defined by the model
+     *
+     * @return array<string, mixed>
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public static function defaultValuesFor(Scheme $scheme): array
+    {
+        $values = Arr::undot($scheme->defaultValues());
+
+        foreach (static::DEFAULTS as $key => $value) {
+            if (Constraint::isEmpty($values[$key] ?? null)) {
+                $values[$key] = $value;
+            }
+        }
+
+        return $values;
+    }
+
+    /**
      * Validate the values of all the fields and store them as they should be saved
      *
      * @throws ValidationException If a value is not valid
@@ -294,21 +318,11 @@ class Model implements Arrayable
     /**
      * Get the values of the keys missing from the data
      *
-     * They are the default values of the scheme fields, unless these are empty, and the ones defined by the model
-     *
      * @return array<string, mixed>
      */
     protected function defaultValues(): array
     {
-        $values = Arr::undot($this->scheme()->defaultValues());
-
-        foreach (static::DEFAULTS as $key => $value) {
-            if (Constraint::isEmpty($values[$key] ?? null)) {
-                $values[$key] = $value;
-            }
-        }
-
-        return $values;
+        return static::defaultValuesFor($this->scheme());
     }
 
     /**

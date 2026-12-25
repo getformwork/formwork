@@ -6,9 +6,12 @@ use ErrorException;
 use Formwork\Assets\Assets;
 use Formwork\Backup\BackupServiceProvider;
 use Formwork\Cache\CacheServiceProvider;
+use Formwork\Collections\AbstractCollection;
 use Formwork\Commands\Commands;
 use Formwork\Config\Config;
 use Formwork\Content\ContentServiceProvider;
+use Formwork\Content\ContentType;
+use Formwork\Content\ContentTypes;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Events\ExceptionThrownEvent;
@@ -18,6 +21,7 @@ use Formwork\Http\Events\ResponseBeforeSendEvent;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Log\LogServiceProvider;
+use Formwork\Pages\PageContentType;
 use Formwork\Panel\Panel;
 use Formwork\Panel\PanelServiceProvider;
 use Formwork\Plugins\Plugins;
@@ -35,6 +39,7 @@ use Formwork\Translations\Translations;
 use Formwork\Updater\UpdaterServiceProvider;
 use Formwork\Users\Users;
 use Formwork\Users\UsersServiceProvider;
+use InvalidArgumentException;
 use LogicException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -256,6 +261,30 @@ final class App
     public function commands(): Commands
     {
         return $this->container->get(Commands::class);
+    }
+
+    /**
+     * Get a type of content by name, e.g. `pages`
+     *
+     * @throws InvalidArgumentException If the content type is not defined
+     *
+     * @return ($name is 'pages' ? PageContentType : ContentType<object, AbstractCollection<mixed>>)
+     *
+     * @since 3.0.0
+     */
+    public function content(string $name): ContentType
+    {
+        return $this->contentTypes()->get($name);
+    }
+
+    /**
+     * Get the types of content available
+     *
+     * @since 3.0.0
+     */
+    public function contentTypes(): ContentTypes
+    {
+        return $this->container->get(ContentTypes::class);
     }
 
     /**

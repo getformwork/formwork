@@ -62,7 +62,7 @@ final class SiteServiceTest extends TestCase
      */
     private function container(array $site): Container
     {
-        $config = new Config(['system' => ['charset' => 'utf-8', 'pages' => ['path' => TESTS_TMP_PATH . '/content']], 'site' => $site], resolved: true);
+        $config = new Config(['system' => ['charset' => 'utf-8', 'pages' => ['path' => TESTS_TMP_PATH . '/content', 'content' => ['extension' => '.md']]], 'site' => $site], resolved: true);
 
         $container = new Container();
         new ContentServiceProvider()->register($container);

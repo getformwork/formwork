@@ -45,7 +45,28 @@ class DateField extends Field
 
     public function toValue(): DateValue
     {
-        return new DateValue($this->timestamp(), $this->translations);
+        return new DateValue($this->toComparable($this->value()), $this->translations);
+    }
+
+    /**
+     * Dates are compared as timestamps, which are `null` if the value is empty or not valid
+     */
+    public function toComparable(mixed $value): ?int
+    {
+        // YAML parses unquoted dates as timestamps
+        if (is_int($value)) {
+            return $value;
+        }
+
+        if (!is_string($value) || $value === '') {
+            return null;
+        }
+
+        try {
+            return Date::toTimestamp($value, $this->inputFormats());
+        } catch (InvalidArgumentException) {
+            return null;
+        }
     }
 
     protected function normalizeValue(mixed $value): mixed
@@ -106,28 +127,5 @@ class DateField extends Field
             ...parent::defaults(),
             'translate' => ['label', 'description', 'suggestion', 'placeholder'],
         ];
-    }
-
-    /**
-     * Return the timestamp of the field value, or `null` if it is empty or not valid
-     */
-    private function timestamp(): ?int
-    {
-        $value = $this->value();
-
-        // YAML parses unquoted dates as timestamps
-        if (is_int($value)) {
-            return $value;
-        }
-
-        if (!is_string($value) || $value === '') {
-            return null;
-        }
-
-        try {
-            return Date::toTimestamp($value, $this->inputFormats());
-        } catch (InvalidArgumentException) {
-            return null;
-        }
     }
 }

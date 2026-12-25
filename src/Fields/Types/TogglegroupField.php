@@ -22,8 +22,11 @@ class TogglegroupField extends Field
 
     public function toValue(): bool|int|float|string|null
     {
-        $value = $this->value();
+        return $this->toComparable($this->value());
+    }
 
+    public function toComparable(mixed $value): bool|int|float|string|null
+    {
         return is_scalar($value) && $value !== '' ? $this->castOption($value) : null;
     }
 

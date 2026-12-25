@@ -49,6 +49,11 @@ class TextareaField extends Field
         return $this->stringValue();
     }
 
+    public function toComparable(mixed $value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
     protected function validateValue(mixed $value): string
     {
         if (Constraint::isEmpty($value)) {

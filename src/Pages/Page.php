@@ -33,7 +33,6 @@ use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
-use Formwork\Utils\Uri;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
@@ -764,85 +763,25 @@ class Page extends Model implements Stringable
      */
     protected function load(): void
     {
-        /**
-         * @var array<string, array{path: string, filename: string, template: string}>
-         */
-        $contentFiles = [];
-
-        /**
-         * @var list<string>
-         */
-        $languages = [];
-
-        $config = $this->app()->config();
-
         $site = $this->site();
 
-        if ($this->path !== null && FileSystem::isDirectory($this->path, assertExists: false)) {
-            foreach (FileSystem::listFiles($this->path) as $file) {
-                $name = FileSystem::name($file);
+        // Language may already be set
+        $language = ($this->language ?? $site->languages()->current())?->code();
 
-                $extension = '.' . FileSystem::extension($file);
+        $content = $this->relativePath !== null
+            ? $site->pageContentType()->readContent($this->relativePath, $language)
+            : ['language' => null, 'languages' => [], 'template' => 'default', 'contentFile' => null];
 
-                if ($extension === $config->getString('system.pages.content.extension')) {
-                    $language = '';
+        // Set actual language
+        $this->language ??= $content['language'] !== null ? new Language($content['language']) : null;
 
-                    if (preg_match('/^(.+)\.([a-z]+(?:-[a-z]+)?)$/', $name, $matches)) {
-                        // Parse double extension
-                        [, $name, $language] = $matches;
-                    }
+        $this->contentFile ??= $content['contentFile'];
 
-                    $hasTemplate = $site->templates()->has($name);
+        $this->template ??= $this->resolveTemplate($content['template']);
 
-                    // Content files with a missing template are rendered with the default one,
-                    // unless there is another content file with an existing template for the same language
-                    if ($hasTemplate || !isset($contentFiles[$language])) {
-                        $contentFiles[$language] = [
-                            'path'     => FileSystem::joinPaths($this->path, $file),
-                            'filename' => $file,
-                            'template' => $hasTemplate ? $name : 'default',
-                        ];
-                        if ($language !== '' && !in_array($language, $languages, true)) {
-                            $languages[] = $language;
-                        }
-                    }
-                }
-            }
-        }
+        $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
 
-        if (!empty($contentFiles)) {
-            // Get correct content file based on current language
-            ksort($contentFiles);
-
-            // Language may already be set
-            $currentLanguage = $this->language ?? $site->languages()->current();
-
-            /**
-             * @var string
-             */
-            $key = isset($currentLanguage, $contentFiles[$currentLanguage->code()])
-                ? $currentLanguage->code()
-                : array_keys($contentFiles)[0];
-
-            // Set actual language
-            $this->language ??= $key !== '' ? new Language($key) : null;
-
-            try {
-                $this->contentFile ??= new ContentFile($contentFiles[$key]['path']);
-            } catch (UnexpectedValueException) {
-                $this->contentFile = null;
-            }
-
-            $this->template ??= $this->resolveTemplate($contentFiles[$key]['template']);
-
-            $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
-        } else {
-            $this->template ??= $this->resolveTemplate('default');
-
-            $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
-        }
-
-        $this->languages ??= $this->resolveLanguages($languages);
+        $this->languages ??= $this->resolveLanguages($content['languages']);
 
         $this->data = Arr::override(
             Arr::undot($this->data),
@@ -1027,10 +966,7 @@ class Page extends Model implements Stringable
 
         $this->relativePath = Str::prepend(Path::makeRelative($this->path, $this->site()->contentPath(), DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
 
-        $routePath = preg_replace('~[/\\\](\d+-)~', '/', $this->relativePath)
-            ?? throw new RuntimeException(sprintf('Replacement failed with error: %s', preg_last_error_msg()));
-
-        $this->route ??= Uri::normalize(Str::append($routePath, '/'));
+        $this->route ??= PagesStore::pathToRoute($this->relativePath);
 
         $this->slug ??= basename($this->route);
     }

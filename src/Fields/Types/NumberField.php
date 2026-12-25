@@ -49,8 +49,11 @@ class NumberField extends Field
 
     public function toValue(): int|float|null
     {
-        $value = $this->value();
+        return $this->toComparable($this->value());
+    }
 
+    public function toComparable(mixed $value): int|float|null
+    {
         return is_numeric($value) ? $value + 0 : null;
     }
 

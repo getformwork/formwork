@@ -151,6 +151,20 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
+     * Convert a value of the field to the one used to compare and sort it in queries, which is a scalar, an array or `null`
+     *
+     * The value is the one written in a file or used in a condition, not the one of the field
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function toComparable(mixed $value): mixed
+    {
+        return $value;
+    }
+
+    /**
      * Get field default value
      */
     public function defaultValue(): mixed

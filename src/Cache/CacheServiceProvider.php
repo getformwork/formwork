@@ -22,6 +22,8 @@ final class CacheServiceProvider implements ServiceProviderInterface
 
         $container->define('cache.pages', static fn(CacheManager $cacheManager) => $cacheManager->get('pages'));
 
+        $container->define('cache.queries', static fn(CacheManager $cacheManager) => $cacheManager->get('queries'));
+
         $container->define('logger.cache', static fn(LoggerManager $loggerManager) => $loggerManager->get('cache'));
     }
 

@@ -2,6 +2,7 @@
 
 namespace Formwork;
 
+use Formwork\Cache\CacheManager;
 use Formwork\Config\Config;
 use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
@@ -15,6 +16,7 @@ use Formwork\Pages\MetadataCollection;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Traits\PageTraversal;
 use Formwork\Pages\Traits\PageUid;
@@ -24,8 +26,10 @@ use Formwork\Schemes\Schemes;
 use Formwork\Templates\Templates;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Stringable;
+use UnexpectedValueException;
 
 class Site extends Model implements Stringable
 {
@@ -91,14 +95,6 @@ class Site extends Model implements Stringable
     protected MetadataCollection $metadata;
 
     /**
-     * Site storage (loaded pages)
-     *
-     * @var array<string, Page>
-     */
-    #[Getter]
-    protected array $storage = [];
-
-    /**
      * Site current page
      */
     protected ?Page $currentPage = null;
@@ -114,6 +110,11 @@ class Site extends Model implements Stringable
      * Site files
      */
     protected FileCollection $files;
+
+    /**
+     * Content type of the site pages
+     */
+    protected PageContentType $pageContentType;
 
     /**
      * @param array<string, mixed> $data
@@ -358,20 +359,32 @@ class Site extends Model implements Stringable
     }
 
     /**
-     * Retrieve page from the storage creating a new one if not existing
+     * Get the content type of the site pages, which are the ones in its content path
+     *
+     * @internal Use `App::content('pages')` for the pages of the current site
+     *
+     * @since 3.0.0
+     */
+    public function pageContentType(): PageContentType
+    {
+        return $this->pageContentType ??= new PageContentType(
+            'pages',
+            $this,
+            $this->config,
+            $this->pageFactory,
+            $this->pageCollectionFactory,
+            $this->app()->getService(CacheManager::class)->get('queries'),
+        );
+    }
+
+    /**
+     * Retrieve page from the given directory creating a new one if not existing
      *
      * @param string|null $language Code of the language to retrieve the page in, or `null` for the one already loaded or the current one
      */
     public function retrievePage(string $path, ?string $language = null): Page
     {
-        $page = $this->storage[$path] ?? null;
-
-        // A page has the content of a single language, so it takes the place of the one already loaded in another language
-        if ($page === null || ($language !== null && (string) $page->language() !== $language)) {
-            $page = $this->pageFactory->make(['site' => $this, 'path' => $path, 'language' => $language]);
-        }
-
-        return $this->storage[$path] = $page;
+        return $this->pageContentType()->at($this->relativePath($path), $language);
     }
 
     /**
@@ -379,30 +392,7 @@ class Site extends Model implements Stringable
      */
     public function retrievePages(string $path, bool $recursive = false): PageCollection
     {
-        /**
-         * @var array<string, Page>
-         */
-        $pages = [];
-
-        foreach (FileSystem::listDirectories($path, includeEmpty: false) as $dir) {
-            $pagePath = FileSystem::joinPaths($path, $dir, '/');
-
-            if ($dir[0] !== '_') {
-                $page = $this->retrievePage($pagePath);
-
-                if ($page->hasContentFile()) {
-                    $pages[$page->route() ?? ''] = $page;
-                }
-
-                if ($recursive) {
-                    $pages = [...$pages, ...$this->retrievePages($pagePath, recursive: true)->toArray()];
-                }
-            }
-        }
-
-        $pageCollection = $this->pageCollectionFactory->make($pages);
-
-        return $pageCollection->sortBy('relativePath');
+        return $this->pageContentType()->under($this->relativePath($path), $recursive);
     }
 
     /**
@@ -414,28 +404,7 @@ class Site extends Model implements Stringable
             return $this->indexPage();
         }
 
-        $components = explode('/', trim($route, '/'));
-        $path = $this->contentPath;
-
-        if ($path === null) {
-            return null;
-        }
-
-        foreach ($components as $component) {
-            $found = false;
-            foreach (FileSystem::listDirectories($path, includeEmpty: false) as $dir) {
-                if (preg_replace(Page::NUM_REGEX, '', $dir) === $component) {
-                    $path .= FileSystem::joinPaths($dir, '/');
-                    $found = true;
-                    break;
-                }
-            }
-            if (!$found) {
-                return null;
-            }
-        }
-
-        return $this->retrievePage($path);
+        return $this->contentPath !== null ? $this->pageContentType()->find($route) : null;
     }
 
     /**
@@ -572,12 +541,16 @@ class Site extends Model implements Stringable
     }
 
     /**
-     * Site storage
-     *
-     * @return array<string, Page>
+     * Get a path relative to the content path from an absolute one
      */
-    protected function storage(): array
+    private function relativePath(string $path): string
     {
-        return $this->storage;
+        if ($this->contentPath === null) {
+            throw new UnexpectedValueException('Unexpected missing site path');
+        }
+
+        $path = Path::makeRelative(FileSystem::normalizePath($path . '/'), $this->contentPath, DIRECTORY_SEPARATOR);
+
+        return Str::prepend($path, DIRECTORY_SEPARATOR);
     }
 }

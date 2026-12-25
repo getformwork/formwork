@@ -12,7 +12,12 @@ class CheckboxField extends Field
 {
     public function toValue(): bool
     {
-        return Constraint::isTruthy($this->value());
+        return $this->toComparable($this->value());
+    }
+
+    public function toComparable(mixed $value): bool
+    {
+        return Constraint::isTruthy($value);
     }
 
     protected function validateValue(mixed $value): bool
