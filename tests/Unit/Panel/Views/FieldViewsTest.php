@@ -7,6 +7,7 @@ use DOMXPath;
 use Formwork\Cms\App;
 use Formwork\Fields\FieldFactory;
 use Formwork\Panel\Panel;
+use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
@@ -69,6 +70,19 @@ final class FieldViewsTest extends TestCase
         yield 'tags' => ['tags', ['options' => [self::HOSTILE, 'plain']]];
         yield 'tags with option keys' => ['tags', ['options' => [self::HOSTILE => self::HOSTILE], 'translate' => []]];
         yield 'select' => ['select', ['options' => [self::HOSTILE => self::HOSTILE, 'plain' => 'Plain'], 'translate' => []]];
+    }
+
+    public function testFieldsAreRenderedInTheSectionsOfTheirLayout(): void
+    {
+        $scheme = $this->app->getService(SchemeFactory::class)->make('demo', [
+            'title'  => 'Demo',
+            'fields' => ['first' => ['type' => 'text'], 'second' => ['type' => 'text']],
+            'layout' => ['type' => 'sections', 'sections' => ['main' => ['fields' => ['first']]]],
+        ]);
+
+        $domxPath = new DOMXPath($this->document($this->renderView('@panel.fields', ['fields' => $scheme->fields()])));
+
+        $this->assertEqualsWithDelta(1.0, $domxPath->evaluate('count(//section//input[@name="first"])'), PHP_FLOAT_EPSILON);
     }
 
     public function testTextValueIsRenderedAsAnAttributeValue(): void
@@ -242,6 +256,14 @@ final class FieldViewsTest extends TestCase
         $field = $this->app->getService(FieldFactory::class)->make('field', ['type' => $type, ...$config]);
         $field->set('value', $value);
 
+        return $this->renderView("@panel.fields.{$type}", ['field' => $field]);
+    }
+
+    /**
+     * @param array<string, mixed> $vars
+     */
+    private function renderView(string $name, array $vars): string
+    {
         $panel = new ReflectionClass(Panel::class)->newInstanceWithoutConstructor();
 
         $methods = [
@@ -254,8 +276,8 @@ final class FieldViewsTest extends TestCase
         ];
 
         $view = new View(
-            "@panel.fields.{$type}",
-            ['field' => $field, 'app' => $this->app, 'site' => $this->app->site()],
+            $name,
+            [...$vars, 'app' => $this->app, 'site' => $this->app->site()],
             ['' => TestInstallation::rootPath() . '/site/templates', 'panel' => TestInstallation::rootPath() . '/panel/views'],
             $methods,
         );
