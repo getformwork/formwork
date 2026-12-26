@@ -1,0 +1,444 @@
+panel.backup.backup: Záloha
+panel.backup.deleted: Záloha smazána
+panel.backup.error.cannotDelete: Nelze smazat zálohu. %s.
+panel.backup.error.cannotDelete.invalidFilename: Neplatný soubor zálohy
+panel.backup.error.cannotDownload: Nelze stáhnout zálohu. %s.
+panel.backup.error.cannotDownload.invalidFilename: Neplatný soubor zálohy
+panel.backup.error.cannotMake: Nelze vytvořit zálohu. %s.
+panel.backup.ready: Záloha připravena. Spouští se stahování...
+panel.cache.clear: Vymazat cache
+panel.cache.clear.all: Vymazat všechny cache
+panel.cache.clear.config: Vymazat cache konfigurace
+panel.cache.clear.images: Vymazat cache obrázků
+panel.cache.clear.pages: Vymazat cache stránek
+panel.cache.cleared: Cache vymazána
+panel.cache.cleared.all: Všechny cache vymazány
+panel.cache.cleared.config: Cache konfigurace vymazána
+panel.cache.cleared.images: Cache obrázků vymazána
+panel.cache.cleared.pages: Cache stránek vymazána
+panel.cache.error: Nelze vymazat cache
+panel.dashboard.dashboard: Dashboard
+panel.dashboard.lastModifiedPages: Nedávno upravené stránky
+panel.dashboard.quickActions: Rychlé akce
+panel.dashboard.statistics: Statistiky
+panel.dashboard.statistics.uniqueVisitors: Unikátní návštěvníci
+panel.dashboard.statistics.visits: Návštěvy
+panel.dashboard.welcome: Vítejte
+panel.dragToReorder: Přetáhnout pro změnu pořadí
+panel.dropdown.moreOptions: Další možnosti
+panel.editor.bold: Tučné
+panel.editor.bulletList: Odrážkový seznam
+panel.editor.code: Kód
+panel.editor.code.language: Jazyk
+panel.editor.code.language.none: Žádný
+panel.editor.codeBlock: Blok kódu
+panel.editor.decreaseIndent: Zmenšit odsazení
+panel.editor.heading1: Nadpis 1
+panel.editor.heading2: Nadpis 2
+panel.editor.heading3: Nadpis 3
+panel.editor.heading4: Nadpis 4
+panel.editor.heading5: Nadpis 5
+panel.editor.heading6: Nadpis 6
+panel.editor.horizontalRule: Vodorovná čára
+panel.editor.image: Obrázek
+panel.editor.image.delete: Smazat obrázek
+panel.editor.image.replace: Nahradit obrázek
+panel.editor.increaseIndent: Zvýšit odsazení
+panel.editor.italic: Kurzíva
+panel.editor.link: Odkaz
+panel.editor.numberedList: Číslovaný seznam
+panel.editor.paragraph: Odstavec
+panel.editor.quote: Citace
+panel.editor.redo: Znovu
+panel.editor.summary: Shrnutí
+panel.editor.table: Tabulka
+panel.editor.table.addColumnLeft: Přidat sloupec vlevo
+panel.editor.table.addColumnRight: Přidat sloupec vpravo
+panel.editor.table.addRowAbove: Přidat řádek nahoře
+panel.editor.table.addRowBelow: Přidat řádek dole
+panel.editor.table.alignCenter: Zarovnat na střed
+panel.editor.table.alignLeft: Zarovnat vlevo
+panel.editor.table.alignRight: Zarovnat vpravo
+panel.editor.table.clearColumn: Vymazat sloupec
+panel.editor.table.clearRow: Vymazat řádek
+panel.editor.table.column: Sloupec
+panel.editor.table.deleteColumn: Smazat sloupec
+panel.editor.table.deleteRow: Smazat řádek
+panel.editor.table.deleteTable: Smazat tabulku
+panel.editor.table.row: Řádek
+panel.editor.toggleMarkdown: Přepnout Markdown
+panel.editor.undo: Zpět
+panel.errors.action.reportToGithub: Nahlásit problém na GitHub
+panel.errors.action.returnToDashboard: Vrátit se na hlavní panel
+panel.errors.error.forbidden.description: Nemáte oprávnění k přístupu na tuto stránku.
+panel.errors.error.forbidden.heading: Oops, vyžadováno oprávnění!
+panel.errors.error.forbidden.status: Zakázáno
+panel.errors.error.internalServerError.description: Formwork narazil na chybu při zpracování vašeho požadavku. Zkontrolujte konfiguraci Formwork nebo protokol serveru pro chyby.
+panel.errors.error.internalServerError.heading: Oops, něco se pokazilo!
+panel.errors.error.internalServerError.status: Chyba interního serveru
+panel.errors.error.notFound.description: Stránka neexistuje nebo požadavek není platný.
+panel.errors.error.notFound.heading: Oops, stránka nenalezena!
+panel.errors.error.notFound.status: Nenalezeno
+panel.files.actions: Akce
+panel.files.backToPage: Zpět na stránku
+panel.files.cannotDelete.fileNotFound: Nelze smazat soubor, soubor nebyl nalezen
+panel.files.cannotDelete.pageNotFound: Nelze smazat soubor, stránka nebyla nalezena
+panel.files.cannotRename.fileAlreadyExists: Nelze přejmenovat soubor, soubor se stejným názvem již existuje
+panel.files.cannotRename.fileNotFound: Nelze přejmenovat soubor, soubor nebyl nalezen
+panel.files.cannotRename.invalidFields: Nelze přejmenovat soubor, některá pole jsou neplatná
+panel.files.cannotRename.pageNotFound: Nelze přejmenovat soubor, stránka nebyla nalezena
+panel.files.cannotReplace.fileNotFound: Nelze nahradit soubor, soubor nebyl nalezen
+panel.files.cannotReplace.multipleFiles: Nelze nahradit soubor, bylo zadáno více souborů
+panel.files.cannotReplace.pageNotFound: Nelze nahradit soubor, stránka nebyla nalezena
+panel.files.cannotUpload.invalidFields: Nelze nahrát soubor, některá pole jsou neplatná
+panel.files.cannotUpload.pageNotFound: Nelze nahrát soubor, stránka nebyla nalezena
+panel.files.deleted: Soubor smazán
+panel.files.deleted.multiple: '%d souborů smazáno'
+panel.files.deleteFile: Smazat soubor
+panel.files.deleteFile.multiple.prompt: Opravdu chcete smazat těchto %d souborů? Tuto akci nelze vrátit zpět.
+panel.files.deleteFile.prompt: Opravdu chcete smazat tento soubor? Tuto akci nelze vrátit zpět.
+panel.files.exif: EXIF
+panel.files.fileNotFound: Nelze získat informace o souboru, soubor nebyl nalezen
+panel.files.files: Soubory
+panel.files.info: Informace
+panel.files.info.image.colorDepth: Hloubka barev
+panel.files.info.image.colorNumber: Počet barev
+panel.files.info.image.colorProfile: Barevný profil
+panel.files.info.image.colorSpace: Barevný prostor
+panel.files.info.image.dimensions: Rozměry
+panel.files.info.image.dimensions.widthByHeightPixels: '%d × %d pixels'
+panel.files.info.image.exif.aperture: Clona
+panel.files.info.image.exif.camera: Fotoaparát
+panel.files.info.image.exif.creationDateAndTime: Datum a čas vytvoření
+panel.files.info.image.exif.exposureCompensation: Kompenzace expozice
+panel.files.info.image.exif.exposureProgram: Program expozice
+panel.files.info.image.exif.exposureTime: Doba expozice
+panel.files.info.image.exif.flash: Blesk
+panel.files.info.image.exif.focalLength: Ohnisková vzdálenost
+panel.files.info.image.exif.lensModel: Model objektivu
+panel.files.info.image.exif.meteringMode: Měření expozice
+panel.files.info.image.exif.sensitivity: Citlivost
+panel.files.info.image.exif.whiteBalance: Vyvážení bílé
+panel.files.info.image.frames: '%d snímků'
+panel.files.info.image.framesCount: Počet snímků
+panel.files.info.image.repeats: '%d opakování'
+panel.files.info.image.repeatsCount: Počet opakování
+panel.files.info.image.resolution: Rozlišení
+panel.files.info.lastModifiedTime: Poslední změna
+panel.files.info.mimeType: MIME typ
+panel.files.info.name: Název
+panel.files.info.size: Velikost
+panel.files.info.uri: URI
+panel.files.metadata.cannotUpdate.invalidFields: Nelze aktualizovat metadata souboru, některá pole jsou neplatná
+panel.files.metadata.updated: Metadata souboru aktualizována
+panel.files.next: Další soubor
+panel.files.pageNotFound: Nelze získat informace o souboru, stránka nebyla nalezena
+panel.files.parent: Nadřazený
+panel.files.position: Pozice
+panel.files.preview: Náhled
+panel.files.previewFile: Náhled
+panel.files.previous: Předchozí soubor
+panel.files.renamed: Soubor přejmenován
+panel.files.renameFile: Přejmenovat soubor
+panel.files.renameFile.name: Název
+panel.files.replaceFile: Nahradit soubor
+panel.files.search: Hledat soubory...
+panel.files.upload: Nahrát soubory
+panel.files.uploaded: Soubory nahrány
+panel.files.viewAsList: Zobrazit jako seznam
+panel.files.viewAsThumbnails: Zobrazit jako náhledy
+panel.login.attempt.failed: Přihlášení se nezdařilo! Zkuste to znovu.
+panel.login.attempt.tooMany: Příliš mnoho pokusů o přihlášení. Zkuste to znovu za %d minut.
+panel.login.loggedOut: Byli jste odhlášeni
+panel.login.login: Přihlášení
+panel.login.logout: Odhlášení
+panel.login.password: Heslo
+panel.login.suspiciousRequestDetected: Byla detekována podezřelá žádost a z bezpečnostních důvodů jste byli odhlášeni. Prosím, přihlaste se znovu.
+panel.login.usernameOrEmail: Uživatelské jméno nebo e-mail
+panel.manage: Spravovat
+panel.modal.action.cancel: Zrušit
+panel.modal.action.continue: Pokračovat
+panel.modal.action.delete: Odstranit
+panel.modal.action.edit: Upravit
+panel.modal.action.rename: Přejmenovat
+panel.modal.action.save: Uložit
+panel.modal.action.upload: Nahrát
+panel.modal.action.uploadFile: Nahrát soubor
+panel.modal.images.noImages: Zde nejsou žádné obrázky
+panel.modal.images.noImages.upload: Nahrajte prosím nějaké obrázky
+panel.modal.images.title: Vyberte obrázek
+panel.modal.link.text: Text
+panel.modal.link.title: Vložit odkaz
+panel.modal.link.uri: URI
+panel.navigation.toggle: Přepnout navigaci
+panel.options.cannotUpdate.invalidFields: Nelze aktualizovat možnosti, některá pole jsou neplatná
+panel.options.options: Možnosti
+panel.options.site: Web
+panel.options.system: Systém
+panel.options.system.adminPanel: Administrace panelu
+panel.options.system.adminPanel.defaultColorScheme: Výchozí barevné schéma
+panel.options.system.adminPanel.defaultColorScheme.auto: Automaticky
+panel.options.system.adminPanel.defaultColorScheme.dark: Tmavé
+panel.options.system.adminPanel.defaultColorScheme.light: Světlé
+panel.options.system.adminPanel.defaultLanguage: Výchozí jazyk
+panel.options.system.adminPanel.logoutRedirectsTo: Přesměrování po odhlášení na
+panel.options.system.adminPanel.logoutRedirectsTo.home: Domů
+panel.options.system.adminPanel.logoutRedirectsTo.login: Přihlášení
+panel.options.system.authentication.maxAttempts: Maximální počet pokusů o autentizaci
+panel.options.system.authentication.pendingLogin.duration: Doba pro dokončení kroků přihlášení
+panel.options.system.authentication.resetTime: Čas pro obnovení maximálního počtu pokusů o autentizaci
+panel.options.system.backup: Záloha
+panel.options.system.backup.backupFilesToKeep: Zálohy k uchování na serveru
+panel.options.system.backup.maxExecutionTime: Maximální doba spuštění skriptu pro vytvoření zálohy
+panel.options.system.backup.name: Název zálohy
+panel.options.system.backup.name.description: Použijte zástupné symboly `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` pro vytvoření názvu zálohy. Datum a čas jsou přidány automaticky
+panel.options.system.cache: Cache
+panel.options.system.cache.disabled: Zakázáno
+panel.options.system.cache.enabled: Povoleno
+panel.options.system.cache.time: Doba platnosti cache
+panel.options.system.content: Obsah
+panel.options.system.content.addHeadingIds: Přidat ID nadpisů do polí Markdown
+panel.options.system.content.addHeadingIds.disabled: Zakázáno
+panel.options.system.content.addHeadingIds.enabled: Povoleno
+panel.options.system.content.allowHtml: Povolit HTML v polích Markdown
+panel.options.system.content.allowHtml.description: Potenciálně nebezpečné značky jako `<script>` a `<style>` jsou vždy převedeny na text
+panel.options.system.content.allowHtml.disabled: Zakázáno
+panel.options.system.content.allowHtml.enabled: Povoleno
+panel.options.system.content.useCachedImages: Použít cachované obrázky v polích Markdown
+panel.options.system.content.useCachedImages.description: Obrázky jsou nahrazeny kopiemi zpracovanými podle nastavení obrázků
+panel.options.system.content.useCachedImages.disabled: Zakázáno
+panel.options.system.content.useCachedImages.enabled: Povoleno
+panel.options.system.dateAndTime: Datum a čas
+panel.options.system.dateAndTime.dateFormat: Formát data
+panel.options.system.dateAndTime.firstWeekday: První den v týdnu
+panel.options.system.dateAndTime.firstWeekday.monday: Pondělí
+panel.options.system.dateAndTime.firstWeekday.sunday: Neděle
+panel.options.system.dateAndTime.hourFormat: Formát hodin
+panel.options.system.dateAndTime.timezone: Časové pásmo
+panel.options.system.debug: Ladění
+panel.options.system.debug.editorUri: URI editoru
+panel.options.system.debug.editorUri.description: Použijte `{{filename}}` a `{{line}}` k vytvoření URI pro otevření editoru kódu
+panel.options.system.debug.mode: Režim ladění
+panel.options.system.debug.mode.description: Režim ladění zobrazuje informace o chybách a měl by být v produkci zakázán, protože by mohl odhalit citlivá data
+panel.options.system.debug.mode.disabled: Zakázáno
+panel.options.system.debug.mode.enabled: Povoleno
+panel.options.system.files: Soubory
+panel.options.system.files.allowedExtensions: Povolené přípony
+panel.options.system.files.allowedExtensions.noExtensions: Žádné přípony (žádný soubor není povolen)
+panel.options.system.images: Obrázky
+panel.options.system.images.avifQuality: Kvalita AVIF
+panel.options.system.images.clearCacheByDefault: Ve výchozím nastavení vymazat cache obrázků
+panel.options.system.images.clearCacheByDefault.disabled: Zakázáno
+panel.options.system.images.clearCacheByDefault.enabled: Povoleno
+panel.options.system.images.jpegQuality: Kvalita JPEG
+panel.options.system.images.jpegSaveProgressive: Uložit JPEG obrázky jako progresivní
+panel.options.system.images.jpegSaveProgressive.disabled: Zakázáno
+panel.options.system.images.jpegSaveProgressive.enabled: Povoleno
+panel.options.system.images.pngCompressionLevel: Úroveň komprese PNG
+panel.options.system.images.preserveColorProfile: Zachovat barevný profil
+panel.options.system.images.preserveColorProfile.disabled: Zakázáno
+panel.options.system.images.preserveColorProfile.enabled: Povoleno
+panel.options.system.images.preserveExifData: Zachovat EXIF data
+panel.options.system.images.preserveExifData.disabled: Zakázáno
+panel.options.system.images.preserveExifData.enabled: Povoleno
+panel.options.system.images.webpQuality: Kvalita WebP
+panel.options.system.metadata.setGenerator: Nastavit meta tag generátoru
+panel.options.system.metadata.setGenerator.description: Zahrnout `<meta name="generator">` tag do `<head>` stránky s obsahem nastaveným na `Formwork`
+panel.options.system.metadata.setGenerator.disabled: Zakázáno
+panel.options.system.metadata.setGenerator.enabled: Povoleno
+panel.options.system.pages.error: Chybová stránka
+panel.options.system.pages.index: Index stránka
+panel.options.system.plugins: Pluginy
+panel.options.system.plugins.disabled: Zakázáno
+panel.options.system.plugins.enabled: Povoleno
+panel.options.system.security: Zabezpečení
+panel.options.system.session.duration: Časový limit relace
+panel.options.system.updates: Aktualizace
+panel.options.system.updates.backupBefore: Vytvořit zálohu před aktualizací
+panel.options.system.updates.backupBefore.disabled: Zakázáno
+panel.options.system.updates.backupBefore.enabled: Povoleno
+panel.options.system.updates.time: Minimální čas mezi kontrolami aktualizací
+panel.options.system.uploads.processImages: Zpracovat (optimalizovat) nahrané obrázky
+panel.options.system.uploads.processImages.disabled: Zakázáno
+panel.options.system.uploads.processImages.enabled: Povoleno
+panel.options.updated: Možnosti aktualizovány
+panel.pages.changes.continue: Pokračovat bez uložení
+panel.pages.changes.detected: Změny detekovány
+panel.pages.changes.detected.prompt: Máte některé změny, které nebyly uloženy. Opravdu chcete opustit tuto stránku?
+panel.pages.changeSlug: Upravit slug
+panel.pages.changeSlug.generate: Generovat z názvu
+panel.pages.deletePage: Smazat stránku
+panel.pages.deletePage.prompt: Opravdu chcete smazat tuto stránku? Tuto akci nelze vrátit zpět.
+panel.pages.duplicatePage: Duplikovat stránku
+panel.pages.duplicatePage.title: '%s kopie'
+panel.pages.edit: Upravit stránku
+panel.pages.editPage: Upravit stránku %s
+panel.pages.history.event.created: Stránka vytvořena uživatelem %s %s.
+panel.pages.history.event.edited: Stránka upravena uživatelem %s %s.
+panel.pages.languages: Jazyky
+panel.pages.languages.addLanguage: Přidat %s
+panel.pages.languages.editLanguage: Upravit %s
+panel.pages.newPage: Nová stránka
+panel.pages.newPage.site: Web
+panel.pages.next: Další stránka
+panel.pages.page: Stránka
+panel.pages.page.actions: Akce
+panel.pages.page.cannotChangeNum: Nelze změnit číslo stránky
+panel.pages.page.cannotCreate: Nelze vytvořit stránku
+panel.pages.page.cannotCreate.alreadyExists: Nelze vytvořit stránku, stránka se stejnou URI již existuje
+panel.pages.page.cannotCreate.indexOrErrorPageSlug: Nelze vytvořit stránku s identifikátorem index a chybových stránek
+panel.pages.page.cannotCreate.invalidFields: Nelze vytvořit stránku, některá pole jsou neplatná
+panel.pages.page.cannotCreate.invalidLanguage: Nelze vytvořit stránku, neplatný jazyk
+panel.pages.page.cannotCreate.invalidParent: Nelze vytvořit stránku, neplatná nadřazená stránka
+panel.pages.page.cannotCreate.invalidSlug: Nelze vytvořit stránku, identifikátor stránky musí obsahovat pouze písmena a čísla oddělená pomlčkami
+panel.pages.page.cannotCreate.invalidTemplate: Nelze vytvořit stránku, neplatná šablona
+panel.pages.page.cannotCreate.varMissing: Nelze vytvořit stránku, chybí proměnná
+panel.pages.page.cannotDelete.invalidLanguage: Nelze smazat stránku, neplatný jazyk %s
+panel.pages.page.cannotDelete.notDeletable: Nelze smazat stránku, stránka není smazatelná
+panel.pages.page.cannotDelete.pageNotFound: Nelze smazat stránku, stránka nebyla nalezena
+panel.pages.page.cannotDuplicate.invalidFields: Nelze duplikovat stránku, některá pole jsou neplatná
+panel.pages.page.cannotDuplicate.notDuplicable: Nelze duplikovat stránku, stránka není duplikovatelná
+panel.pages.page.cannotDuplicate.pageNotFound: Nelze duplikovat stránku, stránka nebyla nalezena
+panel.pages.page.cannotEdit.alreadyExists: Nelze upravit stránku, stránka se stejnou URI již existuje
+panel.pages.page.cannotEdit.indexOrErrorPageSlug: Nelze upravit identifikátor stránky index a chybových stránek
+panel.pages.page.cannotEdit.invalidFields: Nelze upravit stránku, některá pole jsou neplatná
+panel.pages.page.cannotEdit.invalidLanguage: Nelze upravit stránku, neplatný jazyk %s
+panel.pages.page.cannotEdit.invalidParent: Nelze upravit stránku, neplatná nadřazená stránka
+panel.pages.page.cannotEdit.invalidSlug: Nelze upravit identifikátor stránky, musí obsahovat pouze písmena a čísla oddělená pomlčkami
+panel.pages.page.cannotEdit.invalidTemplate: Nelze upravit stránku, neplatná šablona
+panel.pages.page.cannotEdit.pageNotFound: Nelze upravit stránku, stránka nebyla nalezena
+panel.pages.page.cannotEdit.varMissing: Nelze upravit stránku, chybí proměnná
+panel.pages.page.cannotMove: Nelze přesunout stránku
+panel.pages.page.cannotPreview.pageNotFound: Nelze zobrazit náhled stránky, stránka nebyla nalezena
+panel.pages.page.cannotPreview.parentChanged: Nelze zobrazit náhled stránky, nadřazená stránka byla změněna
+panel.pages.page.created: Stránka vytvořena!
+panel.pages.page.deleted: Stránka smazána
+panel.pages.page.edited: Stránka upravena
+panel.pages.page.lastModified: Poslední úprava
+panel.pages.page.moved: Stránka přesunuta!
+panel.pages.page.notFound: Stránka nebyla nalezena
+panel.pages.pages: Stránky
+panel.pages.pages.collapseAll: Sbalit vše
+panel.pages.pages.expandAll: Rozbalit vše
+panel.pages.pages.reorder: Přeskládat
+panel.pages.pages.search: Hledat stránky...
+panel.pages.preview: Náhled
+panel.pages.previous: Předchozí stránka
+panel.pages.publish: Publikovat
+panel.pages.save: Uložit
+panel.pages.saveAndCreateNew: Uložit a vytvořit nový
+panel.pages.saveOnly: Uložit bez publikování
+panel.pages.toggleChildren: Přepnout podřízené stránky
+panel.pages.viewChildren: Zobrazit podřízené stránky
+panel.pages.viewPage: Zobrazit stránku
+panel.panel: Administrátorský panel
+panel.plugins.info: Informace
+panel.plugins.nextPlugin: Další plugin
+panel.plugins.plugin.cannotEnable.initializationError: Nelze povolit plugin. Při inicializaci pluginu došlo k chybě.
+panel.plugins.plugin.cannotSave.invalidFields: Nelze uložit možnosti pluginu, některá pole jsou neplatná
+panel.plugins.plugin.disabled: Plugin zakázán
+panel.plugins.plugin.enabled: Plugin povolen
+panel.plugins.plugin.notFound: Plugin nenalezen
+panel.plugins.plugin.saved: Možnosti pluginu uloženy
+panel.plugins.plugins: Pluginy
+panel.plugins.previousPlugin: Předchozí plugin
+panel.register.createUser: Formwork je nainstalován, ale nebyli nalezeni žádní uživatelé. Zaregistrujte nyní uživatele.
+panel.register.register: Zaregistrovat nového uživatele
+panel.request.error.postMaxSize: HTTP POST požadavek překračuje maximální povolenou velikost
+panel.sections.toggle: Přepnout sekci
+panel.site.languages: Jazyky
+panel.site.languages.availableLanguages: Dostupné jazyky
+panel.site.languages.availableLanguages.noLanguages: Žádné jazyky
+panel.site.languages.preferredLanguage: Použít preferovaný jazyk prohlížeče
+panel.site.languages.preferredLanguage.disabled: Zakázáno
+panel.site.languages.preferredLanguage.enabled: Povolené
+panel.statistics.devices: Zařízení
+panel.statistics.devices.type: Typ
+panel.statistics.devices.type.desktop: Počítač
+panel.statistics.devices.type.mobile: Mobilní
+panel.statistics.devices.type.tablet: Tablet
+panel.statistics.download: Stáhnout
+panel.statistics.download.csv: Stáhnout CSV
+panel.statistics.download.tsv: Stáhnout TSV
+panel.statistics.monthlyUniqueVisitors: Měsíční unikátní návštěvníci
+panel.statistics.monthlyVisits: Měsíční návštěvy
+panel.statistics.sources: Zdroje
+panel.statistics.sources.direct: Přímé
+panel.statistics.sources.site: Web
+panel.statistics.statistics: Statistiky
+panel.statistics.totalVisits: Celkové návštěvy
+panel.statistics.totalVisits.percentTotal: '% celkem'
+panel.statistics.totalVisits.uri: URI
+panel.statistics.visits: Návštěvy
+panel.statistics.weeklyUniqueVisitors: Týdenní unikátní návštěvníci
+panel.statistics.weeklyVisits: Týdenní návštěvy
+panel.tools.backup.actions: Akce
+panel.tools.backup.date: Datum
+panel.tools.backup.delete: Smazat zálohu
+panel.tools.backup.file: Soubor
+panel.tools.backup.size: Velikost
+panel.tools.backups: Zálohy
+panel.tools.info: Informace
+panel.tools.latestBackup: 'Poslední záloha:'
+panel.tools.latestBackups: Poslední zálohy
+panel.tools.logs: Záznamy
+panel.tools.logs.allLevels: Všechny úrovně
+panel.tools.logs.clear: Vymazat záznam
+panel.tools.logs.clear.prompt: Opravdu chcete vymazat záznam tohoto kanálu? Tuto akci nelze vrátit zpět.
+panel.tools.logs.cleared: Záznam vymazán
+panel.tools.logs.date: Datum
+panel.tools.logs.empty: Nebyly nalezeny žádné záznamy.
+panel.tools.logs.level: Úroveň
+panel.tools.logs.message: Zpráva
+panel.tools.logs.refresh: Obnovit
+panel.tools.logs.search: Hledat zprávy
+panel.tools.tools: Nástroje
+panel.tools.updates: Aktualizace
+panel.updates.availableForInstall: je k dispozici k instalaci
+panel.updates.check: Zkontrolovat aktualizace
+panel.updates.install: Instalovat
+panel.updates.installed: Aktualizace nainstalována!
+panel.updates.installPrompt: Chcete nainstalovat aktualizaci?
+panel.updates.latestVersionAvailable: je nejnovější dostupná verze
+panel.updates.status.cannotCheck: Nelze zkontrolovat aktualizace. Zkuste to později.
+panel.updates.status.cannotInstall: Nelze nainstalovat aktualizaci
+panel.updates.status.cannotMakeBackup: Nelze vytvořit zálohu před aktualizací
+panel.updates.status.checking: Kontrola aktualizací...
+panel.updates.status.found: Aktualizace nalezeny
+panel.updates.status.installing: Instalace aktualizací...
+panel.updates.status.upToDate: Aktuální!
+panel.uploader.uploaded: Soubor nahrán
+panel.user.actions: Akce
+panel.user.image.actions: Akce
+panel.user.image.cannotDelete.defaultImage: Nelze smazat výchozí obrázek uživatele
+panel.user.image.delete: Smazat obrázek uživatele
+panel.user.image.delete.prompt: Opravdu chcete smazat obrázek uživatele? Tuto akci nelze vrátit zpět.
+panel.user.image.deleted: Obrázek uživatele smazán
+panel.user.image.uploaded: Obrázek uživatele nahrán
+panel.user.lastAccess: Poslední přístup
+panel.users.deleteUser: Smazat uživatele
+panel.users.deleteUser.prompt: Opravdu chcete smazat tohoto uživatele? Tuto akci nelze vrátit zpět.
+panel.users.newUser: Nový uživatel
+panel.users.newUser.password.suggestion: alespoň 8 znaků
+panel.users.newUser.username.suggestion: mezi 3-20 písmeny, číslicemi a - . _
+panel.users.nextUser: Další uživatel
+panel.users.options: Možnosti
+panel.users.previousUser: Předchozí uživatel
+panel.users.user.cannotChangeEmail.alreadyUsed: Nelze změnit e-mail uživatele, adresa je již spojena s účtem
+panel.users.user.cannotChangePassword: Nelze změnit heslo jiného uživatele. Akce není povolena.
+panel.users.user.cannotChangeRole: Nelze změnit roli uživatele %s. Akce není povolena.
+panel.users.user.cannotCreate.alreadyExists: Nelze vytvořit uživatele, uživatel se stejným jménem již existuje
+panel.users.user.cannotCreate.emailAlreadyUsed: Nelze vytvořit uživatele, e-mailová adresa je již spojena s účtem
+panel.users.user.cannotCreate.invalidFields: Nelze vytvořit uživatele, některá pole jsou neplatná
+panel.users.user.cannotCreate.invalidRole: Nelze vytvořit uživatele, neplatná role
+panel.users.user.cannotCreate.varMissing: Nelze vytvořit uživatele, chybí proměnná
+panel.users.user.cannotDelete: Nelze smazat uživatele. Musíte být administrátorem a uživatel nesmí být přihlášen.
+panel.users.user.cannotEdit: Nelze upravit uživatele %s. Akce není povolena.
+panel.users.user.cannotEdit.invalidFields: Nelze upravit uživatele, některá pole jsou neplatná
+panel.users.user.created: Uživatel vytvořen
+panel.users.user.deleted: Uživatel smazán
+panel.users.user.edited: Údaje uživatele aktualizovány
+panel.users.user.notFound: Uživatel nenalezen
+panel.users.userProfile: 'Profil uživatele %s'
+panel.users.users: Uživatelé
+panel.viewSite: Zobrazit web
