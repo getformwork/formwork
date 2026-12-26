@@ -108,7 +108,7 @@ site.languages.availableLanguages: Idiomas disponibles
 site.languages.availableLanguages.noLanguages: Sin idiomas
 site.languages.preferredLanguage: Usar idioma preferido del navegador
 site.maintenance: Mantenimiento
-site.maintenance.enabled: Modo de mantenimiento
+site.maintenance.enabled: Activar el modo de mantenimiento
 site.maintenance.page: Página de mantenimiento
 site.pages: Páginas
 site.pages.defaultTemplate: Plantilla predeterminada

@@ -108,7 +108,7 @@ site.languages.availableLanguages: Available languages
 site.languages.availableLanguages.noLanguages: No languages
 site.languages.preferredLanguage: Use browser preferred language
 site.maintenance: Maintenance
-site.maintenance.enabled: Maintenance mode
+site.maintenance.enabled: Enable maintenance mode
 site.maintenance.page: Maintenance page
 site.pages: Pages
 site.pages.defaultTemplate: Default template

@@ -108,7 +108,7 @@ site.languages.availableLanguages: Limbi disponibile
 site.languages.availableLanguages.noLanguages: Nici o limbă
 site.languages.preferredLanguage: Folosește limba preferată a browserului
 site.maintenance: Mentenanță
-site.maintenance.enabled: Mod de mentenanță
+site.maintenance.enabled: Activează modul de mentenanță
 site.maintenance.page: Pagină de mentenanță
 site.pages: Pagini
 site.pages.defaultTemplate: Șablon implicit

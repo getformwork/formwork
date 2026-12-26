@@ -108,7 +108,7 @@ site.languages.availableLanguages: Mevcut diller
 site.languages.availableLanguages.noLanguages: Dil yok
 site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
 site.maintenance: Bakım
-site.maintenance.enabled: Bakım modu
+site.maintenance.enabled: Bakım modunu etkinleştir
 site.maintenance.page: Bakım sayfası
 site.pages: Sayfalar
 site.pages.defaultTemplate: Varsayılan şablon

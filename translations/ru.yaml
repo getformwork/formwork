@@ -108,7 +108,7 @@ site.languages.availableLanguages: Доступные Языки
 site.languages.availableLanguages.noLanguages: Нет Языков
 site.languages.preferredLanguage: Использовать предпочитаемый язык браузера
 site.maintenance: Обслуживание
-site.maintenance.enabled: Режим обслуживания
+site.maintenance.enabled: Включить режим обслуживания
 site.maintenance.page: Страница обслуживания
 site.pages: Страницы
 site.pages.defaultTemplate: Шаблон по умолчанию

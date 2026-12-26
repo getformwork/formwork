@@ -108,7 +108,7 @@ site.languages.availableLanguages: Verfügbare Sprachen
 site.languages.availableLanguages.noLanguages: Keine Sprachen
 site.languages.preferredLanguage: Bevorzugte Browsersprache verwenden
 site.maintenance: Wartung
-site.maintenance.enabled: Wartungsmodus
+site.maintenance.enabled: Wartungsmodus aktivieren
 site.maintenance.page: Wartungsseite
 site.pages: Seiten
 site.pages.defaultTemplate: Standardvorlage
