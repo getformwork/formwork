@@ -447,6 +447,23 @@ final class Pages extends ContentType
     }
 
     /**
+     * Get the first time from which a scheduled page is published or no longer published, if any
+     *
+     * @internal
+     */
+    public function nextScheduledChange(): ?int
+    {
+        $nextChange = null;
+
+        foreach ($this->where('status', Page::PAGE_STATUS_SCHEDULED)->select('publishDate', 'unpublishDate') as $dates) {
+            $change = $this->schedule($dates['publishDate'], $dates['unpublishDate'])->nextChange(time());
+            $nextChange = min($change ?? $nextChange, $nextChange ?? $change);
+        }
+
+        return $nextChange;
+    }
+
+    /**
      * Get the schedule of a page with the given dates
      *
      * @internal

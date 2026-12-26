@@ -36,6 +36,8 @@ interface PageStatus
 
     /**
      * Return whether the pages can be cached, which must not happen if they are not the same for all the visitors
+     *
+     * `respond()` is not called when a page is served from the cache
      */
     public function isCacheable(): bool;
 }

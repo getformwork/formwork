@@ -3,26 +3,19 @@
 namespace Formwork\Controllers;
 
 use Closure;
-use Formwork\Cache\AbstractCache;
-use Formwork\Fields\Values\DateValue;
 use Formwork\Files\File;
 use Formwork\Http\FileResponse;
-use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PagesCache;
 use Formwork\Pages\PageStatuses;
 use Formwork\Router\RouteParams;
-use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
 use Formwork\Site;
-use Formwork\Statistics\Statistics;
-use Formwork\Users\Users;
-use Formwork\Utils\FileSystem;
-use Formwork\Utils\Str;
 
 final class PageController extends AbstractController
 {
@@ -31,9 +24,7 @@ final class PageController extends AbstractController
         private Site $site,
         private Pages $pages,
         private PageStatuses $pageStatuses,
-        #[Service('cache.pages')]
-        private AbstractCache $cache,
-        private Users $users,
+        private PagesCache $pagesCache,
     ) {
         $this->container->call(parent::__construct(...));
     }
@@ -41,27 +32,16 @@ final class PageController extends AbstractController
     /**
      * PageController@load action
      */
-    public function load(RouteParams $routeParams, Statistics $statistics): Response
+    public function load(RouteParams $routeParams): Response
     {
-        $trackable = $this->config->getBool('site.statistics.enabled');
-
-        if ($this->isMaintenanceEnabled()) {
-            $trackable = false;
-
-            if (($maintenancePage = $this->site->get('maintenance.page')) instanceof Page) {
-                $route = $maintenancePage->route();
-            } else {
-                $status = ResponseStatus::ServiceUnavailable;
-                return new Response($this->view('@system.errors.maintenance', ['status' => $status->code(), 'message' => $status->message()]), $status);
-            }
+        if ($this->site->get('maintenance.enabled') && !$this->app->panel()->isLoggedIn()) {
+            return $this->getMaintenanceResponse();
         }
 
-        if (!isset($route)) {
-            $route = $routeParams->get('page', $this->config->getString('system.pages.index'));
+        $route = $routeParams->get('page', $this->config->getString('system.pages.index'));
 
-            if ($resolvedAlias = $this->site->resolveRouteAlias($route)) {
-                $route = $resolvedAlias;
-            }
+        if ($resolvedAlias = $this->site->resolveRouteAlias($route)) {
+            $route = $resolvedAlias;
         }
 
         $page = $this->pages->find($route);
@@ -95,11 +75,6 @@ final class PageController extends AbstractController
                 return $this->getPageResponse($this->pages->error());
             }
 
-            if ($this->shouldClearCacheForScheduledPublication($page)) {
-                $this->cache->clear();
-                FileSystem::touch($this->pages->path());
-            }
-
             if ($page->routable()) {
                 $pageStatus = $this->pageStatuses->get($page->status());
 
@@ -115,9 +90,6 @@ final class PageController extends AbstractController
 
                 // Added statuses decide by themselves who can open the page, even if it is not published for everyone
                 if ($pageStatus !== null || $page->isPublished()) {
-                    if ($trackable) {
-                        $statistics->trackVisit();
-                    }
                     return $this->getPageResponse($page);
                 }
             }
@@ -153,156 +125,40 @@ final class PageController extends AbstractController
     }
 
     /**
-     * Check if maintenance mode is enabled and the user is not logged in
+     * Get the response to visitors when the site is under maintenance
      */
-    private function isMaintenanceEnabled(): bool
+    private function getMaintenanceResponse(): Response
     {
-        return $this->site->get('maintenance.enabled') && !$this->app->panel()->isLoggedIn();
-    }
+        $responseStatus = ResponseStatus::ServiceUnavailable;
+        $page = $this->site->get('maintenance.page');
 
-    /**
-     * Check if the cache should be cleared for a page with scheduled publication
-     */
-    private function shouldClearCacheForScheduledPublication(Page $page): bool
-    {
-        if (!$this->isCacheEnabled()) {
-            return false;
+        if ($page instanceof Page && $page->isPublished()) {
+            return $this->getPageResponse($page, $responseStatus);
         }
 
-        if ($page->status() !== Page::PAGE_STATUS_SCHEDULED) {
-            return false;
-        }
-
-        $date = $page->get($page->isPublished() ? 'publishDate' : 'unpublishDate');
-        $time = $date instanceof DateValue ? $date->toTimestamp() : null;
-
-        return $time !== null && !$this->pages->modifiedSince($time);
+        return new Response($this->view('@system.errors.maintenance', ['status' => $responseStatus->code(), 'message' => $responseStatus->message()]), $responseStatus);
     }
 
     /**
      * Get the response for a page
+     *
+     * @param ResponseStatus|null $responseStatus Status of the response, or `null` for the one of the page
      */
-    private function getPageResponse(Page $page): Response
+    private function getPageResponse(Page $page, ?ResponseStatus $responseStatus = null): Response
     {
-        $page = $this->app->current() ?? $this->app->setCurrent($page);
+        $requestedPage = $this->app->current() ?? $this->app->setCurrent($page);
 
-        // Use requested route as cache key to include parameters like pagination and tags,
-        // prefixed with the current language when there are multiple ones, since it is removed from the route
-        $languages = $this->app->languages();
-        $cacheKey = rawurlencode(($languages->hasMultiple() ? "/{$languages->current()}" : '') . $this->router->request());
-
-        $cacheable = $cacheKey !== '' && $this->isPageCacheable($page);
-
-        if ($cacheable && ($cachedResponse = $this->getCachedResponse($cacheKey)) !== null) {
-            return $cachedResponse;
-        }
-
-        $output = $page->render();
+        $output = $requestedPage->render();
 
         // The template controller may have changed the current page (e.g. to the error page)
-        if (($currentPage = $this->app->current()) !== null && $currentPage !== $page) {
-            $page = $currentPage;
-
-            if (!$this->isPageCacheable($page)) {
-                $cacheable = false;
-            }
-        }
-
-        $headers = [];
-
-        if ($cacheable) {
-            $lastModifiedTime = max($page->lastModifiedTime(), $this->pages->lastModifiedTime());
-            $headers = [
-                'ETag'          => Str::wrap(hash('sha256', "{$output}:{$lastModifiedTime}"), '"'),
-                'Last-Modified' => gmdate('D, d M Y H:i:s T', $lastModifiedTime),
-            ];
-        }
+        $page = $this->app->current() ?? $requestedPage;
 
         $this->events->dispatch(new PageOutputEvent($page, $output));
 
-        $response = new Response($output, $page->responseStatus(), $page->headers() + $headers);
+        $response = new Response($output, $responseStatus ?? $page->responseStatus(), $page->headers());
 
-        if ($cacheable) {
-            $this->cache->set($cacheKey, $response, $this->getPageCacheTtl($page));
-        }
-
-        return $response;
-    }
-
-    /**
-     * Return whether the pages cache is enabled
-     */
-    private function isCacheEnabled(): bool
-    {
-        return $this->config->getBool('system.cache.stores.pages.enabled');
-    }
-
-    /**
-     * Get the cache time-to-live set by the page, if any
-     */
-    private function getPageCacheTtl(Page $page): ?int
-    {
-        $ttl = $page->get('cache.ttl');
-
-        return is_int($ttl) ? $ttl : null;
-    }
-
-    /**
-     * Return whether the page is cacheable
-     */
-    private function isPageCacheable(Page $page): bool
-    {
-        if (!$this->isCacheEnabled()) {
-            return false;
-        }
-
-        if ($this->isMaintenanceEnabled()) {
-            return false;
-        }
-
-        // The output may depend on the logged in user, so it must neither be served from nor saved to the cache
-        if ($this->users->loggedIn() !== null) {
-            return false;
-        }
-
-        return $this->isRequestCacheable()
-            && $page->cacheable()
-            && ($this->pageStatuses->get($page->status())?->isCacheable() ?? true)
-            && !$page->isErrorPage();
-    }
-
-    /**
-     * Return whether the request is cacheable
-     */
-    private function isRequestCacheable(): bool
-    {
-        return in_array($this->request->method(), [RequestMethod::GET, RequestMethod::HEAD], true)
-            && $this->request->query()->isEmpty();
-    }
-
-    /**
-     * Get a cached response for a given key, if it exists and is still valid
-     *
-     * @param non-empty-string $key
-     */
-    private function getCachedResponse(string $key): ?Response
-    {
-        $cacheItem = $this->cache->getItem($key);
-
-        if ($cacheItem === null) {
-            return null;
-        }
-
-        if ($this->pages->modifiedSince($cacheItem->cachedTime())) {
-            $this->cache->delete($key);
-            return null;
-        }
-
-        $response = $cacheItem->value();
-
-        if (!$response instanceof Response) {
-            $this->cache->delete($key);
-            return null;
+        if ($this->pagesCache->accepts($requestedPage) && $this->pagesCache->accepts($page)) {
+            $this->pagesCache->save($page, $response);
         }
 
         return $response;

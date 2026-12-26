@@ -10,26 +10,24 @@ use Formwork\Controllers\PageController;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RedirectResponse;
-use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PagesCache;
 use Formwork\Pages\PageStatus;
 use Formwork\Pages\PageStatuses;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Site;
-use Formwork\Statistics\Statistics;
 use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Pages\BuildsPages;
 use Formwork\Tests\Unit\Pages\Fixtures\PageStatusFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Translations\Translation;
 use Formwork\Users\User;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
@@ -38,6 +36,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(PageController::class)]
+#[CoversClass(PagesCache::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class PageControllerTest extends TestCase
@@ -54,13 +53,11 @@ final class PageControllerTest extends TestCase
 
     private ArrayCache $cache;
 
+    private PagesCache $pagesCache;
+
     private ?User $loggedInUser = null;
 
     private ?Languages $languages = null;
-
-    private Statistics $statistics;
-
-    private string $statisticsPath;
 
     private int $renderedPages = 0;
 
@@ -86,12 +83,6 @@ final class PageControllerTest extends TestCase
         ]);
 
         $this->cache = new ArrayCache();
-        $this->statisticsPath = TESTS_TMP_PATH . '/statistics';
-
-        $request = new Request(server: ['REMOTE_ADDR' => '203.0.113.7', 'REQUEST_METHOD' => 'GET', 'HTTP_USER_AGENT' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0']);
-        $options = App::instance()->config()->getArray('site.statistics');
-        $this->statistics = new Statistics([...$options, 'path' => $this->statisticsPath], $request, new Translation('en', []));
-
         $this->renderedPages = 0;
         $this->dispatcher = new EventDispatcher();
         $this->dispatcher->on('pageOutput', function (PageOutputEvent $pageOutputEvent): void {
@@ -286,9 +277,29 @@ final class PageControllerTest extends TestCase
 
         $response = $this->load('/blog/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
 
-        $this->assertSame(ResponseStatus::OK, $response->status());
+        $this->assertSame(ResponseStatus::ServiceUnavailable, $response->status());
         $this->assertStringContainsString('About content', $response->content());
         $this->assertCount(0, $this->cache);
+    }
+
+    public function testUnpublishedMaintenancePagesAreNotRevealed(): void
+    {
+        $this->siteSettings['maintenance.enabled'] = true;
+        $this->siteSettings['maintenance.page'] = '/draft/';
+
+        $response = $this->load('/about/');
+
+        $this->assertSame(ResponseStatus::ServiceUnavailable, $response->status());
+        $this->assertStringNotContainsString('Draft content', $response->content());
+    }
+
+    public function testCachedPagesAreNotServedDuringMaintenance(): void
+    {
+        $system = ['cache' => ['stores' => ['pages' => ['enabled' => true]]]];
+        $this->load('/about/', system: $system);
+        $this->siteSettings['maintenance.enabled'] = true;
+
+        $this->assertSame(ResponseStatus::ServiceUnavailable, $this->load('/about/', system: $system)->status());
     }
 
     // Routes
@@ -310,39 +321,6 @@ final class PageControllerTest extends TestCase
         $this->assertSame($this->pages->path() . 'index/logo.svg', $this->fileOf($response));
     }
 
-    // Statistics
-
-    public function testVisitsToPublishedPagesAreTracked(): void
-    {
-        $this->load('/about/');
-
-        $this->assertFileExists($this->statisticsPath . '/visits.json');
-    }
-
-    public function testVisitsAreNotTrackedWhenStatisticsAreDisabled(): void
-    {
-        $this->load('/about/', site: ['statistics' => ['enabled' => false]]);
-
-        $this->assertFileDoesNotExist($this->statisticsPath . '/visits.json');
-    }
-
-    public function testVisitsToErrorPagesAreNotTracked(): void
-    {
-        $this->load('/does-not-exist/');
-        $this->load('/draft/');
-
-        $this->assertFileDoesNotExist($this->statisticsPath . '/visits.json');
-    }
-
-    public function testVisitsDuringMaintenanceAreNotTracked(): void
-    {
-        $this->siteSettings['maintenance.enabled'] = true;
-
-        $this->load('/about/');
-
-        $this->assertFileDoesNotExist($this->statisticsPath . '/visits.json');
-    }
-
     // Cache
 
     public function testCachedPagesAreNotRenderedAgain(): void
@@ -352,36 +330,6 @@ final class PageControllerTest extends TestCase
 
         $this->assertSame($response->content(), $second->content());
         $this->assertSame(1, $this->renderedPages);
-    }
-
-    #[DataProvider('scheduledDateProvider')]
-    public function testCacheIsClearedWhenAScheduledDateIsReached(string $dateField, bool $published): void
-    {
-        $contentPath = $this->pages->path();
-        FileSystem::createDirectory($contentPath . '/scheduled');
-        FileSystem::write($contentPath . '/scheduled/page.md', "---\ntitle: Scheduled\nstatus: scheduled\n{$dateField}: '" . date('Y-m-d H:i', time() - 3600) . "'\n---\nScheduled content\n");
-        // The content was last changed before the scheduled date
-        foreach (FileSystem::listRecursive($contentPath, FileSystem::LIST_ALL) as $item) {
-            touch($contentPath . '/' . $item, time() - 7200);
-        }
-        touch($contentPath, time() - 7200);
-        $this->cache->set('other', 'stale');
-
-        $response = $this->load('/scheduled/', system: ['cache' => ['stores' => ['pages' => ['enabled' => true]]]]);
-
-        $this->assertSame($published, str_contains($response->content(), 'Scheduled content'));
-        $this->assertFalse($this->cache->has('other'));
-        clearstatcache();
-        $this->assertGreaterThan(time() - 60, filemtime($contentPath));
-    }
-
-    /**
-     * @return iterable<string, array{string, bool}>
-     */
-    public static function scheduledDateProvider(): iterable
-    {
-        yield 'publication' => ['publishDate', true];
-        yield 'unpublication' => ['unpublishDate', false];
     }
 
     public function testAddedStatusesDecideWhoCanOpenThePage(): void
@@ -419,9 +367,11 @@ final class PageControllerTest extends TestCase
         $this->load('/reserved/', system: $system);
         $this->assertCount(1, $this->cache);
 
-        // The status is asked also for the cached pages
+        // What a status responds by itself is not cached
+        $this->cache->clear();
         $this->addStatus(new PageStatusFixture('reserved', isCacheable: true, respond: static fn(): Response => new Response('Password?')));
         $this->assertSame('Password?', $this->load('/reserved/', system: $system)->content());
+        $this->assertCount(0, $this->cache);
     }
 
     public function testCachedPagesAreKeptApartByLanguage(): void
@@ -557,6 +507,29 @@ final class PageControllerTest extends TestCase
         $this->assertSame(60, $item->expirationTime() - $item->cachedTime());
     }
 
+    public function testPagesAreCachedUntilAScheduledPageChanges(): void
+    {
+        $system = ['cache' => ['stores' => ['pages' => ['enabled' => true, 'ttl' => 604800]]]];
+        $time = strtotime(date('Y-m-d H:i', time() + 7200)) ?: 0;
+        FileSystem::createDirectory($this->pages->path() . 'scheduled');
+
+        foreach (['publishDate' => $time + 1, 'unpublishDate' => $time] as $dateField => $expirationTime) {
+            FileSystem::write($this->pages->path() . 'scheduled/page.md', "---\ntitle: Scheduled\nstatus: scheduled\n{$dateField}: '" . date('Y-m-d H:i', $time) . "'\n---\n");
+            $this->cache->clear();
+
+            // Other pages may list the scheduled one
+            $this->load('/about/', system: $system);
+
+            $this->assertEqualsWithDelta($expirationTime, $this->cache->getItem(rawurlencode('/about/'))?->expirationTime(), 2);
+        }
+
+        // Dates already passed have no effect
+        FileSystem::write($this->pages->path() . 'scheduled/page.md', "---\ntitle: Scheduled\nstatus: scheduled\npublishDate: '2020-01-01 00:00'\n---\n");
+        $this->cache->clear();
+        $this->load('/about/', system: $system);
+        $this->assertEqualsWithDelta(time() + 604800, $this->cache->getItem(rawurlencode('/about/'))?->expirationTime(), 2);
+    }
+
     public function testCorruptedCacheEntriesAreDiscarded(): void
     {
         $this->cache->set(rawurlencode('/about/'), 'not a response');
@@ -589,7 +562,10 @@ final class PageControllerTest extends TestCase
 
         $routeParameters = $route === null ? $parameters : ['page' => $route] + $parameters;
 
-        return $this->controller($route ?? '/', $system, $site, $query, $server)->load(new RouteParams($this->unchecked($routeParameters)), $this->statistics);
+        $controller = $this->controller($route ?? '/', $system, $site, $query, $server);
+
+        // Cached pages are served by a filter before their route is matched
+        return $this->pagesCache->get() ?? $controller->load(new RouteParams($this->unchecked($routeParameters)));
     }
 
     /**
@@ -625,23 +601,20 @@ final class PageControllerTest extends TestCase
         $router->method('rewrite')->willReturnCallback(static fn(array $params): string => (string) ($params['page'] ?? '/'));
         $router->method('current')->willReturn(null);
 
-        return $this->makeController(
-            PageController::class,
-            $system,
-            $query,
-            $server,
-            [
-                Site::class            => $freshSite,
-                Pages::class           => $pages,
-                PageStatuses::class    => App::instance()->getService(PageStatuses::class),
-                Users::class           => $users,
-                'cache.pages'          => $this->cache,
-                AbstractCache::class   => $this->cache,
-                EventDispatcher::class => $this->dispatcher,
-                ViewFactory::class     => App::instance()->getService(ViewFactory::class),
-            ],
-            $router,
-            $site,
-        );
+        $services = [
+            Site::class            => $freshSite,
+            Pages::class           => $pages,
+            PageStatuses::class    => App::instance()->getService(PageStatuses::class),
+            Languages::class       => App::instance()->getService(Languages::class),
+            Users::class           => $users,
+            'cache.pages'          => $this->cache,
+            AbstractCache::class   => $this->cache,
+            EventDispatcher::class => $this->dispatcher,
+            ViewFactory::class     => App::instance()->getService(ViewFactory::class),
+        ];
+
+        $this->pagesCache = $this->makeController(PagesCache::class, $system, $query, $server, $services, $router, $site);
+
+        return $this->makeController(PageController::class, $system, $query, $server, [...$services, PagesCache::class => $this->pagesCache], $router, $site);
     }
 }

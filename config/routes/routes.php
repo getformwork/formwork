@@ -7,6 +7,7 @@ use Formwork\Http\Request;
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\Session\CsrfToken;
 use Formwork\Languages\Languages;
+use Formwork\Pages\PagesCache;
 use Formwork\Router\Router;
 use Formwork\Site;
 use Formwork\Utils\Arr;
@@ -119,6 +120,12 @@ return [
                     return new RedirectResponse($request->root() . $preferred . $router->request());
                 }
             },
+        ],
+
+        // The language must already be known, as it is part of the cache keys
+        'cache' => [
+            'action'  => static fn(PagesCache $pagesCache) => $pagesCache->get(),
+            'methods' => ['GET', 'HEAD'],
         ],
     ],
 ];

@@ -5,7 +5,6 @@ namespace Formwork\Templates;
 use Closure;
 use Formwork\App;
 use Formwork\Schemes\Scheme;
-use Formwork\Utils\Constraint;
 use Formwork\Utils\FileSystem;
 use Formwork\View\Exceptions\RenderingException;
 use Formwork\View\Renderer;
@@ -14,6 +13,16 @@ use Stringable;
 
 class Template implements Stringable
 {
+    /**
+     * Times the current page can be changed while rendering, so that controllers cannot send to each other forever
+     */
+    private const int MAX_PAGE_CHANGES = 10;
+
+    /**
+     * Times the current page has been changed by the controllers being executed
+     */
+    private static int $pageChanges = 0;
+
     /**
      * @param array<string, mixed>   $vars
      * @param array<string, Closure> $methods
@@ -75,19 +84,15 @@ class Template implements Stringable
      */
     public function render(array $vars = []): string
     {
-        if (!Constraint::hasKeys($vars, ['page'])) {
-            throw new RenderingException('Missing "page" variable');
-        }
+        $page = $vars['page'] ?? null;
 
-        $page = $vars['page'];
-
-        $isCurrentPage = $page->isCurrent();
+        $isCurrentPage = $page?->isCurrent() ?? false;
 
         $controllerVars = $this->loadController($vars) ?? [];
 
         // Render correct page if the controller has changed the current one
         if ($isCurrentPage && !$page->isCurrent()) {
-            return $this->app->current()?->render() ?? throw new RenderingException('Invalid current page');
+            return $this->renderCurrentPage();
         }
 
         $view = $this->viewFactory->make(
@@ -133,5 +138,25 @@ class Template implements Stringable
         }
 
         return $controllerVars;
+    }
+
+    /**
+     * Render the page set as the current one by the controller
+     *
+     * @throws RenderingException If there is no current page or if it keeps being changed
+     */
+    private function renderCurrentPage(): string
+    {
+        if (self::$pageChanges >= self::MAX_PAGE_CHANGES) {
+            throw new RenderingException('The current page is changed too many times by the controllers of the templates');
+        }
+
+        self::$pageChanges++;
+
+        try {
+            return $this->app->current()?->render() ?? throw new RenderingException('Invalid current page');
+        } finally {
+            self::$pageChanges--;
+        }
     }
 }

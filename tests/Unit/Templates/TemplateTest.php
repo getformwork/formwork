@@ -32,12 +32,9 @@ final class TemplateTest extends TestCase
         $this->assertSame('Post', $template->title());
     }
 
-    public function testRenderingRequiresAPageVariable(): void
+    public function testTemplatesCanBeRenderedWithoutAPage(): void
     {
-        $this->expectException(RenderingException::class);
-        $this->expectExceptionMessageIsOrContains('Missing "page" variable');
-
-        $this->template('plain')->render(['title' => 'x']);
+        $this->assertSame('plain:x', $this->template('plain')->render(['title' => 'x']));
     }
 
     public function testTemplateIsRenderedWithTheGivenVariables(): void
@@ -109,6 +106,18 @@ final class TemplateTest extends TestCase
         $page = $this->page(current: true);
 
         $this->assertSame('rendered by the new current page', $this->template('redirecting')->render(['page' => $page]));
+    }
+
+    public function testControllersKeepingOnChangingTheCurrentPageAreReported(): void
+    {
+        $page = $this->createStub(Page::class);
+        $page->method('render')->willReturnCallback(fn(): string => $this->template('redirecting')->render(['page' => $this->page(current: true)]));
+        App::instance()->setCurrent($page);
+
+        $this->expectException(RenderingException::class);
+        $this->expectExceptionMessageIsOrContains('The current page is changed too many times');
+
+        $page->render();
     }
 
     public function testControllerRemovingTheCurrentPageIsReported(): void
