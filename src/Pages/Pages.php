@@ -510,7 +510,7 @@ final class Pages extends ContentType
 
         return array_key_exists('published', $frontmatter)
             ? $this->replaceKey($frontmatter, 'published', 'status', $status)
-            : [...$frontmatter, 'status' => $status];
+            : $frontmatter + ['status' => $status];
     }
 
     /**

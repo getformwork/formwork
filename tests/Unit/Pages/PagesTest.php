@@ -399,12 +399,58 @@ final class PagesTest extends TestCase
         $this->assertArrayNotHasKey('routes', (array) $duplicate->contentFile()?->frontmatter());
     }
 
+    /**
+     * @param array<string, mixed> $values
+     */
+    #[DataProvider('pageChangesProvider')]
+    public function testValuesWithoutAFieldAreKept(array $values): void
+    {
+        $custom = [
+            'summary'  => 'Text',
+            'empty'    => '',
+            'null'     => null,
+            'disabled' => false,
+            'list'     => [],
+            'nested'   => ['a' => 1, 'b' => '', 'c' => null, 'd' => [['e' => []]]],
+            2024       => 'Year',
+        ];
+
+        $pages = $this->pagesFromFiles([
+            'index/page.md' => "---\ntitle: Home\n---\n",
+            'error/page.md' => "---\ntitle: Not found\n---\n",
+            'a/page.md'     => "---\n" . Yaml::encode(['title' => 'A'] + $custom) . "---\nContent\n",
+            'b/page.md'     => "---\ntitle: B\n---\n",
+        ]);
+        $page = $this->pageAt($pages, '/a/');
+
+        $written = static fn(Page $page): string => Yaml::encode(array_intersect_key((array) $page->contentFile()?->frontmatter(), $custom));
+
+        $duplicate = $page->duplicate();
+        $this->assertSame(Yaml::encode($custom), $written($duplicate));
+
+        $page->setMultiple($values);
+        $page->save();
+        $this->assertSame(Yaml::encode($custom), $written($page));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function pageChangesProvider(): iterable
+    {
+        yield 'values' => [['title' => 'Changed', 'content' => 'Changed']];
+        yield 'template' => [['template' => 'blog']];
+        yield 'parent' => [['parent' => '/b/']];
+        yield 'slug' => [['slug' => 'c']];
+        yield 'status' => [['status' => 'draft']];
+    }
+
     public function testEmptyRoutesAreNotWritten(): void
     {
         $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\ncanonicalRoute: /b-new/\nsummary: Text\n---\n"]);
 
         $page = $this->pageAt($pages, '/a/');
-        $page->setMultiple(['title' => 'Changed', 'routes.canonical' => '', 'routes.aliases' => []]);
+        $page->setMultiple(['title' => 'Changed', 'routes' => []]);
         $page->save();
         $this->assertSame(['title' => 'Changed', 'status' => 'published'], $page->contentFile()?->frontmatter());
 
