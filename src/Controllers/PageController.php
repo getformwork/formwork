@@ -9,6 +9,7 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageRoutes;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PagesCache;
 use Formwork\Pages\PageStatuses;
@@ -55,7 +56,7 @@ final class PageController extends AbstractController
             // Pages which cannot be opened must not be revealed by the redirect
             if (
                 $address !== null
-                && $address !== Pages::normalizeRoute($routeParams->get('page', '/'))
+                && $address !== PageRoutes::normalize($routeParams->get('page', '/'))
                 && $page->routable()
                 && ($page->isPublished() || $this->pageStatuses->get($page->status()) !== null)
             ) {

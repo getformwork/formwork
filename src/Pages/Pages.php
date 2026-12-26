@@ -2,10 +2,8 @@
 
 namespace Formwork\Pages;
 
-use Closure;
 use Formwork\Config\Config;
 use Formwork\Content\ContentType;
-use Formwork\Content\Criteria;
 use Formwork\Content\Query;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Events\EventDispatcher;
@@ -25,7 +23,6 @@ use Formwork\Schemes\Schemes;
 use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
-use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
@@ -90,6 +87,11 @@ final class Pages extends ContentType
     private readonly PagesStore $store;
 
     /**
+     * Routes defined by the pages in addition to their own
+     */
+    private readonly PageRoutes $routes;
+
+    /**
      * @param string $path Path of the content directory
      */
     public function __construct(
@@ -110,6 +112,7 @@ final class Pages extends ContentType
         parent::__construct($name, $cache);
 
         $this->store = new PagesStore($path, $config->getString('system.pages.content.extension'), $templates);
+        $this->routes = new PageRoutes($this);
     }
 
     /**
@@ -139,19 +142,9 @@ final class Pages extends ContentType
             return $page;
         }
 
-        $id = $this->definedRoutes()[self::normalizeRoute($route) ?? ''] ?? null;
+        $id = $this->routes->find($route);
 
         return $id !== null ? $this->find($id) : null;
-    }
-
-    /**
-     * Get a route with leading and trailing slashes, or `null` if it is empty or not valid
-     *
-     * @internal
-     */
-    public static function normalizeRoute(mixed $route): ?string
-    {
-        return is_string($route) && $route !== '' ? Path::normalize(Str::wrap(rawurldecode($route), '/')) : null;
     }
 
     /**
@@ -673,7 +666,7 @@ final class Pages extends ContentType
 
         // The routes defined by the other pages are read in the current language
         if (($frontmatter['routes'] ?? []) !== $previousRoutes && in_array($language, [null, $this->language()], true)) {
-            $this->checkDefinedRoutes((array) ($frontmatter['routes'] ?? []), $from);
+            $this->routes->check((array) ($frontmatter['routes'] ?? []), $from);
         }
 
         $this->store->write($path, $page->template()->name(), $language, $frontmatter, $content, $from);
@@ -683,55 +676,6 @@ final class Pages extends ContentType
         }
 
         $page->markAsSaved($this->store->directory($path), $this->store->read($path, $language));
-    }
-
-    /**
-     * Get the routes defined by the pages in addition to their own, with the ids of the pages
-     *
-     * @return array<string, string>
-     */
-    private function definedRoutes(): array
-    {
-        $isDefined = static fn(string $field): Closure => static fn(Criteria $criteria): Criteria => $criteria
-            ->where($field, '!=', null)
-            ->where($field, '!=', '')
-            ->where($field, '!=', []);
-
-        $canonicalRoutes = [];
-        $aliases = [];
-
-        // All of them are requested at once, so that wrong routes do not fill the cache
-        foreach ($this->where($isDefined('routes.canonical'))->orWhere($isDefined('routes.aliases'))->select('route', 'routes.canonical', 'routes.aliases') as $routes) {
-            $canonicalRoutes[self::normalizeRoute($routes['routes.canonical']) ?? ''] ??= $routes['route'];
-
-            foreach ((array) $routes['routes.aliases'] as $alias) {
-                $aliases[self::normalizeRoute($alias) ?? ''] ??= $routes['route'];
-            }
-        }
-
-        $definedRoutes = [...$aliases, ...$canonicalRoutes];
-        unset($definedRoutes['']);
-
-        return $definedRoutes;
-    }
-
-    /**
-     * Ensure that no other page responds to the routes defined by a page
-     *
-     * @param array<mixed> $routes
-     * @param string|null  $path   Current path of the page, or `null` if it is new
-     *
-     * @throws InvalidValueException If a route is already used
-     */
-    private function checkDefinedRoutes(array $routes, ?string $path): void
-    {
-        foreach ([$routes['canonical'] ?? null, ...(array) ($routes['aliases'] ?? [])] as $route) {
-            $page = self::normalizeRoute($route) !== null ? $this->resolve($route) : null;
-
-            if ($page !== null && $page->relativePath() !== $path) {
-                throw new InvalidValueException(sprintf('The route "%s" is already used by the page "%s"', $route, $page->route()), 'routeAlreadyUsed');
-            }
-        }
     }
 
     /**

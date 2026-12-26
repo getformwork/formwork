@@ -296,7 +296,7 @@ class Page extends Model implements Stringable
     #[Getter]
     public function canonicalRoute(): ?string
     {
-        return Pages::normalizeRoute($this->rawValue('routes.canonical'));
+        return PageRoutes::normalize($this->rawValue('routes.canonical'));
     }
 
     /**

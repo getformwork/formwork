@@ -15,6 +15,7 @@ use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\PageFrontmatter;
+use Formwork\Pages\PageRoutes;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PageStatuses;
 use Formwork\Pages\PaginationFactory;
@@ -356,7 +357,7 @@ final class PagesTest extends TestCase
         $contentType->resolve('/another/');
 
         $this->assertCount(1, $this->cache);
-        $this->assertSame(['/old/' => '/b/'], new ReflectionMethod(Pages::class, 'definedRoutes')->invoke($contentType));
+        $this->assertSame(['/old/' => '/b/'], new PageRoutes($contentType)->all());
     }
 
     public function testRoutesOfOtherPagesCannotBeDefined(): void
