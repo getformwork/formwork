@@ -24,12 +24,9 @@ use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
-use Formwork\Utils\Constraint;
-use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
-use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
 use UnexpectedValueException;
@@ -106,6 +103,7 @@ final class Pages extends ContentType
         private readonly PageCollectionFactory $pageCollectionFactory,
         private readonly PaginationFactory $paginationFactory,
         private readonly PageStatuses $pageStatuses,
+        private readonly PageFrontmatter $frontmatter,
         private readonly EventDispatcher $eventDispatcher,
         ?CacheInterface $cache = null,
     ) {
@@ -392,50 +390,6 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the frontmatter of a content file, with the keys used before Formwork 3.0 replaced by the current ones
-     *
-     * It always has a status. When this is missing it depends on `published` and on the dates as it did before, so that
-     * no draft or scheduled page is published by mistake
-     *
-     * @internal
-     *
-     * @return array<string, mixed>
-     */
-    public function frontmatterOf(ContentFile $contentFile, ?Scheme $scheme): array
-    {
-        $frontmatter = $contentFile->frontmatter();
-
-        if (array_key_exists('canonicalRoute', $frontmatter) && !array_key_exists('routes', $frontmatter)) {
-            $frontmatter = $this->replaceKey($frontmatter, 'canonicalRoute', 'routes', ['canonical' => $frontmatter['canonicalRoute']]);
-        }
-
-        if (array_key_exists('status', $frontmatter)) {
-            return $frontmatter;
-        }
-
-        $published = array_key_exists('published', $frontmatter)
-            ? $frontmatter['published'] ?? false
-            : $scheme?->defaultValues()['published'] ?? null;
-
-        $status = match (true) {
-            $published === null              => $this->defaultValues($scheme)['status'] ?? Page::PAGE_STATUS_PUBLISHED,
-            Constraint::isTruthy($published) => Page::PAGE_STATUS_PUBLISHED,
-            default                          => Page::PAGE_STATUS_DRAFT,
-        };
-
-        if (
-            $status === Page::PAGE_STATUS_PUBLISHED
-            && $this->schedule($frontmatter['publishDate'] ?? null, $frontmatter['unpublishDate'] ?? null)->isNeeded(time())
-        ) {
-            $status = Page::PAGE_STATUS_SCHEDULED;
-        }
-
-        return array_key_exists('published', $frontmatter)
-            ? $this->replaceKey($frontmatter, 'published', 'status', $status)
-            : $frontmatter + ['status' => $status];
-    }
-
-    /**
      * Get the first time from which a scheduled page is published or no longer published, if any
      *
      * @internal
@@ -445,21 +399,11 @@ final class Pages extends ContentType
         $nextChange = null;
 
         foreach ($this->where('status', Page::PAGE_STATUS_SCHEDULED)->select('publishDate', 'unpublishDate') as $dates) {
-            $change = $this->schedule($dates['publishDate'], $dates['unpublishDate'])->nextChange(time());
+            $change = $this->frontmatter->schedule($dates['publishDate'], $dates['unpublishDate'])->nextChange(time());
             $nextChange = min($change ?? $nextChange, $nextChange ?? $change);
         }
 
         return $nextChange;
-    }
-
-    /**
-     * Get the schedule of a page with the given dates
-     *
-     * @internal
-     */
-    public function schedule(mixed $publishDate, mixed $unpublishDate): PageSchedule
-    {
-        return new PageSchedule($publishDate, $unpublishDate, $this->dateFormats());
     }
 
     /**
@@ -516,7 +460,7 @@ final class Pages extends ContentType
         $names = array_values(array_unique(array_diff($fields, self::PAGE_KEYS, self::PAGE_METHODS)));
 
         if ($names !== []) {
-            $context['dates'] = [...$this->dateFormats(), date_default_timezone_get()];
+            $context['dates'] = [...$this->frontmatter->dateFormats(), date_default_timezone_get()];
         }
 
         foreach ($this->templates->keys() as $template) {
@@ -593,31 +537,8 @@ final class Pages extends ContentType
     public function sortValue(array $item, string $field): mixed
     {
         return $field === 'publishDate'
-            ? $this->publishTime($item['publishDate'] ?? null) ?? $item['lastModifiedTime']
+            ? $this->frontmatter->schedule($item['publishDate'] ?? null, null)->publishTime() ?? $item['lastModifiedTime']
             : parent::sortValue($item, $field);
-    }
-
-    /**
-     * Get the timestamp of a publish date, or `null` if it is missing or cannot be parsed
-     *
-     * @internal
-     */
-    public function publishTime(mixed $publishDate): ?int
-    {
-        // Integers are accepted as timestamps, since YAML parses unquoted dates as such
-        if (is_int($publishDate)) {
-            return $publishDate;
-        }
-
-        if (!is_string($publishDate) || $publishDate === '') {
-            return null;
-        }
-
-        try {
-            return Date::toTimestamp($publishDate, $this->dateFormats());
-        } catch (InvalidArgumentException) {
-            return null;
-        }
     }
 
     /**
@@ -651,7 +572,7 @@ final class Pages extends ContentType
             $defaults[$template] ??= $this->defaultValues($scheme);
 
             $item = [
-                ...Arr::override($defaults[$template], $this->frontmatterOf($contentFile, $scheme)),
+                ...Arr::override($defaults[$template], $this->frontmatter->read($contentFile, $scheme)),
                 ...$this->store->describe($path),
                 'template'         => $template,
                 'language'         => $pageLanguage,
@@ -660,7 +581,7 @@ final class Pages extends ContentType
             ];
 
             if ($item['status'] === Page::PAGE_STATUS_SCHEDULED) {
-                $change = $this->schedule($item['publishDate'] ?? null, $item['unpublishDate'] ?? null)->nextChange($now);
+                $change = $this->frontmatter->schedule($item['publishDate'] ?? null, $item['unpublishDate'] ?? null)->nextChange($now);
                 $this->nextStatusChange = min($change ?? $this->nextStatusChange, $this->nextStatusChange ?? $change);
             }
 
@@ -741,14 +662,14 @@ final class Pages extends ContentType
             && $contentFile !== null
             && $page->template()->name() === Str::before($contentFile->name(), '.')
             && $language === $page->language()?->code()
-            && $frontmatter === $this->frontmatterOf($contentFile, $page->scheme())
+            && $frontmatter === $this->frontmatter->read($contentFile, $page->scheme())
             && $content === $contentFile->content()
         ) {
             $page->markAsSaved();
             return;
         }
 
-        $previousRoutes = $contentFile !== null ? $this->frontmatterOf($contentFile, $page->scheme())['routes'] ?? [] : [];
+        $previousRoutes = $contentFile !== null ? $this->frontmatter->read($contentFile, $page->scheme())['routes'] ?? [] : [];
 
         // The routes defined by the other pages are read in the current language
         if (($frontmatter['routes'] ?? []) !== $previousRoutes && in_array($language, [null, $this->language()], true)) {
@@ -814,20 +735,6 @@ final class Pages extends ContentType
     }
 
     /**
-     * Replace a key of an array, leaving it in the same position
-     *
-     * @param array<string, mixed> $array
-     *
-     * @return array<string, mixed>
-     */
-    private function replaceKey(array $array, string $key, string $newKey, mixed $value): array
-    {
-        $keys = Arr::map(array_keys($array), static fn(string $name): string => $name === $key ? $newKey : $name);
-
-        return array_combine($keys, [...$array, $key => $value]);
-    }
-
-    /**
      * Get the number to save a page with
      *
      * New pages are put after their siblings, unless these are sorted by a scheme
@@ -879,19 +786,6 @@ final class Pages extends ContentType
         }
 
         return $slug;
-    }
-
-    /**
-     * Get the formats dates can be written in
-     *
-     * @return list<string>
-     */
-    private function dateFormats(): array
-    {
-        return [
-            $this->config->getString('system.date.dateFormat'),
-            $this->config->getString('system.date.datetimeFormat'),
-        ];
     }
 
     /**

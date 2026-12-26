@@ -555,7 +555,7 @@ class Page extends Model implements Stringable
         return match ($status) {
             self::PAGE_STATUS_DRAFT     => false,
             self::PAGE_STATUS_PUBLISHED => true,
-            self::PAGE_STATUS_SCHEDULED => $this->pages()->schedule($this->rawValue('publishDate'), $this->rawValue('unpublishDate'))->isPublished(time()),
+            self::PAGE_STATUS_SCHEDULED => $this->app()->getService(PageFrontmatter::class)->schedule($this->rawValue('publishDate'), $this->rawValue('unpublishDate'))->isPublished(time()),
             default                     => $this->app()->getService(PageStatuses::class)->get($status)?->isPublished() ?? false,
         };
     }
@@ -638,7 +638,7 @@ class Page extends Model implements Stringable
         }
 
         // Pages with missing or unparsable dates are sorted by their last modified time
-        return $this->pages()->publishTime($this->rawValue('publishDate'))
+        return $this->app()->getService(PageFrontmatter::class)->schedule($this->rawValue('publishDate'), null)->publishTime()
             ?? $this->contentFile()?->lastModifiedTime()
             ?? time();
     }
@@ -805,7 +805,7 @@ class Page extends Model implements Stringable
      */
     protected function frontmatter(): array
     {
-        return $this->contentFile !== null ? $this->pages()->frontmatterOf($this->contentFile, $this->scheme) : [];
+        return $this->contentFile !== null ? $this->app()->getService(PageFrontmatter::class)->read($this->contentFile, $this->scheme) : [];
     }
 
     /**

@@ -43,4 +43,14 @@ final class PageScheduleTest extends TestCase
         $this->assertSame($isNeeded, $pageSchedule->isNeeded(self::NOW));
         $this->assertSame($nextChange, $pageSchedule->nextChange(self::NOW));
     }
+
+    public function testPublishTimeDoesNotDependOnTheUnpublishDate(): void
+    {
+        $formats = ['Y-m-d'];
+
+        $this->assertSame(strtotime('2000-01-01'), new PageSchedule('2000-01-01', 'wrong', $formats)->publishTime());
+        $this->assertSame(self::NOW, new PageSchedule(self::NOW, null, $formats)->publishTime());
+        $this->assertNull(new PageSchedule('wrong', null, $formats)->publishTime());
+        $this->assertNull(new PageSchedule('', null, $formats)->publishTime());
+    }
 }

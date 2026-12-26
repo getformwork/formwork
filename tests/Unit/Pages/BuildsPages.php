@@ -6,6 +6,7 @@ use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
+use Formwork\Pages\PageFrontmatter;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PageStatuses;
 use Formwork\Pages\PaginationFactory;
@@ -51,6 +52,7 @@ trait BuildsPages
             $app->getService(PageCollectionFactory::class),
             $app->getService(PaginationFactory::class),
             $app->getService(PageStatuses::class),
+            $app->getService(PageFrontmatter::class),
             $app->events(),
         );
     }

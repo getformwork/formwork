@@ -19,6 +19,7 @@ use Formwork\Pages\Events\PageRenderEvent;
 use Formwork\Pages\Metadata;
 use Formwork\Pages\MetadataCollection;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageFrontmatter;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PageStatuses;
 use Formwork\Schemes\SchemeFactory;
@@ -705,7 +706,8 @@ final class PageTest extends TestCase
     {
         $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\npublished: true\n---\n"]);
         $schemeFactory = $this->app->getService(SchemeFactory::class);
-        $status = static fn(string $route, array $fields): mixed => $pages->frontmatterOf(
+        $pageFrontmatter = $this->app->getService(PageFrontmatter::class);
+        $status = static fn(string $route, array $fields): mixed => $pageFrontmatter->read(
             $pages->find($route)?->contentFile() ?? throw new LogicException('The page should have a content file'),
             $schemeFactory->make('pages.custom', ['fields' => $fields]),
         )['status'];

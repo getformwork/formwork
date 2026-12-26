@@ -14,6 +14,7 @@ use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
+use Formwork\Pages\PageFrontmatter;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PageStatuses;
 use Formwork\Pages\PaginationFactory;
@@ -915,6 +916,7 @@ final class PagesTest extends TestCase
             $app->getService(PageCollectionFactory::class),
             $app->getService(PaginationFactory::class),
             $app->getService(PageStatuses::class),
+            $app->getService(PageFrontmatter::class),
             $app->events(),
             $this->cache,
         );

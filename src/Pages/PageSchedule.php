@@ -50,6 +50,14 @@ final readonly class PageSchedule
     }
 
     /**
+     * Get the timestamp of the publish date, or `null` if it is missing or cannot be read
+     */
+    public function publishTime(): ?int
+    {
+        return $this->publishTime;
+    }
+
+    /**
      * Return whether the page is published at the given time
      */
     public function isPublished(int $time): bool
