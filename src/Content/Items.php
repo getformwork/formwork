@@ -10,6 +10,8 @@ use Formwork\Fields\FieldCollection;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Attributes\Service;
+use Formwork\Templates\Template;
+use Formwork\Templates\TemplateFactory;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
@@ -22,6 +24,8 @@ use UnexpectedValueException;
  *
  * Each item is a file of the folder with the name of the content type. The scheme has the options `store`, which is the
  * format of the files, and `sort`, which are the fields the items are sorted by with their direction.
+ *
+ * With the option `route`, e.g. `/events/{id}/`, items have their own pages, rendered with the option `template`.
  *
  * @since 3.0.0
  *
@@ -55,6 +59,7 @@ class Items extends ContentType
         string $name,
         private readonly Config $config,
         private readonly Schemes $schemes,
+        private readonly TemplateFactory $templateFactory,
         #[Service('cache.queries')]
         ?CacheInterface $cache = null,
     ) {
@@ -83,6 +88,46 @@ class Items extends ContentType
     public function path(): string
     {
         return FileSystem::joinPaths($this->config->getString('system.content.path'), $this->name());
+    }
+
+    /**
+     * Get the route of the items with the parameter `{id}`, or `null` if they do not have their own pages
+     *
+     * @throws UnexpectedValueException If the route has no parameter `{id}`
+     */
+    public function route(): ?string
+    {
+        $route = $this->scheme()->options()->get('route');
+
+        if ($route === null) {
+            return null;
+        }
+
+        if (!is_string($route) || !str_contains($route, '{id}')) {
+            throw new UnexpectedValueException(sprintf('Invalid option "route" in the scheme "%s", a route with the parameter "{id}" expected', $this->scheme()->id()));
+        }
+
+        return Str::wrap($route, '/');
+    }
+
+    /**
+     * Get the route of the item with the given id, or `null` if the items do not have their own pages
+     *
+     * @internal
+     */
+    public function routeOf(string $id): ?string
+    {
+        $route = $this->route();
+
+        return $route !== null ? str_replace('{id}', $id, $route) : null;
+    }
+
+    /**
+     * Get the template of the items, which by default has the name of the content type
+     */
+    public function template(): Template
+    {
+        return $this->templateFactory->make($this->scheme()->options()->get('template', $this->name()), $this->scheme());
     }
 
     public function find(string $id): ?Item

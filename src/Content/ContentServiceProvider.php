@@ -26,6 +26,7 @@ use Formwork\Templates\TemplateFactory;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
@@ -115,17 +116,35 @@ final class ContentServiceProvider implements ServiceProviderInterface
         return $languages;
     }
 
-    private function templates(Config $config, TemplateFactory $templateFactory): Templates
+    private function templates(Config $config, TemplateFactory $templateFactory, Schemes $schemes): Templates
     {
         $templates = [];
 
         foreach (FileSystem::listFiles($config->getString('system.templates.path')) as $file) {
             if (FileSystem::extension($file) === 'php') {
                 $name = FileSystem::name($file);
+
+                // The templates of other contents cannot be used by the pages
+                if (!$schemes->has("pages.{$name}") && $this->isItemTemplate($name, $schemes)) {
+                    continue;
+                }
+
                 $templates[$name] = $templateFactory->make($name);
             }
         }
 
         return new Templates($templates);
+    }
+
+    /**
+     * Return whether a template is used by the items of a content type
+     */
+    private function isItemTemplate(string $name, Schemes $schemes): bool
+    {
+        return array_any(
+            $schemes->ids(),
+            static fn(string $id): bool => str_starts_with($id, 'content.')
+                && $schemes->get($id)->options()->get('template', Str::after($id, 'content.')) === $name,
+        );
     }
 }

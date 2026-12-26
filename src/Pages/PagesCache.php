@@ -4,6 +4,8 @@ namespace Formwork\Pages;
 
 use Formwork\Cache\AbstractCache;
 use Formwork\Config\Config;
+use Formwork\Content\ContentTypes;
+use Formwork\Content\Items;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
@@ -12,10 +14,12 @@ use Formwork\Router\Router;
 use Formwork\Services\Attributes\Service;
 use Formwork\Site;
 use Formwork\Users\Users;
+use Formwork\Utils\Arr;
+use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 
 /**
- * Responses of the pages already rendered, which are served as long as no page changes
+ * Responses of the pages already rendered, which are served as long as no page nor any other content changes
  *
  * @since 3.0.0
  */
@@ -29,6 +33,7 @@ final readonly class PagesCache
         private Site $site,
         private Pages $pages,
         private PageStatuses $pageStatuses,
+        private ContentTypes $contentTypes,
         private Users $users,
         #[Service('cache.pages')]
         private AbstractCache $cache,
@@ -52,7 +57,7 @@ final readonly class PagesCache
 
         $response = $cacheItem->value();
 
-        if (!$response instanceof Response || $this->pages->modifiedSince($cacheItem->cachedTime())) {
+        if (!$response instanceof Response || $this->isContentModifiedSince($cacheItem->cachedTime())) {
             $this->cache->delete($key);
             return null;
         }
@@ -76,7 +81,7 @@ final readonly class PagesCache
      */
     public function save(Page $page, Response $response): void
     {
-        $lastModifiedTime = max($page->lastModifiedTime(), $this->pages->lastModifiedTime());
+        $lastModifiedTime = max($page->lastModifiedTime(), ...Arr::map($this->contentPaths(), FileSystem::lastModifiedTime(...)));
 
         $headers = [
             'ETag'          => Str::wrap(hash('sha256', "{$response->content()}:{$lastModifiedTime}"), '"'),
@@ -104,6 +109,34 @@ final readonly class PagesCache
             && $this->request->query()->isEmpty()
             && !$this->site->get('maintenance.enabled')
             && $this->users->loggedIn() === null;
+    }
+
+    /**
+     * Return whether any content has been modified since the given time, as pages can display also the other ones
+     */
+    private function isContentModifiedSince(int $time): bool
+    {
+        return array_any($this->contentPaths(), static fn(string $path): bool => FileSystem::directoryModifiedSince($path, $time));
+    }
+
+    /**
+     * Get the paths of the folders with the pages and with the items of the other content types
+     *
+     * @return non-empty-list<string>
+     */
+    private function contentPaths(): array
+    {
+        $paths = [$this->pages->path()];
+
+        foreach ($this->contentTypes->names() as $name) {
+            $contentType = $this->contentTypes->get($name);
+
+            if ($contentType instanceof Items && FileSystem::isDirectory($contentType->path(), assertExists: false)) {
+                $paths[] = $contentType->path();
+            }
+        }
+
+        return $paths;
     }
 
     /**

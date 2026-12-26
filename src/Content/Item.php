@@ -45,6 +45,41 @@ class Item extends Model
     }
 
     /**
+     * Get the route of the item, or `null` if the items do not have their own pages or it has not been saved yet
+     */
+    #[Getter]
+    public function route(): ?string
+    {
+        return $this->id !== null ? $this->items->routeOf($this->id) : null;
+    }
+
+    /**
+     * Get the URI of the item, or `null` if it has no route
+     */
+    public function uri(bool|string $includeLanguage = true): ?string
+    {
+        $route = $this->route();
+
+        return $route !== null ? $this->app()->site()->uri($route, $includeLanguage) : null;
+    }
+
+    /**
+     * Return whether the item is the one being displayed
+     */
+    public function isCurrent(): bool
+    {
+        return $this->app()->current() === $this;
+    }
+
+    /**
+     * Render the item with the template of its content type
+     */
+    public function render(): string
+    {
+        return $this->items->template()->render(['item' => $this]);
+    }
+
+    /**
      * Get the files which can be used by the item, which are the ones shared by the whole site
      */
     public function files(): FileCollection

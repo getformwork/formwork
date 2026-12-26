@@ -5,6 +5,7 @@ namespace Formwork\Templates;
 use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Http\Session\CsrfToken;
+use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Users\Users;
@@ -20,8 +21,10 @@ final class TemplateFactory
 
     /**
      * Create a new Template instance
+     *
+     * @param Scheme|null $scheme Scheme of the contents rendered by the template, or `null` for the one of the pages with the same name
      */
-    public function make(string $name): Template
+    public function make(string $name, ?Scheme $scheme = null): Template
     {
         $path = $this->config->getString('system.templates.path');
 
@@ -36,7 +39,7 @@ final class TemplateFactory
                 'csrfToken' => $this->app->getService(CsrfToken::class),
                 'user'      => $this->app->getService(Users::class)->loggedIn(),
             ],
-            'scheme' => $this->schemes->get("pages.{$name}"),
+            'scheme' => $scheme ?? $this->schemes->get("pages.{$name}"),
         ]);
     }
 }

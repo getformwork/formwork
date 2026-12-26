@@ -6,6 +6,7 @@ use Formwork\App;
 use Formwork\Cache\AbstractCache;
 use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheItem;
+use Formwork\Content\ContentTypes;
 use Formwork\Controllers\PageController;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\FileResponse;
@@ -631,6 +632,7 @@ final class PageControllerTest extends TestCase
             Site::class            => $freshSite,
             Pages::class           => $pages,
             PageStatuses::class    => App::instance()->getService(PageStatuses::class),
+            ContentTypes::class    => App::instance()->contentTypes(),
             Languages::class       => App::instance()->getService(Languages::class),
             Users::class           => $users,
             'cache.pages'          => $this->cache,
