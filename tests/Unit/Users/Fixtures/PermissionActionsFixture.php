@@ -15,6 +15,12 @@ final class PermissionActionsFixture
         return 'restricted';
     }
 
+    #[Permission('panel.content.{{type}}.edit')]
+    public function restrictedByRoute(): string
+    {
+        return 'restricted';
+    }
+
     public function open(): string
     {
         return 'open';

@@ -13,6 +13,7 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Http\Session\Session;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Route;
+use Formwork\Router\RouteParams;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
@@ -166,6 +167,15 @@ final class UsersServiceTest extends TestCase
         $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, null)()->status());
     }
 
+    public function testPermissionsCanDependOnTheParametersOfTheRoute(): void
+    {
+        $restricted = new PermissionActionsFixture()->restrictedByRoute(...);
+        $user = $this->userWith(['panel.content.events' => true]);
+
+        $this->assertSame($restricted, $this->authorize($restricted, $user, new RouteParams(['type' => 'events'])));
+        $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, $user, new RouteParams(['type' => 'notes']))()->status());
+    }
+
     public function testActionsWithoutAPermissionAreNeverReplacedNorLoadUsers(): void
     {
         $open = new PermissionActionsFixture()->open(...);
@@ -192,7 +202,7 @@ final class UsersServiceTest extends TestCase
     /**
      * Resolve the action of a route with the listener added to the event dispatcher
      */
-    private function authorize(Closure $action, ?User $user, bool $usersAreAvailable = true): Closure
+    private function authorize(Closure $action, ?User $user, ?RouteParams $routeParams = null, bool $usersAreAvailable = true): Closure
     {
         $users = $this->createStub(Users::class);
         $users->method('loggedIn')->willReturn($user);
@@ -206,6 +216,7 @@ final class UsersServiceTest extends TestCase
         $container->define(EventDispatcher::class);
         $container->define(Users::class, $usersAreAvailable ? $users : static fn() => throw new LogicException('Users must not be resolved'));
         $container->define(ErrorsControllerInterface::class, $errors);
+        $container->define(RouteParams::class, $routeParams ?? new RouteParams([]));
 
         return $container->get(EventDispatcher::class)->dispatch(new RouteActionResolvedEvent(new Route('test', '/test/'), $action))->action();
     }

@@ -13,11 +13,13 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Log\Registry;
 use Formwork\Router\Events\RouteActionResolvedEvent;
+use Formwork\Router\RouteParams;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 use Formwork\Translations\Translations;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\Str;
 use ReflectionFunction;
 
 /**
@@ -78,7 +80,9 @@ final class UsersServiceProvider implements ServiceProviderInterface
 
         $user = $container->get(Users::class)->loggedIn();
 
-        if ($user === null || !$user->permissions()->has($attributes[0]->newInstance()->name)) {
+        $permission = Str::interpolate($attributes[0]->newInstance()->name, static fn(string $name): string => $container->get(RouteParams::class)->get($name));
+
+        if ($user === null || !$user->permissions()->has($permission)) {
             $routeActionResolvedEvent->setAction(static fn(): Response => $container->get(ErrorsControllerInterface::class)->error(ResponseStatus::Forbidden));
         }
     }
