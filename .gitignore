@@ -6,10 +6,14 @@ phpunit.xml
 
 /vendor/*
 
-# Files of the sites run from this folder before `starter-site`
+# Site used to try Formwork while developing it, see `starter-site`
+/.htaccess
 /assets/
 /backup/
 /cache/
+/composer.local.json
+/composer.local.lock
+/index.php
 /logs/
 /site/
 
