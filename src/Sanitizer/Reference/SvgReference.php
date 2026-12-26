@@ -300,6 +300,7 @@ class SvgReference
         'xlink:title',
         'xml:space',
         'xmlns',
+        'xmlns:xlink',
         'y',
         'y1',
         'y2',

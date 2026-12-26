@@ -50,6 +50,8 @@ return RectorConfig::configure()
         'Formwork\Metadata\MetadataCollection'                           => 'Formwork\Pages\MetadataCollection',
         'Formwork\Model\Model'                                           => 'Formwork\Content\Model',
         'Formwork\Panel\Utils\DateFormats'                               => 'Formwork\Panel\DateFormats',
+        'Formwork\Sanitizer\Parser\Html5Parser'                          => 'Formwork\Sanitizer\Parser\HtmlParser',
+        'Formwork\Sanitizer\Parser\PhpDomParser'                         => 'Formwork\Sanitizer\Parser\XmlParser',
         'Formwork\Security\CsrfToken'                                    => 'Formwork\Http\Session\CsrfToken',
         'Formwork\Traits\Methods'                                        => 'Formwork\Data\Traits\Methods',
         'Formwork\Traits\StaticClass'                                    => 'Formwork\Utils\StaticClass',

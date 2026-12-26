@@ -2,15 +2,14 @@
 
 namespace Formwork\Sanitizer;
 
-use DOMAttr;
-use DOMCdataSection;
-use DOMDocumentFragment;
-use DOMElement;
-use DOMNode;
-use DOMNodeList;
-use DOMText;
+use Dom\Attr;
+use Dom\CDATASection;
+use Dom\DocumentFragment;
+use Dom\Element;
+use Dom\Node;
+use Dom\NodeList;
 use Formwork\Sanitizer\Parser\DomParserInterface;
-use Formwork\Sanitizer\Parser\Html5Parser;
+use Formwork\Sanitizer\Parser\HtmlParser;
 use Formwork\Utils\Uri;
 use InvalidArgumentException;
 use RuntimeException;
@@ -69,7 +68,7 @@ class DomSanitizer
     protected bool $embedded = false;
 
     public function __construct(
-        protected DomParserInterface $domParser = new Html5Parser(),
+        protected DomParserInterface $domParser = new HtmlParser(),
     ) {
         if (!extension_loaded('dom')) {
             throw new RuntimeException(sprintf('Class %s requires the extension "dom" to be enabled', static::class));
@@ -136,15 +135,15 @@ class DomSanitizer
             throw new InvalidArgumentException('Invalid data to sanitize');
         }
 
-        $dom = $this->domParser->parse($data);
+        $documentFragment = $this->domParser->parse($data);
 
-        if ($dom === null || !$this->isValidDocument($dom)) {
+        if ($documentFragment === null || !$this->isValidDocument($documentFragment)) {
             throw new UnexpectedValueException('Invalid parsed DOM document');
         }
 
-        $this->sanitizeDocumentFragment($dom);
+        $this->sanitizeDocumentFragment($documentFragment);
 
-        return $this->domParser->serialize($dom);
+        return $this->domParser->serialize($documentFragment);
     }
 
     /**
@@ -156,119 +155,101 @@ class DomSanitizer
     }
 
     /**
-     * Return whether a DOM document fragment is valid
+     * Return whether a document fragment is valid
      */
-    protected function isValidDocument(?DOMDocumentFragment $domDocumentFragment): bool
+    protected function isValidDocument(DocumentFragment $documentFragment): bool
     {
-        return $domDocumentFragment !== null;
+        return true;
     }
 
     /**
-     * Sanitize a DOM document fragment
+     * Sanitize a document fragment
      */
-    protected function sanitizeDocumentFragment(DOMDocumentFragment $domDocumentFragment): void
+    protected function sanitizeDocumentFragment(DocumentFragment $documentFragment): void
     {
-        $this->sanitizeNodes($domDocumentFragment->childNodes);
+        $this->sanitizeNodes($documentFragment->childNodes);
     }
 
     /**
-     * Sanitize a DOM node list
+     * Sanitize a list of nodes
      *
-     * @param DOMNodeList<DOMNode> $domNodeList
+     * @param NodeList<Node> $nodeList
      */
-    protected function sanitizeNodes(DOMNodeList $domNodeList): void
+    protected function sanitizeNodes(NodeList $nodeList): void
     {
-        for ($i = $domNodeList->length; $i >= 0; $i--) {
-            $node = $domNodeList->item($i);
-
+        // The list is live, so it changes while nodes are removed
+        foreach (iterator_to_array($nodeList) as $node) {
             // Browsers read CDATA sections as comments outside foreign content, so convert them to text
-            if ($node instanceof DOMCdataSection && $node->parentNode !== null) {
-                $node->parentNode->replaceChild(new DOMText($node->data), $node);
+            if ($node instanceof CDATASection) {
+                $node->replaceWith($node->data);
                 continue;
             }
 
-            if (!($node instanceof DOMElement)) {
-                continue;
+            if ($node instanceof Element) {
+                $this->sanitizeNode($node);
             }
-
-            $this->sanitizeNode($node);
         }
     }
 
     /**
-     * Sanitize a DOM element
+     * Sanitize an element
      */
-    protected function sanitizeNode(DOMElement $domElement): void
+    protected function sanitizeNode(Element $element): void
     {
-        if (!in_array($domElement->nodeName, $this->allowedElements, true)) {
+        $name = $this->getElementName($element);
+
+        // The content of templates is not among their child nodes, so it cannot be sanitized
+        if ($name === 'template' || !in_array($name, $this->allowedElements, true)) {
             if ($this->sanitizeElementsMethod === SanitizeElementsMethod::Escape) {
-                if ($domElement->parentNode === null) {
-                    throw new UnexpectedValueException('Missing parent node');
-                }
-                $domElement->parentNode->replaceChild(new DOMText($this->domParser->serialize($domElement)), $domElement);
+                $element->replaceWith($this->domParser->serialize($element));
             } else {
-                $domElement->remove();
+                $element->remove();
             }
             return;
         }
 
-        if (isset($this->elementSanitizers[$domElement->nodeName])) {
-            $sanitizer = new $this->elementSanitizers[$domElement->nodeName]();
+        if (isset($this->elementSanitizers[$name])) {
+            $sanitizer = new $this->elementSanitizers[$name]();
             $sanitizer->allowExternalUris = $this->allowExternalUris;
             $sanitizer->embedded = true;
-            $sanitizer->sanitizeNode($domElement);
+            $sanitizer->sanitizeNode($element);
             return;
         }
 
-        if ($domElement->hasAttributes()) {
-            $this->sanitizeNodeAttributes($domElement);
-        }
+        $this->sanitizeNodeAttributes($element);
 
-        if ($domElement->hasChildNodes()) {
-            $this->sanitizeNodes($domElement->childNodes);
-        }
+        $this->sanitizeNodes($element->childNodes);
     }
 
     /**
-     * Sanitize a DOM element attributes
+     * Get the name of an element with its prefix, as it is written in the markup
+     *
+     * `nodeName` is uppercase for the HTML elements
      */
-    protected function sanitizeNodeAttributes(DOMElement $domElement): void
+    protected function getElementName(Element $element): string
     {
-        $attributes = $domElement->attributes;
+        return $element->prefix === null ? $element->localName : $element->nodeName;
+    }
 
-        // @phpstan-ignore identical.alwaysFalse
-        if ($attributes === null) {
-            throw new UnexpectedValueException('Missing attributes');
-        }
-
-        for ($i = $attributes->length; $i >= 0; $i--) {
-            $attribute = $attributes->item($i);
-
-            if (!($attribute instanceof DOMAttr)) {
-                continue;
+    /**
+     * Sanitize the attributes of an element
+     */
+    protected function sanitizeNodeAttributes(Element $element): void
+    {
+        foreach (iterator_to_array($element->attributes) as $attribute) {
+            if (!$this->isSafeAttribute($element, $attribute)) {
+                $element->removeAttributeNode($attribute);
             }
-
-            $this->sanitizeNodeAttribute($domElement, $attribute);
         }
     }
 
     /**
-     * Sanitize a single DOM element attribute
+     * Return whether an attribute is allowed and its value is safe
      */
-    protected function sanitizeNodeAttribute(DOMElement $domElement, DOMAttr $domAttr): void
+    protected function isSafeAttribute(Element $element, Attr $attribute): bool
     {
-        if (!in_array($domAttr->nodeName, $this->allowedAttributes, true)) {
-            $domElement->removeAttribute($domAttr->nodeName);
-            return;
-        }
-
-        if (
-            in_array($domAttr->nodeName, $this->uriAttributes, true)
-            && !$this->isSafeUriAttribute($domElement, $domAttr)
-        ) {
-            $domElement->removeAttribute($domAttr->nodeName);
-            return;
-        }
+        return in_array($attribute->name, $this->allowedAttributes, true)
+            && (!in_array($attribute->name, $this->uriAttributes, true) || $this->isSafeUriAttribute($element, $attribute));
     }
 
     /**
@@ -293,9 +274,9 @@ class DomSanitizer
     /**
      * Return whether the given URI attribute is safe according to the allowed URI schemes and external URI policy
      */
-    protected function isSafeUriAttribute(DOMElement $domElement, DOMAttr $domAttr): bool
+    protected function isSafeUriAttribute(Element $element, Attr $attribute): bool
     {
-        return $this->isSafeUri((string) $domAttr->nodeValue);
+        return $this->isSafeUri($attribute->value);
     }
 
     /**

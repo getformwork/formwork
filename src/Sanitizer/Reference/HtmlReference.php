@@ -122,7 +122,6 @@ class HtmlReference
         'table',
         'tbody',
         'td',
-        'template',
         'textarea',
         'tfoot',
         'th',

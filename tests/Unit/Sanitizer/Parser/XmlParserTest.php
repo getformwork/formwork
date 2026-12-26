@@ -2,23 +2,24 @@
 
 namespace Formwork\Tests\Unit\Sanitizer\Parser;
 
-use DOMDocument;
-use DOMElement;
-use Formwork\Sanitizer\Parser\PhpDomParser;
+use Dom\DocumentFragment;
+use Dom\Element;
+use Formwork\Sanitizer\Parser\HtmlParser;
+use Formwork\Sanitizer\Parser\XmlParser;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionProperty;
+use UnexpectedValueException;
 
-#[CoversClass(PhpDomParser::class)]
-final class PhpDomParserTest extends TestCase
+#[CoversClass(XmlParser::class)]
+final class XmlParserTest extends TestCase
 {
     public function testWellFormedMarkupIsParsedIntoAFragment(): void
     {
-        $fragment = new PhpDomParser()->parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>');
+        $fragment = new XmlParser()->parse('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>');
 
-        $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
-        $this->assertInstanceOf(DOMElement::class, $fragment->firstChild);
+        $this->assertInstanceOf(DocumentFragment::class, $fragment);
+        $this->assertInstanceOf(Element::class, $fragment->firstChild);
         $this->assertSame('svg', $fragment->firstChild->nodeName);
     }
 
@@ -34,34 +35,31 @@ final class PhpDomParserTest extends TestCase
         yield 'undefined entity' => ['<p>&nbsp;</p>'];
         yield 'unescaped ampersand' => ['<p>a & b</p>'];
         yield 'invalid control character' => ["<p>\x01</p>"];
+        yield 'end tag without a start tag' => ['</fragment><p/><fragment>'];
         yield 'xml declaration in the middle' => ['<p/><?xml version="1.0"?>'];
     }
 
     #[DataProvider('malformedMarkupProvider')]
     public function testMalformedMarkupYieldsNull(string $markup): void
     {
-        $this->assertNull(new PhpDomParser()->parse($markup));
+        $this->assertNull(new XmlParser()->parse($markup));
     }
 
     public function testMalformedMarkupDoesNotEmitWarnings(): void
     {
-        $this->assertNull(new PhpDomParser()->parse('<svg><unclosed></svg>'));
+        $this->assertNull(new XmlParser()->parse('<svg><unclosed></svg>'));
     }
 
-    public function testEmptyInputIsNotValidMarkup(): void
+    public function testEmptyInputProducesAnEmptyFragment(): void
     {
-        /** @todo */
-        $this->markTestSkipped('Recent libxml versions accept empty strings as document fragments.');
-
-        // @phpstan-ignore deadCode.unreachable
-        $this->assertNull(new PhpDomParser()->parse(''));
+        $this->assertFalse(new XmlParser()->parse('')?->hasChildNodes());
     }
 
     public function testTextOnlyInputIsAccepted(): void
     {
-        $fragment = new PhpDomParser()->parse('just text');
+        $fragment = new XmlParser()->parse('just text');
 
-        $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
+        $this->assertInstanceOf(DocumentFragment::class, $fragment);
         $this->assertSame('just text', $fragment->textContent);
     }
 
@@ -72,9 +70,9 @@ final class PhpDomParserTest extends TestCase
         file_put_contents($secret, 'TOP-SECRET');
 
         try {
-            $phpDomParser = new PhpDomParser();
-            $fragment = $phpDomParser->parse('<!DOCTYPE r [<!ENTITY x SYSTEM "file://' . $secret . '">]><r>&x;</r>');
-            $output = $fragment === null ? '' : $phpDomParser->serialize($fragment);
+            $xmlParser = new XmlParser();
+            $fragment = $xmlParser->parse('<!DOCTYPE r [<!ENTITY x SYSTEM "file://' . $secret . '">]><r>&x;</r>');
+            $output = $fragment === null ? '' : $xmlParser->serialize($fragment);
         } finally {
             unlink($secret);
         }
@@ -85,40 +83,38 @@ final class PhpDomParserTest extends TestCase
     public function testEntityExpansionBombsAreNotExpanded(): void
     {
         $bomb = '<!DOCTYPE b [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;"><!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]><r>&c;</r>';
-        $phpDomParser = new PhpDomParser();
+        $xmlParser = new XmlParser();
 
-        $fragment = $phpDomParser->parse($bomb);
-        $output = $fragment === null ? '' : $phpDomParser->serialize($fragment);
+        $fragment = $xmlParser->parse($bomb);
+        $output = $fragment === null ? '' : $xmlParser->serialize($fragment);
 
         $this->assertLessThan(500, strlen($output));
     }
 
     public function testSerializingAFragmentReturnsItsMarkup(): void
     {
-        $phpDomParser = new PhpDomParser();
-        $fragment = $phpDomParser->parse('<p class="a">text</p><p>more</p>');
-        $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
+        $xmlParser = new XmlParser();
+        $fragment = $xmlParser->parse('<p class="a">text</p><p>more</p>');
+        $this->assertInstanceOf(DocumentFragment::class, $fragment);
 
-        $this->assertSame('<p class="a">text</p><p>more</p>', $phpDomParser->serialize($fragment));
+        $this->assertSame('<p class="a">text</p><p>more</p>', $xmlParser->serialize($fragment));
     }
 
     public function testSerializingAnElementReturnsOnlyThatElement(): void
     {
-        $phpDomParser = new PhpDomParser();
-        $fragment = $phpDomParser->parse('<p>one</p><p>two</p>');
+        $xmlParser = new XmlParser();
+        $fragment = $xmlParser->parse('<p>one</p><p>two</p>');
 
-        $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
-        $this->assertSame('<p>two</p>', $phpDomParser->serialize($fragment->lastChild));
+        $this->assertInstanceOf(Element::class, $fragment?->lastChild);
+        $this->assertSame('<p>two</p>', $xmlParser->serialize($fragment->lastChild));
     }
 
-    public function testSerializingADocumentReturnsItsRootElement(): void
+    public function testNodesOfHtmlDocumentsCannotBeSerialized(): void
     {
-        $phpDomParser = new PhpDomParser();
-        $document = new ReflectionProperty($phpDomParser, 'dom')->getValue($phpDomParser);
-        $this->assertInstanceOf(DOMDocument::class, $document);
-        $document->loadXML('<root><child/></root>');
+        $fragment = new HtmlParser()->parse('<p>a</p>');
 
-        $this->assertSame('<root><child/></root>', $phpDomParser->serialize($document));
+        $this->expectException(UnexpectedValueException::class);
+        new XmlParser()->serialize($fragment);
     }
 
     /**
@@ -136,24 +132,24 @@ final class PhpDomParserTest extends TestCase
     #[DataProvider('markupWithPrologProvider')]
     public function testTheDocumentPrologIsRemoved(string $markup): void
     {
-        $phpDomParser = new PhpDomParser();
-        $fragment = $phpDomParser->parse($markup);
+        $xmlParser = new XmlParser();
+        $fragment = $xmlParser->parse($markup);
 
-        $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
-        $this->assertSame('<svg xmlns="http://www.w3.org/2000/svg"/>', $phpDomParser->serialize($fragment));
+        $this->assertInstanceOf(DocumentFragment::class, $fragment);
+        $this->assertSame('<svg xmlns="http://www.w3.org/2000/svg"/>', $xmlParser->serialize($fragment));
     }
 
     public function testEntitiesDefinedInTheRemovedDoctypeMakeTheMarkupInvalid(): void
     {
-        $this->assertNull(new PhpDomParser()->parse('<!DOCTYPE svg [<!ENTITY x "y">]><svg xmlns="http://www.w3.org/2000/svg">&x;</svg>'));
+        $this->assertNull(new XmlParser()->parse('<!DOCTYPE svg [<!ENTITY x "y">]><svg xmlns="http://www.w3.org/2000/svg">&x;</svg>'));
     }
 
     public function testSpecialCharactersAreEscapedWhenSerializing(): void
     {
-        $phpDomParser = new PhpDomParser();
-        $fragment = $phpDomParser->parse('<p title="&quot;&lt;">&lt;&amp;&gt;</p>');
-        $this->assertInstanceOf(\DOMDocumentFragment::class, $fragment);
+        $xmlParser = new XmlParser();
+        $fragment = $xmlParser->parse('<p title="&quot;&lt;">&lt;&amp;&gt;</p>');
+        $this->assertInstanceOf(DocumentFragment::class, $fragment);
 
-        $this->assertSame('<p title="&quot;&lt;">&lt;&amp;&gt;</p>', $phpDomParser->serialize($fragment));
+        $this->assertSame('<p title="&quot;&lt;">&lt;&amp;&gt;</p>', $xmlParser->serialize($fragment));
     }
 }

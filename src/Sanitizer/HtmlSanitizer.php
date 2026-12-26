@@ -2,8 +2,8 @@
 
 namespace Formwork\Sanitizer;
 
-use DOMAttr;
-use DOMElement;
+use Dom\Attr;
+use Dom\Element;
 use Formwork\Sanitizer\Reference\HtmlReference;
 
 class HtmlSanitizer extends DomSanitizer
@@ -26,28 +26,25 @@ class HtmlSanitizer extends DomSanitizer
         'svg' => SvgSanitizer::class,
     ];
 
-    protected function sanitizeNodeAttribute(DOMElement $domElement, DOMAttr $domAttr): void
+    protected function isSafeAttribute(Element $element, Attr $attribute): bool
     {
-        parent::sanitizeNodeAttribute($domElement, $domAttr);
-
-        if (
-            $domElement->nodeName === 'meta' && $domAttr->name === 'content'
-            && ($httpEquiv = $domElement->attributes->getNamedItem('http-equiv'))
-            && strcasecmp((string) $httpEquiv->nodeValue, 'refresh') === 0
-            && !$this->isSafeMetaRefresh((string) $domAttr->nodeValue)
-        ) {
-            $domElement->removeAttribute('content');
-            return;
+        if (!parent::isSafeAttribute($element, $attribute)) {
+            return false;
         }
+
+        return $attribute->name !== 'content'
+            || $this->getElementName($element) !== 'meta'
+            || strcasecmp($element->getAttribute('http-equiv') ?? '', 'refresh') !== 0
+            || $this->isSafeMetaRefresh($attribute->value);
     }
 
-    protected function isSafeUriAttribute(DOMElement $domElement, DOMAttr $domAttr): bool
+    protected function isSafeUriAttribute(Element $element, Attr $attribute): bool
     {
-        if (!in_array($domAttr->nodeName, ['srcset', 'imagesrcset'], true)) {
-            return parent::isSafeUriAttribute($domElement, $domAttr);
+        if (!in_array($attribute->name, ['srcset', 'imagesrcset'], true)) {
+            return parent::isSafeUriAttribute($element, $attribute);
         }
 
-        $sources = explode(',', (string) $domAttr->nodeValue);
+        $sources = explode(',', $attribute->value);
 
         return array_all($sources, fn($source) => !preg_match('/^\s*+(\S++)(\s*+\d+[wx])?+/', $source, $matches) || $this->isSafeUri($matches[1]));
     }

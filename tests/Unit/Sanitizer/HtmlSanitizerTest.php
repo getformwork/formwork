@@ -60,6 +60,8 @@ final class HtmlSanitizerTest extends TestCase
         yield 'object' => ['<object data="x"></object><p>a</p>', '<p>a</p>'];
         yield 'embed' => ['<embed src="x"><p>a</p>', '<p>a</p>'];
         yield 'base' => ['<base href="https://evil.test/"><p>a</p>', '<p>a</p>'];
+        yield 'template' => ['<template><img src=x onerror=alert(1)></template><p>a</p>', '<p>a</p>'];
+        yield 'nested template' => ['<div><template><template><script>alert(1)</script></template></template>a</div>', '<div>a</div>'];
         yield 'unknown element' => ['<div><custom-element>a</custom-element></div>', '<div></div>'];
         yield 'mathml' => ['<math><mtext><style><img src=x onerror=alert(1)></style></mtext></math>', ''];
         yield 'noscript breakout' => ['<noscript><p title="</noscript><img src=x onerror=alert(1)>">', ''];
@@ -343,23 +345,24 @@ final class HtmlSanitizerTest extends TestCase
 
     public function testSvgStyleWithLessThanCharacterAsTextIsPreserved(): void
     {
-        $html = '<svg><style>a[title="<"]{fill:red}b[title="a < 1"]{fill:blue}</style></svg>';
+        $html = new HtmlSanitizer()->sanitize('<svg><style>a[title="<"]{fill:red}b[title="a < 1"]{fill:blue}</style></svg>');
 
-        $this->assertSame($html, new HtmlSanitizer()->sanitize($html));
+        $this->assertSame('<svg><style>a[title="&lt;"]{fill:red}b[title="a &lt; 1"]{fill:blue}</style></svg>', $html);
     }
 
-    public function testSvgStyleWithCdataWrapperIsPreserved(): void
+    public function testSvgStyleWithCdataWrapperIsConvertedToText(): void
     {
-        $html = '<svg><style><![CDATA[.a > b{fill:red}]]></style></svg>';
+        $html = new HtmlSanitizer()->sanitize('<svg><style><![CDATA[.a > b{fill:red}]]></style></svg>');
 
-        $this->assertSame($html, new HtmlSanitizer()->sanitize($html));
+        $this->assertSame('<svg><style>.a &gt; b{fill:red}</style></svg>', $html);
     }
 
-    public function testSvgStyleWithCommentHidingMarkupIsRemoved(): void
+    public function testMarkupHiddenByCommentInSvgStyleIsSanitized(): void
     {
         $output = new HtmlSanitizer()->sanitize('<svg><style><!--><img src=x onerror=alert(1)>--></style></svg>');
 
-        $this->assertStringNotContainsString('<img', $output);
+        // Like browsers, the comment ends at `<!-->` and the image closes the SVG
+        $this->assertSame('<svg><style><!----></style></svg><img src="x">--&gt;', $output);
     }
 
     #[DataProvider('unterminatedCdataProvider')]
@@ -380,25 +383,25 @@ final class HtmlSanitizerTest extends TestCase
         yield 'nested opener' => ['<svg><style><![CDATA[a<![CDATA[b]]><img src=x onerror=alert(1)></style></svg>'];
     }
 
-    public function testSvgStyleWithOversizedCdataFollowedByMarkupIsRemoved(): void
+    public function testMarkupAfterOversizedCdataInSvgStyleIsSanitized(): void
     {
         $output = new HtmlSanitizer()->sanitize('<svg><style><![CDATA[' . str_repeat('a', 1_500_000) . ']]><img src=x onerror=alert(1)></style></svg>');
 
-        $this->assertStringNotContainsString('<img', $output);
+        $this->assertStringEndsWith('</style></svg><img src="x">', $output);
     }
 
     public function testHarmlessCommentInsideSvgIsPreserved(): void
     {
-        $html = '<svg><g><!-- a note --><path d="M0 0" /></g></svg>';
+        $html = '<svg><g><!-- a note --><path d="M0 0"></path></g></svg>';
 
         $this->assertSame($html, new HtmlSanitizer()->sanitize($html));
     }
 
-    public function testCdataSectionIsConvertedToText(): void
+    public function testCdataSectionOutsideSvgIsReadAsComment(): void
     {
         $output = new HtmlSanitizer()->sanitize('<div><![CDATA[><img src=x onerror=alert(1)>]]></div>');
 
-        $this->assertSame('<div>&gt;&lt;img src=x onerror=alert(1)&gt;</div>', $output);
+        $this->assertSame('<div><!--[CDATA[--><img src="x">]]&gt;</div>', $output);
     }
 
     public function testCdataSectionInsideSvgIsConvertedToText(): void

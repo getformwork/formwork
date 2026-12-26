@@ -2,16 +2,15 @@
 
 namespace Formwork\Sanitizer;
 
-use DOMAttr;
-use DOMComment;
-use DOMDocument;
-use DOMDocumentFragment;
-use DOMElement;
-use DOMNode;
-use DOMNodeList;
-use DOMProcessingInstruction;
+use Dom\Attr;
+use Dom\Comment;
+use Dom\DocumentFragment;
+use Dom\Element;
+use Dom\Node;
+use Dom\NodeList;
+use Dom\ProcessingInstruction;
 use Formwork\Sanitizer\Parser\DomParserInterface;
-use Formwork\Sanitizer\Parser\PhpDomParser;
+use Formwork\Sanitizer\Parser\XmlParser;
 use Formwork\Sanitizer\Reference\SvgReference;
 use UnexpectedValueException;
 
@@ -29,147 +28,91 @@ class SvgSanitizer extends DomSanitizer
     protected array $smilElements = SvgReference::SMIL_ELEMENTS;
 
     public function __construct(
-        protected DomParserInterface $domParser = new PhpDomParser(),
+        protected DomParserInterface $domParser = new XmlParser(),
     ) {}
 
-    protected function isValidDocument(?DOMDocumentFragment $domDocumentFragment): bool
+    protected function isValidDocument(DocumentFragment $documentFragment): bool
     {
-        if ($domDocumentFragment === null) {
-            return false;
-        }
+        $svg = $documentFragment->firstElementChild;
 
-        if ($domDocumentFragment->childElementCount > 1) {
-            return false;
-        }
-
-        return $domDocumentFragment->firstElementChild?->nodeName === 'svg';
+        return $svg !== null
+            && $documentFragment->childElementCount === 1
+            && $this->getElementName($svg) === 'svg'
+            && in_array($svg->namespaceURI, [null, SvgReference::NAMESPACE_URI], true);
     }
 
-    protected function sanitizeDocumentFragment(DOMDocumentFragment $domDocumentFragment): void
+    protected function sanitizeDocumentFragment(DocumentFragment $documentFragment): void
     {
-        parent::sanitizeDocumentFragment($domDocumentFragment);
-        $this->addExplicitSvgNamespace($domDocumentFragment);
+        parent::sanitizeDocumentFragment($documentFragment);
+        $this->addExplicitSvgNamespace($documentFragment);
     }
 
     /**
-     * @param DOMNodeList<DOMNode> $domNodeList
+     * @param NodeList<Node> $nodeList
      */
-    protected function sanitizeNodes(DOMNodeList $domNodeList): void
+    protected function sanitizeNodes(NodeList $nodeList): void
     {
-        for ($i = $domNodeList->length - 1; $i >= 0; $i--) {
-            $node = $domNodeList->item($i);
-            if ($node instanceof DOMProcessingInstruction || ($node instanceof DOMComment && !$this->isSafeComment($node->data))) {
-                $node->parentNode?->removeChild($node);
+        foreach (iterator_to_array($nodeList) as $node) {
+            if ($node instanceof ProcessingInstruction || ($node instanceof Comment && !$this->isSafeComment($node->data))) {
+                $node->remove();
             }
         }
 
-        parent::sanitizeNodes($domNodeList);
+        parent::sanitizeNodes($nodeList);
     }
 
-    protected function sanitizeNode(DOMElement $domElement): void
+    protected function sanitizeNode(Element $element): void
     {
-        if ($domElement->nodeName === 'style' && !$this->isSafeStyle($domElement)) {
-            $domElement->remove();
+        if ($this->getElementName($element) === 'style' && !$this->isSafeStyle($element)) {
+            $element->remove();
             return;
         }
 
-        parent::sanitizeNode($domElement);
+        parent::sanitizeNode($element);
     }
 
-    protected function sanitizeNodeAttribute(DOMElement $domElement, DOMAttr $domAttr): void
+    protected function isSafeAttribute(Element $element, Attr $attribute): bool
     {
-        parent::sanitizeNodeAttribute($domElement, $domAttr);
-
-        if (
-            in_array($domElement->nodeName, $this->smilElements, true)
-            && $domAttr->name === 'attributeName'
-            && !$this->isSafeSmilAttributeName($domAttr->value)
-        ) {
-            $domElement->removeAttribute($domAttr->name);
-            return;
+        if (!parent::isSafeAttribute($element, $attribute)) {
+            return false;
         }
+
+        return $attribute->name !== 'attributeName'
+            || !in_array($this->getElementName($element), $this->smilElements, true)
+            || $this->isSafeSmilAttributeName($attribute->value);
     }
 
-    protected function addExplicitSvgNamespace(DOMDocumentFragment $domDocumentFragment): void
+    /**
+     * Put the SVG document in its namespace, with the elements which are in none
+     */
+    protected function addExplicitSvgNamespace(DocumentFragment $documentFragment): void
     {
-        $svg = $domDocumentFragment->firstElementChild;
+        $svg = $documentFragment->firstElementChild ?? throw new UnexpectedValueException('Invalid SVG document');
 
-        if (!($svg instanceof DOMElement)) {
-            throw new UnexpectedValueException('Invalid SVG document');
-        }
-
-        if ($svg->namespaceURI === SvgReference::NAMESPACE_URI) {
+        if ($svg->namespaceURI !== null) {
             return;
         }
 
-        $document = $domDocumentFragment->ownerDocument;
-
-        if (!($document instanceof DOMDocument)) {
-            throw new UnexpectedValueException('Unexpected missing SVG DOM document');
-        }
-
-        $domElement = $document->createElementNS(SvgReference::NAMESPACE_URI, 'svg');
-
-        $attributes = $svg->attributes;
-
-        // @phpstan-ignore identical.alwaysFalse
-        if ($attributes === null) {
-            throw new UnexpectedValueException('Missing attributes');
-        }
-
-        for ($i = $attributes->length; $i >= 0; $i--) {
-            $attribute = $attributes->item($i);
-            if ($attribute instanceof DOMAttr) {
-                $domElement->setAttributeNode($attribute);
+        foreach ([$svg, ...$svg->getElementsByTagName('*')] as $element) {
+            if ($element->namespaceURI === null) {
+                $element->removeAttribute('xmlns');
+                $element->rename(SvgReference::NAMESPACE_URI, $element->localName);
             }
         }
-
-        $domElement->append(...$svg->childNodes);
-
-        $svg->replaceWith($domElement);
     }
 
     /**
      * Return whether a `<style>` element cannot hide markup from the HTML parser of browsers
      */
-    private function isSafeStyle(DOMElement $domElement): bool
+    private function isSafeStyle(Element $element): bool
     {
         // Standalone SVG serialized as XML has its text escaped, so markup cannot be injected
-        if (!$this->embedded && $this->domParser instanceof PhpDomParser) {
+        if (!$this->embedded && $this->domParser instanceof XmlParser) {
             return true;
         }
 
-        // Embedded SVG is serialized as HTML, where style text is raw
-        $text = $this->unwrapCdata($domElement->textContent);
-
-        // Fail closed if the text cannot be checked
-        return $text !== null && preg_match('/<[a-z\/!?]/i', $text) === 0;
-    }
-
-    /**
-     * Replace complete CDATA sections with their content, or return `null` if one is unterminated
-     *
-     * Raw-text parsers keep CDATA delimiters as text, but browsers read them in foreign content.
-     * An unterminated section is not unwrapped, as browsers would end it at a later `]]>`.
-     */
-    private function unwrapCdata(string $text): ?string
-    {
-        $result = '';
-        $offset = 0;
-
-        while (($start = strpos($text, '<![CDATA[', $offset)) !== false) {
-            $contentStart = $start + strlen('<![CDATA[');
-            $end = strpos($text, ']]>', $contentStart);
-
-            if ($end === false) {
-                return null;
-            }
-
-            $result .= substr($text, $offset, $start - $offset) . substr($text, $contentStart, $end - $contentStart);
-            $offset = $end + strlen(']]>');
-        }
-
-        return $result . substr($text, $offset);
+        // The text of HTML `<style>` elements, which can be inside e.g. `<title>`, is not escaped
+        return preg_match('/<[a-z\/!?]/i', $element->textContent ?? '') === 0;
     }
 
     /**

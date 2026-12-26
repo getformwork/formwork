@@ -77,6 +77,18 @@ final class DomSanitizerTest extends TestCase
         $this->assertSame('<p>kept</p>&lt;script&gt;alert(1)&lt;/script&gt;', $html);
     }
 
+    public function testTemplatesAreNeverAllowed(): void
+    {
+        $domSanitizer = new DomSanitizer()->allowedElements(['p', 'template']);
+        $html = '<template><img src=x onerror=alert(1)></template><p>a</p>';
+
+        $this->assertSame('<p>a</p>', $domSanitizer->sanitize($html));
+
+        $domSanitizer->sanitizeElementsMethod(SanitizeElementsMethod::Escape);
+
+        $this->assertSame('&lt;template&gt;&lt;img src="x" onerror="alert(1)"&gt;&lt;/template&gt;<p>a</p>', $domSanitizer->sanitize($html));
+    }
+
     public function testChildrenOfAllowedElementsAreSanitizedRecursively(): void
     {
         $domSanitizer = new DomSanitizer()

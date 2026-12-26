@@ -2,18 +2,18 @@
 
 namespace Formwork\Sanitizer\Parser;
 
-use DOMDocumentFragment;
-use DOMNode;
+use Dom\DocumentFragment;
+use Dom\Node;
 
 interface DomParserInterface
 {
     /**
-     * Parse a string into a DOMDocumentFragment
+     * Parse a string into a document fragment, or return `null` if it is not valid
      */
-    public function parse(string $string): ?DOMDocumentFragment;
+    public function parse(string $string): ?DocumentFragment;
 
     /**
-     * Serialize a DOMNode into a string
+     * Serialize a node returned by the parser into a string
      */
-    public function serialize(?DOMNode $domNode = null): string;
+    public function serialize(Node $node): string;
 }

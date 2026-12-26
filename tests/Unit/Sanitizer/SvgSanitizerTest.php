@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Sanitizer;
 
-use Formwork\Sanitizer\Parser\Html5Parser;
+use Formwork\Sanitizer\Parser\HtmlParser;
 use Formwork\Sanitizer\Reference\SvgReference;
 use Formwork\Sanitizer\SvgSanitizer;
 use Formwork\Tests\TestCase;
@@ -53,6 +53,20 @@ final class SvgSanitizerTest extends TestCase
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="#a"/></svg>';
 
         $this->assertSame($svg, new SvgSanitizer()->sanitize($svg));
+    }
+
+    public function testOtherNamespaceDeclarationsAreRemoved(): void
+    {
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="http://www.w3.org/2000/svg" xmlns:editor="urn:editor"><editor:view/><circle r="5" editor:id="a"/></svg>');
+
+        $this->assertSame('<svg ' . self::NAMESPACE_ATTRIBUTE . '><circle r="5"/></svg>', $svg);
+    }
+
+    public function testEmptyNamespacesAreReplaced(): void
+    {
+        $svg = new SvgSanitizer()->sanitize('<svg xmlns="" width="10"><g xmlns=""><circle r="5"/></g></svg>');
+
+        $this->assertSame('<svg ' . self::NAMESPACE_ATTRIBUTE . ' width="10"><g><circle r="5"/></g></svg>', $svg);
     }
 
     public function testEntitiesInTextArePreserved(): void
@@ -191,6 +205,7 @@ final class SvgSanitizerTest extends TestCase
         yield 'empty string' => [''];
         yield 'plain text' => ['not an svg'];
         yield 'other root element' => ['<div>x</div>'];
+        yield 'HTML namespace' => ['<svg xmlns="http://www.w3.org/1999/xhtml"></svg>'];
         yield 'multiple roots' => ['<svg></svg><svg></svg>'];
         yield 'root followed by other element' => ['<svg></svg><p>x</p>'];
         yield 'malformed markup' => ['<svg><circle></svg>'];
@@ -232,7 +247,7 @@ final class SvgSanitizerTest extends TestCase
 
     public function testStyleWithMarkupIsRemovedWhenSerializedAsHtml(): void
     {
-        $svg = new SvgSanitizer(new Html5Parser())->sanitize('<svg><style><img src=x onerror=alert(1)></style></svg>');
+        $svg = new SvgSanitizer(new HtmlParser())->sanitize('<svg><title><style><img src=x onerror=alert(1)></style></title></svg>');
 
         $this->assertStringNotContainsString('<img', $svg);
     }
@@ -240,7 +255,7 @@ final class SvgSanitizerTest extends TestCase
     #[DataProvider('styleSerializedAsHtmlProvider')]
     public function testStylesSerializedAsHtmlAreCheckedInsideCdataSections(string $style, bool $kept): void
     {
-        $svg = new SvgSanitizer(new Html5Parser())->sanitize("<svg><style>{$style}</style></svg>");
+        $svg = new SvgSanitizer(new HtmlParser())->sanitize("<svg><style>{$style}</style></svg>");
 
         $this->assertSame($kept, str_contains($svg, '<style>'));
     }
