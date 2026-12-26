@@ -20,7 +20,7 @@ use LogicException;
 /**
  * @template TData of array<string, mixed> = array<string, mixed>
  */
-class Model implements Arrayable
+abstract class Model implements Arrayable
 {
     /**
      * @use DataMultipleGetter<TData>
