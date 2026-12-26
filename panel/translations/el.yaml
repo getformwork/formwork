@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Δεν είναι δυνατή η ε�
 panel.pages.page.cannotEdit.invalidSlug: Δεν είναι δυνατή η αλλαγή slug, πρέπει να περιέχει μόνο γράμματα και αριθμούς χωρισμένους με παύλες
 panel.pages.page.cannotEdit.invalidTemplate: Δεν είναι δυνατή η επεξεργασία, μη έγκυρο πρότυπο
 panel.pages.page.cannotEdit.pageNotFound: Δεν είναι δυνατή η επεξεργασία, η σελίδα δεν βρέθηκε
+panel.pages.page.cannotEdit.routeAlreadyUsed: Δεν είναι δυνατή η επεξεργασία της σελίδας, μία από τις διευθύνσεις χρησιμοποιείται ήδη από άλλη σελίδα
 panel.pages.page.cannotEdit.varMissing: Δεν είναι δυνατή η επεξεργασία, λείπει μια μεταβλητή
 panel.pages.page.cannotMove: Δεν είναι δυνατή η μετακίνηση σελίδας
 panel.pages.page.cannotPreview.pageNotFound: Δεν είναι δυνατή η προεπισκόπηση, η σελίδα δεν βρέθηκε

@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Nu se poate edita pagina, pagină pă
 panel.pages.page.cannotEdit.invalidSlug: Nu se poate edita slug-ul paginii, acesta trebuie să conțină doar litere și cifre separate prin cratime
 panel.pages.page.cannotEdit.invalidTemplate: Nu se poate edita pagina, șablon invalid
 panel.pages.page.cannotEdit.pageNotFound: Nu se poate edita pagina, pagina nu a fost găsită
+panel.pages.page.cannotEdit.routeAlreadyUsed: Pagina nu poate fi editată, una dintre adrese este deja folosită de altă pagină
 panel.pages.page.cannotEdit.varMissing: Nu se poate edita pagina, lipsește o variabilă
 panel.pages.page.cannotMove: Nu se poate muta pagina
 panel.pages.page.cannotPreview.pageNotFound: Nu se poate previzualiza pagina, pagina nu a fost găsită

@@ -372,9 +372,11 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $this->assertNull($page->canonicalRoute());
-        $page->set('canonicalRoute', 'docs//page/');
-        $this->assertSame('docs/page/', $page->canonicalRoute());
-        $page->set('canonicalRoute', null);
+        $page->set('routes', ['canonical' => 'docs//page']);
+        $this->assertSame('/docs/page/', $page->canonicalRoute());
+        $page->set('routes.canonical', '/');
+        $this->assertSame('/', $page->canonicalRoute());
+        $page->set('routes.canonical', '');
         $this->assertNull($page->canonicalRoute());
     }
 
@@ -686,7 +688,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
         $this->useScheme($page, [], [
             'status'               => ['type' => 'text', 'default' => 'draft'],
-            'canonicalRoute'       => ['type' => 'text', 'default' => '/canonical/'],
+            'routes.canonical'     => ['type' => 'text', 'default' => '/canonical/'],
             'metadata.description' => ['type' => 'text', 'default' => 'Description'],
         ]);
 

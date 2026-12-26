@@ -61,6 +61,10 @@ page.postsPerPage: Articole pe pagină
 page.publishDate: Dată publicare
 page.routable: Rutabilă
 page.routable.description: Paginile rutabile sunt accesibile de la adresa lor
+page.routes.aliases: Adrese anterioare
+page.routes.aliases.description: Redirecționează către această pagină
+page.routes.canonical: Adresă
+page.routes.canonical.description: Înlocuiește adresa dată de slug și de pagina părinte
 page.slug: Slug
 page.slug.suggestion: doar litere, cifre și cratime
 page.status: Stare

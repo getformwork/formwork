@@ -61,6 +61,10 @@ page.postsPerPage: Publicaciones por página
 page.publishDate: Fecha de publicación
 page.routable: Enrutable
 page.routable.description: Las páginas enrutables son accesibles desde su dirección
+page.routes.aliases: Direcciones anteriores
+page.routes.aliases.description: Redirigen a esta página
+page.routes.canonical: Dirección
+page.routes.canonical.description: Sustituye la dirección que resulta del slug y de la página superior
 page.slug: Slug
 page.slug.suggestion: solo letras, números y guiones
 page.status: Estado

@@ -61,6 +61,10 @@ page.postsPerPage: Items por página
 page.publishDate: Data de publicação
 page.routable: Roteável
 page.routable.description: As páginas roteáveis são acessíveis a partir do seu endereço
+page.routes.aliases: Endereços anteriores
+page.routes.aliases.description: Redirecionam para esta página
+page.routes.canonical: Endereço
+page.routes.canonical.description: Substitui o endereço dado pelo slug e pela página superior
 page.slug: Slug
 page.slug.suggestion: letras, números e hifens apenas
 page.status: Estado

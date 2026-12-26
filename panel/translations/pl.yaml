@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Nie można edytować strony, nieprawi
 panel.pages.page.cannotEdit.invalidSlug: Nie można edytować slug strony, musi zawierać tylko litery i cyfry oddzielone myślnikami
 panel.pages.page.cannotEdit.invalidTemplate: Nie można edytować strony, nieprawidłowy szablon
 panel.pages.page.cannotEdit.pageNotFound: Nie można edytować strony, strona nie została znaleziona
+panel.pages.page.cannotEdit.routeAlreadyUsed: Nie można edytować strony, jeden z adresów jest już używany przez inną stronę
 panel.pages.page.cannotEdit.varMissing: Nie można edytować strony, brak zmiennej
 panel.pages.page.cannotMove: Nie można przenieść strony
 panel.pages.page.cannotPreview.pageNotFound: Nie można wyświetlić podglądu strony, strona nie została znaleziona

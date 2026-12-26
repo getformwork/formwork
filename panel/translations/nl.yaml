@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Kan pagina niet bewerken, ongeldige b
 panel.pages.page.cannotEdit.invalidSlug: Kan slug van de pagina niet bewerken, deze mag alleen letters en cijfers bevatten gescheiden door streepjes
 panel.pages.page.cannotEdit.invalidTemplate: Kan pagina niet bewerken, ongeldig sjabloon
 panel.pages.page.cannotEdit.pageNotFound: Kan pagina niet bewerken, pagina niet gevonden
+panel.pages.page.cannotEdit.routeAlreadyUsed: Kan pagina niet bewerken, een van de adressen wordt al door een andere pagina gebruikt
 panel.pages.page.cannotEdit.varMissing: Kan pagina niet bewerken, ontbrekende variabele
 panel.pages.page.cannotMove: Kan pagina niet verplaatsen
 panel.pages.page.cannotPreview.pageNotFound: Kan pagina niet bekijken, pagina niet gevonden

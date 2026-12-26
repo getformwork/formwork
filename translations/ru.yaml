@@ -61,6 +61,10 @@ page.postsPerPage: Сообщения на странице
 page.publishDate: Дата публикации
 page.routable: Маршрутизируемый
 page.routable.description: Маршрутизируемые страницы доступны по их адресу
+page.routes.aliases: Прежние адреса
+page.routes.aliases.description: Перенаправляют на эту страницу
+page.routes.canonical: Адрес
+page.routes.canonical.description: Заменяет адрес, который определяется слагом и родительской страницей
 page.slug: Slug
 page.slug.suggestion: буквы, цифры и дефис только
 page.status: Статус

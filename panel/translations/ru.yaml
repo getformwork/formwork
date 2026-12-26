@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Не могу редактирова�
 panel.pages.page.cannotEdit.invalidSlug: Не можете редактировать страницу слизняка, он должен содержать только буквы и цифры, разделенные тире
 panel.pages.page.cannotEdit.invalidTemplate: Не могу редактировать страницы, неверный шаблон
 panel.pages.page.cannotEdit.pageNotFound: Не могу редактировать страницу, страница не найдена
+panel.pages.page.cannotEdit.routeAlreadyUsed: Невозможно изменить страницу, один из адресов уже используется другой страницей
 panel.pages.page.cannotEdit.varMissing: Не могу редактировать страницу, отсутствует переменный
 panel.pages.page.cannotMove: Невозможно переместить страницу
 panel.pages.page.cannotPreview.pageNotFound: Невозможно показать предварительный просмотр, страница не найдена

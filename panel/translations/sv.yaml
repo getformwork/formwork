@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Kan inte redigera sida, ogiltig över
 panel.pages.page.cannotEdit.invalidSlug: Kan inte redigera sidslug, den måste innehålla endast bokstäver och siffror separerade med bindestreck
 panel.pages.page.cannotEdit.invalidTemplate: Kan inte redigera sida, ogiltig mall
 panel.pages.page.cannotEdit.pageNotFound: Kan inte redigera sida, sidan hittades inte
+panel.pages.page.cannotEdit.routeAlreadyUsed: Det går inte att redigera sidan, en av adresserna används redan av en annan sida
 panel.pages.page.cannotEdit.varMissing: Kan inte redigera sida, variabel saknas
 panel.pages.page.cannotMove: Kan inte flytta sida
 panel.pages.page.cannotPreview.pageNotFound: Kan inte förhandsgranska sida, sidan hittades inte

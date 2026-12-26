@@ -78,7 +78,7 @@ final class PageControllerTest extends TestCase
             'draft/secret.svg'                 => '<svg xmlns="http://www.w3.org/2000/svg"/>',
             'hidden/page.md'                   => "---\ntitle: Hidden\nroutable: false\n---\nHidden content\n",
             'hidden/secret.svg'                => '<svg xmlns="http://www.w3.org/2000/svg"/>',
-            'canonical/page.md'                => "---\ntitle: Canonical\ncanonicalRoute: /about/\n---\nCanonical content\n",
+            'canonical/page.md'                => "---\ntitle: Canonical\nroutes:\n    canonical: /canonical-address/\n    aliases: [/old-address/, /page/old]\n---\nCanonical content\n",
             'blog/blog.md'                     => "---\ntitle: Blog\n---\nBlog content\n",
             'blog/20240101-first-post/post.md' => "---\ntitle: First post\n---\nPost content\n",
             'empty-blog/blog.md'               => "---\ntitle: Empty blog\n---\nEmpty blog content\n",
@@ -193,11 +193,49 @@ final class PageControllerTest extends TestCase
 
     public function testPagesWithACanonicalRouteAreRedirected(): void
     {
-        $response = $this->load('/canonical/');
+        foreach (['/canonical/', 'canonical', '/old-address/', 'page/old'] as $route) {
+            $response = $this->load($route);
+
+            $this->assertInstanceOf(RedirectResponse::class, $response);
+            $this->assertSame(ResponseStatus::MovedPermanently, $response->status());
+            $this->assertStringEndsWith('/canonical-address/', (string) $response->headers()->get('Location'));
+        }
+    }
+
+    public function testPagesRespondToTheirCanonicalRoute(): void
+    {
+        FileSystem::write($this->pages->path() . 'canonical/image.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+
+        // Also if the same route is an alias of the site, which used to redirect the page to itself
+        foreach ([[], ['canonical-address' => '/canonical/']] as $aliases) {
+            $this->siteSettings['routeAliases'] = $aliases;
+
+            foreach (['/canonical-address/', 'canonical-address'] as $route) {
+                $this->assertStringContainsString('Canonical content', $this->load($route)->content());
+            }
+        }
+
+        $this->assertInstanceOf(FileResponse::class, $this->load('canonical-address/image.svg'));
+        $this->assertInstanceOf(FileResponse::class, $this->load('canonical/image.svg'));
+    }
+
+    public function testAliasesOfPagesWithoutACanonicalRouteRedirectToTheirOwn(): void
+    {
+        FileSystem::write($this->pages->path() . 'about/page.md', "---\ntitle: About us\nroutes:\n    aliases: [/company/]\n---\n");
+
+        $response = $this->load('/company/');
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertSame(ResponseStatus::MovedPermanently, $response->status());
         $this->assertStringEndsWith('/about/', (string) $response->headers()->get('Location'));
+    }
+
+    public function testRedirectsDoNotRevealUnpublishedPages(): void
+    {
+        FileSystem::write($this->pages->path() . 'draft/page.md', "---\ntitle: Draft\nstatus: draft\nroutes:\n    canonical: /secret-address/\n    aliases: [/old-draft/]\n---\n");
+
+        foreach (['/draft/', '/old-draft/', '/secret-address/'] as $route) {
+            $this->assertSame(ResponseStatus::NotFound, $this->load($route)->status());
+        }
     }
 
     public function testPaginationIsRejectedForPagesThatDoNotAllowIt(): void

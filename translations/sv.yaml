@@ -61,6 +61,10 @@ page.postsPerPage: Inlägg per sida
 page.publishDate: Publiceringsdatum
 page.routable: Routbar
 page.routable.description: Routbara sidor är åtkomliga via sin adress
+page.routes.aliases: Tidigare adresser
+page.routes.aliases.description: De omdirigerar till den här sidan
+page.routes.canonical: Adress
+page.routes.canonical.description: Ersätter adressen som ges av sluggen och den överordnade sidan
 page.slug: Slug
 page.slug.suggestion: endast bokstäver, siffror och bindestreck
 page.status: Status

@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Nem lehet szerkeszteni az oldalt, ér
 panel.pages.page.cannotEdit.invalidSlug: Nem lehet szerkeszteni a slugot, csak betűk és számok megengedettek kötőjelekkel elválasztva
 panel.pages.page.cannotEdit.invalidTemplate: Nem lehet szerkeszteni az oldalt, érvénytelen sablon
 panel.pages.page.cannotEdit.pageNotFound: Nem lehet szerkeszteni az oldalt, az oldal nem található
+panel.pages.page.cannotEdit.routeAlreadyUsed: Az oldal nem szerkeszthető, az egyik címet már egy másik oldal használja
 panel.pages.page.cannotEdit.varMissing: Nem lehet szerkeszteni az oldalt, hiányzik egy változó
 panel.pages.page.cannotMove: Nem lehet áthelyezni az oldalt
 panel.pages.page.cannotPreview.pageNotFound: Nem lehet előnézetet megjeleníteni, az oldal nem található

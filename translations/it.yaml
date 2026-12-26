@@ -61,6 +61,10 @@ page.postsPerPage: Post per pagina
 page.publishDate: Data di pubblicazione
 page.routable: Raggiungibile
 page.routable.description: Le pagine raggiungibili sono accessibili dal loro indirizzo
+page.routes.aliases: Indirizzi precedenti
+page.routes.aliases.description: Rimandano a questa pagina
+page.routes.canonical: Indirizzo
+page.routes.canonical.description: Sostituisce l’indirizzo dato dallo slug e dalla pagina superiore
 page.slug: Slug
 page.slug.suggestion: solo lettere, numeri e trattini
 page.status: Stato

@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: No se puede editar la página, págin
 panel.pages.page.cannotEdit.invalidSlug: No se puede editar el slug de la página, solo puede contener letras y números separados por guiones
 panel.pages.page.cannotEdit.invalidTemplate: No se puede editar la página, plantilla no válida
 panel.pages.page.cannotEdit.pageNotFound: No se puede editar la página, página no encontrada
+panel.pages.page.cannotEdit.routeAlreadyUsed: No se puede editar la página, otra página ya usa una de las direcciones
 panel.pages.page.cannotEdit.varMissing: No se puede editar la página, falta una variable
 panel.pages.page.cannotMove: No se puede mover la página
 panel.pages.page.cannotPreview.pageNotFound: No se puede previsualizar la página, página no encontrada

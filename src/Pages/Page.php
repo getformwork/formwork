@@ -63,7 +63,7 @@ class Page extends Model implements Stringable
         'routable'       => true,
         'listed'         => true,
         'cacheable'      => true,
-        'canonicalRoute' => null,
+        'routes'         => [],
         'headers'        => [],
         'responseStatus' => 200,
         'metadata'       => [],
@@ -293,14 +293,12 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get the canonical page URI, or `null` if not available
+     * Get the route given to the page with `routes.canonical` in place of its own, or `null` if not available
      */
     #[Getter]
     public function canonicalRoute(): ?string
     {
-        $canonicalRoute = $this->rawValue('canonicalRoute');
-
-        return empty($canonicalRoute) ? null : Path::normalize($canonicalRoute);
+        return Pages::normalizeRoute($this->rawValue('routes.canonical'));
     }
 
     /**
@@ -850,18 +848,6 @@ class Page extends Model implements Stringable
         $this->route ??= PagesStore::pathToRoute($this->relativePath);
 
         $this->slug ??= basename($this->route);
-    }
-
-    /**
-     * Set the canonical page URI
-     */
-    #[Setter]
-    protected function setCanonicalRoute(?string $canonicalRoute): void
-    {
-        if ($canonicalRoute !== null) {
-            $canonicalRoute = Path::normalize($canonicalRoute);
-        }
-        $this->data['canonicalRoute'] = $canonicalRoute;
     }
 
     /**

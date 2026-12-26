@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Неможливо редагуват
 panel.pages.page.cannotEdit.invalidSlug: Неможливо редагувати slug сторінки, він повинен містити лише літери та цифри, розділені дефісами
 panel.pages.page.cannotEdit.invalidTemplate: Неможливо редагувати сторінку, недійсна шаблон
 panel.pages.page.cannotEdit.pageNotFound: Неможливо редагувати сторінку, сторінка не знайдена
+panel.pages.page.cannotEdit.routeAlreadyUsed: Неможливо редагувати сторінку, одна з адрес уже використовується іншою сторінкою
 panel.pages.page.cannotEdit.varMissing: Неможливо редагувати сторінку, відсутня змінна
 panel.pages.page.cannotMove: Неможливо перемістити сторінку
 panel.pages.page.cannotPreview.pageNotFound: Неможливо попередньо переглянути сторінку, сторінка не знайдена

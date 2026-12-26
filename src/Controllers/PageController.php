@@ -2,8 +2,10 @@
 
 namespace Formwork\Controllers;
 
+use Closure;
 use Formwork\Cache\AbstractCache;
 use Formwork\Fields\Values\DateValue;
+use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
@@ -62,14 +64,27 @@ final class PageController extends AbstractController
             }
         }
 
-        if (($page = $this->pages->find($route)) !== null) {
-            if ($page->canonicalRoute() !== null) {
-                $canonical = $page->canonicalRoute();
+        $page = $this->pages->find($route);
 
-                if ($routeParams->get('page', '/') !== $canonical) {
-                    $route = $this->router->rewrite(['page' => $canonical]);
-                    return $this->redirect($route, ResponseStatus::MovedPermanently);
-                }
+        // Files are requested more often than the routes defined by the pages, which are slower to find
+        if ($page === null && ($file = $this->findFile($route, $this->pages->find(...))) !== null) {
+            return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
+        }
+
+        $isDefinedRoute = $page === null;
+        $page ??= $this->pages->resolve($route);
+
+        if ($page !== null) {
+            $address = $page->canonicalRoute() ?? ($isDefinedRoute ? $page->route() : null);
+
+            // Pages which cannot be opened must not be revealed by the redirect
+            if (
+                $address !== null
+                && $address !== Pages::normalizeRoute($routeParams->get('page', '/'))
+                && $page->routable()
+                && ($page->isPublished() || $this->pageStatuses->get($page->status()) !== null)
+            ) {
+                return $this->redirect($this->router->rewrite(['page' => $address]), ResponseStatus::MovedPermanently);
             }
 
             if ($routeParams->has('paginationPage') && !$page->scheme()->options()->get('allowPagination', false)) {
@@ -106,20 +121,8 @@ final class PageController extends AbstractController
                     return $this->getPageResponse($page);
                 }
             }
-        } else {
-            $filename = basename((string) $route);
-            $upperLevel = dirname((string) $route);
-
-            if ($upperLevel === '.') {
-                $upperLevel = $this->config->getString('system.pages.index');
-            }
-
-            if (
-                ($parent = $this->pages->find($upperLevel)) !== null
-                && ($file = $parent->files()->get($filename)) !== null
-            ) {
-                return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
-            }
+        } elseif (($file = $this->findFile($route, $this->pages->resolve(...))) !== null) {
+            return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
         }
 
         return $this->getPageResponse($this->pages->error());
@@ -131,6 +134,22 @@ final class PageController extends AbstractController
     public function error(): Response
     {
         return $this->getPageResponse($this->pages->error());
+    }
+
+    /**
+     * Find the file of a page from its route
+     *
+     * @param Closure(string): ?Page $findPage
+     */
+    private function findFile(string $route, Closure $findPage): ?File
+    {
+        $pageRoute = dirname($route);
+
+        if ($pageRoute === '.') {
+            $pageRoute = $this->config->getString('system.pages.index');
+        }
+
+        return $findPage($pageRoute)?->files()->get(basename($route));
     }
 
     /**

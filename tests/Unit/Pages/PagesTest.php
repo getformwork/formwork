@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Pages;
 use ArrayObject;
 use Formwork\App;
 use Formwork\Cache\ArrayCache;
+use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Fields\Types\DateField;
 use Formwork\Fields\Types\SelectField;
 use Formwork\Languages\Languages;
@@ -203,6 +204,105 @@ final class PagesTest extends TestCase
         $this->assertSame(['/c/'], $contentType->where('taxonomy.tag', 'contains', 'One')->get()->keys());
         $this->assertSame(['/c/', '/d/'], $contentType->where('taxonomy.tag', 'contains', 'Two')->get()->keys());
         $this->assertSame(['/b/', '/a/'], $contentType->where('template', 'blog')->sortBy('postsPerPage')->get()->keys());
+    }
+
+    public function testPagesRespondToTheRoutesTheyDefine(): void
+    {
+        $pages = $this->contentType($this->pagesFromFiles([
+            'a/page.md' => "---\ntitle: A\nroutes:\n    canonical: about-us\n    aliases:\n        - /old/\n        - b\n        - contacts/perché\n---\n",
+            'b/page.md' => "---\ntitle: B\nroutes:\n    aliases: [about-us, /old/, /b-old/]\n---\n",
+            'c/page.md' => "---\ntitle: C\nroutes: /wrong/\n---\n",
+            'd/page.md' => "---\ntitle: D\ncanonicalRoute: /written-before/\n---\n",
+        ]));
+
+        $expected = [
+            '/a/'                    => '/a/',
+            '/about-us/'             => '/a/',
+            'about-us'               => '/a/',
+            '/old/'                  => '/a/',
+            '/b/'                    => '/b/',
+            '/b-old/'                => '/b/',
+            '/contacts/perch%C3%A9/' => '/a/',
+            '/written-before/'       => '/d/',
+            '/wrong/'                => null,
+            '/missing/'              => null,
+            ''                       => null,
+        ];
+
+        foreach ($expected as $route => $id) {
+            $this->assertSame($id, $pages->resolve((string) $route)?->route(), "Route {$route}");
+        }
+    }
+
+    public function testMissingRoutesDoNotFillTheCache(): void
+    {
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\nroutes:\n    aliases: [/old/]\n---\n"]);
+        sleep(1);
+        $contentType = $this->contentType($pages);
+
+        $contentType->resolve('/old/');
+        $contentType->resolve('/missing/');
+        $contentType->resolve('/another/');
+
+        $this->assertCount(1, $this->cache);
+        $this->assertSame(['/old/' => '/b/'], new ReflectionMethod(Pages::class, 'definedRoutes')->invoke($contentType));
+    }
+
+    public function testRoutesOfOtherPagesCannotBeDefined(): void
+    {
+        $pages = $this->pagesFromFiles([
+            'a/page.md' => "---\ntitle: A\nroutes:\n    canonical: /about-us/\n---\n",
+            'b/page.md' => "---\ntitle: B\n---\n",
+            'c/page.md' => "---\ntitle: C\nroutes:\n    aliases: [/b/]\n---\n",
+        ]);
+        $page = $this->pageAt($pages, '/b/');
+
+        foreach (['/a/', 'about-us'] as $route) {
+            $page->set('routes.aliases', [$route]);
+            $invalidValueException = $this->captureException(InvalidValueException::class, static fn() => $page->save());
+            $this->assertInstanceOf(InvalidValueException::class, $invalidValueException);
+            $this->assertSame('routeAlreadyUsed', $invalidValueException->getIdentifier());
+        }
+
+        $page->setMultiple(['routes.canonical' => '/new/', 'routes.aliases' => ['/b/', '/old/']]);
+        $page->save();
+        $this->assertSame($page, $pages->resolve('/old/'));
+
+        // Routes already used are reported only when they change
+        $page = $this->pageAt($pages, '/c/');
+        $page->set('title', 'Changed');
+        $page->save();
+        $this->assertSame('Changed', $page->title());
+    }
+
+    public function testCopiesDoNotHaveTheRoutesOfTheOriginalPage(): void
+    {
+        $pages = $this->pagesFromFiles([
+            'index/page.md' => "---\ntitle: Home\n---\n",
+            'error/page.md' => "---\ntitle: Not found\n---\n",
+            'a/page.md'     => "---\ntitle: A\nroutes:\n    canonical: /about-us/\n---\n",
+        ]);
+
+        $duplicate = $this->pageAt($pages, '/a/')->duplicate();
+
+        $this->assertNull($duplicate->canonicalRoute());
+        $this->assertArrayNotHasKey('routes', (array) $duplicate->contentFile()?->frontmatter());
+    }
+
+    public function testEmptyRoutesAreNotWritten(): void
+    {
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\ncanonicalRoute: /b-new/\nsummary: Text\n---\n"]);
+
+        $page = $this->pageAt($pages, '/a/');
+        $page->setMultiple(['title' => 'Changed', 'routes.canonical' => '', 'routes.aliases' => []]);
+        $page->save();
+        $this->assertSame(['title' => 'Changed', 'status' => 'published'], $page->contentFile()?->frontmatter());
+
+        // The key used before Formwork 3.0 is replaced when the page changes
+        $page = $this->pageAt($pages, '/b/');
+        $page->set('title', 'Changed');
+        $page->save();
+        $this->assertSame(['title' => 'Changed', 'routes' => ['canonical' => '/b-new/'], 'summary' => 'Text', 'status' => 'published'], $page->contentFile()?->frontmatter());
     }
 
     public function testStatusChangesWithTime(): void

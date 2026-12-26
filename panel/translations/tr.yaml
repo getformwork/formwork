@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Sayfa düzenlenemiyor, geçersiz üst
 panel.pages.page.cannotEdit.invalidSlug: Sayfa slug’ı yalnızca harf, rakam ve tire içermelidir
 panel.pages.page.cannotEdit.invalidTemplate: Sayfa düzenlenemiyor, geçersiz şablon
 panel.pages.page.cannotEdit.pageNotFound: Sayfa düzenlenemiyor, sayfa bulunamadı
+panel.pages.page.cannotEdit.routeAlreadyUsed: Sayfa düzenlenemiyor, adreslerden biri başka bir sayfa tarafından kullanılıyor
 panel.pages.page.cannotEdit.varMissing: Sayfa düzenlenemiyor, eksik bir değişken var
 panel.pages.page.cannotMove: Sayfa taşınamıyor
 panel.pages.page.cannotPreview.pageNotFound: Sayfa önizlenemiyor, sayfa bulunamadı

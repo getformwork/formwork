@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Cannot edit page, invalid parent page
 panel.pages.page.cannotEdit.invalidSlug: Cannot edit page slug, it must contain only letters and numbers separated by dashes
 panel.pages.page.cannotEdit.invalidTemplate: Cannot edit page, invalid template
 panel.pages.page.cannotEdit.pageNotFound: Cannot edit page, page not found
+panel.pages.page.cannotEdit.routeAlreadyUsed: Cannot edit page, one of the addresses is already used by another page
 panel.pages.page.cannotEdit.varMissing: Cannot edit page, missing a variable
 panel.pages.page.cannotMove: Cannot move page
 panel.pages.page.cannotPreview.pageNotFound: Cannot preview page, page not found

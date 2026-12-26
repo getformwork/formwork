@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Seite kann nicht bearbeitet werden, u
 panel.pages.page.cannotEdit.invalidSlug: Seiten-Slug kann nicht bearbeitet werden, er darf nur Buchstaben und Zahlen enthalten, getrennt durch Bindestriche
 panel.pages.page.cannotEdit.invalidTemplate: Seite kann nicht bearbeitet werden, ungültige Vorlage
 panel.pages.page.cannotEdit.pageNotFound: Seite kann nicht bearbeitet werden, Seite nicht gefunden
+panel.pages.page.cannotEdit.routeAlreadyUsed: Seite kann nicht bearbeitet werden, eine der Adressen wird bereits von einer anderen Seite verwendet
 panel.pages.page.cannotEdit.varMissing: Seite kann nicht bearbeitet werden, es fehlt eine Variable
 panel.pages.page.cannotMove: Seite kann nicht verschoben werden
 panel.pages.page.cannotPreview.pageNotFound: Vorschau der Seite nicht möglich, Seite nicht gefunden

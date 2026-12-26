@@ -2,8 +2,10 @@
 
 namespace Formwork\Pages;
 
+use Closure;
 use Formwork\Config\Config;
 use Formwork\Content\ContentType;
+use Formwork\Content\Criteria;
 use Formwork\Content\Query;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Events\EventDispatcher;
@@ -24,6 +26,7 @@ use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
@@ -119,6 +122,35 @@ final class Pages extends ContentType
         $path = $this->store->find($id === '/' ? $this->config->getString('system.pages.index') : $id);
 
         return $path !== null ? $this->at($path) : null;
+    }
+
+    /**
+     * Get the page which responds to a route, or `null` if there is none
+     *
+     * It can be the route of the page, or one of those defined by the page with `routes.canonical` and `routes.aliases`.
+     * If more pages have the same one, actual routes come first, then the canonical ones
+     *
+     * @since 3.0.0
+     */
+    public function resolve(string $route): ?Page
+    {
+        if (($page = $this->find($route)) !== null) {
+            return $page;
+        }
+
+        $id = $this->definedRoutes()[self::normalizeRoute($route) ?? ''] ?? null;
+
+        return $id !== null ? $this->find($id) : null;
+    }
+
+    /**
+     * Get a route with leading and trailing slashes, or `null` if it is empty or not valid
+     *
+     * @internal
+     */
+    public static function normalizeRoute(mixed $route): ?string
+    {
+        return is_string($route) && $route !== '' ? Path::normalize(Str::wrap(rawurldecode($route), '/')) : null;
     }
 
     /**
@@ -254,10 +286,10 @@ final class Pages extends ContentType
         $duplicatePage = clone $page;
 
         $duplicatePage->setMultiple([
-            'path'           => null,
-            'canonicalRoute' => null,
-            'num'            => null,
-            'slug'           => $this->copySlug($page),
+            'path'   => null,
+            'routes' => [],
+            'num'    => null,
+            'slug'   => $this->copySlug($page),
             ...$with,
         ]);
 
@@ -371,10 +403,10 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the frontmatter of a content file, which always has a status
+     * Get the frontmatter of a content file, with the keys used before Formwork 3.0 replaced by the current ones
      *
-     * Files without it have been written by hand or before Formwork 3.0, when it depended on `published` and on the dates.
-     * The same rules are followed, so that no draft or scheduled page is published by mistake
+     * It always has a status. When this is missing it depends on `published` and on the dates as it did before, so that
+     * no draft or scheduled page is published by mistake
      *
      * @internal
      *
@@ -383,6 +415,10 @@ final class Pages extends ContentType
     public function frontmatterOf(ContentFile $contentFile, ?Scheme $scheme): array
     {
         $frontmatter = $contentFile->frontmatter();
+
+        if (array_key_exists('canonicalRoute', $frontmatter) && !array_key_exists('routes', $frontmatter)) {
+            $frontmatter = $this->replaceKey($frontmatter, 'canonicalRoute', 'routes', ['canonical' => $frontmatter['canonicalRoute']]);
+        }
 
         if (array_key_exists('status', $frontmatter)) {
             return $frontmatter;
@@ -405,14 +441,9 @@ final class Pages extends ContentType
             $status = Page::PAGE_STATUS_SCHEDULED;
         }
 
-        if (!array_key_exists('published', $frontmatter)) {
-            return [...$frontmatter, 'status' => $status];
-        }
-
-        // The status takes the place of the old key
-        $keys = Arr::map(array_keys($frontmatter), static fn(string $key): string => $key === 'published' ? 'status' : $key);
-
-        return array_combine($keys, [...$frontmatter, 'published' => $status]);
+        return array_key_exists('published', $frontmatter)
+            ? $this->replaceKey($frontmatter, 'published', 'status', $status)
+            : [...$frontmatter, 'status' => $status];
     }
 
     /**
@@ -668,6 +699,13 @@ final class Pages extends ContentType
             return;
         }
 
+        $previousRoutes = $contentFile !== null ? $this->frontmatterOf($contentFile, $page->scheme())['routes'] ?? [] : [];
+
+        // The routes defined by the other pages are read in the current language
+        if (($frontmatter['routes'] ?? []) !== $previousRoutes && in_array($language, [null, $this->language()], true)) {
+            $this->checkDefinedRoutes((array) ($frontmatter['routes'] ?? []), $from);
+        }
+
         $this->store->write($path, $page->template()->name(), $language, $frontmatter, $content, $from);
 
         if ($source?->relativePath() !== null) {
@@ -675,6 +713,69 @@ final class Pages extends ContentType
         }
 
         $page->markAsSaved($this->store->directory($path), $this->store->read($path, $language));
+    }
+
+    /**
+     * Get the routes defined by the pages in addition to their own, with the ids of the pages
+     *
+     * @return array<string, string>
+     */
+    private function definedRoutes(): array
+    {
+        $isDefined = static fn(string $field): Closure => static fn(Criteria $criteria): Criteria => $criteria
+            ->where($field, '!=', null)
+            ->where($field, '!=', '')
+            ->where($field, '!=', []);
+
+        $canonicalRoutes = [];
+        $aliases = [];
+
+        // All of them are requested at once, so that wrong routes do not fill the cache
+        foreach ($this->where($isDefined('routes.canonical'))->orWhere($isDefined('routes.aliases'))->select('route', 'routes.canonical', 'routes.aliases') as $routes) {
+            $canonicalRoutes[self::normalizeRoute($routes['routes.canonical']) ?? ''] ??= $routes['route'];
+
+            foreach ((array) $routes['routes.aliases'] as $alias) {
+                $aliases[self::normalizeRoute($alias) ?? ''] ??= $routes['route'];
+            }
+        }
+
+        $definedRoutes = [...$aliases, ...$canonicalRoutes];
+        unset($definedRoutes['']);
+
+        return $definedRoutes;
+    }
+
+    /**
+     * Ensure that no other page responds to the routes defined by a page
+     *
+     * @param array<mixed> $routes
+     * @param string|null  $path   Current path of the page, or `null` if it is new
+     *
+     * @throws InvalidValueException If a route is already used
+     */
+    private function checkDefinedRoutes(array $routes, ?string $path): void
+    {
+        foreach ([$routes['canonical'] ?? null, ...(array) ($routes['aliases'] ?? [])] as $route) {
+            $page = self::normalizeRoute($route) !== null ? $this->resolve($route) : null;
+
+            if ($page !== null && $page->relativePath() !== $path) {
+                throw new InvalidValueException(sprintf('The route "%s" is already used by the page "%s"', $route, $page->route()), 'routeAlreadyUsed');
+            }
+        }
+    }
+
+    /**
+     * Replace a key of an array, leaving it in the same position
+     *
+     * @param array<string, mixed> $array
+     *
+     * @return array<string, mixed>
+     */
+    private function replaceKey(array $array, string $key, string $newKey, mixed $value): array
+    {
+        $keys = Arr::map(array_keys($array), static fn(string $name): string => $name === $key ? $newKey : $name);
+
+        return array_combine($keys, [...$array, $key => $value]);
     }
 
     /**

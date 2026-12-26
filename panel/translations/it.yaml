@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Impossibile modificare la pagina, pag
 panel.pages.page.cannotEdit.invalidSlug: Impossibile cambiare l’indirizzo, l’indirizzo deve contenere solo lettere e numeri separati da trattini
 panel.pages.page.cannotEdit.invalidTemplate: Impossibile modificare la pagina, template non valido
 panel.pages.page.cannotEdit.pageNotFound: Impossibile modificare la pagina, pagina non trovata
+panel.pages.page.cannotEdit.routeAlreadyUsed: Impossibile modificare la pagina, uno degli indirizzi è già usato da un’altra pagina
 panel.pages.page.cannotEdit.varMissing: Impossibile modificare la pagina, manca una variabile
 panel.pages.page.cannotMove: Impossibile spostare la pagina
 panel.pages.page.cannotPreview.pageNotFound: Impossibile visualizzare l’anteprima, pagina non trovata

@@ -307,6 +307,7 @@ panel.pages.page.cannotEdit.invalidParent: Impossible de modifier la page, page 
 panel.pages.page.cannotEdit.invalidSlug: Impossible de modifier l’identifiant de la page, il doit contenir que des lettres et des chiffres séparés par des tirets
 panel.pages.page.cannotEdit.invalidTemplate: Impossible de modifier la page, modèle non valide
 panel.pages.page.cannotEdit.pageNotFound: Impossible de modifier la page, page non trouvée
+panel.pages.page.cannotEdit.routeAlreadyUsed: Impossible de modifier la page, une des adresses est déjà utilisée par une autre page
 panel.pages.page.cannotEdit.varMissing: Impossible de modifier la page, il manque une variable
 panel.pages.page.cannotMove: Impossible de déplacer la page
 panel.pages.page.cannotPreview.pageNotFound: Impossible de prévisualiser la page, page non trouvée
