@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Yedek oluşturma için maksimum be
 panel.options.system.backup.name: Yedek adı
 panel.options.system.backup.name.description: Yedek adını oluşturmak için `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` yer tutucularını kullanın. Tarih ve saat otomatik olarak eklenir
 panel.options.system.cache: Önbellek
+panel.options.system.cache.check: Değişiklik denetimi
+panel.options.system.cache.check.description: '`Tüm dosyalar`, Formwork dışında yapılan değişiklikleri de algılar. `Yalnızca klasör` büyük sitelerde daha hızlıdır, ancak bu değişiklikler önbellek temizlenene kadar görünmez'
+panel.options.system.cache.check.files: Tüm dosyalar
+panel.options.system.cache.check.folder: Yalnızca klasör
 panel.options.system.cache.disabled: Devre dışı
 panel.options.system.cache.enabled: Etkin
 panel.options.system.cache.time: Önbellek süresi

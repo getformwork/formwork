@@ -580,13 +580,15 @@ final class PagesController extends AbstractController
     }
 
     /**
-     * Update last modified time of the given page
+     * Update last modified time of the given page and of the pages folder, to invalidate the cache
      */
     private function updateLastModifiedTime(Page $page): void
     {
         if ($page->contentFile()?->path() !== null) {
             FileSystem::touch($page->contentFile()->path());
         }
+
+        FileSystem::touch($this->pages->path());
     }
 
     /**

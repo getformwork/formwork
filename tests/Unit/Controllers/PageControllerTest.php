@@ -522,6 +522,57 @@ final class PageControllerTest extends TestCase
         $this->assertStringContainsString('Updated content', $response->content());
     }
 
+    public function testChangesAreDetectedWithTheChosenMethod(): void
+    {
+        $file = $this->pages->path() . 'about/page.md';
+
+        // Pages are rendered again after a change in a file only if all the files are checked, which is the default
+        foreach (['files' => 2, 'folder' => 1] as $check => $renderedPages) {
+            $this->cache->clear();
+            $this->renderedPages = 0;
+            touch($file);
+
+            $system = ['cache' => ['stores' => ['pages' => ['enabled' => true, ...($check === 'folder' ? ['check' => $check] : [])]]]];
+            $this->load('/about/', system: $system);
+            touch($file, time() + 10);
+            clearstatcache();
+            $this->load('/about/', system: $system);
+
+            $this->assertSame($renderedPages, $this->renderedPages, $check);
+        }
+
+        // Changes made with Formwork update the date of the folder
+        touch($this->pages->path(), time() + 10);
+        clearstatcache();
+        $this->load('/about/', system: $system);
+        $this->assertSame(2, $this->renderedPages);
+    }
+
+    public function testTheNextScheduledChangeIsRememberedWhenOnlyTheFolderIsChecked(): void
+    {
+        $system = ['cache' => ['stores' => ['pages' => ['enabled' => true, 'ttl' => 604800, 'check' => 'folder']]]];
+        $time = strtotime(date('Y-m-d H:i', time() + 7200)) ?: 0;
+        $file = $this->pages->path() . 'scheduled/page.md';
+        $expirationTime = fn(string $route): ?int => $this->cache->getItem(rawurlencode($route))?->expirationTime();
+
+        FileSystem::createDirectory(dirname($file));
+        FileSystem::write($file, "---\ntitle: Scheduled\nstatus: scheduled\nunpublishDate: '" . date('Y-m-d H:i', $time) . "'\n---\n");
+        touch($this->pages->path());
+
+        $this->load('/about/', system: $system);
+        $this->assertEqualsWithDelta($time, $expirationTime('/about/'), 2);
+
+        // Pages are not read again until the date of the folder changes
+        FileSystem::write($file, "---\ntitle: Scheduled\n---\n");
+        $this->load('/', system: $system);
+        $this->assertEqualsWithDelta($time, $expirationTime('/'), 2);
+
+        touch($this->pages->path(), time() + 10);
+        clearstatcache();
+        $this->load('/', system: $system);
+        $this->assertEqualsWithDelta(time() + 604800, $expirationTime('/'), 2);
+    }
+
     public function testPagesCanSetTheirOwnCacheTtl(): void
     {
         FileSystem::createDirectory($this->pages->path() . 'timed');

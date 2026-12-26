@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Максимальное врем�
 panel.options.system.backup.name: Имя резервной копии
 panel.options.system.backup.name.description: Используйте заполнители `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` для создания имени резервной копии. Дата и время добавляются автоматически
 panel.options.system.cache: Кэш
+panel.options.system.cache.check: Проверка изменений
+panel.options.system.cache.check.description: '`Все файлы` обнаруживает и изменения, сделанные вне Formwork. `Только папка` работает быстрее на больших сайтах, но такие изменения не видны, пока кэш не очищен'
+panel.options.system.cache.check.files: Все файлы
+panel.options.system.cache.check.folder: Только папка
 panel.options.system.cache.disabled: Выключить
 panel.options.system.cache.enabled: Включить
 panel.options.system.cache.time: Кэш Время

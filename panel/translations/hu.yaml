@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: A biztonsági mentés létrehozás
 panel.options.system.backup.name: Biztonsági mentés neve
 panel.options.system.backup.name.description: 'A biztonsági mentés nevének létrehozásához használja a következő helyőrzőket: `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}`. A dátum és az idő automatikusan hozzáadásra kerül'
 panel.options.system.cache: Gyorsítótár
+panel.options.system.cache.check: Módosítások ellenőrzése
+panel.options.system.cache.check.description: A `Minden fájl` a Formworkön kívül végzett módosításokat is észleli. A `Csak a mappa` nagy webhelyeken gyorsabb, de ezek a módosítások csak a gyorsítótár ürítése után láthatók
+panel.options.system.cache.check.files: Minden fájl
+panel.options.system.cache.check.folder: Csak a mappa
 panel.options.system.cache.disabled: Kikapcsolva
 panel.options.system.cache.enabled: Bekapcsolva
 panel.options.system.cache.time: Gyorsítótár ideje

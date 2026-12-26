@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Temps d'exécution maximal du scri
 panel.options.system.backup.name: Nom de la sauvegarde
 panel.options.system.backup.name.description: Utilisez les espaces réservés `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` pour créer le nom de la sauvegarde. La date et l'heure sont ajoutées automatiquement
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Vérification des modifications
+panel.options.system.cache.check.description: '`Tous les fichiers` détecte aussi les modifications effectuées en dehors de Formwork. `Seulement le dossier` est plus rapide sur les grands sites, mais ces modifications ne sont pas visibles tant que le cache n’est pas vidé'
+panel.options.system.cache.check.files: Tous les fichiers
+panel.options.system.cache.check.folder: Seulement le dossier
 panel.options.system.cache.disabled: Désactivé
 panel.options.system.cache.enabled: Activé
 panel.options.system.cache.time: Temps de mise cache

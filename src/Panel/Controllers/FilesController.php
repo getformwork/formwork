@@ -142,6 +142,9 @@ final class FilesController extends AbstractController
             $this->panel->notify($this->translate('upload.error', $this->translate($e->getLanguageString())), 'error');
         }
 
+        // Touch content folder to invalidate cache
+        FileSystem::touch($this->pages->path());
+
         return $this->redirect($this->generateRoute('panel.files.index'));
     }
 
@@ -390,13 +393,15 @@ final class FilesController extends AbstractController
     }
 
     /**
-     * Update last modified time of the given model
+     * Update last modified time of the given model and of the pages folder, to invalidate the cache
      */
     private function updateLastModifiedTime(Page|Site $model): void
     {
         if ($model instanceof Page && $model->contentFile() !== null) {
             FileSystem::touch($model->contentFile()->path());
         }
+
+        FileSystem::touch($this->pages->path());
     }
 
     /**

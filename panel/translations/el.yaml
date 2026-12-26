@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Μέγιστος χρόνος εκ
 panel.options.system.backup.name: Όνομα αντιγράφου ασφαλείας
 panel.options.system.backup.name.description: Χρησιμοποιήστε τα placeholders `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` για να δημιουργήσετε το όνομα του αντιγράφου ασφαλείας. Η ημερομηνία και η ώρα προστίθενται αυτόματα
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Έλεγχος αλλαγών
+panel.options.system.cache.check.description: Η επιλογή `Όλα τα αρχεία` εντοπίζει και τις αλλαγές που έγιναν εκτός του Formwork. Η επιλογή `Μόνο ο φάκελος` είναι ταχύτερη σε μεγάλους ιστότοπους, αλλά αυτές οι αλλαγές δεν εμφανίζονται μέχρι να εκκαθαριστεί η cache
+panel.options.system.cache.check.files: Όλα τα αρχεία
+panel.options.system.cache.check.folder: Μόνο ο φάκελος
 panel.options.system.cache.disabled: Απενεργοποιημένο
 panel.options.system.cache.enabled: Ενεργοποιημένο
 panel.options.system.cache.time: Χρόνος cache

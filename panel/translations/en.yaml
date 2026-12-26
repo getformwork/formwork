@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Maximum script execution time for 
 panel.options.system.backup.name: Backup name
 panel.options.system.backup.name.description: Use the placeholders `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` to build the backup name. Date and time are appended automatically
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Check for changes
+panel.options.system.cache.check.description: '`All files` also detects changes made outside Formwork. `Only the folder` is faster on large sites, but those changes are not visible until the cache is cleared'
+panel.options.system.cache.check.files: All files
+panel.options.system.cache.check.folder: Only the folder
 panel.options.system.cache.disabled: Disabled
 panel.options.system.cache.enabled: Enabled
 panel.options.system.cache.time: Cache time

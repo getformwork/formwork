@@ -124,6 +124,24 @@ final class FilesControllerActionsTest extends TestCase
         $this->assertGreaterThan(1000, filemtime($this->contentPath . '/page.md'));
     }
 
+    public function testChangesToTheFilesUpdateTheDateOfThePagesFolder(): void
+    {
+        $actions = [
+            'delete'  => fn() => $this->call($this->controller(), 'delete', $this->params('b.txt')),
+            'rename'  => fn() => $this->rename('a.txt', 'letter'),
+            'replace' => fn() => $this->call($this->controller(), 'replace', $this->params('c.txt')),
+            // The files of the site can be displayed by any page
+            'upload' => fn() => $this->upload(['parent' => ''], [$this->uploadedImage('files')], TESTS_TMP_PATH . '/site-files'),
+        ];
+
+        foreach ($actions as $name => $action) {
+            touch(dirname($this->contentPath), 1000);
+            $action();
+            clearstatcache();
+            $this->assertGreaterThan(1000, filemtime(dirname($this->contentPath)), $name);
+        }
+    }
+
     /**
      * @param array<string, string> $server
      * @param array<string, mixed>  $expected

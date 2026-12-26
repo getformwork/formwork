@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Tempo máximo de execução do scr
 panel.options.system.backup.name: Nome da cópia de segurança
 panel.options.system.backup.name.description: Utilize os marcadores `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` para criar o nome da cópia de segurança. A data e a hora são adicionadas automaticamente
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Verificação de alterações
+panel.options.system.cache.check.description: '`Todos os ficheiros` deteta também as alterações feitas fora do Formwork. `Apenas a pasta` é mais rápido em sites grandes, mas essas alterações não são visíveis até a cache ser limpa'
+panel.options.system.cache.check.files: Todos os ficheiros
+panel.options.system.cache.check.folder: Apenas a pasta
 panel.options.system.cache.disabled: Desactivado
 panel.options.system.cache.enabled: Activado
 panel.options.system.cache.time: Tempo de cache

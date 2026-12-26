@@ -10,7 +10,7 @@ layout:
         content:
             collapsible: true
             label: '{{panel.options.system.content}}'
-            fields: [pages.index, pages.error, pages.content.allowHtml, pages.content.addHeadingIds, pages.content.useCachedImages, metadata.setGenerator, cache.stores.pages.enabled, cache.stores.pages.ttl]
+            fields: [pages.index, pages.error, pages.content.allowHtml, pages.content.addHeadingIds, pages.content.useCachedImages, metadata.setGenerator, cache.stores.pages.enabled, cache.stores.pages.ttl, cache.stores.pages.check]
 
         files:
             collapsible: true
@@ -132,6 +132,14 @@ fields:
         step: 900
         intervals: [weeks, days, hours, minutes]
         translate: [label]
+
+    cache.stores.pages.check:
+        type: togglegroup
+        label: '{{panel.options.system.cache.check}}'
+        description: '{{panel.options.system.cache.check.description}}'
+        options:
+            files: '{{panel.options.system.cache.check.files}}'
+            folder: '{{panel.options.system.cache.check.folder}}'
 
     files.allowedExtensions:
         type: tags

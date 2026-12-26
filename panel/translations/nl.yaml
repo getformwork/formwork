@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Maximale uitvoertijd van het scrip
 panel.options.system.backup.name: Naam van de back-up
 panel.options.system.backup.name.description: Gebruik de tijdelijke aanduidingen `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` om de naam van de back-up op te bouwen. Datum en tijd worden automatisch toegevoegd
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Controle op wijzigingen
+panel.options.system.cache.check.description: '`Alle bestanden` detecteert ook wijzigingen die buiten Formwork zijn gemaakt. `Alleen de map` is sneller op grote websites, maar die wijzigingen zijn pas zichtbaar nadat de cache is geleegd'
+panel.options.system.cache.check.files: Alle bestanden
+panel.options.system.cache.check.folder: Alleen de map
 panel.options.system.cache.disabled: Uitgeschakeld
 panel.options.system.cache.enabled: Ingeschakeld
 panel.options.system.cache.time: Cache-tijd

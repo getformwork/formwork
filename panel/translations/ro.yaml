@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Timpul maxim de execuție al scrip
 panel.options.system.backup.name: Numele copiei de siguranță
 panel.options.system.backup.name.description: Folosește substituenții `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` pentru a crea numele copiei de siguranță. Data și ora sunt adăugate automat
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Verificarea modificărilor
+panel.options.system.cache.check.description: '`Toate fișierele` detectează și modificările făcute în afara Formwork. `Doar dosarul` este mai rapid pe site-urile mari, dar acele modificări nu sunt vizibile până când cache-ul nu este golit'
+panel.options.system.cache.check.files: Toate fișierele
+panel.options.system.cache.check.folder: Doar dosarul
 panel.options.system.cache.disabled: Dezactivat
 panel.options.system.cache.enabled: Activat
 panel.options.system.cache.time: Timp cache

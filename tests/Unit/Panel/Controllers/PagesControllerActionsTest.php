@@ -513,6 +513,7 @@ final class PagesControllerActionsTest extends TestCase
     {
         $content = (string) $this->pages->find('about')?->contentFile()?->path();
         touch($content, 1000);
+        touch($this->pagesPath, 1000);
 
         $uploads = $this->uploadedFiles(['png', 'png2']);
         $response = $this->call($this->controller(server: ['REQUEST_METHOD' => 'POST'], files: ['files' => $uploads]), 'upload', ['page' => 'about']);
@@ -529,6 +530,7 @@ final class PagesControllerActionsTest extends TestCase
 
         clearstatcache();
         $this->assertGreaterThan(1000, filemtime($content));
+        $this->assertGreaterThan(1000, filemtime($this->pagesPath));
     }
 
     #[DataProvider('uploadErrorProvider')]

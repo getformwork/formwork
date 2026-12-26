@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Maximal skriptkörningstid för at
 panel.options.system.backup.name: Namn på säkerhetskopia
 panel.options.system.backup.name.description: Använd platshållarna `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` för att skapa namnet på säkerhetskopian. Datum och tid läggs till automatiskt
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Kontroll av ändringar
+panel.options.system.cache.check.description: '`Alla filer` upptäcker även ändringar som gjorts utanför Formwork. `Endast mappen` är snabbare på stora webbplatser, men de ändringarna syns inte förrän cachen har rensats'
+panel.options.system.cache.check.files: Alla filer
+panel.options.system.cache.check.folder: Endast mappen
 panel.options.system.cache.disabled: Inaktiverad
 panel.options.system.cache.enabled: Aktiverad
 panel.options.system.cache.time: Cache-tid

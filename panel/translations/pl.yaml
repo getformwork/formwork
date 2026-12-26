@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Maksymalny czas wykonywania skrypt
 panel.options.system.backup.name: Nazwa kopii zapasowej
 panel.options.system.backup.name.description: Użyj symboli zastępczych `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}`, aby utworzyć nazwę kopii zapasowej. Data i godzina są dodawane automatycznie
 panel.options.system.cache: Pamięć podręczna
+panel.options.system.cache.check: Sprawdzanie zmian
+panel.options.system.cache.check.description: '`Wszystkie pliki` wykrywa także zmiany wprowadzone poza Formwork. `Tylko folder` działa szybciej w dużych witrynach, ale te zmiany nie są widoczne, dopóki pamięć podręczna nie zostanie wyczyszczona'
+panel.options.system.cache.check.files: Wszystkie pliki
+panel.options.system.cache.check.folder: Tylko folder
 panel.options.system.cache.disabled: Wyłączona
 panel.options.system.cache.enabled: Włączona
 panel.options.system.cache.time: Czas pamięci podręcznej

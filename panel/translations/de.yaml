@@ -193,6 +193,10 @@ panel.options.system.backup.maxExecutionTime: Maximale Skriptausführungszeit f�
 panel.options.system.backup.name: Sicherungsname
 panel.options.system.backup.name.description: Verwenden Sie die Platzhalter `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}`, um den Namen der Sicherung zu erstellen. Datum und Uhrzeit werden automatisch angehängt
 panel.options.system.cache: Cache
+panel.options.system.cache.check: Prüfung auf Änderungen
+panel.options.system.cache.check.description: '`Alle Dateien` erkennt auch Änderungen, die außerhalb von Formwork vorgenommen wurden. `Nur der Ordner` ist bei großen Websites schneller, aber diese Änderungen sind erst sichtbar, wenn der Cache geleert wird'
+panel.options.system.cache.check.files: Alle Dateien
+panel.options.system.cache.check.folder: Nur der Ordner
 panel.options.system.cache.disabled: Deaktiviert
 panel.options.system.cache.enabled: Aktiviert
 panel.options.system.cache.time: Cache-Zeit

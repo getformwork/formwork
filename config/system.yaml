@@ -35,6 +35,7 @@ cache:
             handler: files
             path: '${%ROOT_PATH%}/cache/pages'
             ttl: 604800
+            check: files
         queries:
             handler: files
             path: '${%ROOT_PATH%}/cache/queries'

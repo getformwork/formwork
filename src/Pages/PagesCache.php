@@ -25,6 +25,11 @@ use Formwork\Utils\Str;
  */
 final readonly class PagesCache
 {
+    /**
+     * Key of the next scheduled change, which cannot be the one of a request as these start with an encoded slash
+     */
+    private const string NEXT_SCHEDULED_CHANGE_KEY = 'next-scheduled-change';
+
     public function __construct(
         private Config $config,
         private Request $request,
@@ -113,10 +118,22 @@ final readonly class PagesCache
 
     /**
      * Return whether any content has been modified since the given time, as pages can display also the other ones
+     *
+     * The date of the folders alone is enough for the changes made with Formwork, which always update it
      */
     private function isContentModifiedSince(int $time): bool
     {
-        return array_any($this->contentPaths(), static fn(string $path): bool => FileSystem::directoryModifiedSince($path, $time));
+        return array_any($this->contentPaths(), fn(string $path): bool => $this->checksOnlyFolders()
+            ? FileSystem::lastModifiedTime($path) > $time
+            : FileSystem::directoryModifiedSince($path, $time));
+    }
+
+    /**
+     * Return whether changes are detected from the date of the content folders, without checking all their files
+     */
+    private function checksOnlyFolders(): bool
+    {
+        return $this->config->getString('system.cache.stores.pages.check') === 'folder';
     }
 
     /**
@@ -159,10 +176,34 @@ final readonly class PagesCache
     private function ttl(Page $page): ?int
     {
         $ttl = $page->get('cache.ttl') ?? $this->config->get('system.cache.stores.pages.ttl');
-        $nextChange = $this->pages->nextScheduledChange();
+        $nextChange = $this->nextScheduledChange();
 
         $limits = array_filter([$ttl, $nextChange !== null ? max(1, $nextChange - time()) : null], is_int(...));
 
         return $limits !== [] ? min($limits) : null;
+    }
+
+    /**
+     * Get the first time from which a scheduled page is published or no longer published, if any
+     *
+     * Finding it requires checking all the pages, so it is remembered when only the folders have to be checked
+     */
+    private function nextScheduledChange(): ?int
+    {
+        if (!$this->checksOnlyFolders()) {
+            return $this->pages->nextScheduledChange();
+        }
+
+        $cacheItem = $this->cache->getItem(self::NEXT_SCHEDULED_CHANGE_KEY);
+        $value = $cacheItem?->value();
+
+        if ($cacheItem !== null && is_array($value) && !$this->isContentModifiedSince($cacheItem->cachedTime())) {
+            return $value['time'];
+        }
+
+        $time = $this->pages->nextScheduledChange();
+        $this->cache->set(self::NEXT_SCHEDULED_CHANGE_KEY, ['time' => $time], $time !== null ? max(1, $time - time()) : null);
+
+        return $time;
     }
 }
