@@ -6,6 +6,7 @@ use Formwork\Content\AbstractStore;
 use Formwork\Content\FileStatus;
 use Formwork\Content\JsonStore;
 use Formwork\Content\YamlStore;
+use Formwork\Tests\Clock;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
@@ -186,13 +187,14 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
         $store->write('first', ['title' => 'First']);
-        sleep(1);
+        Clock::advance(1);
 
         $this->assertSame(['title' => 'First'], $store->find('first'));
 
         $content = str_replace('First', 'Changed', FileSystem::read("{$this->path}/first.{$extension}"));
         file_put_contents("{$this->path}/first.{$extension}", $content);
         file_put_contents("{$this->path}/second.{$extension}", $content);
+        Clock::stamp("{$this->path}/first.{$extension}", "{$this->path}/second.{$extension}", $this->path);
 
         $this->assertSame(['first' => ['title' => 'Changed'], 'second' => ['title' => 'Changed']], iterator_to_array($store->all()));
 
@@ -213,9 +215,7 @@ final class StoresTest extends TestCase
         // The file could change again in the same second
         $this->assertNull($store->revision());
 
-        // The time of the last change of the status cannot be set
-        touch("{$this->path}/first.{$extension}", time() - 100);
-        sleep(1);
+        Clock::advance(1);
         $revisions[] = $store->revision();
         $this->assertSame($revisions[1], $store->revision());
 

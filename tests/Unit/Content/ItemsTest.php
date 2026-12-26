@@ -14,6 +14,7 @@ use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Values\DateValue;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Tests\Clock;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -111,11 +112,7 @@ final class ItemsTest extends TestCase
     {
         $cache = new ArrayCache();
 
-        foreach (FileSystem::listFiles($this->path) as $file) {
-            touch("{$this->path}/{$file}", time() - 100);
-        }
-
-        sleep(1);
+        Clock::advance(1);
 
         $this->assertSame(['concert', '2025'], $this->events(cache: $cache)->where('place', 'Rome')->ids()->toArray());
         $this->assertCount(1, $cache);

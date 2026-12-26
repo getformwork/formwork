@@ -21,6 +21,7 @@ use Formwork\Pages\PageStatuses;
 use Formwork\Pages\PaginationFactory;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
+use Formwork\Tests\Clock;
 use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -269,7 +270,7 @@ final class PagesTest extends TestCase
         }
 
         $pages = $this->pagesFromFiles($files);
-        sleep(1);
+        Clock::advance(1);
         $contentType = $this->contentType($pages);
         $query = $contentType->query()->childrenOf(null)->where('status', 'published');
 
@@ -301,7 +302,7 @@ final class PagesTest extends TestCase
             'c/post.md' => "---\ntitle: C\ntaxonomy:\n    tag: [Studio]\n    place: [Rome]\n---\n",
             'd/post.md' => "---\ntitle: D\n---\n",
         ]);
-        sleep(1);
+        Clock::advance(1);
         $contentType = $this->contentType($pages);
         $query = $contentType->query();
         $find = static fn(array $taxonomy, bool $slug = true): array => $query->havingTaxonomy($taxonomy, $slug)->ids()->toArray();
@@ -349,7 +350,7 @@ final class PagesTest extends TestCase
     public function testMissingRoutesDoNotFillTheCache(): void
     {
         $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\nroutes:\n    aliases: [/old/]\n---\n"]);
-        sleep(1);
+        Clock::advance(1);
         $contentType = $this->contentType($pages);
 
         $contentType->resolve('/old/');
@@ -475,7 +476,7 @@ final class PagesTest extends TestCase
             'e/page.md' => "---\ntitle: E\npublishDate: wrong\n---\n",
             'f/page.md' => sprintf("---\ntitle: F\nstatus: scheduled\npublishDate: %d\n---\n", $now + 4),
         ]);
-        sleep(1);
+        Clock::advance(1);
 
         $contentType = $this->contentType($pages);
         $query = $contentType->where('isPublished', true);
@@ -487,7 +488,7 @@ final class PagesTest extends TestCase
         $this->assertNull($contentType->expiration(['title', 'listed']));
 
         // The cached result and the items already read expire even if the files are the same
-        sleep(5);
+        Clock::advance(5);
         $this->assertSame(['/a/', '/c/', '/f/'], $query->ids()->toArray());
         $this->assertSame(['/a/', '/c/', '/f/'], $this->pagesFromPath($pages->path())->all()->published()->keys());
     }
@@ -628,16 +629,18 @@ final class PagesTest extends TestCase
         ]);
         $query = $this->contentType($pages)->where('title', 'One');
 
-        sleep(1);
+        Clock::advance(1);
         $this->assertCount(1, $query);
         $this->assertCount(1, $this->cache);
 
         file_put_contents($pages->path() . 'b/default.md', "---\ntitle: One\n---\n");
+        Clock::stamp($pages->path() . 'b/default.md');
         $this->assertCount(2, $query);
 
-        sleep(1);
+        Clock::advance(1);
         $this->assertCount(2, $query);
         rename($pages->path() . 'b', $pages->path() . '_b');
+        Clock::stamp($pages->path());
         $this->assertCount(1, $query);
     }
 
@@ -652,21 +655,27 @@ final class PagesTest extends TestCase
         $titles = fn(): array => array_column($contentType->query()->select('title')->toArray(), 'title');
 
         $changes = [
-            [fn() => null, ['A', 'B']],
-            [fn() => [file_put_contents($path . 'b/default.md', "---\ntitle: X\n---\n"), mkdir($path . 'c')], ['A', 'X']],
+            [fn() => null, ['A', 'B'], []],
+            [
+                fn() => [file_put_contents($path . 'b/default.md', "---\ntitle: X\n---\n"), mkdir($path . 'c')],
+                ['A', 'X'],
+                ['b/default.md', 'c', ''],
+            ],
             [
                 fn() => [file_put_contents($path . 'c/default.md', "---\ntitle: C\n---\n"), rename($path . 'b', $path . 'd')],
                 ['A', 'C', 'X'],
+                ['c/default.md', 'c', ''],
             ],
-            [fn() => unlink($path . 'c/default.md'), ['A', 'X']],
+            [fn() => unlink($path . 'c/default.md'), ['A', 'X'], ['c']],
         ];
 
-        foreach ($changes as [$change, $expected]) {
+        foreach ($changes as [$change, $expected, $changed]) {
             $change();
+            Clock::stamp(...array_map(static fn(string $name): string => $path . $name, $changed));
             // Right after the change
             $this->assertSame($expected, $titles());
             // When everything is kept in memory
-            usleep(1050000);
+            Clock::advance(1);
             $this->assertSame($expected, $titles());
             $this->assertSame($expected, $titles());
         }
@@ -678,7 +687,7 @@ final class PagesTest extends TestCase
             'a/default.en.md' => "---\ntitle: Hello\n---\n",
             'a/default.it.md' => "---\ntitle: Ciao\n---\n",
         ]);
-        sleep(1);
+        Clock::advance(1);
 
         foreach (['en' => 0, 'it' => 1, 'fr' => 0] as $language => $count) {
             $this->assertCount($count, $this->contentType($pages, $language)->where('title', 'Ciao'));

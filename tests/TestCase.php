@@ -49,6 +49,12 @@ class TestCase extends BaseTestCase
         }
     }
 
+    #[After]
+    protected function resetClock(): void
+    {
+        Clock::reset();
+    }
+
     /**
      * Return the given value typed as `mixed`, to deliberately pass invalid arguments
      */

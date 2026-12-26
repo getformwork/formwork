@@ -6,6 +6,7 @@ use Formwork\App;
 use Formwork\Pages\ContentFile;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PagesStore;
+use Formwork\Tests\Clock;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -75,8 +76,7 @@ final class PagesStoreTest extends TestCase
         $pages = $this->pagesFromFiles(['a/default.md' => self::PAGE]);
         $file = $pages->path() . 'a/default.md';
         $store = $this->storeOf($pages);
-        touch($file, time() - 100);
-        sleep(1);
+        Clock::advance(1);
 
         $read = static fn(): ?ContentFile => $store->read('/a/', null)['contentFile'];
 
@@ -85,6 +85,7 @@ final class PagesStoreTest extends TestCase
         $this->assertSame($contentFile, $read());
 
         file_put_contents($file, "---\ntitle: New\n---\n");
+        Clock::stamp($file);
         $this->assertSame(['title' => 'New'], $read()?->frontmatter());
 
         unlink($file);
@@ -99,6 +100,7 @@ final class PagesStoreTest extends TestCase
         file_put_contents($pages->path() . 'a/default.md', self::PAGE);
         $this->assertNull($store->revision());
 
+        // The time is the real one, to check the changes made by the file system without the clock of the tests
         sleep(1);
         $revision = $store->revision();
         $this->assertNotNull($revision);
