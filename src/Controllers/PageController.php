@@ -33,7 +33,7 @@ final class PageController extends AbstractController
      */
     public function load(RouteParams $routeParams): Response
     {
-        if ($this->site->get('maintenance.enabled') && $this->app->users()->loggedIn() === null) {
+        if ($this->site->get('maintenance.enabled') && $this->site->users()->loggedIn() === null) {
             return $this->getMaintenanceResponse();
         }
 
@@ -118,7 +118,7 @@ final class PageController extends AbstractController
         // Added statuses decide also who can open the files, but logged in users can see the ones of all the pages
         if (
             !$this->pageStatuses->isDefault($page->status())
-            && $this->app->users()->loggedIn() === null
+            && $this->site->users()->loggedIn() === null
             && ($response = $this->getStatusResponse($page)) !== null
         ) {
             return $response;

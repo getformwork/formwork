@@ -164,8 +164,8 @@ final class AppTest extends TestCase
 
             $vars = (DynamicFieldValue::$varsLoader)();
 
-            $this->assertSame(['site', 'content', 'users', 'user', 'languages', 'mimeTypes', 'translations'], array_keys($vars));
-            $this->assertSame($app->users()->loggedIn(), $vars['user']);
+            $this->assertSame(['site', 'user', 'languages', 'mimeTypes', 'translations'], array_keys($vars));
+            $this->assertSame($app->site()->users()->loggedIn(), $vars['user']);
 
             $translations = Interpolator::interpolate('translations.available()', $vars);
             $this->assertIsArray($translations);
@@ -183,7 +183,7 @@ final class AppTest extends TestCase
         $this->assertNull($app->currentPage());
 
         try {
-            $page = $app->pages()->index();
+            $page = $app->site()->pages()->index();
             $this->assertFalse($page->isCurrent());
             $this->assertSame($page, $app->setCurrentPage($page));
             $this->assertSame($page, $app->currentPage());
@@ -283,7 +283,7 @@ final class AppTest extends TestCase
     public function testFilesWithCharactersNotAllowedInUrisAreServedFromTheirUri(): void
     {
         $app = App::instance();
-        $path = $app->pages()->find('/about/')?->contentPath() . 'My photo #1.png';
+        $path = $app->site()->pages()->find('/about/')?->contentPath() . 'My photo #1.png';
         imagepng(imagecreatetruecolor(2, 2), $path);
 
         try {
@@ -310,7 +310,7 @@ final class AppTest extends TestCase
             $this->reload();
 
             try {
-                $app->pages();
+                $app->site()->pages();
                 $this->fail('The old folder has not been detected');
             } catch (RuntimeException $e) {
                 $this->assertStringContainsString("must be moved from \"{$oldPath}\" to \"{$path}\"", $e->getMessage());
@@ -318,7 +318,7 @@ final class AppTest extends TestCase
 
             // The old folder can still be used if it is the one written in the configuration
             $app->config()->set('system.pages.path', $oldPath);
-            $this->assertInstanceOf(Page::class, $app->pages()->find('/about/'));
+            $this->assertInstanceOf(Page::class, $app->site()->pages()->find('/about/'));
         } finally {
             FileSystem::moveDirectory($oldPath, $path);
             $this->reload();
@@ -408,7 +408,7 @@ final class AppTest extends TestCase
         $this->assertSame($app->getService(Schemes::class), $app->schemes());
         $this->assertSame($app->getService(Translations::class), $app->translations());
         $this->assertSame($app->getService(Templates::class), $app->templates());
-        $this->assertSame($app->getService(Users::class), $app->users());
+        $this->assertSame($app->getService(Users::class), $app->site()->users());
         $this->assertSame($app->getService(Assets::class), $app->assets());
         $this->assertSame($app->getService(EventDispatcher::class), $app->events());
         $this->assertSame($app->getService(Plugins::class), $app->plugins());

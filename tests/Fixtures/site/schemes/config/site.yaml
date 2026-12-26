@@ -19,4 +19,4 @@ fields:
         type: page
         label: Maintenance page
         default: null
-        collection@: content('pages').topLevel
+        collection@: site.pages.topLevel

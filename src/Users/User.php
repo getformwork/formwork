@@ -82,7 +82,7 @@ class User extends Model
      */
     public function save(): void
     {
-        $this->app()->users()->save($this);
+        $this->app()->site()->users()->save($this);
     }
 
     /**
@@ -92,7 +92,7 @@ class User extends Model
      */
     public function delete(): void
     {
-        $this->app()->users()->delete($this);
+        $this->app()->site()->users()->delete($this);
     }
 
     /**

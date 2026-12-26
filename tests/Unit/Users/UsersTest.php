@@ -438,7 +438,7 @@ final class UsersTest extends TestCase
 
     public function testTheApplicationProvidesItsUsers(): void
     {
-        $this->assertSame('users', App::instance()->users()->name());
+        $this->assertSame('users', App::instance()->site()->users()->name());
     }
 
     private function user(Users $users, string $username): User

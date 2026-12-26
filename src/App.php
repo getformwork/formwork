@@ -5,11 +5,9 @@ namespace Formwork;
 use ErrorException;
 use Formwork\Assets\Assets;
 use Formwork\Cache\CacheServiceProvider;
-use Formwork\Collections\AbstractCollection;
 use Formwork\Commands\Commands;
 use Formwork\Config\Config;
 use Formwork\Content\ContentServiceProvider;
-use Formwork\Content\ContentType;
 use Formwork\Content\ContentTypes;
 use Formwork\Content\Item;
 use Formwork\Controllers\ErrorsControllerInterface;
@@ -23,7 +21,6 @@ use Formwork\Http\Response;
 use Formwork\Languages\Languages;
 use Formwork\Log\LogServiceProvider;
 use Formwork\Pages\Page;
-use Formwork\Pages\Pages;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Events\RoutesAfterLoadEvent;
 use Formwork\Router\Events\RoutesBeforeLoadEvent;
@@ -35,9 +32,7 @@ use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
-use Formwork\Users\Users;
 use Formwork\Users\UsersServiceProvider;
-use InvalidArgumentException;
 use LogicException;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -215,26 +210,6 @@ final class App
     }
 
     /**
-     * Get Pages instance
-     *
-     * @since 3.0.0
-     */
-    public function pages(): Pages
-    {
-        return $this->container->get(Pages::class);
-    }
-
-    /**
-     * Get Users instance
-     *
-     * @since 3.0.0
-     */
-    public function users(): Users
-    {
-        return $this->container->get(Users::class);
-    }
-
-    /**
      * Get Assets instance
      *
      * @since 2.3.0
@@ -272,20 +247,6 @@ final class App
     public function commands(): Commands
     {
         return $this->container->get(Commands::class);
-    }
-
-    /**
-     * Get a type of content by name, e.g. `pages`
-     *
-     * @throws InvalidArgumentException If the content type is not defined
-     *
-     * @return ($name is 'pages' ? Pages : ContentType<object, AbstractCollection<mixed>>)
-     *
-     * @since 3.0.0
-     */
-    public function content(string $name): ContentType
-    {
-        return $this->contentTypes()->get($name);
     }
 
     /**

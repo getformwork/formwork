@@ -228,7 +228,7 @@ final class FieldTypesTest extends TestCase
     public function testPageFieldsReturnThePageOrNull(): void
     {
         $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'page', 'allowSite' => true]);
-        $page = App::instance()->pages()->find('/about/');
+        $page = App::instance()->site()->pages()->find('/about/');
         $this->assertInstanceOf(Page::class, $page);
 
         foreach ([$page, '/about/'] as $value) {
@@ -245,7 +245,7 @@ final class FieldTypesTest extends TestCase
 
     public function testOptionsOfPageFieldsAreTheSameWithoutCreatingThePages(): void
     {
-        $pages = App::instance()->pages();
+        $pages = App::instance()->site()->pages();
         $options = static function (?PageCollection $collection): array {
             $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'page', 'collection' => $collection]);
             return $field instanceof PageField ? $field->options() : [];

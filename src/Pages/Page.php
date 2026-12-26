@@ -810,7 +810,7 @@ class Page extends Model implements Stringable
      */
     protected function pages(): Pages
     {
-        return $this->pages ??= $this->app()->pages();
+        return $this->pages ??= $this->app()->site()->pages();
     }
 
     /**

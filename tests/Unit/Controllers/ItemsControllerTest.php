@@ -36,9 +36,9 @@ final class ItemsControllerTest extends TestCase
         '/site/content/pages/9-events/diagram.svg' => '<svg xmlns="http://www.w3.org/2000/svg"/>',
         '/site/files/poster.svg'                   => '<svg xmlns="http://www.w3.org/2000/svg"/>',
         '/site/schemes/pages/events.yaml'          => "title: Events page\nextend: pages.page\n",
-        '/site/templates/events.php'               => "<?php foreach (\$app->content('events')->all() as \$event): ?>\n<a href=\"<?= \$event->uri() ?>\"><?= \$event->title() ?> <?= \$event->date()->format('D MMMM') ?></a>\n<?php endforeach ?>\n",
+        '/site/templates/events.php'               => "<?php foreach (\$site->content('events')->all() as \$event): ?>\n<a href=\"<?= \$event->uri() ?>\"><?= \$event->title() ?> <?= \$event->date()->format('D MMMM') ?></a>\n<?php endforeach ?>\n",
         '/site/templates/event.php'                => "<h1><?= \$item->title() ?></h1><?= \$item->text() ?><?= \$item->poster()?->uri() ?><?= \$app->currentPage() === \$item ? 'current' : '' ?>",
-        '/site/templates/controllers/event.php'    => "<?php\nif (\$item->id() === 'cancelled') {\n    \$app->setCurrentPage(\$app->pages()->error());\n}\nreturn [];\n",
+        '/site/templates/controllers/event.php'    => "<?php\nif (\$item->id() === 'cancelled') {\n    \$app->setCurrentPage(\$site->pages()->error());\n}\nreturn [];\n",
     ];
 
     private string $rootPath;
@@ -128,7 +128,7 @@ final class ItemsControllerTest extends TestCase
     {
         $this->request('/');
 
-        $notes = App::instance()->content('notes');
+        $notes = App::instance()->site()->content('notes');
         $this->assertInstanceOf(Items::class, $notes);
         $this->assertSame('First', $notes->find('first')?->get('title'));
         $this->assertNull($notes->find('first')->route());

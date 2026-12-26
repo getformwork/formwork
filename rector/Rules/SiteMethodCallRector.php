@@ -3,9 +3,14 @@
 namespace Formwork\Rector\Rules;
 
 use Formwork\App;
+use Formwork\Pages\PageCollection;
+use Formwork\Pages\Pages;
 use Formwork\Site;
 use PhpParser\Node;
+use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ArrowFunction;
+use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -17,12 +22,12 @@ use Rector\NodeTypeResolver\Node\AttributeKey;
 use Rector\Rector\AbstractRector;
 
 /**
- * Replace the methods of the site which gave access to pages, languages, templates, users and schemes
+ * Replace the methods of the site which gave access to single pages, languages, templates and schemes
  */
 final class SiteMethodCallRector extends AbstractRector
 {
     /**
-     * Methods of the site and the ones replacing them, called on the pages
+     * Methods of the site and the ones replacing them, called on its pages
      */
     public const array PAGES_METHODS = [
         'children'         => 'topLevel',
@@ -45,8 +50,12 @@ final class SiteMethodCallRector extends AbstractRector
         'schemes'        => 'schemes',
         'setCurrentPage' => 'setCurrentPage',
         'templates'      => 'templates',
-        'users'          => 'users',
     ];
+
+    /**
+     * Attribute of the calls to `pages()` which are already updated, as in the site there is a method with the same name
+     */
+    private const string UPDATED = 'formwork_updated';
 
     public function getNodeTypes(): array
     {
@@ -60,12 +69,19 @@ final class SiteMethodCallRector extends AbstractRector
     {
         $method = $this->getName($node->name);
 
-        if ($method === null || !$this->isSite($node->var)) {
+        // The outer calls are visited first
+        if ($method !== null && $this->isPagesCall($node->var) && $this->isMethodOfPages($method, $node)) {
+            $node->var->setAttribute(self::UPDATED, true);
+            return null;
+        }
+
+        if ($method === null || $node->getAttribute(self::UPDATED) === true || !$this->isSite($node->var)) {
             return null;
         }
 
         if (isset(self::PAGES_METHODS[$method])) {
-            $pages = new MethodCall($this->app($node), 'pages');
+            $pages = new MethodCall($node->var, 'pages');
+            $pages->setAttribute(self::UPDATED, true);
             return new MethodCall($pages, self::PAGES_METHODS[$method], $node->args);
         }
 
@@ -94,6 +110,30 @@ final class SiteMethodCallRector extends AbstractRector
     private function isSiteGetter(Expr $expr): bool
     {
         return ($expr instanceof MethodCall || $expr instanceof NullsafeMethodCall) && $this->isName($expr->name, 'site');
+    }
+
+    /**
+     * Return whether an expression is a call to the method `pages()` of the site
+     *
+     * @phpstan-assert-if-true MethodCall|NullsafeMethodCall $expr
+     */
+    private function isPagesCall(Expr $expr): bool
+    {
+        return ($expr instanceof MethodCall || $expr instanceof NullsafeMethodCall) && $this->isName($expr->name, 'pages') && $this->isSite($expr->var);
+    }
+
+    /**
+     * Return whether a method called on the pages of the site is one of Formwork 3.0, and not of the collection returned before
+     */
+    private function isMethodOfPages(string $method, MethodCall|NullsafeMethodCall $node): bool
+    {
+        // It accepted only functions
+        if ($method === 'find') {
+            $argument = $node->args[0] ?? null;
+            return !$argument instanceof Arg || !$argument->value instanceof Closure && !$argument->value instanceof ArrowFunction;
+        }
+
+        return method_exists(Pages::class, $method) && !method_exists(PageCollection::class, $method);
     }
 
     /**

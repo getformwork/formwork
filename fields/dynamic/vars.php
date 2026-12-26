@@ -10,12 +10,8 @@ use Formwork\Utils\MimeType;
 
 return function (App $app, Config $config, Site $site, Users $users) {
     return [
+        // It gives also access to the content, e.g. `site.pages.where('isPublished', true).get`
         'site' => $site,
-
-        // Get a type of content by name, e.g. `content('pages').where('isPublished', true).get`
-        'content' => $app->content(...),
-
-        'users' => $users,
 
         // The logged in user, if any. In the schemes of the users it's replaced by the user to which the fields belong
         'user' => $users->loggedIn(),

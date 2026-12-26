@@ -2,21 +2,26 @@
 
 namespace Formwork;
 
+use Formwork\Collections\AbstractCollection;
 use Formwork\Config\Config;
+use Formwork\Content\ContentType;
 use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
 use Formwork\Pages\MetadataCollection;
+use Formwork\Pages\Pages;
 use Formwork\Schemes\Scheme;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
+use InvalidArgumentException;
 use Stringable;
 
 /**
- * Settings of the site: title, metadata and the fields defined by its scheme
+ * The site: its settings, like title, metadata and the fields defined by its scheme, and what it contains
  */
 class Site extends Model implements Stringable
 {
@@ -82,6 +87,42 @@ class Site extends Model implements Stringable
     public function absoluteUri(string $path = '', bool|string $includeLanguage = true): string
     {
         return Uri::resolveRelative($this->uri($path, $includeLanguage), $this->app()->request()->absoluteUri());
+    }
+
+    /**
+     * Get the pages of the site
+     *
+     * @since 3.0.0
+     */
+    #[Getter(export: false)]
+    public function pages(): Pages
+    {
+        return $this->app()->getService(Pages::class);
+    }
+
+    /**
+     * Get the users of the site
+     *
+     * @since 3.0.0
+     */
+    #[Getter(export: false)]
+    public function users(): Users
+    {
+        return $this->app()->getService(Users::class);
+    }
+
+    /**
+     * Get a type of content of the site by name, e.g. `pages`
+     *
+     * @throws InvalidArgumentException If the content type is not defined
+     *
+     * @return ($name is 'pages' ? Pages : ContentType<object, AbstractCollection<mixed>>)
+     *
+     * @since 3.0.0
+     */
+    public function content(string $name): ContentType
+    {
+        return $this->app()->contentTypes()->get($name);
     }
 
     /**

@@ -86,6 +86,6 @@ trait BuildsPages
      */
     protected function pagesOf(Page $page): Pages
     {
-        return new ReflectionProperty(Page::class, 'pages')->getValue($page) ?? App::instance()->pages();
+        return new ReflectionProperty(Page::class, 'pages')->getValue($page) ?? App::instance()->site()->pages();
     }
 }

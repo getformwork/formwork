@@ -49,7 +49,7 @@ return function (App $app) {
          * Parses the given Markdown string and returns the HTML output
          */
         'markdown' => static function (string $markdown) use ($app): string {
-            $page = $app->currentPage() ?? $app->pages()->find('/');
+            $page = $app->currentPage() ?? $app->site()->pages()->find('/');
             return Markdown::parse(
                 $markdown,
                 [

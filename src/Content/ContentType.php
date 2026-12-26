@@ -6,6 +6,8 @@ use Closure;
 use Formwork\Collections\AbstractCollection;
 use Formwork\Utils\Arr;
 use InvalidArgumentException;
+use IteratorAggregate;
+use LogicException;
 use Psr\SimpleCache\CacheInterface;
 
 /**
@@ -17,8 +19,10 @@ use Psr\SimpleCache\CacheInterface;
  *
  * @template TItem of object
  * @template TCollection of AbstractCollection<mixed>
+ *
+ * @implements IteratorAggregate<string, TItem>
  */
-abstract class ContentType
+abstract class ContentType implements IteratorAggregate
 {
     /**
      * Data of all the items by id, as of the last time they were read
@@ -143,6 +147,16 @@ abstract class ContentType
     public function count(): int
     {
         return $this->query()->count();
+    }
+
+    /**
+     * Content types are not collections: without this method iterating them would give no items without any error
+     *
+     * @throws LogicException Always
+     */
+    public function getIterator(): never
+    {
+        throw new LogicException(sprintf('The content type "%s" cannot be iterated, get its items with all() or with a query', $this->name));
     }
 
     /**

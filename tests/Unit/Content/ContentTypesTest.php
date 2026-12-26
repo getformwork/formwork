@@ -13,6 +13,7 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Content\Fixtures\CountingContentType;
 use Formwork\Tests\UsesApplication;
 use InvalidArgumentException;
+use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use stdClass;
 use UnexpectedValueException;
@@ -21,11 +22,12 @@ use UnexpectedValueException;
 #[UsesApplication]
 final class ContentTypesTest extends TestCase
 {
-    public function testPagesAreAvailableFromTheApplication(): void
+    public function testPagesAreAvailableFromTheSite(): void
     {
         $app = App::instance();
-        $pages = $app->content('pages');
+        $pages = $app->site()->content('pages');
 
+        $this->assertSame($pages, $app->site()->pages());
         $this->assertInstanceOf(Pages::class, $pages);
         $this->assertSame($pages, $app->contentTypes()->get('pages'));
         $this->assertSame($pages, $app->getService(Pages::class));
@@ -37,13 +39,14 @@ final class ContentTypesTest extends TestCase
     {
         $app = App::instance();
         $app->schemes();
-        $vars = ['page' => $app->content('pages')->find('/blog/first/'), ...(DynamicFieldValue::$varsLoader)()];
+        $vars = ['page' => $app->site()->content('pages')->find('/blog/first/'), ...(DynamicFieldValue::$varsLoader)()];
 
-        $this->assertSame($app->content('pages'), Interpolator::interpolate("content('pages')", $vars));
-        $this->assertSame($app->content('pages')->topLevel()->keys(), Interpolator::interpolate("content('pages').topLevel.keys", $vars));
-        $this->assertSame(['/blog/first/', '/blog/second/', '/blog/third/'], Interpolator::interpolate("content('pages').where('parent', '/blog/').get.keys", $vars));
-        $this->assertNotContains('/blog/first/', Interpolator::interpolate("content('pages').where('allowsChildren', true).get.withoutPageAndDescendants(page).keys", $vars));
-        $this->assertSame($app->users()->availableRoles(), Interpolator::interpolate('users.availableRoles', $vars));
+        $this->assertSame($app->site()->content('pages'), Interpolator::interpolate('site.pages', $vars));
+        $this->assertSame($app->site()->content('pages'), Interpolator::interpolate("site.content('pages')", $vars));
+        $this->assertSame($app->site()->content('pages')->topLevel()->keys(), Interpolator::interpolate('site.pages.topLevel.keys', $vars));
+        $this->assertSame(['/blog/first/', '/blog/second/', '/blog/third/'], Interpolator::interpolate("site.pages.where('parent', '/blog/').get.keys", $vars));
+        $this->assertNotContains('/blog/first/', Interpolator::interpolate("site.pages.where('allowsChildren', true).get.withoutPageAndDescendants(page).keys", $vars));
+        $this->assertSame($app->site()->users()->availableRoles(), Interpolator::interpolate('site.users.availableRoles', $vars));
     }
 
     public function testContentTypesAreCreatedOnceWhenRequested(): void
@@ -69,12 +72,20 @@ final class ContentTypesTest extends TestCase
         $this->assertSame($other, $contentTypes->get('test'));
     }
 
+    public function testContentTypesCannotBeIterated(): void
+    {
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('The content type "pages" cannot be iterated');
+
+        iterator_to_array(App::instance()->site()->pages());
+    }
+
     public function testMissingContentTypesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessageIsOrContains('Content type "missing" does not exist');
 
-        App::instance()->content('missing');
+        App::instance()->site()->content('missing');
     }
 
     public function testOtherObjectsAreRejected(): void

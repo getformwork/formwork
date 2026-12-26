@@ -21,7 +21,7 @@ fields:
     status:
         type: select
         label: Status
-        options@: content('pages').availableStatuses
+        options@: site.pages.availableStatuses
         required: true
         default: published
 
@@ -61,7 +61,7 @@ fields:
     parent:
         type: page
         label: Parent
-        collection@: content('pages').where('allowsChildren', true).get.withoutPageAndDescendants(page)
+        collection@: site.pages.where('allowsChildren', true).get.withoutPageAndDescendants(page)
         allowSite: true
         disabled@: page.isLocked
 

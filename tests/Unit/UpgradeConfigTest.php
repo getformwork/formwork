@@ -47,7 +47,8 @@ final class UpgradeConfigTest extends TestCase
 
         foreach ([Pages::class => SiteMethodCallRector::PAGES_METHODS, App::class => SiteMethodCallRector::APP_METHODS] as $class => $methods) {
             foreach ($methods as $old => $new) {
-                $this->assertFalse(method_exists(Site::class, $old), "Site::{$old}() should not exist anymore");
+                // The site still has a method to get the pages, but it does not return a collection anymore
+                $this->assertSame($old === 'pages', method_exists(Site::class, $old), "Site::{$old}() should not exist anymore");
                 $this->assertTrue(method_exists($class, $new), "{$class}::{$new}() should exist");
             }
         }
@@ -61,6 +62,10 @@ final class UpgradeConfigTest extends TestCase
             <?php foreach ($site->children()->published() as $item): ?>
             <a href="<?= $site->uri() ?>"><?= $page->site()->findPage('/blog/')->title() ?></a>
             <?php endforeach ?>
+            <?php foreach ($site->pages() as $item): ?>
+            <?= $site->pages()->listed()->first()->title() ?>
+            <?= $site->users()->count() ?>
+            <?php endforeach ?>
             <?php
             $app->site()->setCurrentPage($site->errorPage());
             $isVisible = fn (\Formwork\Pages\Page $item) => $item->published();
@@ -71,22 +76,32 @@ final class UpgradeConfigTest extends TestCase
 
         $root = dirname(__DIR__, 2);
 
-        $process = new Process([PHP_BINARY, "{$root}/vendor/bin/rector", 'process', $file, "--config={$root}/rector/3.0.php", '--no-diffs']);
+        $expected = <<<'PHP'
+            <?php foreach ($site->pages()->topLevel()->published() as $item): ?>
+            <a href="<?= $site->uri() ?>"><?= $page->site()->pages()->find('/blog/')->title() ?></a>
+            <?php endforeach ?>
+            <?php foreach ($site->pages()->topLevel() as $item): ?>
+            <?= $site->pages()->topLevel()->listed()->first()->title() ?>
+            <?= $site->users()->count() ?>
+            <?php endforeach ?>
+            <?php
+            $app->setCurrentPage($site->pages()->error());
+            $isVisible = fn (\Formwork\Pages\Page $item) => $item->isPublished();
+            $all = function () use ($site) {
+                return $site->pages()->all();
+            };
+            PHP;
+
+        // Files already updated must not change again
+        $updatedFile = TESTS_TMP_PATH . '/updated.php';
+        FileSystem::write($updatedFile, $expected);
+
+        $process = new Process([PHP_BINARY, "{$root}/vendor/bin/rector", 'process', $file, $updatedFile, "--config={$root}/rector/3.0.php", '--no-diffs']);
         $process->run();
 
         $this->assertTrue($process->isSuccessful(), $process->getOutput() . $process->getErrorOutput());
-
-        $this->assertSame(<<<'PHP'
-            <?php foreach ($app->pages()->topLevel()->published() as $item): ?>
-            <a href="<?= $site->uri() ?>"><?= $app->pages()->find('/blog/')->title() ?></a>
-            <?php endforeach ?>
-            <?php
-            $app->setCurrentPage($app->pages()->error());
-            $isVisible = fn (\Formwork\Pages\Page $item) => $item->isPublished();
-            $all = function () use ($site) {
-                return \Formwork\App::instance()->pages()->all();
-            };
-            PHP, FileSystem::read($file));
+        $this->assertSame($expected, FileSystem::read($file));
+        $this->assertSame($expected, FileSystem::read($updatedFile));
     }
 
     private function isDefined(string $name): bool
