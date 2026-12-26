@@ -179,7 +179,7 @@ final class Pages extends ContentType
     /**
      * Get the pages of the first level, sorted as defined by the scheme of the content type
      */
-    public function topLevel(): PageCollection
+    public function children(): PageCollection
     {
         return $this->childrenOf(null);
     }

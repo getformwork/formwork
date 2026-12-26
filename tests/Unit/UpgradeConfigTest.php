@@ -77,11 +77,11 @@ final class UpgradeConfigTest extends TestCase
         $root = dirname(__DIR__, 2);
 
         $expected = <<<'PHP'
-            <?php foreach ($site->pages()->topLevel()->published() as $item): ?>
+            <?php foreach ($site->pages()->children()->published() as $item): ?>
             <a href="<?= $site->uri() ?>"><?= $page->site()->pages()->find('/blog/')->title() ?></a>
             <?php endforeach ?>
-            <?php foreach ($site->pages()->topLevel() as $item): ?>
-            <?= $site->pages()->topLevel()->listed()->first()->title() ?>
+            <?php foreach ($site->pages()->children() as $item): ?>
+            <?= $site->pages()->children()->listed()->first()->title() ?>
             <?= $site->users()->count() ?>
             <?php endforeach ?>
             <?php

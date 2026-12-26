@@ -232,8 +232,8 @@ final class PagesTest extends TestCase
 
         $contentType = $this->contentType($pages);
 
-        $this->assertCount(5, $contentType->topLevel());
-        $this->assertSame($contentType->topLevel()->keys(), $contentType->queryChildren()->ids()->toArray());
+        $this->assertCount(5, $contentType->children());
+        $this->assertSame($contentType->children()->keys(), $contentType->queryChildren()->ids()->toArray());
         $this->assertSame(['/c/nested/'], $contentType->queryChildren($this->pageAt($contentType, '/c/'))->ids()->toArray());
     }
 
@@ -770,10 +770,10 @@ final class PagesTest extends TestCase
         $pages = $this->sitePages();
 
         // Directories which start with `_` or without a content file are not listed
-        $this->assertSame(['/first/', '/second/', '/error/', '/index/'], $pages->topLevel()->keys());
+        $this->assertSame(['/first/', '/second/', '/error/', '/index/'], $pages->children()->keys());
         $this->assertSame(['/first/', '/first/nested/', '/second/', '/error/', '/index/'], $pages->all()->keys());
-        $this->assertSame($pages->find('/first/'), $pages->topLevel()->first());
-        $this->assertTrue($this->pagesFromFiles([])->topLevel()->isEmpty());
+        $this->assertSame($pages->find('/first/'), $pages->children()->first());
+        $this->assertTrue($this->pagesFromFiles([])->children()->isEmpty());
         $this->assertFalse($pages->hasSortedTopLevel());
         $this->assertTrue($pages->hasOrderableTopLevel());
     }
@@ -791,7 +791,7 @@ final class PagesTest extends TestCase
         ]);
 
         $this->assertSame('content.pages', $pages->scheme()->id());
-        $this->assertSame(['/b/', '/a/'], array_slice($pages->topLevel()->keys(), 0, 2));
+        $this->assertSame(['/b/', '/a/'], array_slice($pages->children()->keys(), 0, 2));
         $this->assertTrue($pages->hasSortedTopLevel());
         $this->assertFalse($pages->hasOrderableTopLevel());
 

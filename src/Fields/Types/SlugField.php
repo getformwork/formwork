@@ -69,7 +69,7 @@ class SlugField extends TextField
             throw new ValidationException(sprintf('Invalid parent reference for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
-        foreach ($parent?->children() ?? $this->pages->topLevel() as $child) {
+        foreach (($parent ?? $this->pages)->children() as $child) {
             if ($child->slug() === $this->value()) {
                 return false;
             }

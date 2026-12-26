@@ -30,7 +30,7 @@ final class SiteMethodCallRector extends AbstractRector
      * Methods of the site and the ones replacing them, called on its pages
      */
     public const array PAGES_METHODS = [
-        'children'         => 'topLevel',
+        'children'         => 'children',
         'contentPath'      => 'path',
         'descendants'      => 'all',
         'errorPage'        => 'error',
@@ -38,7 +38,7 @@ final class SiteMethodCallRector extends AbstractRector
         'indexPage'        => 'index',
         'lastModifiedTime' => 'lastModifiedTime',
         'modifiedSince'    => 'modifiedSince',
-        'pages'            => 'topLevel',
+        'pages'            => 'children',
     ];
 
     /**

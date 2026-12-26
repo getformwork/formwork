@@ -43,7 +43,7 @@ final class ContentTypesTest extends TestCase
 
         $this->assertSame($app->site()->content('pages'), Interpolator::interpolate('site.pages', $vars));
         $this->assertSame($app->site()->content('pages'), Interpolator::interpolate("site.content('pages')", $vars));
-        $this->assertSame($app->site()->content('pages')->topLevel()->keys(), Interpolator::interpolate('site.pages.topLevel.keys', $vars));
+        $this->assertSame($app->site()->content('pages')->children()->keys(), Interpolator::interpolate('site.pages.children.keys', $vars));
         $this->assertSame(['/blog/first/', '/blog/second/', '/blog/third/'], Interpolator::interpolate("site.pages.where('parent', '/blog/').get.keys", $vars));
         $this->assertNotContains('/blog/first/', Interpolator::interpolate("site.pages.where('allowsChildren', true).get.withoutPageAndDescendants(page).keys", $vars));
         $this->assertSame($app->site()->users()->availableRoles(), Interpolator::interpolate('site.users.availableRoles', $vars));

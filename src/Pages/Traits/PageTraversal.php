@@ -258,7 +258,7 @@ trait PageTraversal
             return $this->inclusiveSiblings = $this->app()->getService(PageCollectionFactory::class)->make([$this->route() ?? '' => $this]);
         }
 
-        return $this->inclusiveSiblings = $this->parent()?->children() ?? $this->pages()->topLevel();
+        return $this->inclusiveSiblings = ($this->parent() ?? $this->pages())->children();
     }
 
     /**
