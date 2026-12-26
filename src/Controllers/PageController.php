@@ -3,7 +3,6 @@
 namespace Formwork\Controllers;
 
 use Closure;
-use Formwork\Files\File;
 use Formwork\Http\FileResponse;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
@@ -47,8 +46,8 @@ final class PageController extends AbstractController
         $page = $this->pages->find($route);
 
         // Files are requested more often than the routes defined by the pages, which are slower to find
-        if ($page === null && ($file = $this->findFile($route, $this->pages->find(...))) !== null) {
-            return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
+        if ($page === null && ($response = $this->getFileResponse($route, $this->pages->find(...))) !== null) {
+            return $response;
         }
 
         $isDefinedRoute = $page === null;
@@ -76,25 +75,17 @@ final class PageController extends AbstractController
             }
 
             if ($page->routable()) {
-                $pageStatus = $this->pageStatuses->get($page->status());
-
-                try {
-                    $response = $pageStatus?->respond($page, $this->request);
-                } catch (PageNotFoundException) {
-                    return $this->getPageResponse($this->pages->error());
-                }
-
-                if ($response !== null) {
+                if (($response = $this->getStatusResponse($page)) !== null) {
                     return $response;
                 }
 
                 // Added statuses decide by themselves who can open the page, even if it is not published for everyone
-                if ($pageStatus !== null || $page->isPublished()) {
+                if ($page->isPublished() || $this->pageStatuses->get($page->status()) !== null) {
                     return $this->getPageResponse($page);
                 }
             }
-        } elseif (($file = $this->findFile($route, $this->pages->resolve(...))) !== null) {
-            return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
+        } elseif (($response = $this->getFileResponse($route, $this->pages->resolve(...))) !== null) {
+            return $response;
         }
 
         return $this->getPageResponse($this->pages->error());
@@ -109,11 +100,11 @@ final class PageController extends AbstractController
     }
 
     /**
-     * Find the file of a page from its route
+     * Get the response for the file of a page from its route, or `null` if there is no such file
      *
      * @param Closure(string): ?Page $findPage
      */
-    private function findFile(string $route, Closure $findPage): ?File
+    private function getFileResponse(string $route, Closure $findPage): ?Response
     {
         $pageRoute = dirname($route);
 
@@ -121,7 +112,40 @@ final class PageController extends AbstractController
             $pageRoute = $this->config->getString('system.pages.index');
         }
 
-        return $findPage($pageRoute)?->files()->get(basename($route));
+        $page = $findPage($pageRoute);
+        $file = $page?->files()->get(basename($route));
+
+        if ($page === null || $file === null) {
+            return null;
+        }
+
+        // Added statuses decide also who can open the files, but the panel displays the ones of all the pages
+        if (
+            !$this->pageStatuses->isDefault($page->status())
+            && !$this->app->panel()->isLoggedIn()
+            && ($response = $this->getStatusResponse($page)) !== null
+        ) {
+            return $response;
+        }
+
+        return new FileResponse($file->path(), autoEtag: true, autoLastModified: true);
+    }
+
+    /**
+     * Get the response given by the status in place of the page or of its files, or `null` if they can be opened
+     */
+    private function getStatusResponse(Page $page): ?Response
+    {
+        // The status may have been added by a plugin which is no longer enabled
+        if (!in_array($page->status(), $this->pageStatuses->names(), true)) {
+            return $this->getPageResponse($this->pages->error());
+        }
+
+        try {
+            return $this->pageStatuses->get($page->status())?->respond($page, $this->request);
+        } catch (PageNotFoundException) {
+            return $this->getPageResponse($this->pages->error());
+        }
     }
 
     /**

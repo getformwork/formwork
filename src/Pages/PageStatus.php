@@ -30,6 +30,8 @@ interface PageStatus
     /**
      * Get the response to a visitor opening a page, e.g. a form asking for a password, or `null` to display the page
      *
+     * It is called also for the files of the page, except for the users logged in to the panel
+     *
      * @throws PageNotFoundException If the visitor should see the error page
      */
     public function respond(Page $page, Request $request): ?Response;

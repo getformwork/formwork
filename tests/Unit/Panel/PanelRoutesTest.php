@@ -137,8 +137,15 @@ final class PanelRoutesTest extends TestCase
 
         FileSystem::write("{$path}/page.md", "---\ntitle: Statuses\nstatus: published\n---\n");
 
+        FileSystem::write("{$path}/d/file.svg", '<svg xmlns="http://www.w3.org/2000/svg"/>');
+
         try {
+            $this->assertSame(404, $this->send('GET', '/statuses/d/file.svg')->status()->code());
+
             $this->logIn('user');
+
+            // The panel displays also the files that visitors cannot open
+            $this->assertSame(200, $this->send('GET', '/statuses/d/file.svg')->status()->code());
 
             $tree = $this->send('GET', '/panel/pages/tree/')->content();
             $this->assertStringContainsString('page-status-not-published" title="Draft"', $tree);

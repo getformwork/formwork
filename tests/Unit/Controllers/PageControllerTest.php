@@ -353,6 +353,32 @@ final class PageControllerTest extends TestCase
         $this->assertStringContainsString('Reserved content', $this->load('/reserved/')->content());
     }
 
+    public function testAddedStatusesDecideWhoCanOpenTheFilesOfThePage(): void
+    {
+        $pagePath = $this->pages->path() . 'reserved';
+        FileSystem::createDirectory($pagePath);
+        FileSystem::write($pagePath . '/page.md', "---\ntitle: Reserved\nstatus: reserved\nroutes:\n    canonical: /reserved-address/\n---\n");
+        FileSystem::write($pagePath . '/secret.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
+
+        foreach (['/reserved/secret.svg', '/reserved-address/secret.svg'] as $route) {
+            // Without the status, e.g. if the plugin has been removed, the files are not served
+            TestApplication::replaceService(PageStatuses::class, new PageStatuses());
+            $this->assertSame(ResponseStatus::NotFound, $this->load($route)->status());
+
+            $this->addStatus(new PageStatusFixture('reserved', respond: static fn(): Response => new Response('Password?', ResponseStatus::Forbidden)));
+            $this->assertSame('Password?', $this->load($route)->content());
+
+            $this->addStatus(new PageStatusFixture('reserved', respond: static fn() => throw new PageNotFoundException('Not allowed')));
+            $this->assertSame(ResponseStatus::NotFound, $this->load($route)->status());
+
+            $this->addStatus(new PageStatusFixture('reserved'));
+            $this->assertInstanceOf(FileResponse::class, $this->load($route));
+        }
+
+        // The files of the other pages are always served
+        $this->assertInstanceOf(FileResponse::class, $this->load('/draft/secret.svg'));
+    }
+
     public function testAddedStatusesDecideWhetherPagesAreCached(): void
     {
         FileSystem::createDirectory($this->pages->path() . 'reserved');

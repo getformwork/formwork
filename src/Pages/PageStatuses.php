@@ -30,7 +30,7 @@ final class PageStatuses
      */
     public function add(PageStatus $pageStatus): void
     {
-        if (in_array($pageStatus->name(), self::DEFAULT_STATUSES, true)) {
+        if ($this->isDefault($pageStatus->name())) {
             throw new InvalidArgumentException(sprintf('Cannot replace the default page status "%s"', $pageStatus->name()));
         }
 
@@ -43,6 +43,14 @@ final class PageStatuses
     public function get(string $name): ?PageStatus
     {
         return $this->statuses[$name] ?? null;
+    }
+
+    /**
+     * Return whether a status is a default one
+     */
+    public function isDefault(string $name): bool
+    {
+        return in_array($name, self::DEFAULT_STATUSES, true);
     }
 
     /**
