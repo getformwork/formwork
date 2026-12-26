@@ -138,7 +138,7 @@ final class FieldTypesTest extends TestCase
      */
     public static function lengthProvider(): iterable
     {
-        foreach (['text', 'textarea'] as $type) {
+        foreach (['text', 'textarea', 'slug'] as $type) {
             yield "{$type}: accented characters within the maximum length" => [$type, ['maxLength' => 3], 'èèè', true];
             yield "{$type}: accented characters over the maximum length" => [$type, ['maxLength' => 3], 'èèèè', false];
             yield "{$type}: non-Latin characters within the maximum length" => [$type, ['maxLength' => 3], '日本語', true];

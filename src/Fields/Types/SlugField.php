@@ -90,14 +90,6 @@ class SlugField extends TextField
             return '';
         }
 
-        if ($this->has('min') && mb_strlen($value) < $this->get('min')) {
-            throw new ValidationException(sprintf('The minimum allowed length for field "%s" of type "%s" is %d', $this->name(), $this->type(), $this->get('min')), 'valueTooShort', ['min' => $this->get('min')]);
-        }
-
-        if ($this->has('max') && mb_strlen($value) > $this->get('max')) {
-            throw new ValidationException(sprintf('The maximum allowed length for field "%s" of type "%s" is %d', $this->name(), $this->type(), $this->get('max')), 'valueTooLong', ['max' => $this->get('max')]);
-        }
-
         if (!$this->hasUniqueValue()) {
             throw new ValidationException(sprintf('The value of field "%s" of type "%s" must be unique', $this->name(), $this->type()), 'valueAlreadyExists');
         }
