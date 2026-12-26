@@ -49,6 +49,8 @@ return RectorConfig::configure()
         'Formwork\Metadata\Metadata'                                     => 'Formwork\Pages\Metadata',
         'Formwork\Metadata\MetadataCollection'                           => 'Formwork\Pages\MetadataCollection',
         'Formwork\Model\Model'                                           => 'Formwork\Content\Model',
+        'Formwork\Panel\Controllers\OptionsController'                   => 'Formwork\Panel\Controllers\ConfigController',
+        'Formwork\Panel\Events\PanelOptionsSavedEvent'                   => 'Formwork\Panel\Events\PanelConfigSavedEvent',
         'Formwork\Panel\Utils\DateFormats'                               => 'Formwork\Panel\DateFormats',
         'Formwork\Sanitizer\Parser\Html5Parser'                          => 'Formwork\Sanitizer\Parser\HtmlParser',
         'Formwork\Sanitizer\Parser\PhpDomParser'                         => 'Formwork\Sanitizer\Parser\XmlParser',

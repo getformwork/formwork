@@ -43,7 +43,7 @@ trait BuildsUsers
 
         return new RoleCollection([
             'admin'  => new Role('admin', 'Administrator', new Permissions(['panel' => true]), $translations),
-            'editor' => new Role('editor', 'Editor', new Permissions(['panel' => true, 'panel.users' => false, 'panel.options' => false]), $translations),
+            'editor' => new Role('editor', 'Editor', new Permissions(['panel' => true, 'panel.users' => false, 'panel.config' => false]), $translations),
             'user'   => new Role('user', 'User', new Permissions(['panel' => false]), $translations),
         ]);
     }
