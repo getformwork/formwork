@@ -10,6 +10,7 @@ use Formwork\Events\EventDispatcher;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Http\Session\Session;
 use Formwork\Schemes\Schemes;
+use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Events\UserAfterDeleteEvent;
 use Formwork\Users\Events\UserAfterSaveEvent;
 use Formwork\Users\Events\UserBeforeDeleteEvent;
@@ -169,7 +170,8 @@ class Users extends ContentType
     /**
      * Delete a user with their image
      *
-     * @throws LogicException If the user has no username
+     * @throws LogicException      If the user has no username
+     * @throws TranslatedException If an event listener prevents the deletion
      */
     public function delete(User $user): void
     {
