@@ -33,7 +33,7 @@ class RequestData implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether data is present
+     * Check if there is no data
      */
     public function isEmpty(): bool
     {

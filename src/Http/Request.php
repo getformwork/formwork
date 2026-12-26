@@ -510,7 +510,7 @@ class Request
     }
 
     /**
-     * Get the request session ID
+     * Check if the request has the ID of an existing session
      */
     public function hasPreviousSession(): bool
     {

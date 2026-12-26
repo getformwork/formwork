@@ -92,7 +92,7 @@ trait PaginationUri
     }
 
     /**
-     * Get the route of the last page
+     * Get the URI of the last page
      */
     public function lastPageUri(): string
     {
@@ -100,7 +100,7 @@ trait PaginationUri
     }
 
     /**
-     * Get the route of the next pagination page
+     * Get the route of the previous pagination page
      */
     public function previousPageRoute(): string
     {
@@ -108,7 +108,7 @@ trait PaginationUri
     }
 
     /**
-     * Get the URI of the next pagination page
+     * Get the URI of the previous pagination page
      */
     public function previousPageUri(): string
     {

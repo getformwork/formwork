@@ -41,7 +41,7 @@ class ResponseHeaders implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether data is present
+     * Check if there are no headers
      */
     public function isEmpty(): bool
     {
