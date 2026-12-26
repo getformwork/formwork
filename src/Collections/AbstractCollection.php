@@ -75,7 +75,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function isAssociative(): bool
     {
-        return $this->definition()->associative;
+        return $this->definition()->associative ?? false;
     }
 
     /**
@@ -83,7 +83,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function isMutable(): bool
     {
-        return $this->definition()->mutable;
+        return $this->definition()->mutable ?? false;
     }
 
     /**
@@ -99,7 +99,10 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function dataType(): ?string
     {
-        return $this->definition()->dataType;
+        $dataType = $this->definition()->dataType;
+
+        // Any value is `mixed`, so there is nothing to check
+        return $dataType === 'mixed' ? null : $dataType;
     }
 
     /**
@@ -834,22 +837,25 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Get the definition from the attribute of the given class or of its closest parent which has it
+     * Get the definition from the attributes of the given class and of its parents
+     *
+     * Each option is taken from the closest class which gives it
      *
      * @param class-string<self<mixed>> $class
      */
     private static function resolveClassDefinition(string $class): CollectionAttribute
     {
-        $reflectionClass = new ReflectionClass($class);
+        $dataType = $associative = $mutable = null;
 
-        do {
-            $attributes = $reflectionClass->getAttributes(CollectionAttribute::class);
-
-            if ($attributes !== []) {
-                return $attributes[0]->newInstance();
+        for ($reflectionClass = new ReflectionClass($class); $reflectionClass !== false; $reflectionClass = $reflectionClass->getParentClass()) {
+            foreach ($reflectionClass->getAttributes(CollectionAttribute::class) as $reflectionAttribute) {
+                $attribute = $reflectionAttribute->newInstance();
+                $dataType ??= $attribute->dataType;
+                $associative ??= $attribute->associative;
+                $mutable ??= $attribute->mutable;
             }
-        } while ($reflectionClass = $reflectionClass->getParentClass());
+        }
 
-        return new CollectionAttribute();
+        return new CollectionAttribute($dataType, $associative, $mutable);
     }
 }

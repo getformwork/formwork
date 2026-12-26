@@ -66,6 +66,15 @@ final class CollectionTest extends TestCase
         Collection::of('string', ['item1', 2, 'item3']);
     }
 
+    public function testMixedCollectionsAcceptAnyValue(): void
+    {
+        $collection = Collection::of('mixed', ['item1', 2], mutable: true);
+        $collection->add(null);
+
+        $this->assertFalse($collection->isTyped());
+        $this->assertSame(['item1', 2, null], $collection->values());
+    }
+
     public function testOfRejectsAssociativeCollectionsFromLists(): void
     {
         $this->expectException(LogicException::class);

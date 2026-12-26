@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Collections;
 use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Collections\Fixtures\ImmutableMixedCollection;
 use Formwork\Tests\Unit\Collections\Fixtures\InheritedNumberCollection;
 use Formwork\Tests\Unit\Collections\Fixtures\NamedNumberCollection;
 use Formwork\Tests\Unit\Collections\Fixtures\NumberCollection;
@@ -44,13 +45,24 @@ final class AbstractCollectionTest extends TestCase
         $this->assertTrue($inheritedNumberCollection->isMutable());
     }
 
-    public function testAttributeReplacesTheOneOfTheParentClass(): void
+    public function testOptionsNotGivenAreInheritedFromTheParentClass(): void
     {
         $namedNumberCollection = new NamedNumberCollection(['one' => 1]);
 
-        $this->assertSame('int', $namedNumberCollection->dataType());
         $this->assertTrue($namedNumberCollection->isAssociative());
-        $this->assertFalse($namedNumberCollection->isMutable());
+        $this->assertSame('int', $namedNumberCollection->dataType());
+        $this->assertTrue($namedNumberCollection->isMutable());
+    }
+
+    public function testInheritedOptionsCanBeChanged(): void
+    {
+        // @phpstan-ignore argument.type
+        $immutableMixedCollection = new ImmutableMixedCollection(['one' => 1, 'two' => 'two']);
+
+        $this->assertTrue($immutableMixedCollection->isAssociative());
+        $this->assertNull($immutableMixedCollection->dataType());
+        $this->assertFalse($immutableMixedCollection->isTyped());
+        $this->assertFalse($immutableMixedCollection->isMutable());
     }
 
     public function testCollectionsWithoutAttributeAreUntypedListsAndImmutable(): void
