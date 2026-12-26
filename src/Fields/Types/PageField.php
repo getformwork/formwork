@@ -8,6 +8,7 @@ use Formwork\Fields\FieldCollection;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\Pages;
+use Formwork\Schemes\Schemes;
 use Formwork\Utils\Constraint;
 
 /**
@@ -20,6 +21,7 @@ class PageField extends Field
         array $data,
         ?FieldCollection $parentFieldCollection,
         protected Pages $pages,
+        protected Schemes $schemes,
     ) {
         parent::__construct($name, $data, $parentFieldCollection);
     }
@@ -38,6 +40,44 @@ class PageField extends Field
     public function collection(): PageCollection
     {
         return $this->get('collection') ?? $this->pages->all();
+    }
+
+    /**
+     * Get what is needed to choose among the pages associated with the field, by route
+     *
+     * If the field does not have its own collection all the pages are listed, but none of them is created
+     *
+     * @return array<string, array{title: string, level: int, icon: string, childrenTemplates: list<string>|null}>
+     */
+    public function options(): array
+    {
+        $options = [];
+
+        if ($this->get('collection') !== null) {
+            foreach ($this->collection() as $page) {
+                $options[$page->route() ?? ''] = [
+                    'title'             => (string) $page->title(),
+                    'level'             => $page->level(),
+                    'icon'              => $page->icon(),
+                    'childrenTemplates' => $page->scheme()->options()->get('children.templates'),
+                ];
+            }
+
+            return $options;
+        }
+
+        foreach ($this->pages->query()->select('route', 'title', 'icon', 'template') as ['route' => $route, 'title' => $title, 'icon' => $icon, 'template' => $template]) {
+            $schemeOptions = $this->schemes->get("pages.{$template}")->options();
+
+            $options[$route] = [
+                'title'             => (string) $title,
+                'level'             => substr_count($route, '/') - 1,
+                'icon'              => $icon ?? $schemeOptions->get('icon', 'page'),
+                'childrenTemplates' => $schemeOptions->get('children.templates'),
+            ];
+        }
+
+        return $options;
     }
 
     /**

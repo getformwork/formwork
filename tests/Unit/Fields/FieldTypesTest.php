@@ -10,11 +10,13 @@ use Formwork\Fields\FieldFactory;
 use Formwork\Fields\Types\ArrayField;
 use Formwork\Fields\Types\DateField;
 use Formwork\Fields\Types\EmailField;
+use Formwork\Fields\Types\PageField;
 use Formwork\Fields\Values\DateValue;
 use Formwork\Fields\Values\MarkdownValue;
 use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 use Formwork\Pages\Page;
+use Formwork\Pages\PageCollection;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -239,6 +241,20 @@ final class FieldTypesTest extends TestCase
             $field->set('value', $value);
             $this->assertNull($field->toValue());
         }
+    }
+
+    public function testOptionsOfPageFieldsAreTheSameWithoutCreatingThePages(): void
+    {
+        $pages = App::instance()->pages();
+        $options = static function (?PageCollection $collection): array {
+            $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'page', 'collection' => $collection]);
+            return $field instanceof PageField ? $field->options() : [];
+        };
+
+        $this->assertSame($options($pages->all()), $options(null));
+        $this->assertSame($pages->all()->keys(), array_keys($options(null)));
+        $this->assertSame(['title', 'level', 'icon', 'childrenTemplates'], array_keys($options(null)['/about/']));
+        $this->assertSame(['/about/'], array_keys($options($pages->where('route', '/about/')->get())));
     }
 
     /**
