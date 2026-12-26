@@ -253,73 +253,11 @@ final class Pages extends ContentType
     }
 
     /**
-     * Create a query on the children of a page, or on the pages of the first level, sorted as `$page->children()`
-     *
-     * Unlike this, only the pages which are requested are created
-     *
-     * @throws UnexpectedValueException If the direction of sorting is invalid
-     *
-     * @return Query<Page, PageCollection>
+     * Create a query on the pages
      */
-    public function queryChildren(?Page $page = null): Query
+    public function query(): PageQuery
     {
-        $query = $this->where('parent', $page?->route() ?? '/');
-
-        foreach ($this->childrenSort($page) as $field => $direction) {
-            $query = $query->sortBy($field, $direction);
-        }
-
-        return $query;
-    }
-
-    /**
-     * Get a page of the results of a query, creating only its pages
-     *
-     * @param Query<Page, PageCollection> $query
-     * @param int                         $length      Number of pages per page
-     * @param int                         $currentPage Current page number
-     *
-     * @see PageCollection::paginate()
-     */
-    public function paginate(Query $query, int $length, int $currentPage): PageCollection
-    {
-        // All the paths are requested at once, so that the cached result is the same for any page number
-        $paths = $query->select('relativePath');
-
-        $pagination = $this->paginationFactory->make($paths, $length, $currentPage);
-        $paths = $paths->slice($pagination->offset(), $pagination->length());
-
-        return $this->createCollection(array_column($paths->toArray(), 'relativePath'))->withPagination($pagination);
-    }
-
-    /**
-     * Get only the pages of a query having the specified taxonomy terms
-     *
-     * @param Query<Page, PageCollection> $query
-     * @param array<string, list<string>> $taxonomy Taxonomy terms to filter by
-     * @param bool                        $slug     Whether the provided terms are slugs
-     *
-     * @see PageCollection::havingTaxonomy()
-     *
-     * @return Query<Page, PageCollection>
-     */
-    public function havingTaxonomy(Query $query, array $taxonomy, bool $slug = false): Query
-    {
-        foreach ($taxonomy as $name => $terms) {
-            if ($slug) {
-                $terms = $this->termsFromSlugs($name, $terms);
-            }
-
-            $query = $terms !== []
-                ? $query->where(static function (Criteria $criteria) use ($name, $terms): void {
-                    foreach ($terms as $term) {
-                        $criteria->orWhere("taxonomy.{$name}", 'contains', $term);
-                    }
-                })
-                : $query->where('route', 'in', []);
-        }
-
-        return $query;
+        return new PageQuery($this, $this->paginationFactory, $this->cache);
     }
 
     /**
@@ -425,7 +363,7 @@ final class Pages extends ContentType
      */
     public function under(string $path, bool $recursive = false): PageCollection
     {
-        return $this->createCollection($this->store->list($path, $recursive));
+        return $this->collect($this->store->list($path, $recursive));
     }
 
     /**
@@ -442,7 +380,7 @@ final class Pages extends ContentType
         $pageCollection = $this->under($page?->relativePath() ?? DIRECTORY_SEPARATOR);
 
         // Sorting is stable, so the first criterion must be the last to be applied
-        foreach (array_reverse($this->childrenSort($page)) as $key => $direction) {
+        foreach (array_reverse(Query::sortFromScheme(($page ?? $this)->scheme(), 'children.sort')) as $key => $direction) {
             $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $page->sortValue($key));
 
             $pageCollection = $pageCollection->sort(
@@ -549,11 +487,24 @@ final class Pages extends ContentType
     }
 
     /**
+     * Get the collection of the pages with the given paths
+     *
      * @internal
      */
-    public function collect(Query $query): PageCollection
+    public function collect(array $references): PageCollection
     {
-        return $this->createCollection(array_column($query->select('relativePath')->toArray(), 'relativePath'));
+        $pages = [];
+
+        foreach ($references as $path) {
+            $page = $this->at($path);
+
+            // Files without a frontmatter are not pages, and other ones may have been deleted in the meantime
+            if ($page->hasContentFile()) {
+                $pages[$page->route() ?? ''] = $page;
+            }
+        }
+
+        return $this->pageCollectionFactory->make($pages);
     }
 
     /**
@@ -731,52 +682,6 @@ final class Pages extends ContentType
 
             yield $item['route'] => $item;
         }
-    }
-
-    /**
-     * Get the fields used to sort the children of a page, or the pages of the first level, as defined by the respective scheme
-     *
-     * @throws UnexpectedValueException If the direction of sorting is invalid
-     *
-     * @return array<string, \SORT_ASC|\SORT_DESC>
-     */
-    private function childrenSort(?Page $page): array
-    {
-        $sort = [];
-
-        foreach (($page?->scheme() ?? $this->scheme())->options()->get('children.sort', []) as $field => $direction) {
-            $sort[$field] = match ($direction) {
-                'asc'   => SORT_ASC,
-                'desc'  => SORT_DESC,
-                default => throw new UnexpectedValueException(sprintf('Invalid direction for the option "children.sort.%s", "asc" or "desc" expected', $field)),
-            };
-        }
-
-        return $sort;
-    }
-
-    /**
-     * Get the taxonomy terms used by the pages which correspond to the given slugs
-     *
-     * All the terms are requested at once, so that wrong slugs do not fill the cache
-     *
-     * @param list<string> $slugs
-     *
-     * @return list<string>
-     */
-    private function termsFromSlugs(string $taxonomy, array $slugs): array
-    {
-        $terms = [];
-
-        foreach ($this->query()->select('template', 'taxonomy') as $page) {
-            foreach ((array) $this->comparable($page, "taxonomy.{$taxonomy}", $page['taxonomy'][$taxonomy] ?? []) as $term) {
-                if (is_string($term) && !isset($terms[$term]) && in_array(Str::slug($term), $slugs, true)) {
-                    $terms[$term] = $term;
-                }
-            }
-        }
-
-        return array_values($terms);
     }
 
     /**
@@ -1011,27 +916,6 @@ final class Pages extends ContentType
     private function create(string $path, ?string $language): Page
     {
         return $this->pageFactory->make(['path' => $this->store->directory($path), 'language' => $language], $this);
-    }
-
-    /**
-     * Create the collection of the pages with the given paths
-     *
-     * @param array<string> $paths
-     */
-    private function createCollection(array $paths): PageCollection
-    {
-        $pages = [];
-
-        foreach ($paths as $path) {
-            $page = $this->at($path);
-
-            // Files without a frontmatter are not pages, and other ones may have been deleted in the meantime
-            if ($page->hasContentFile()) {
-                $pages[$page->route() ?? ''] = $page;
-            }
-        }
-
-        return $this->pageCollectionFactory->make($pages);
     }
 
     /**

@@ -206,11 +206,11 @@ class Items extends ContentType
     /**
      * @internal
      */
-    public function collect(Query $query): ItemCollection
+    public function collect(array $references): ItemCollection
     {
         $items = [];
 
-        foreach ($query->ids() as $id) {
+        foreach ($references as $id) {
             // The item may have been deleted in the meantime
             if (($item = $this->find($id)) !== null) {
                 $items[$id] = $item;
@@ -285,11 +285,7 @@ class Items extends ContentType
      */
     public function defaultSort(): array
     {
-        return Arr::map($this->scheme()->options()->get('sort', []), fn(mixed $direction, string $field): int => match ($direction) {
-            'asc'   => SORT_ASC,
-            'desc'  => SORT_DESC,
-            default => throw new UnexpectedValueException(sprintf('Invalid option "sort.%s" in the scheme "%s", "asc" or "desc" expected', $field, $this->scheme()->id())),
-        });
+        return Query::sortFromScheme($this->scheme(), 'sort');
     }
 
     protected function read(): iterable

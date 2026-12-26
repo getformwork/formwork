@@ -5,7 +5,6 @@ namespace Formwork\Tests\Unit\Content\Fixtures;
 use ArrayObject;
 use Formwork\Collections\Collection;
 use Formwork\Content\ContentType;
-use Formwork\Content\Query;
 use Psr\SimpleCache\CacheInterface;
 
 /**
@@ -59,11 +58,11 @@ final class CountingContentType extends ContentType
         return $this->expiration;
     }
 
-    public function collect(Query $query): Collection
+    public function collect(array $references): Collection
     {
         $items = [];
 
-        foreach ($query->ids() as $id) {
+        foreach ($references as $id) {
             $items[$id] = new ArrayObject($this->data[$id]);
         }
 

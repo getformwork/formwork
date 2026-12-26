@@ -1502,7 +1502,7 @@ final class PageTest extends TestCase
         $page = $this->sectionWithScheme(['children' => ['sort' => ['title' => 'down']]]);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid direction for the option "children.sort.title"');
+        $this->expectExceptionMessageIsOrContains('Invalid option "children.sort.title"');
         $page->children();
     }
 

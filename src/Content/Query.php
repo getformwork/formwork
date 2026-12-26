@@ -6,11 +6,13 @@ use Closure;
 use Countable;
 use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Collection;
+use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
 use InvalidArgumentException;
 use IteratorAggregate;
 use Psr\SimpleCache\CacheInterface;
 use Traversable;
+use UnexpectedValueException;
 
 /**
  * Query on the items of a content type
@@ -40,7 +42,7 @@ use Traversable;
  *     count?: bool
  * }
  */
-final class Query implements Countable, IteratorAggregate
+class Query implements Countable, IteratorAggregate
 {
     /**
      * Conditions the items have to match
@@ -85,16 +87,32 @@ final class Query implements Countable, IteratorAggregate
     }
 
     /**
+     * Get an order from the option of a scheme which has `asc` or `desc` by field
+     *
+     * @internal
+     *
+     * @throws UnexpectedValueException If a direction is not valid
+     *
+     * @return array<string, \SORT_ASC|\SORT_DESC>
+     */
+    public static function sortFromScheme(Scheme $scheme, string $option): array
+    {
+        return Arr::map($scheme->options()->get($option, []), static fn(mixed $direction, string $field): int => match ($direction) {
+            'asc'   => SORT_ASC,
+            'desc'  => SORT_DESC,
+            default => throw new UnexpectedValueException(sprintf('Invalid option "%s.%s" in the scheme "%s", "asc" or "desc" expected', $option, $field, $scheme->id())),
+        });
+    }
+
+    /**
      * Add a condition which must be matched along with the previous ones
      *
      * @param Closure(Criteria): mixed|string $field        Field name, also in dot notation, or closure used to group conditions
      * @param mixed                           ...$condition Operator and value, or only the value to compare with `=`
      *
      * @see Criteria::where()
-     *
-     * @return self<TItem, TCollection>
      */
-    public function where(string|Closure $field, mixed ...$condition): self
+    public function where(string|Closure $field, mixed ...$condition): static
     {
         $query = clone $this;
         $query->criteria->where($field, ...$condition);
@@ -108,10 +126,8 @@ final class Query implements Countable, IteratorAggregate
      * @param mixed                           ...$condition Operator and value, or only the value to compare with `=`
      *
      * @see Criteria::orWhere()
-     *
-     * @return self<TItem, TCollection>
      */
-    public function orWhere(string|Closure $field, mixed ...$condition): self
+    public function orWhere(string|Closure $field, mixed ...$condition): static
     {
         $query = clone $this;
         $query->criteria->orWhere($field, ...$condition);
@@ -122,10 +138,8 @@ final class Query implements Countable, IteratorAggregate
      * Sort the items by a field, after the ones already given. By default items have the order of the content type
      *
      * @param \SORT_ASC|\SORT_DESC $direction
-     *
-     * @return self<TItem, TCollection>
      */
-    public function sortBy(string $field, int $direction = SORT_ASC): self
+    public function sortBy(string $field, int $direction = SORT_ASC): static
     {
         // @phpstan-ignore function.alreadyNarrowedType
         if (!in_array($direction, [SORT_ASC, SORT_DESC], true)) {
@@ -142,10 +156,8 @@ final class Query implements Countable, IteratorAggregate
 
     /**
      * Limit the number of items
-     *
-     * @return self<TItem, TCollection>
      */
-    public function limit(int $limit, int $offset = 0): self
+    public function limit(int $limit, int $offset = 0): static
     {
         if ($limit < 0 || $offset < 0) {
             throw new InvalidArgumentException('Limit and offset must not be negative');
@@ -159,10 +171,8 @@ final class Query implements Countable, IteratorAggregate
 
     /**
      * Evaluate the query without using the cache, always reading the items again
-     *
-     * @return self<TItem, TCollection>
      */
-    public function withoutCache(): self
+    public function withoutCache(): static
     {
         $query = clone $this;
         $query->cached = false;
@@ -176,7 +186,7 @@ final class Query implements Countable, IteratorAggregate
      */
     public function get(): AbstractCollection
     {
-        return $this->contentType->collect($this);
+        return $this->contentType->collect($this->references());
     }
 
     /**
@@ -270,6 +280,16 @@ final class Query implements Countable, IteratorAggregate
             'limit'    => $this->limit,
             'offset'   => $this->offset,
         ];
+    }
+
+    /**
+     * Get the strings which the content type finds the matching items by, that is their ids
+     *
+     * @return list<string>
+     */
+    protected function references(): array
+    {
+        return $this->ids()->values();
     }
 
     /**

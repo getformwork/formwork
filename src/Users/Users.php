@@ -5,7 +5,6 @@ namespace Formwork\Users;
 use Formwork\Authentication\Authenticator;
 use Formwork\Config\Config;
 use Formwork\Content\ContentType;
-use Formwork\Content\Query;
 use Formwork\Content\YamlStore;
 use Formwork\Events\EventDispatcher;
 use Formwork\Fields\Exceptions\ValidationException;
@@ -205,13 +204,13 @@ class Users extends ContentType
     /**
      * @internal
      */
-    public function collect(Query $query): UserCollection
+    public function collect(array $references): UserCollection
     {
         $users = $this->all();
 
         $matches = [];
 
-        foreach ($query->ids() as $username) {
+        foreach ($references as $username) {
             if (($user = $users->get($username)) !== null) {
                 $matches[$username] = $user;
             }

@@ -233,8 +233,8 @@ final class PagesTest extends TestCase
         $contentType = $this->contentType($pages);
 
         $this->assertCount(5, $contentType->children());
-        $this->assertSame($contentType->children()->keys(), $contentType->queryChildren()->ids()->toArray());
-        $this->assertSame(['/c/nested/'], $contentType->queryChildren($this->pageAt($contentType, '/c/'))->ids()->toArray());
+        $this->assertSame($contentType->children()->keys(), $contentType->query()->childrenOf(null)->ids()->toArray());
+        $this->assertSame(['/c/nested/'], $contentType->query()->childrenOf($this->pageAt($contentType, '/c/'))->ids()->toArray());
     }
 
     /**
@@ -254,8 +254,8 @@ final class PagesTest extends TestCase
         $this->useOptions(['children' => ['sort' => ['title' => 'down']]]);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid direction for the option "children.sort.title"');
-        $this->pagesFromFixture()->queryChildren();
+        $this->expectExceptionMessageIsOrContains('Invalid option "children.sort.title" in the scheme "content.pages"');
+        $this->pagesFromFixture()->query()->childrenOf(null);
     }
 
     public function testQueriesArePaginatedCreatingOnlyTheirPages(): void
@@ -269,14 +269,14 @@ final class PagesTest extends TestCase
         $pages = $this->pagesFromFiles($files);
         sleep(1);
         $contentType = $this->contentType($pages);
-        $query = $contentType->queryChildren()->where('status', 'published');
+        $query = $contentType->query()->childrenOf(null)->where('status', 'published');
 
         $loaded = [];
         App::instance()->events()->on('pageLoaded', function (PageLoadedEvent $pageLoadedEvent) use (&$loaded): void {
             $loaded[] = $pageLoadedEvent->page()->route();
         });
 
-        $pageCollection = $contentType->paginate($query, 4, 2);
+        $pageCollection = $query->paginate(4, 2);
 
         $this->assertSame(['/page-6/', '/page-7/'], $pageCollection->keys());
         $this->assertSame(['/page-6/', '/page-7/'], $loaded);
@@ -284,11 +284,11 @@ final class PagesTest extends TestCase
         $this->assertSame(2, $pageCollection->pagination()->pages());
 
         // The result is the same for all the page numbers, the ones which do not exist included
-        $this->assertSame(['/page-1/', '/page-3/', '/page-4/', '/page-5/'], $contentType->paginate($query, 4, 0)->keys());
-        $this->assertSame(['/page-6/', '/page-7/'], $contentType->paginate($query, 4, 100)->keys());
+        $this->assertSame(['/page-1/', '/page-3/', '/page-4/', '/page-5/'], $query->paginate(4, 0)->keys());
+        $this->assertSame(['/page-6/', '/page-7/'], $query->paginate(4, 100)->keys());
         $this->assertCount(1, $this->cache);
 
-        $this->assertSame([], $contentType->paginate($query->where('title', 'Missing'), 4, 1)->keys());
+        $this->assertSame([], $query->where('title', 'Missing')->paginate(4, 1)->keys());
     }
 
     public function testQueriesAreFilteredByTaxonomy(): void
@@ -302,7 +302,7 @@ final class PagesTest extends TestCase
         sleep(1);
         $contentType = $this->contentType($pages);
         $query = $contentType->query();
-        $find = static fn(array $taxonomy, bool $slug = true): array => $contentType->havingTaxonomy($query, $taxonomy, $slug)->ids()->toArray();
+        $find = static fn(array $taxonomy, bool $slug = true): array => $query->havingTaxonomy($taxonomy, $slug)->ids()->toArray();
 
         // Terms can be written in different ways
         $this->assertSame(['/a/', '/b/'], $find(['tag' => ['rock-music']]));

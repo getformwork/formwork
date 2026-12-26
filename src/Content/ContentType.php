@@ -47,7 +47,7 @@ abstract class ContentType implements IteratorAggregate
      */
     public function __construct(
         private readonly string $name,
-        private readonly ?CacheInterface $cache = null,
+        protected readonly ?CacheInterface $cache = null,
     ) {}
 
     /**
@@ -58,15 +58,15 @@ abstract class ContentType implements IteratorAggregate
     abstract public function find(string $id): ?object;
 
     /**
-     * Get the collection of the items matching a query
+     * Get the collection of the items found by a query, without the ones deleted in the meantime
      *
      * @internal
      *
-     * @param Query<TItem, TCollection> $query
+     * @param array<string> $references Ids of the items, unless the query has its own references to them
      *
      * @return TCollection
      */
-    abstract public function collect(Query $query): AbstractCollection;
+    abstract public function collect(array $references): AbstractCollection;
 
     /**
      * Get a string which changes every time the items do
