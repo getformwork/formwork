@@ -2,6 +2,7 @@
 
 namespace Formwork\Pages;
 
+use Formwork\Content\FileStatus;
 use Formwork\Templates\Templates;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
@@ -171,17 +172,16 @@ final class PagesStore
     {
         // Pages depend on the available templates too
         $status = implode(':', $this->templates->keys()) . "\n";
-        $now = time();
 
         foreach ($this->scan() as $path => $files) {
             foreach ($files as $file) {
-                $stat = @stat($this->directory($path) . $file);
+                $fileStatus = FileStatus::read($this->directory($path) . $file);
 
-                if ($stat === false || !$this->isStable($stat, $now)) {
+                if ($fileStatus === null || !$fileStatus->isStable) {
                     return null;
                 }
 
-                $status .= "{$path}{$file}:{$this->describeStatus($stat)}\n";
+                $status .= "{$path}{$file}:{$fileStatus->value}\n";
             }
         }
 
@@ -302,12 +302,10 @@ final class PagesStore
         $directory = $this->directory($path);
         $list = ['status' => '', 'files' => [], 'directories' => []];
 
-        // The status is read before the contents: if they change in the meantime, the directory will be read again
-        $now = time();
-        $stat = @stat($directory);
+        $fileStatus = FileStatus::read($directory);
 
-        if ($stat !== false) {
-            $list['status'] = $this->describeStatus($stat);
+        if ($fileStatus !== null) {
+            $list['status'] = $fileStatus->value;
 
             if (($this->directories[$path]['status'] ?? null) === $list['status']) {
                 return $this->directories[$path];
@@ -317,7 +315,7 @@ final class PagesStore
         unset($this->directories[$path]);
 
         // The directory may have been deleted in the meantime
-        if ($stat === false) {
+        if ($fileStatus === null) {
             return $list;
         }
 
@@ -329,7 +327,7 @@ final class PagesStore
             }
         }
 
-        if ($this->isStable($stat, $now)) {
+        if ($fileStatus->isStable) {
             $this->directories[$path] = $list;
         }
 
@@ -377,17 +375,14 @@ final class PagesStore
      */
     private function contentFile(string $file): ?ContentFile
     {
-        $now = time();
-        $stat = @stat($file);
+        $fileStatus = FileStatus::read($file);
 
         // The file may have been deleted in the meantime
-        if ($stat === false) {
+        if ($fileStatus === null) {
             return null;
         }
 
-        $status = $this->describeStatus($stat);
-
-        if (($this->contentFiles[$file]['status'] ?? null) === $status) {
+        if (($this->contentFiles[$file]['status'] ?? null) === $fileStatus->value) {
             return $this->contentFiles[$file]['contentFile'];
         }
 
@@ -399,30 +394,10 @@ final class PagesStore
             $contentFile = null;
         }
 
-        if ($this->isStable($stat, $now)) {
-            $this->contentFiles[$file] = ['status' => $status, 'contentFile' => $contentFile];
+        if ($fileStatus->isStable) {
+            $this->contentFiles[$file] = ['status' => $fileStatus->value, 'contentFile' => $contentFile];
         }
 
         return $contentFile;
-    }
-
-    /**
-     * Return whether other changes would be detected, as times have a resolution of one second
-     *
-     * @param array<int|string, int> $stat
-     */
-    private function isStable(array $stat, int $now): bool
-    {
-        return $stat['ctime'] < $now && $stat['mtime'] !== $now;
-    }
-
-    /**
-     * Get a string which changes when a file or a directory does
-     *
-     * @param array<int|string, int> $stat
-     */
-    private function describeStatus(array $stat): string
-    {
-        return "{$stat['mtime']}:{$stat['ctime']}:{$stat['size']}:{$stat['ino']}";
     }
 }

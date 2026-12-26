@@ -1,0 +1,261 @@
+<?php
+
+namespace Formwork\Tests\Unit\Content;
+
+use Formwork\Content\AbstractStore;
+use Formwork\Content\FileStatus;
+use Formwork\Content\JsonStore;
+use Formwork\Content\YamlStore;
+use Formwork\Tests\TestCase;
+use Formwork\Tests\UsesTempDirectory;
+use Formwork\Utils\FileSystem;
+use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use UnexpectedValueException;
+
+#[CoversClass(AbstractStore::class)]
+#[CoversClass(FileStatus::class)]
+#[CoversClass(JsonStore::class)]
+#[CoversClass(YamlStore::class)]
+#[UsesTempDirectory]
+final class StoresTest extends TestCase
+{
+    private string $path;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->path = TESTS_TMP_PATH . '/nested/documents';
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testMissingFoldersHaveNoDocuments(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $this->assertSame([], $store->ids());
+        $this->assertSame([], iterator_to_array($store->all()));
+        $this->assertNull($store->find('first'));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testWrittenDocumentsCanBeRead(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('second.document', ['title' => 'Second']);
+        $store->write('first', ['title' => 'First', 'tags' => ['a', 'b']]);
+
+        $this->assertSame(['first', 'second.document'], $store->ids());
+        $this->assertSame(['title' => 'First', 'tags' => ['a', 'b']], $store->find('first'));
+        $this->assertSame(['first' => ['title' => 'First', 'tags' => ['a', 'b']], 'second.document' => ['title' => 'Second']], iterator_to_array($store->all()));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testDocumentsAreReplaced(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('first', ['title' => 'First', 'text' => 'Text']);
+        $store->write('first', ['title' => 'Changed']);
+
+        $this->assertSame(['title' => 'Changed'], $store->find('first'));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testDocumentsCanBeDeleted(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('first', []);
+        $store->write('second', []);
+
+        $store->delete('first');
+
+        $this->assertSame(['second'], $store->ids());
+
+        $this->expectException(InvalidArgumentException::class);
+        $store->delete('first');
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testEmptyDocumentsHaveNoData(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('first', []);
+        FileSystem::write($this->path . "/second.{$extension}", $extension === 'json' ? '{}' : '');
+
+        $this->assertSame(['first' => [], 'second' => []], iterator_to_array($store->all()));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testOtherFilesAreIgnored(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('first', []);
+        FileSystem::write($this->path . '/.gitkeep', '');
+        FileSystem::write($this->path . '/notes.txt', 'Notes');
+
+        $this->assertSame(['first'], $store->ids());
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testIdsAreCaseSensitiveOnEveryFileSystem(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('first', []);
+
+        $this->assertNull($store->find('First'));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('invalidIdProvider')]
+    public function testIdsNeverLeadOutsideTheFolder(string $class, string $extension, string $id): void
+    {
+        $store = new $class($this->path);
+
+        $store->write('first', []);
+        FileSystem::write(TESTS_TMP_PATH . "/nested/outside.{$extension}", 'Outside');
+
+        $this->assertNull($store->find($id));
+
+        $this->captureException(InvalidArgumentException::class, fn() => $store->write($id, ['title' => 'Changed']));
+        $this->captureException(InvalidArgumentException::class, fn() => $store->delete($id));
+
+        $this->assertSame('Outside', FileSystem::read(TESTS_TMP_PATH . "/nested/outside.{$extension}"));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testDocumentsWithoutKeysAreReported(string $class, string $extension): void
+    {
+        FileSystem::createDirectory($this->path, recursive: true);
+        FileSystem::write("{$this->path}/first.{$extension}", '[1, 2]');
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains("first.{$extension}");
+
+        new $class($this->path)->find('first');
+    }
+
+    public function testInvalidJsonIsReportedWithTheNameOfTheFile(): void
+    {
+        FileSystem::createDirectory($this->path, recursive: true);
+        FileSystem::write("{$this->path}/first.json", '{');
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('first.json');
+
+        new JsonStore($this->path)->find('first');
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testDocumentsChangedByOtherProgramsAreReadAgain(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+        $store->write('first', ['title' => 'First']);
+        sleep(1);
+
+        $this->assertSame(['title' => 'First'], $store->find('first'));
+
+        $content = str_replace('First', 'Changed', FileSystem::read("{$this->path}/first.{$extension}"));
+        file_put_contents("{$this->path}/first.{$extension}", $content);
+        file_put_contents("{$this->path}/second.{$extension}", $content);
+
+        $this->assertSame(['first' => ['title' => 'Changed'], 'second' => ['title' => 'Changed']], iterator_to_array($store->all()));
+
+        unlink("{$this->path}/first.{$extension}");
+        $this->assertNull($store->find('first'));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testTheRevisionChangesWithTheDocuments(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+        $revisions = [$store->revision()];
+
+        $store->write('first', ['title' => 'First']);
+        // The file could change again in the same second
+        $this->assertNull($store->revision());
+
+        // The time of the last change of the status cannot be set
+        touch("{$this->path}/first.{$extension}", time() - 100);
+        sleep(1);
+        $revisions[] = $store->revision();
+        $this->assertSame($revisions[1], $store->revision());
+
+        $store->delete('first');
+        $revisions[] = $store->revision();
+
+        $this->assertNotContains(null, $revisions);
+        $this->assertNotSame($revisions[0], $revisions[1]);
+        $this->assertSame($revisions[0], $revisions[2]);
+    }
+
+    /**
+     * @return iterable<string, array{class-string<AbstractStore>, string}>
+     */
+    public static function storeProvider(): iterable
+    {
+        yield 'YAML' => [YamlStore::class, 'yaml'];
+        yield 'JSON' => [JsonStore::class, 'json'];
+    }
+
+    /**
+     * @return iterable<string, array{class-string<AbstractStore>, string, string}>
+     */
+    public static function invalidIdProvider(): iterable
+    {
+        $ids = [
+            'empty'            => '',
+            'parent directory' => '../outside',
+            'subdirectory'     => 'sub/first',
+            'backslash'        => '..\outside',
+            'absolute path'    => '/tmp/outside',
+            'hidden file'      => '.first',
+            'null byte'        => "first\0",
+            'line break'       => "first\n",
+        ];
+
+        foreach (self::storeProvider() as $format => [$class, $extension]) {
+            foreach ($ids as $name => $id) {
+                yield "{$format}, {$name}" => [$class, $extension, $id];
+            }
+        }
+    }
+}

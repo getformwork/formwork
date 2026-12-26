@@ -359,7 +359,8 @@ final class Query implements Countable, IteratorAggregate
             });
         }
 
-        return array_slice(array_keys($matches), $this->offset, $this->limit);
+        // PHP converts the numeric keys of arrays to integers
+        return array_values(Arr::map(array_slice(array_keys($matches), $this->offset, $this->limit), static fn(int|string $id): string => (string) $id));
     }
 
     /**
