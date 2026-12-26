@@ -336,34 +336,6 @@ final class Arr
     }
 
     /**
-     * Recursively append items from the second array that are missing in the first
-     *
-     * @template TKey of array-key
-     * @template TValue
-     *
-     * @param array<TKey, TValue> $array1
-     * @param array<TKey, TValue> $array2
-     *
-     * @return array<TKey, array<TValue>|TValue>
-     */
-    public static function appendMissing(array $array1, array $array2): array
-    {
-        foreach ($array1 as $key => $value) {
-            if (!is_array($value)) {
-                continue;
-            }
-            if (!array_key_exists($key, $array2)) {
-                continue;
-            }
-            if (!is_array($array2[$key])) {
-                continue;
-            }
-            $array1[$key] = self::appendMissing($array1[$key], $array2[$key]);
-        }
-        return $array1 + $array2;
-    }
-
-    /**
      * Recursively extend arrays, merging associative arrays and concatenating lists
      *
      * Similar to `array_replace_recursive()` but concatenates lists (numeric arrays)

@@ -445,46 +445,6 @@ final class ArrTest extends TestCase
         $this->assertSame([2 => $first], Arr::duplicates([$first, $second, $first]));
     }
 
-    public function testAppendMissingAddsOnlyTheMissingKeys(): void
-    {
-        $data = [
-            'theme'         => 'dark',
-            'notifications' => true,
-            'roles'         => ['admin', 'editor'],
-            'permissions'   => ['pages', 'files'],
-            'cache'         => [
-                'enabled'  => true,
-                'duration' => 3600,
-            ],
-        ];
-
-        $expected = [
-            'theme'         => 'dark',
-            'notifications' => true,
-            'roles'         => ['admin', 'editor', 'user'],
-            'permissions'   => ['pages', 'files'],
-            'cache'         => [
-                'enabled'  => true,
-                'duration' => 3600,
-            ],
-            'language' => 'en',
-        ];
-
-        $result = Arr::appendMissing($data, ['roles' => ['admin', 'editor', 'user'], 'language' => 'en', 'cache' => false]);
-        $this->assertSame($expected, $result);
-    }
-
-    public function testAppendMissingAddsOnlyMissingValuesRecursively(): void
-    {
-        $first = ['config' => ['enabled' => true]];
-        $second = ['config' => ['enabled' => false, 'cache' => true], 'extra' => 1];
-
-        $this->assertSame([
-            'config' => ['enabled' => true, 'cache' => true],
-            'extra'  => 1,
-        ], Arr::appendMissing($first, $second));
-    }
-
     public function testExcludingEveryValueLeavesAnEmptyArray(): void
     {
         // Test when all items are excluded
@@ -977,17 +937,6 @@ final class ArrTest extends TestCase
     public function testNthIgnoresTheKeys(): void
     {
         $this->assertSame(6, Arr::nth(['x' => 5, 'y' => 6], 1));
-    }
-
-    public function testAppendMissingSkipsValuesThatCannotBeMergedBeforeRecursing(): void
-    {
-        $this->assertSame(
-            ['scalar' => 1, 'missing' => [], 'replaced' => [], 'nested' => ['a' => 1, 'b' => 2]],
-            Arr::appendMissing(
-                ['scalar' => 1, 'missing' => [], 'replaced' => [], 'nested' => ['a' => 1]],
-                ['scalar' => 2, 'replaced' => 'text', 'nested' => ['b' => 2]],
-            ),
-        );
     }
 
     public function testShuffleChangesTheOrderOfTheValues(): void
