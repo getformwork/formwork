@@ -51,7 +51,7 @@ class DateField extends Field
     }
 
     /**
-     * Dates are compared as timestamps, which are `null` if the value is empty or not valid
+     * Convert a date to a timestamp, which is `null` if the value is empty or not valid
      */
     public function toComparable(mixed $value): ?int
     {

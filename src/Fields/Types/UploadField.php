@@ -95,7 +95,7 @@ class UploadField extends Field
     }
 
     /**
-     * If the value does not contain `UploadedFile` instances, discard it
+     * Discard the value if it does not contain `UploadedFile` instances
      */
     protected function normalizeValue(mixed $value): mixed
     {

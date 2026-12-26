@@ -26,7 +26,7 @@ use LogicException;
 /**
  * Finds, saves and deletes the users with an account on the site
  *
- * The id of a user is the username, which is also the name of the account file.
+ * The ID of a user is the username, which is also the name of the account file.
  *
  * Queries work on the data of the accounts, with the default values in place of the missing ones and without the password
  * hashes. Their results are not cached, so that these data are kept only in the account files.
@@ -243,7 +243,7 @@ class Users extends ContentType
     }
 
     /**
-     * Users are sorted by username
+     * Read the data of all the users, sorted by username
      */
     protected function read(): iterable
     {

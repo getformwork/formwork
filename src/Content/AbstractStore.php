@@ -10,7 +10,7 @@ use UnexpectedValueException;
 /**
  * Reads and writes documents kept in a folder, one for each file of the same format
  *
- * The id of a document is the name of its file without the extension, and it is up to the caller to choose it.
+ * The ID of a document is the name of its file without the extension, and it is up to the caller to choose it.
  * The folder and the files are read only once until they change.
  *
  * @internal
@@ -86,7 +86,7 @@ abstract class AbstractStore
     /**
      * Get the data of a document, or return `null` if it does not exist
      *
-     * The id is searched among the existing ones, so that it is case-sensitive on every file system and never leads outside the folder
+     * The ID is searched among the existing ones, so that it is case-sensitive on every file system and never leads outside the folder
      *
      * @return array<string, mixed>|null
      *

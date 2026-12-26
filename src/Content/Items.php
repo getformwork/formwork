@@ -229,7 +229,7 @@ class Items extends ContentType
     }
 
     /**
-     * Values depend on the scheme too
+     * Get the data the given fields depend on, including the scheme
      *
      * @internal
      */
@@ -265,7 +265,7 @@ class Items extends ContentType
     }
 
     /**
-     * Values are compared as defined by the type of their field
+     * Convert a value of a field to the one to compare, as defined by the type of the field
      *
      * @internal
      */

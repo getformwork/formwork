@@ -23,7 +23,7 @@ use UnexpectedValueException;
  * Queries are immutable: each method returns a new one, so they can be reused.
  * They can be iterated without calling `get()`, but the items are found again each time.
  *
- * Only what is requested is cached: the ids of the items, the fields given to `select()` or their number,
+ * Only what is requested is cached: the IDs of the items, the fields given to `select()` or their number,
  * within limit and offset.
  *
  * @since 3.0.0

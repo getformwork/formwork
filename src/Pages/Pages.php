@@ -31,7 +31,7 @@ use UnexpectedValueException;
 /**
  * Finds, saves, duplicates and deletes the pages in a content directory
  *
- * The id of a page is its route, e.g. `/blog/hello-world/`, so it changes when the page is moved.
+ * The ID of a page is its route, e.g. `/blog/hello-world/`, so it changes when the page is moved.
  *
  * Queries work on the frontmatter of the content files in the current language, with the default values of the pages in
  * place of the missing ones, along with `content` and the keys in `Pages::PAGE_KEYS`.
@@ -511,7 +511,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Values are compared as defined by the type of their field in the scheme of the page
+     * Convert a value of a field to the one to compare, as defined by the type of the field in the scheme of the page
      *
      * @internal
      */
@@ -545,7 +545,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Pages are sorted by path
+     * Read the data of all the pages, sorted by path
      */
     protected function read(): iterable
     {
