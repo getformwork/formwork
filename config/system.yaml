@@ -47,7 +47,7 @@ files:
     paths:
         site: '${%ROOT_PATH%}/site/files'
     uploads:
-        path: '${%ROOT_PATH%}/site/files'
+        processImages: true
         baseDestinations:
             - '${system.pages.path}'
             - '${%ROOT_PATH%}/site/users/images'
@@ -118,16 +118,12 @@ session:
 
 templates:
     path: '${%ROOT_PATH%}/site/templates'
-    extension: .php
 
 translations:
     fallback: en
     paths:
         system: '${%SYSTEM_PATH%}/translations'
         site: '${%ROOT_PATH%}/site/translations'
-
-uploads:
-    processImages: true
 
 views:
     paths:

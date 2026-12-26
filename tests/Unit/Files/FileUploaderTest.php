@@ -315,8 +315,7 @@ final class FileUploaderTest extends TestCase
         $hash = hash_file('sha256', $temp);
         FileSystem::createDirectory(TESTS_TMP_PATH . '/uploads');
         $config = new Config(['system' => [
-            'files'   => ['allowedExtensions' => ['jpg'], 'uploads' => ['baseDestinations' => [TESTS_TMP_PATH]]],
-            'uploads' => ['processImages' => true],
+            'files' => ['allowedExtensions' => ['jpg'], 'uploads' => ['processImages' => true, 'baseDestinations' => [TESTS_TMP_PATH]]],
         ]], resolved: true);
         $fileUploader = new FileUploader($config, App::instance()->getService(FileFactory::class));
 
@@ -332,8 +331,7 @@ final class FileUploaderTest extends TestCase
         $hash = hash_file('sha256', $temp);
         FileSystem::createDirectory(TESTS_TMP_PATH . '/uploads');
         $config = new Config(['system' => [
-            'files'   => ['allowedExtensions' => ['gif'], 'uploads' => ['baseDestinations' => [TESTS_TMP_PATH]]],
-            'uploads' => ['processImages' => true],
+            'files' => ['allowedExtensions' => ['gif'], 'uploads' => ['processImages' => true, 'baseDestinations' => [TESTS_TMP_PATH]]],
         ]], resolved: true);
         $fileUploader = new FileUploader($config, App::instance()->getService(FileFactory::class));
 
@@ -365,9 +363,8 @@ final class FileUploaderTest extends TestCase
             'files' => [
                 'allowedExtensions' => $extensions,
                 'metadataExtension' => '.meta.yaml',
-                'uploads'           => ['baseDestinations' => $destinations],
+                'uploads'           => ['processImages' => false, 'baseDestinations' => $destinations],
             ],
-            'uploads' => ['processImages' => false],
         ]], resolved: true);
     }
 

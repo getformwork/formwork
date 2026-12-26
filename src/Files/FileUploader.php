@@ -160,7 +160,7 @@ class FileUploader
         if (
             $file instanceof Image
             && in_array($file->mimeType(), ['image/jpeg', 'image/png', 'image/webp', 'image/avif'], true)
-            && $this->config->getBool('system.uploads.processImages')
+            && $this->config->getBool('system.files.uploads.processImages')
             && !$file->info()->isAnimation()
         ) {
             // The image is encoded again with the system options
