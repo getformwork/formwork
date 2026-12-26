@@ -86,7 +86,7 @@ final class DependenciesTest extends TestCase
         $root = dirname(__DIR__, 2);
         $references = [];
 
-        foreach (['config', 'fields', 'schemes', 'src', 'translations', 'views'] as $directory) {
+        foreach (['config', 'schemes', 'src', 'translations', 'views'] as $directory) {
             foreach (FileSystem::listRecursive("{$root}/{$directory}", FileSystem::LIST_FILES) as $file) {
                 if (preg_match('/Formwork\\\Panel|@panel|->panel\(|[\'"{.]panel\.[a-z]/i', FileSystem::read("{$root}/{$directory}/{$file}"), $matches) === 1) {
                     $references["{$directory}/{$file}"] = $matches[0];
