@@ -22,7 +22,7 @@
 ## Requirements
 
 - PHP **8.4.1** or higher
-- PHP extensions `dom`, `exif`, `fileinfo`, `filter`, `gd`, `libxml`, `mbstring`, `openssl`, `session`, `tokenizer`, `zlib`
+- PHP extensions `dom`, `exif`, `fileinfo`, `filter`, `gd`, `libxml`, `mbstring`, `session`, `tokenizer`, `zlib`
 
 ## Installing
 
