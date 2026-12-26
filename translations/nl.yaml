@@ -144,12 +144,3 @@ user.role.editor: Redacteur
 user.role.user: Gebruiker
 user.user: Gebruiker
 user.username: Gebruikersnaam
-zip.error.alreadyExists: Het archief bestaat al
-zip.error.cannotOpen: Kan het archief niet openen
-zip.error.cannotRead: Kan het archief niet lezen
-zip.error.inconsistentArchive: Inconsistent archief
-zip.error.invalidArgument: Ongeldig argument
-zip.error.memoryFailure: Geheugenfout
-zip.error.notFound: Archief niet gevonden
-zip.error.notZipArchive: Geen ZIP-archief
-zip.error.unspecified: Niet-gespecificeerde fout

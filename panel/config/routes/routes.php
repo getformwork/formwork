@@ -161,20 +161,6 @@ return [
             'methods' => ['GET', 'POST'],
         ],
 
-        'panel.updates.check' => [
-            'path'    => '/updates/check/',
-            'action'  => 'Formwork\Panel\Controllers\UpdatesController@check',
-            'methods' => ['POST'],
-            'types'   => ['XHR'],
-        ],
-
-        'panel.updates.update' => [
-            'path'    => '/updates/update/',
-            'action'  => 'Formwork\Panel\Controllers\UpdatesController@update',
-            'methods' => ['POST'],
-            'types'   => ['XHR'],
-        ],
-
         'panel.users' => [
             'path'   => '/users/',
             'action' => 'Formwork\Panel\Controllers\UsersController@index',
@@ -232,16 +218,6 @@ return [
             'action' => 'Formwork\Panel\Controllers\ToolsController@index',
         ],
 
-        'panel.tools.backups' => [
-            'path'   => '/tools/backups/',
-            'action' => 'Formwork\Panel\Controllers\ToolsController@backups',
-        ],
-
-        'panel.tools.updates' => [
-            'path'   => '/tools/updates/',
-            'action' => 'Formwork\Panel\Controllers\ToolsController@updates',
-        ],
-
         'panel.tools.info' => [
             'path'   => '/tools/info/',
             'action' => 'Formwork\Panel\Controllers\ToolsController@info',
@@ -255,25 +231,6 @@ return [
         'panel.tools.logs.clear' => [
             'path'    => '/tools/logs/{channel:all}/clear/',
             'action'  => 'Formwork\Panel\Controllers\ToolsController@clearLogs',
-            'methods' => ['POST'],
-        ],
-
-        'panel.backup.make' => [
-            'path'    => '/backup/make/',
-            'action'  => 'Formwork\Panel\Controllers\BackupController@make',
-            'methods' => ['POST'],
-            'types'   => ['XHR'],
-        ],
-
-        'panel.backup.download' => [
-            'path'    => '/backup/download/{backup:base64}/',
-            'action'  => 'Formwork\Panel\Controllers\BackupController@download',
-            'methods' => ['GET', 'POST'],
-        ],
-
-        'panel.backup.delete' => [
-            'path'    => '/backup/delete/{backup:base64}/',
-            'action'  => 'Formwork\Panel\Controllers\BackupController@delete',
             'methods' => ['POST'],
         ],
 

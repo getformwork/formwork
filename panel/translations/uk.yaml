@@ -1,11 +1,3 @@
-panel.backup.backup: Резервне копіювання
-panel.backup.deleted: Резервну копію видалено
-panel.backup.error.cannotDelete: Неможливо видалити резервну копію. %s.
-panel.backup.error.cannotDelete.invalidFilename: Невірне ім’я файлу резервної копії
-panel.backup.error.cannotDownload: Неможливо завантажити резервну копію. %s.
-panel.backup.error.cannotDownload.invalidFilename: Невірне ім’я файлу резервної копії
-panel.backup.error.cannotMake: Неможливо створити резервну копію. %s.
-panel.backup.ready: Резервна копія готова. Починаємо завантаження...
 panel.cache.clear: Очистити кеш
 panel.cache.clear.all: Очистити всі кеші
 panel.cache.clear.config: Очистити кеш конфігурації
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Вхід
 panel.options.system.authentication.maxAttempts: Максимальна кількість спроб автентифікації
 panel.options.system.authentication.pendingLogin.duration: Час на виконання кроків входу
 panel.options.system.authentication.resetTime: Час скидання максимальної кількості спроб автентифікації
-panel.options.system.backup: Резервне копіювання
-panel.options.system.backup.backupFilesToKeep: Кількість резервних копій для збереження на сервері
-panel.options.system.backup.maxExecutionTime: Максимальний час виконання скрипту для створення резервної копії
-panel.options.system.backup.name: Назва резервної копії
-panel.options.system.backup.name.description: Використовуйте заповнювачі `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` для створення назви резервної копії. Дата й час додаються автоматично
 panel.options.system.cache: Кеш
 panel.options.system.cache.check: Перевірка змін
 panel.options.system.cache.check.description: '`Усі файли` виявляє також зміни, зроблені поза Formwork. `Лише папка` працює швидше на великих сайтах, але такі зміни не видно, доки кеш не очищено'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Вимкнено
 panel.options.system.plugins.enabled: Увімкнено
 panel.options.system.security: Безпека
 panel.options.system.session.duration: Часова сесія
-panel.options.system.updates: Оновлення
-panel.options.system.updates.backupBefore: Створювати резервну копію перед оновленням
-panel.options.system.updates.backupBefore.disabled: Вимкнено
-panel.options.system.updates.backupBefore.enabled: Увімкнено
-panel.options.system.updates.time: Мінімальний час між перевірками оновлень
 panel.options.system.uploads.processImages: Обробляти (оптимізувати) завантажені зображення
 panel.options.system.uploads.processImages.disabled: Вимкнено
 panel.options.system.uploads.processImages.enabled: Увімкнено
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Мови не доступ�
 panel.site.languages.preferredLanguage: Використовувати мову браузера за замовчуванням
 panel.site.languages.preferredLanguage.disabled: Вимкнено
 panel.site.languages.preferredLanguage.enabled: Увімкнено
-panel.tools.backup.actions: Дії
-panel.tools.backup.date: Дата
-panel.tools.backup.delete: Видалити резервну копію
-panel.tools.backup.file: Файл
-panel.tools.backup.size: Розмір
-panel.tools.backups: Резервні копії
 panel.tools.info: Інформація
-panel.tools.latestBackup: 'Остання резервна копія:'
-panel.tools.latestBackups: Останні резервні копії
 panel.tools.logs: Логи
 panel.tools.logs.allLevels: Усі рівні
 panel.tools.logs.clear: Очистити лог
@@ -375,20 +349,6 @@ panel.tools.logs.message: Повідомлення
 panel.tools.logs.refresh: Оновити
 panel.tools.logs.search: Пошук у повідомленнях
 panel.tools.tools: Інструменти
-panel.tools.updates: Оновлення
-panel.updates.availableForInstall: доступне для встановлення
-panel.updates.check: Перевірити оновлення
-panel.updates.install: Встановити
-panel.updates.installed: Оновлення встановлено!
-panel.updates.installPrompt: Бажаєте встановити оновлення?
-panel.updates.latestVersionAvailable: це остання доступна версія
-panel.updates.status.cannotCheck: Неможливо перевірити наявність оновлень. Спробуйте пізніше.
-panel.updates.status.cannotInstall: Неможливо встановити оновлення
-panel.updates.status.cannotMakeBackup: Неможливо створити резервну копію перед оновленням
-panel.updates.status.checking: Перевірка оновлень...
-panel.updates.status.found: Знайдено оновлення
-panel.updates.status.installing: Встановлення оновлень...
-panel.updates.status.upToDate: Актуально!
 panel.uploader.uploaded: Файл завантажено
 panel.user.actions: Дії
 panel.user.image.actions: Дії

@@ -13,7 +13,6 @@ class Environment
         'gd'       => true,
         'mbstring' => true,
         'openssl'  => true,
-        'zip'      => true,
     ];
 
     public static function enableExtension(string $extension): void

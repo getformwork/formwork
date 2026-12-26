@@ -144,12 +144,3 @@ user.role.editor: Redaktör
 user.role.user: Användare
 user.user: Användare
 user.username: Användarnamn
-zip.error.alreadyExists: Arkivet finns redan
-zip.error.cannotOpen: Kan inte öppna arkivet
-zip.error.cannotRead: Kan inte läsa arkivet
-zip.error.inconsistentArchive: Inkonsekvent arkiv
-zip.error.invalidArgument: Ogiltigt argument
-zip.error.memoryFailure: Minnesfel
-zip.error.notFound: Arkivet hittades inte
-zip.error.notZipArchive: Inte ett ZIP-arkiv
-zip.error.unspecified: Ospecificerat fel

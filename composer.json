@@ -35,7 +35,6 @@
         "ext-openssl": "*",
         "ext-session": "*",
         "ext-tokenizer": "*",
-        "ext-zip": "*",
         "ext-zlib": "*",
         "league/climate": "^3.12.1",
         "league/commonmark": "^2.11.4",

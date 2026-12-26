@@ -37,16 +37,6 @@ layout:
             label: '{{panel.options.system.plugins}}'
             fields: [plugins.enabled]
 
-        backup:
-            collapsible: true
-            label: '{{panel.options.system.backup}}'
-            fields: [backup.name, backup.maxExecutionTime, backup.maxFiles]
-
-        updates:
-            collapsible: true
-            label: '{{panel.options.system.updates}}'
-            fields: [updates.time, updates.backupBefore]
-
         debug:
             collapsible: true
             label: '{{panel.options.system.debug}}'
@@ -274,42 +264,6 @@ fields:
         options:
             1: '{{panel.options.system.plugins.enabled}}'
             0: '{{panel.options.system.plugins.disabled}}'
-
-    backup.name:
-        type: text
-        label: '{{panel.options.system.backup.name}}'
-        description: '{{panel.options.system.backup.name.description}}'
-        class: form-input-monospace
-        required: true
-
-    backup.maxExecutionTime:
-        type: duration
-        label: '{{panel.options.system.backup.maxExecutionTime}}'
-        intervals: [minutes, seconds]
-        translate: [label]
-
-    backup.maxFiles:
-        type: select
-        label: '{{panel.options.system.backup.backupFilesToKeep}}'
-        options:
-            5: 5
-            10: 10
-            15: 15
-            20: 20
-
-    updates.time:
-        type: duration
-        label: '{{panel.options.system.updates.time}}'
-        min: 60
-        intervals: [hours, minutes]
-        translate: [label]
-
-    updates.backupBefore:
-        type: togglegroup
-        label: '{{panel.options.system.updates.backupBefore}}'
-        options:
-            1: '{{panel.options.system.updates.backupBefore.enabled}}'
-            0: '{{panel.options.system.updates.backupBefore.disabled}}'
 
     debug.enabled:
         type: togglegroup

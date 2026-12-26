@@ -1,11 +1,3 @@
-panel.backup.backup: Αντίγραφο ασφαλείας
-panel.backup.deleted: Το αντίγραφο ασφαλείας διαγράφηκε
-panel.backup.error.cannotDelete: Δεν είναι δυνατή η διαγραφή του αντιγράφου ασφαλείας. %s.
-panel.backup.error.cannotDelete.invalidFilename: Μη έγκυρο αρχείο αντιγράφου ασφαλείας
-panel.backup.error.cannotDownload: Δεν είναι δυνατή η λήψη του αντιγράφου ασφαλείας. %s.
-panel.backup.error.cannotDownload.invalidFilename: Μη έγκυρο αρχείο αντιγράφου ασφαλείας
-panel.backup.error.cannotMake: Δεν είναι δυνατή η δημιουργία αντιγράφου ασφαλείας. %s.
-panel.backup.ready: Το αντίγραφο ασφαλείας είναι έτοιμο. Ξεκινά η λήψη...
 panel.cache.clear: Εκκαθάριση cache
 panel.cache.clear.all: Εκκαθάριση όλων των cache
 panel.cache.clear.config: Εκκαθάριση cache ρυθμίσεων
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Σύνδεση
 panel.options.system.authentication.maxAttempts: Μέγιστος αριθμός προσπαθειών ελέγχου ταυτότητας
 panel.options.system.authentication.pendingLogin.duration: Χρόνος ολοκλήρωσης των βημάτων σύνδεσης
 panel.options.system.authentication.resetTime: Χρόνος επαναφοράς των μέγιστων προσπαθειών ελέγχου ταυτότητας
-panel.options.system.backup: Αντίγραφα ασφαλείας
-panel.options.system.backup.backupFilesToKeep: Αντίγραφα ασφαλείας που θα παραμείνουν στον διακομιστή
-panel.options.system.backup.maxExecutionTime: Μέγιστος χρόνος εκτέλεσης σεναρίου για τη δημιουργία αντιγράφου ασφαλείας
-panel.options.system.backup.name: Όνομα αντιγράφου ασφαλείας
-panel.options.system.backup.name.description: Χρησιμοποιήστε τα placeholders `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` για να δημιουργήσετε το όνομα του αντιγράφου ασφαλείας. Η ημερομηνία και η ώρα προστίθενται αυτόματα
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Έλεγχος αλλαγών
 panel.options.system.cache.check.description: Η επιλογή `Όλα τα αρχεία` εντοπίζει και τις αλλαγές που έγιναν εκτός του Formwork. Η επιλογή `Μόνο ο φάκελος` είναι ταχύτερη σε μεγάλους ιστότοπους, αλλά αυτές οι αλλαγές δεν εμφανίζονται μέχρι να εκκαθαριστεί η cache
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Απενεργοποιημένο
 panel.options.system.plugins.enabled: Ενεργοποιημένο
 panel.options.system.security: Ασφάλεια
 panel.options.system.session.duration: Λήξη συνεδρίας
-panel.options.system.updates: Ενημερώσεις
-panel.options.system.updates.backupBefore: Δημιουργία αντιγράφου ασφαλείας πριν από την ενημέρωση
-panel.options.system.updates.backupBefore.disabled: Απενεργοποιημένο
-panel.options.system.updates.backupBefore.enabled: Ενεργοποιημένο
-panel.options.system.updates.time: Ελάχιστος χρόνος μεταξύ ελέγχων για ενημερώσεις
 panel.options.system.uploads.processImages: Βελτιστοποίηση εικόνων κατά τη μεταφόρτωση
 panel.options.system.uploads.processImages.disabled: Απενεργοποιημένο
 panel.options.system.uploads.processImages.enabled: Ενεργοποιημένο
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Δεν υπάρχουν γ�
 panel.site.languages.preferredLanguage: Χρήση προτιμώμενης γλώσσας του προγράμματος περιήγησης
 panel.site.languages.preferredLanguage.disabled: Απενεργοποιημένο
 panel.site.languages.preferredLanguage.enabled: Ενεργοποιημένο
-panel.tools.backup.actions: Ενέργειες
-panel.tools.backup.date: Ημερομηνία
-panel.tools.backup.delete: Διαγραφή αντιγράφου ασφαλείας
-panel.tools.backup.file: Αρχείο
-panel.tools.backup.size: Μέγεθος
-panel.tools.backups: Αντίγραφα ασφαλείας
 panel.tools.info: Πληροφορίες
-panel.tools.latestBackup: 'Τελευταίο αντίγραφο ασφαλείας:'
-panel.tools.latestBackups: Πρόσφατα αντίγραφα ασφαλείας
 panel.tools.logs: Καταγραφές
 panel.tools.logs.allLevels: Όλα τα επίπεδα
 panel.tools.logs.clear: Εκκαθάριση καταγραφής
@@ -375,20 +349,6 @@ panel.tools.logs.message: Μήνυμα
 panel.tools.logs.refresh: Ανανέωση
 panel.tools.logs.search: Αναζήτηση μηνυμάτων
 panel.tools.tools: Εργαλεία
-panel.tools.updates: Ενημερώσεις
-panel.updates.availableForInstall: είναι διαθέσιμη για εγκατάσταση
-panel.updates.check: Έλεγχος ενημερώσεων
-panel.updates.install: Εγκατάσταση
-panel.updates.installed: Η ενημέρωση εγκαταστάθηκε!
-panel.updates.installPrompt: Θέλεις να εγκαταστήσεις την ενημέρωση;
-panel.updates.latestVersionAvailable: είναι η πιο πρόσφατη διαθέσιμη έκδοση
-panel.updates.status.cannotCheck: Δεν είναι δυνατός ο έλεγχος για ενημερώσεις. Προσπάθησε αργότερα.
-panel.updates.status.cannotInstall: Δεν είναι δυνατή η εγκατάσταση της ενημέρωσης
-panel.updates.status.cannotMakeBackup: Δεν είναι δυνατή η δημιουργία αντιγράφου ασφαλείας πριν την ενημέρωση
-panel.updates.status.checking: Έλεγχος για ενημερώσεις...
-panel.updates.status.found: Βρέθηκαν ενημερώσεις
-panel.updates.status.installing: Η εγκατάσταση ενημερώσεων βρίσκεται σε εξέλιξη...
-panel.updates.status.upToDate: Ενημερωμένο!
 panel.uploader.uploaded: Το αρχείο μεταφορτώθηκε
 panel.user.actions: Ενέργειες
 panel.user.image.actions: Ενέργειες

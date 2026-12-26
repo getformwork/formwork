@@ -144,12 +144,3 @@ user.role.editor: Редактор
 user.role.user: Користувач
 user.user: Користувач
 user.username: Ім'я користувача
-zip.error.alreadyExists: Архів вже існує
-zip.error.cannotOpen: Неможливо відкрити архів
-zip.error.cannotRead: Неможливо прочитати архів
-zip.error.inconsistentArchive: Невірний архів
-zip.error.invalidArgument: Невірний аргумент
-zip.error.memoryFailure: Збій пам'яті
-zip.error.notFound: Архів не знайдено
-zip.error.notZipArchive: Це не ZIP архів
-zip.error.unspecified: Не зазначена помилка

@@ -1,11 +1,3 @@
-panel.backup.backup: Sauvegarde
-panel.backup.deleted: Sauvegarde supprimée
-panel.backup.error.cannotDelete: Impossible de supprimer la sauvegarde. %s.
-panel.backup.error.cannotDelete.invalidFilename: Nom de sauvegarde invalide
-panel.backup.error.cannotDownload: Impossible de télécharger la sauvegarde. %s.
-panel.backup.error.cannotDownload.invalidFilename: Fichier de sauvegarde invalide
-panel.backup.error.cannotMake: Impossible de faire une sauvegarde. %s.
-panel.backup.ready: Sauvegarde prête. Démarrage du téléchargement…
 panel.cache.clear: Vider le cache
 panel.cache.clear.all: Vider tous les caches
 panel.cache.clear.config: Vider le cache de configuration
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Page d’identification
 panel.options.system.authentication.maxAttempts: Nombre maximal de tentatives d'authentification
 panel.options.system.authentication.pendingLogin.duration: Délai pour terminer les étapes de connexion
 panel.options.system.authentication.resetTime: Délai de réinitialisation du nombre maximal de tentatives d'authentification
-panel.options.system.backup: Sauvegarde
-panel.options.system.backup.backupFilesToKeep: Sauvegardes à conserver sur le serveur
-panel.options.system.backup.maxExecutionTime: Temps d'exécution maximal du script pour la création de la sauvegarde
-panel.options.system.backup.name: Nom de la sauvegarde
-panel.options.system.backup.name.description: Utilisez les espaces réservés `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` pour créer le nom de la sauvegarde. La date et l'heure sont ajoutées automatiquement
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Vérification des modifications
 panel.options.system.cache.check.description: '`Tous les fichiers` détecte aussi les modifications effectuées en dehors de Formwork. `Seulement le dossier` est plus rapide sur les grands sites, mais ces modifications ne sont pas visibles tant que le cache n’est pas vidé'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Désactivé
 panel.options.system.plugins.enabled: Activé
 panel.options.system.security: Sécurité
 panel.options.system.session.duration: Expiration de la session
-panel.options.system.updates: Mises à jour
-panel.options.system.updates.backupBefore: Créer une sauvegarde avant la mise à jour
-panel.options.system.updates.backupBefore.disabled: Désactivé
-panel.options.system.updates.backupBefore.enabled: Activé
-panel.options.system.updates.time: Délai minimal entre les vérifications des mises à jour
 panel.options.system.uploads.processImages: Traitement (optimisé) des images envoyées
 panel.options.system.uploads.processImages.disabled: Désactivé
 panel.options.system.uploads.processImages.enabled: Activé
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Aucune langue
 panel.site.languages.preferredLanguage: Utiliser la langue préférée du navigateur
 panel.site.languages.preferredLanguage.disabled: Désactivé
 panel.site.languages.preferredLanguage.enabled: Activé
-panel.tools.backup.actions: Actions
-panel.tools.backup.date: Date
-panel.tools.backup.delete: Supprimer la sauvegarde
-panel.tools.backup.file: Fichier
-panel.tools.backup.size: Taille
-panel.tools.backups: Sauvegardes
 panel.tools.info: Information
-panel.tools.latestBackup: 'Dernière sauvegarde:'
-panel.tools.latestBackups: Dernières sauvegardes
 panel.tools.logs: Journaux
 panel.tools.logs.allLevels: Tous les niveaux
 panel.tools.logs.clear: Vider le journal
@@ -375,20 +349,6 @@ panel.tools.logs.message: Message
 panel.tools.logs.refresh: Actualiser
 panel.tools.logs.search: Rechercher dans les messages
 panel.tools.tools: Outils
-panel.tools.updates: Mises à jour
-panel.updates.availableForInstall: est disponible pour l’installation
-panel.updates.check: Vérifier les mises à jour
-panel.updates.install: Installer
-panel.updates.installed: Mise à jour installée !
-panel.updates.installPrompt: VoulezVous installer la mise à jour ?
-panel.updates.latestVersionAvailable: est la dernière version disponible
-panel.updates.status.cannotCheck: Impossible de vérifier les mises à jour. Réessayez plus tard.
-panel.updates.status.cannotInstall: Impossible d’installer la mise à jour
-panel.updates.status.cannotMakeBackup: Impossible de faire une sauvegarde avant la mise à jour
-panel.updates.status.checking: Vérification des mises à jour…
-panel.updates.status.found: Mises à jour trouvées
-panel.updates.status.installing: Installation de mises à jour…
-panel.updates.status.upToDate: À jour !
 panel.uploader.uploaded: Fichier envoyé !
 panel.user.actions: Actions
 panel.user.image.actions: Actions

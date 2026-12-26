@@ -144,12 +144,3 @@ user.role.editor: Editör
 user.role.user: Kullanıcı
 user.user: Kullanıcı
 user.username: Kullanıcı adı
-zip.error.alreadyExists: Arşiv zaten mevcut
-zip.error.cannotOpen: Arşiv açılamıyor
-zip.error.cannotRead: Arşiv okunamıyor
-zip.error.inconsistentArchive: Tutarsız arşiv
-zip.error.invalidArgument: Geçersiz argüman
-zip.error.memoryFailure: Bellek hatası
-zip.error.notFound: Arşiv bulunamadı
-zip.error.notZipArchive: ZIP arşivi değil
-zip.error.unspecified: Belirtilmemiş hata

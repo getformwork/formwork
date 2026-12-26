@@ -6,28 +6,6 @@ authentication:
     pendingLogin:
         duration: 600
 
-backup:
-    path: '${%ROOT_PATH%}/backup'
-    name: '{{hostname}}-formwork-backup'
-    maxExecutionTime: 180
-    maxFiles: 10
-    ignore:
-        - '.git/*'
-        - '.github/*'
-        - '*.DS_Store'
-        - '*.gitignore'
-        - '*.gitkeep'
-        - 'assets/*'
-        - 'backup/*'
-        - 'cache/*'
-        - 'logs/*'
-        - 'panel/tests/*'
-        - 'site/auth/*'
-        - 'site/sessions/*'
-        - 'tests/*'
-        - 'vendor/*'
-        - '*node_modules/*'
-
 cache:
     stores:
         pages:
@@ -167,20 +145,6 @@ translations:
         panel: '${system.panel.path}/translations'
         system: '${%SYSTEM_PATH%}/translations'
         site: '${%ROOT_PATH%}/site/translations'
-
-updates:
-    time: 900
-    force: false
-    tempFile: '${%ROOT_PATH%}/.formwork-update.zip'
-    lockTimeout: 300
-    preferDistAssets: true
-    backupBefore: true
-    cleanupAfterInstall: true
-    registryFile: '${%ROOT_PATH%}/cache/updates.json'
-    ignore:
-        - 'backup/*'
-        - 'cache/*'
-        - 'site/*'
 
 uploads:
     processImages: true

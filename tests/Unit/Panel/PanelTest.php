@@ -355,16 +355,6 @@ final class PanelTest extends TestCase
         $this->assertSame(['first', 'second'], $this->panelWithActions(permissions: ['panel.foo' => true])->actions('foo.header', ['value' => 'foo'])->keys());
     }
 
-    public function testDashboardLinksToToolsNeedTheirPermissionsOnly(): void
-    {
-        $user = $this->createStub(User::class);
-        $user->method('permissions')->willReturn(new Permissions(['panel.tools' => true, 'panel.options' => false]));
-
-        $actions = $this->panel(user: $user)->actions('dashboard.welcome.toolbar');
-
-        $this->assertSame(['backups', 'updates'], $actions->keys());
-    }
-
     public function testSectionsAreBuiltFromTheConfigAndDispatchedOncePerGroup(): void
     {
         $events = new EventDispatcher();

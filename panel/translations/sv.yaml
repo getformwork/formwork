@@ -1,11 +1,3 @@
-panel.backup.backup: Säkerhetskopia
-panel.backup.deleted: Säkerhetskopian borttagen
-panel.backup.error.cannotDelete: Kan inte ta bort säkerhetskopian. %s.
-panel.backup.error.cannotDelete.invalidFilename: Ogiltig säkerhetskopifil
-panel.backup.error.cannotDownload: Kan inte ladda ner säkerhetskopian. %s.
-panel.backup.error.cannotDownload.invalidFilename: Ogiltig säkerhetskopifil
-panel.backup.error.cannotMake: Kan inte skapa säkerhetskopia. %s.
-panel.backup.ready: Säkerhetskopian är klar. Startar nedladdning...
 panel.cache.clear: Rensa cache
 panel.cache.clear.all: Rensa alla cacheminnen
 panel.cache.clear.config: Rensa konfigurationscache
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Inloggning
 panel.options.system.authentication.maxAttempts: Maximalt antal autentiseringsförsök
 panel.options.system.authentication.pendingLogin.duration: Tid för att slutföra inloggningsstegen
 panel.options.system.authentication.resetTime: Återställningstid för maximalt antal autentiseringsförsök
-panel.options.system.backup: Säkerhetskopia
-panel.options.system.backup.backupFilesToKeep: Säkerhetskopior att behålla på servern
-panel.options.system.backup.maxExecutionTime: Maximal skriptkörningstid för att skapa säkerhetskopian
-panel.options.system.backup.name: Namn på säkerhetskopia
-panel.options.system.backup.name.description: Använd platshållarna `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` för att skapa namnet på säkerhetskopian. Datum och tid läggs till automatiskt
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Kontroll av ändringar
 panel.options.system.cache.check.description: '`Alla filer` upptäcker även ändringar som gjorts utanför Formwork. `Endast mappen` är snabbare på stora webbplatser, men de ändringarna syns inte förrän cachen har rensats'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Inaktiverad
 panel.options.system.plugins.enabled: Aktiverad
 panel.options.system.security: Säkerhet
 panel.options.system.session.duration: Sessionstid
-panel.options.system.updates: Uppdateringar
-panel.options.system.updates.backupBefore: Skapa en säkerhetskopia före uppdatering
-panel.options.system.updates.backupBefore.disabled: Inaktiverad
-panel.options.system.updates.backupBefore.enabled: Aktiverad
-panel.options.system.updates.time: Minsta tid mellan uppdateringskontroller
 panel.options.system.uploads.processImages: Behandla (optimera) uppladdade bilder
 panel.options.system.uploads.processImages.disabled: Inaktiverad
 panel.options.system.uploads.processImages.enabled: Aktiverad
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Inga språk
 panel.site.languages.preferredLanguage: Använd webbläsarens föredragna språk
 panel.site.languages.preferredLanguage.disabled: Inaktiverad
 panel.site.languages.preferredLanguage.enabled: Aktiverad
-panel.tools.backup.actions: Åtgärder
-panel.tools.backup.date: Datum
-panel.tools.backup.delete: Ta bort säkerhetskopia
-panel.tools.backup.file: Fil
-panel.tools.backup.size: Storlek
-panel.tools.backups: Säkerhetskopior
 panel.tools.info: Information
-panel.tools.latestBackup: 'Senaste säkerhetskopian:'
-panel.tools.latestBackups: Senaste säkerhetskopiorna
 panel.tools.logs: Loggar
 panel.tools.logs.allLevels: Alla nivåer
 panel.tools.logs.clear: Töm loggen
@@ -375,20 +349,6 @@ panel.tools.logs.message: Meddelande
 panel.tools.logs.refresh: Uppdatera
 panel.tools.logs.search: Sök i meddelanden
 panel.tools.tools: Verktyg
-panel.tools.updates: Uppdateringar
-panel.updates.availableForInstall: finns tillgänglig för installation
-panel.updates.check: Kontrollera uppdateringar
-panel.updates.install: Installera
-panel.updates.installed: Uppdatering installerad!
-panel.updates.installPrompt: Vill du installera uppdateringen?
-panel.updates.latestVersionAvailable: är den senaste tillgängliga versionen
-panel.updates.status.cannotCheck: Kan inte kontrollera uppdateringar. Försök senare.
-panel.updates.status.cannotInstall: Kan inte installera uppdatering
-panel.updates.status.cannotMakeBackup: Kan inte skapa säkerhetskopia före uppdatering
-panel.updates.status.checking: Kontrollerar uppdateringar...
-panel.updates.status.found: Uppdateringar hittades
-panel.updates.status.installing: Installerar uppdateringar...
-panel.updates.status.upToDate: Uppdaterad!
 panel.uploader.uploaded: Fil uppladdad
 panel.user.actions: Åtgärder
 panel.user.image.actions: Åtgärder

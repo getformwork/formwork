@@ -4,16 +4,12 @@ namespace Formwork\Tests\Unit\Commands;
 
 use Formwork\App;
 use Formwork\Commands\CommandInterface;
-use Formwork\Services\Container;
-use Formwork\Tests\Unit\Commands\Fixtures\OfflineClientFixture;
 use Formwork\Tests\Unit\Commands\Fixtures\StandardStreamsFixture;
-use Formwork\Updater\Updater;
 use Formwork\Utils\FileSystem;
 use League\CLImate\CLImate;
 use League\CLImate\Util\Writer\Buffer;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
@@ -32,18 +28,14 @@ trait ProvidesCommandAssertions
      * Each expectation is a string that must be printed, a `/regular expression/` that must match, or a string
      * prefixed with `!` that must not be printed.
      *
-     * @param class-string<CommandInterface>             $command
-     * @param list<string>                               $arguments
-     * @param list<string>                               $expectations
-     * @param array{backups?: int, brokenBackups?: bool} $setup        Number of dummy backups to create, or `brokenBackups` to make the backup path unusable
-     * @param string                                     $scenario     Release served to the updater: `uptodate`, `outdated`, `install`, `unreachable` (none by default)
+     * @param class-string<CommandInterface> $command
+     * @param list<string>                   $arguments
+     * @param list<string>                   $expectations
      */
-    protected function assertCommand(string $command, array $arguments, int $exitCode, array $expectations = [], array $setup = [], string $scenario = 'none'): void
+    protected function assertCommand(string $command, array $arguments, int $exitCode, array $expectations = []): void
     {
         $app = App::instance();
         $app->load();
-
-        $this->prepareCommand($app, $setup, $scenario);
 
         $buffer = new Buffer();
 
@@ -88,12 +80,10 @@ trait ProvidesCommandAssertions
     #[After]
     protected function removeCommandFiles(): void
     {
-        $root = App::instance()->rootPath();
+        $vendorPath = App::instance()->rootPath() . '/vendor';
 
-        foreach (['backup', 'updates.json', 'update.zip', 'vendor'] as $file) {
-            if (FileSystem::exists("{$root}/{$file}")) {
-                FileSystem::delete("{$root}/{$file}", recursive: true);
-            }
+        if (FileSystem::exists($vendorPath)) {
+            FileSystem::delete($vendorPath, recursive: true);
         }
     }
 
@@ -125,47 +115,6 @@ trait ProvidesCommandAssertions
             PHP);
 
         return $vendorPath;
-    }
-
-    /**
-     * @param array{backups?: int, brokenBackups?: bool} $setup
-     */
-    private function prepareCommand(App $app, array $setup, string $scenario): void
-    {
-        $path = $app->rootPath() . '/backup';
-
-        if (($setup['backups'] ?? 0) > 0) {
-            FileSystem::createDirectory($path, recursive: true);
-        }
-
-        for ($i = 1; $i <= ($setup['backups'] ?? 0); ++$i) {
-            file_put_contents("{$path}/seeded-{$i}.zip", str_repeat('x', 1024 * $i));
-            touch("{$path}/seeded-{$i}.zip", time() - 3600 * (10 - $i));
-        }
-
-        if ($setup['brokenBackups'] ?? false) {
-            file_put_contents($path, 'not a directory');
-        }
-
-        if ($scenario === 'none') {
-            return;
-        }
-
-        OfflineClientFixture::$scenario = $scenario;
-
-        // The updater is replaced by one served by the offline client, even if it has already been resolved
-        $container = $app->getService(Container::class);
-        $resolved = new ReflectionProperty(Container::class, 'resolved');
-        $resolved->setValue($container, array_diff_key($resolved->getValue($container), [Updater::class => true]));
-
-        $root = $app->rootPath();
-
-        $container->define(Updater::class, new Updater([
-            ...$app->config()->getArray('system.updates'),
-            'registryFile'        => $root . '/updates.json',
-            'tempFile'            => $root . '/update.zip',
-            'cleanupAfterInstall' => false,
-        ], $root, new OfflineClientFixture()));
     }
 
     /**

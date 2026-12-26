@@ -144,12 +144,3 @@ user.role.editor: Editor
 user.role.user: Utilizator
 user.user: Utilizator
 user.username: Nume de utilizator
-zip.error.alreadyExists: Arhiva există deja
-zip.error.cannotOpen: Nu se poate deschide arhiva
-zip.error.cannotRead: Nu se poate citi arhiva
-zip.error.inconsistentArchive: Arhivă inconsistentă
-zip.error.invalidArgument: Argument nevalid
-zip.error.memoryFailure: Eroare de memorie
-zip.error.notFound: Arhivă negăsită
-zip.error.notZipArchive: Nu este o arhivă ZIP
-zip.error.unspecified: Eroare nespecificată

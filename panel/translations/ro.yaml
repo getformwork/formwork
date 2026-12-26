@@ -1,11 +1,3 @@
-panel.backup.backup: Backup
-panel.backup.deleted: Backup șters
-panel.backup.error.cannotDelete: Nu se poate șterge backup-ul. %s.
-panel.backup.error.cannotDelete.invalidFilename: Fișier de backup invalid
-panel.backup.error.cannotDownload: Nu se poate descărca backup-ul. %s.
-panel.backup.error.cannotDownload.invalidFilename: Fișier de backup invalid
-panel.backup.error.cannotMake: Nu se poate crea backup-ul. %s.
-panel.backup.ready: Backup gata. Încep descărcarea...
 panel.cache.clear: Golește cache-ul
 panel.cache.clear.all: Golește toate cache-urile
 panel.cache.clear.config: Golește cache-ul de configurare
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Pagina de autentificare
 panel.options.system.authentication.maxAttempts: Numărul maxim de încercări de autentificare
 panel.options.system.authentication.pendingLogin.duration: Timp pentru finalizarea pașilor de autentificare
 panel.options.system.authentication.resetTime: Timpul de resetare a numărului maxim de încercări de autentificare
-panel.options.system.backup: Backup
-panel.options.system.backup.backupFilesToKeep: Backup-uri de păstrat pe server
-panel.options.system.backup.maxExecutionTime: Timpul maxim de execuție al scriptului pentru crearea copiei de siguranță
-panel.options.system.backup.name: Numele copiei de siguranță
-panel.options.system.backup.name.description: Folosește substituenții `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` pentru a crea numele copiei de siguranță. Data și ora sunt adăugate automat
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Verificarea modificărilor
 panel.options.system.cache.check.description: '`Toate fișierele` detectează și modificările făcute în afara Formwork. `Doar dosarul` este mai rapid pe site-urile mari, dar acele modificări nu sunt vizibile până când cache-ul nu este golit'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Dezactivat
 panel.options.system.plugins.enabled: Activat
 panel.options.system.security: Securitate
 panel.options.system.session.duration: Timp expirare sesiune
-panel.options.system.updates: Actualizări
-panel.options.system.updates.backupBefore: Creează o copie de siguranță înainte de actualizare
-panel.options.system.updates.backupBefore.disabled: Dezactivat
-panel.options.system.updates.backupBefore.enabled: Activat
-panel.options.system.updates.time: Timpul minim între verificările de actualizări
 panel.options.system.uploads.processImages: Procesează (optimizează) imaginile încărcate
 panel.options.system.uploads.processImages.disabled: Dezactivat
 panel.options.system.uploads.processImages.enabled: Activat
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Nici o limbă
 panel.site.languages.preferredLanguage: Folosește limba preferată a browserului
 panel.site.languages.preferredLanguage.disabled: Dezactivat
 panel.site.languages.preferredLanguage.enabled: Activat
-panel.tools.backup.actions: Acțiuni
-panel.tools.backup.date: Dată
-panel.tools.backup.delete: Șterge backup
-panel.tools.backup.file: Fișier
-panel.tools.backup.size: Dimensiune
-panel.tools.backups: Backup-uri
 panel.tools.info: Informații
-panel.tools.latestBackup: 'Ultimul backup:'
-panel.tools.latestBackups: Ultimele backup-uri
 panel.tools.logs: Jurnale
 panel.tools.logs.allLevels: Toate nivelurile
 panel.tools.logs.clear: Golește jurnalul
@@ -375,20 +349,6 @@ panel.tools.logs.message: Mesaj
 panel.tools.logs.refresh: Reîmprospătează
 panel.tools.logs.search: Caută în mesaje
 panel.tools.tools: Unelte
-panel.tools.updates: Actualizări
-panel.updates.availableForInstall: este disponibil pentru instalare
-panel.updates.check: Verifică actualizări
-panel.updates.install: Instalează
-panel.updates.installed: Actualizare instalată!
-panel.updates.installPrompt: Dorești să instalezi actualizarea?
-panel.updates.latestVersionAvailable: este ultima versiune disponibilă
-panel.updates.status.cannotCheck: Nu se pot verifica actualizările. Încearcă mai târziu.
-panel.updates.status.cannotInstall: Nu se poate instala actualizarea
-panel.updates.status.cannotMakeBackup: Nu se poate crea backup înainte de actualizare
-panel.updates.status.checking: Se verifică actualizările...
-panel.updates.status.found: Actualizări găsite
-panel.updates.status.installing: Se instalează actualizările...
-panel.updates.status.upToDate: La zi!
 panel.uploader.uploaded: Fișier încărcat
 panel.user.actions: Acțiuni
 panel.user.image.actions: Acțiuni

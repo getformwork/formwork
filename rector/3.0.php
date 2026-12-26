@@ -22,6 +22,7 @@ return RectorConfig::configure()
     ->withConfiguredRule(RenameMethodRector::class, [new MethodCallRename(Page::class, 'published', 'isPublished')])
     ->withConfiguredRule(RenameClassRector::class, [
         'Formwork\Backup\Utils\ZipErrors'                                => 'Formwork\Backup\ZipErrors',
+        'Formwork\Commands\BackupCommand'                                => 'Formwork\Backup\Commands\BackupCommand',
         'Formwork\Cms\App'                                               => 'Formwork\App',
         'Formwork\Cms\Events\ExceptionThrownEvent'                       => 'Formwork\Events\ExceptionThrownEvent',
         'Formwork\Cms\Events\ResponseBeforeSendEvent'                    => 'Formwork\Http\Events\ResponseBeforeSendEvent',

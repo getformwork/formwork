@@ -3,9 +3,6 @@
 namespace Formwork\Panel\Controllers;
 
 use Composer\InstalledVersions;
-use Formwork\Backup\Backupper;
-use Formwork\Collections\Collection;
-use Formwork\Files\File;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
 use Formwork\Log\Logger;
@@ -41,32 +38,6 @@ final class ToolsController extends AbstractController
         $tool = $this->panel->navigation()->get('tools')?->children()?->available($this->hasPermission(...))->first();
 
         return $tool !== null ? $this->redirect($this->panel->uri($tool->uri())) : $this->forward(ErrorsController::class, 'forbidden');
-    }
-
-    /**
-     * Tools@backups action
-     */
-    #[Permission('panel.tools.backups')]
-    public function backups(Backupper $backupper): Response
-    {
-        $backups = Arr::map($backupper->getBackups(), fn(string $path): File => new File($path));
-
-        return new Response($this->view('@panel.tools.backups', [
-            'title'   => $this->translate('panel.tools.backups'),
-            'backups' => Collection::from($backups),
-        ]));
-    }
-
-    /**
-     * Tools@updates action
-     */
-    #[Permission('panel.tools.updates')]
-    public function updates(): Response
-    {
-        return new Response($this->view('@panel.tools.updates', [
-            'title'          => $this->translate('panel.tools.updates'),
-            'currentVersion' => $this->app::VERSION,
-        ]));
     }
 
     /**

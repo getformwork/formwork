@@ -1,11 +1,3 @@
-panel.backup.backup: Backup
-panel.backup.deleted: Backup deleted
-panel.backup.error.cannotDelete: Cannot delete backup. %s.
-panel.backup.error.cannotDelete.invalidFilename: Invalid backup file
-panel.backup.error.cannotDownload: Cannot download backup. %s.
-panel.backup.error.cannotDownload.invalidFilename: Invalid backup file
-panel.backup.error.cannotMake: Cannot make backup. %s.
-panel.backup.ready: Backup ready. Starting download...
 panel.cache.clear: Clear cache
 panel.cache.clear.all: Clear all caches
 panel.cache.clear.config: Clear config cache
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Login
 panel.options.system.authentication.maxAttempts: Maximum authentication attempts
 panel.options.system.authentication.pendingLogin.duration: Time to complete the login steps
 panel.options.system.authentication.resetTime: Maximum authentication attempts reset time
-panel.options.system.backup: Backup
-panel.options.system.backup.backupFilesToKeep: Backups to keep on the server
-panel.options.system.backup.maxExecutionTime: Maximum script execution time for backup creation
-panel.options.system.backup.name: Backup name
-panel.options.system.backup.name.description: Use the placeholders `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` to build the backup name. Date and time are appended automatically
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Check for changes
 panel.options.system.cache.check.description: '`All files` also detects changes made outside Formwork. `Only the folder` is faster on large sites, but those changes are not visible until the cache is cleared'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Disabled
 panel.options.system.plugins.enabled: Enabled
 panel.options.system.security: Security
 panel.options.system.session.duration: Session timeout
-panel.options.system.updates: Updates
-panel.options.system.updates.backupBefore: Make a backup before updating
-panel.options.system.updates.backupBefore.disabled: Disabled
-panel.options.system.updates.backupBefore.enabled: Enabled
-panel.options.system.updates.time: Minimum time between update checks
 panel.options.system.uploads.processImages: Process (optimize) uploaded images
 panel.options.system.uploads.processImages.disabled: Disabled
 panel.options.system.uploads.processImages.enabled: Enabled
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: No languages
 panel.site.languages.preferredLanguage: Use browser preferred language
 panel.site.languages.preferredLanguage.disabled: Disabled
 panel.site.languages.preferredLanguage.enabled: Enabled
-panel.tools.backup.actions: Actions
-panel.tools.backup.date: Date
-panel.tools.backup.delete: Delete backup
-panel.tools.backup.file: File
-panel.tools.backup.size: Size
-panel.tools.backups: Backups
 panel.tools.info: Info
-panel.tools.latestBackup: 'Latest backup:'
-panel.tools.latestBackups: Latest backups
 panel.tools.logs: Logs
 panel.tools.logs.allLevels: All levels
 panel.tools.logs.clear: Clear log
@@ -375,20 +349,6 @@ panel.tools.logs.message: Message
 panel.tools.logs.refresh: Refresh
 panel.tools.logs.search: Search messages
 panel.tools.tools: Tools
-panel.tools.updates: Updates
-panel.updates.availableForInstall: is available for install
-panel.updates.check: Check updates
-panel.updates.install: Install
-panel.updates.installed: Update installed!
-panel.updates.installPrompt: Would you like to install the update?
-panel.updates.latestVersionAvailable: is the latest version available
-panel.updates.status.cannotCheck: Cannot check for updates. Try again later.
-panel.updates.status.cannotInstall: Cannot install update
-panel.updates.status.cannotMakeBackup: Cannot make backup before updating
-panel.updates.status.checking: Checking for updates...
-panel.updates.status.found: Updates found
-panel.updates.status.installing: Installing updates...
-panel.updates.status.upToDate: UpToDate!
 panel.uploader.uploaded: File uploaded
 panel.user.actions: Actions
 panel.user.image.actions: Actions

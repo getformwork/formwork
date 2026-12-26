@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cbf9ef8dc6f349411fb760e279797183",
+    "content-hash": "623fb3bec6ab1abb455701655e481c20",
     "packages": [
         {
             "name": "dflydev/dot-access-data",
@@ -5636,7 +5636,6 @@
         "ext-openssl": "*",
         "ext-session": "*",
         "ext-tokenizer": "*",
-        "ext-zip": "*",
         "ext-zlib": "*"
     },
     "platform-dev": {},

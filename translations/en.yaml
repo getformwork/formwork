@@ -144,12 +144,3 @@ user.role.editor: Editor
 user.role.user: User
 user.user: User
 user.username: Username
-zip.error.alreadyExists: The archive already exists
-zip.error.cannotOpen: Cannot open the archive
-zip.error.cannotRead: Cannot read the archive
-zip.error.inconsistentArchive: Inconsistent archive
-zip.error.invalidArgument: Invalid argument
-zip.error.memoryFailure: Memory failure
-zip.error.notFound: Archive not found
-zip.error.notZipArchive: Not a ZIP archive
-zip.error.unspecified: Unspecified error

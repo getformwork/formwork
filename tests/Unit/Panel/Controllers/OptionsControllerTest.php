@@ -221,12 +221,12 @@ final class OptionsControllerTest extends TestCase
         touch($content, 1000);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: $this->systemInput(['backup.maxFiles' => 15]), server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: $this->systemInput(['authentication.limits.maxAttempts' => 15]), server: ['REQUEST_METHOD' => 'POST']);
 
             $response = $controller->systemOptions($this->schemes());
 
             $this->assertOutcome(['to' => 'panel.options.system', 'notices' => ['success']], $response);
-            $this->assertSame(15, Yaml::parseFile($path)['backup']['maxFiles']);
+            $this->assertSame(15, Yaml::parseFile($path)['authentication']['limits']['maxAttempts']);
 
             clearstatcache();
             $this->assertGreaterThan(1000, filemtime($content));

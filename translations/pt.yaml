@@ -144,12 +144,3 @@ user.role.editor: Editor
 user.role.user: Utilizador
 user.user: Utilizador
 user.username: Nome do utilizador
-zip.error.alreadyExists: O ficheiro já existe
-zip.error.cannotOpen: Erro de abertura do ficheiro
-zip.error.cannotRead: Erro de leitura do ficheiro
-zip.error.inconsistentArchive: Ficheiro inconsistente
-zip.error.invalidArgument: Argumento inválido
-zip.error.memoryFailure: Falha de memória
-zip.error.notFound: Ficheiro não encontrado
-zip.error.notZipArchive: Não é um ficheiro ZIP
-zip.error.unspecified: Erro não especificado

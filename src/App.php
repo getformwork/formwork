@@ -4,7 +4,6 @@ namespace Formwork;
 
 use ErrorException;
 use Formwork\Assets\Assets;
-use Formwork\Backup\BackupServiceProvider;
 use Formwork\Cache\CacheServiceProvider;
 use Formwork\Collections\AbstractCollection;
 use Formwork\Commands\Commands;
@@ -38,7 +37,6 @@ use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
-use Formwork\Updater\UpdaterServiceProvider;
 use Formwork\Users\Users;
 use Formwork\Users\UsersServiceProvider;
 use InvalidArgumentException;
@@ -66,8 +64,6 @@ final class App
         FilesServiceProvider::class,
         UsersServiceProvider::class,
         PanelServiceProvider::class,
-        BackupServiceProvider::class,
-        UpdaterServiceProvider::class,
     ];
 
     /**

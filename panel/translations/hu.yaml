@@ -1,11 +1,3 @@
-panel.backup.backup: Biztonsági mentés
-panel.backup.deleted: Biztonsági mentés törölve
-panel.backup.error.cannotDelete: Nem lehet törölni a biztonsági mentést. %s.
-panel.backup.error.cannotDelete.invalidFilename: Érvénytelen biztonsági mentés fájl
-panel.backup.error.cannotDownload: Nem lehet letölteni a biztonsági mentést. %s.
-panel.backup.error.cannotDownload.invalidFilename: Érvénytelen biztonsági mentés fájl
-panel.backup.error.cannotMake: Nem lehet biztonsági mentést készíteni. %s.
-panel.backup.ready: A biztonsági mentés elkészült. Letöltés indítása...
 panel.cache.clear: Gyorsítótár törlése
 panel.cache.clear.all: Az összes gyorsítótár törlése
 panel.cache.clear.config: A konfigurációs gyorsítótár törlése
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Bejelentkezés
 panel.options.system.authentication.maxAttempts: Hitelesítési kísérletek maximális száma
 panel.options.system.authentication.pendingLogin.duration: A bejelentkezési lépések befejezésére rendelkezésre álló idő
 panel.options.system.authentication.resetTime: A hitelesítési kísérletek maximális számának visszaállítási ideje
-panel.options.system.backup: Biztonsági mentés
-panel.options.system.backup.backupFilesToKeep: Megtartandó biztonsági mentések száma
-panel.options.system.backup.maxExecutionTime: A biztonsági mentés létrehozásához szükséges szkript maximális végrehajtási ideje
-panel.options.system.backup.name: Biztonsági mentés neve
-panel.options.system.backup.name.description: 'A biztonsági mentés nevének létrehozásához használja a következő helyőrzőket: `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}`. A dátum és az idő automatikusan hozzáadásra kerül'
 panel.options.system.cache: Gyorsítótár
 panel.options.system.cache.check: Módosítások ellenőrzése
 panel.options.system.cache.check.description: A `Minden fájl` a Formworkön kívül végzett módosításokat is észleli. A `Csak a mappa` nagy webhelyeken gyorsabb, de ezek a módosítások csak a gyorsítótár ürítése után láthatók
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Letiltva
 panel.options.system.plugins.enabled: Engedélyezve
 panel.options.system.security: Biztonság
 panel.options.system.session.duration: Munkamenet időtúllépés
-panel.options.system.updates: Frissítések
-panel.options.system.updates.backupBefore: Biztonsági mentés készítése frissítés előtt
-panel.options.system.updates.backupBefore.disabled: Letiltva
-panel.options.system.updates.backupBefore.enabled: Engedélyezve
-panel.options.system.updates.time: A frissítések ellenőrzése közötti minimális idő
 panel.options.system.uploads.processImages: Feltöltött képek feldolgozása (optimalizálása)
 panel.options.system.uploads.processImages.disabled: Kikapcsolva
 panel.options.system.uploads.processImages.enabled: Bekapcsolva
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Nincsenek nyelvek
 panel.site.languages.preferredLanguage: Böngésző által preferált nyelv használata
 panel.site.languages.preferredLanguage.disabled: Kikapcsolva
 panel.site.languages.preferredLanguage.enabled: Bekapcsolva
-panel.tools.backup.actions: Műveletek
-panel.tools.backup.date: Dátum
-panel.tools.backup.delete: Biztonsági mentés törlése
-panel.tools.backup.file: Fájl
-panel.tools.backup.size: Méret
-panel.tools.backups: Biztonsági mentések
 panel.tools.info: Információ
-panel.tools.latestBackup: 'Legutóbbi biztonsági mentés:'
-panel.tools.latestBackups: Legutóbbi biztonsági mentések
 panel.tools.logs: Naplók
 panel.tools.logs.allLevels: Minden szint
 panel.tools.logs.clear: Napló törlése
@@ -375,20 +349,6 @@ panel.tools.logs.message: Üzenet
 panel.tools.logs.refresh: Frissítés
 panel.tools.logs.search: Keresés az üzenetekben
 panel.tools.tools: Eszközök
-panel.tools.updates: Frissítések
-panel.updates.availableForInstall: elérhető telepítésre
-panel.updates.check: Frissítések ellenőrzése
-panel.updates.install: Telepítés
-panel.updates.installed: Frissítés telepítve!
-panel.updates.installPrompt: Szeretné telepíteni a frissítést?
-panel.updates.latestVersionAvailable: a legfrissebb elérhető verzió
-panel.updates.status.cannotCheck: Nem lehet ellenőrizni a frissítéseket. Próbálja később.
-panel.updates.status.cannotInstall: Nem lehet telepíteni a frissítést
-panel.updates.status.cannotMakeBackup: Nem lehet biztonsági mentést készíteni frissítés előtt
-panel.updates.status.checking: Frissítések keresése...
-panel.updates.status.found: Frissítések találhatók
-panel.updates.status.installing: Frissítések telepítése...
-panel.updates.status.upToDate: Naprakész!
 panel.uploader.uploaded: Fájl feltöltve
 panel.user.actions: Műveletek
 panel.user.image.actions: Műveletek

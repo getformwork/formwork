@@ -1,11 +1,3 @@
-panel.backup.backup: Резерв
-panel.backup.deleted: Резервная копия удалена
-panel.backup.error.cannotDelete: Невозможно удалить резервную копию. %s.
-panel.backup.error.cannotDelete.invalidFilename: Недопустимый файл резервной копии
-panel.backup.error.cannotDownload: Невозможно загрузить резервную копию. %s.
-panel.backup.error.cannotDownload.invalidFilename: Недопустимый файл резервной копии
-panel.backup.error.cannotMake: Невозможно сделать резервную копию. %s.
-panel.backup.ready: Резервное копирование готовы. Начинается загрузка ...
 panel.cache.clear: Очистить кэш
 panel.cache.clear.all: Очистить все кэши
 panel.cache.clear.config: Очистить кэш конфигурации
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Логин
 panel.options.system.authentication.maxAttempts: Максимальное количество попыток аутентификации
 panel.options.system.authentication.pendingLogin.duration: Время на выполнение шагов входа
 panel.options.system.authentication.resetTime: Время сброса максимального количества попыток аутентификации
-panel.options.system.backup: Резервный
-panel.options.system.backup.backupFilesToKeep: Резервные копии, чтобы сохранить на сервере
-panel.options.system.backup.maxExecutionTime: Максимальное время выполнения скрипта для создания резервной копии
-panel.options.system.backup.name: Имя резервной копии
-panel.options.system.backup.name.description: Используйте заполнители `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` для создания имени резервной копии. Дата и время добавляются автоматически
 panel.options.system.cache: Кэш
 panel.options.system.cache.check: Проверка изменений
 panel.options.system.cache.check.description: '`Все файлы` обнаруживает и изменения, сделанные вне Formwork. `Только папка` работает быстрее на больших сайтах, но такие изменения не видны, пока кэш не очищен'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Отключено
 panel.options.system.plugins.enabled: Включено
 panel.options.system.security: Безопасность
 panel.options.system.session.duration: Тайм-аут сеанса
-panel.options.system.updates: Обновления
-panel.options.system.updates.backupBefore: Создавать резервную копию перед обновлением
-panel.options.system.updates.backupBefore.disabled: Отключено
-panel.options.system.updates.backupBefore.enabled: Включено
-panel.options.system.updates.time: Минимальное время между проверками обновлений
 panel.options.system.uploads.processImages: Обрабатывать (оптимизировать) загруженные изображения
 panel.options.system.uploads.processImages.disabled: Отключено
 panel.options.system.uploads.processImages.enabled: Включено
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Нет Языков
 panel.site.languages.preferredLanguage: Использовать предпочитаемый язык браузера
 panel.site.languages.preferredLanguage.disabled: Выключить
 panel.site.languages.preferredLanguage.enabled: Включить
-panel.tools.backup.actions: Действия
-panel.tools.backup.date: Дата
-panel.tools.backup.delete: Удалить резервную копию
-panel.tools.backup.file: Файл
-panel.tools.backup.size: Размер
-panel.tools.backups: Резервные копии
 panel.tools.info: Информация
-panel.tools.latestBackup: 'Последняя резервная копия:'
-panel.tools.latestBackups: Последние резервные копии
 panel.tools.logs: Логи
 panel.tools.logs.allLevels: Все уровни
 panel.tools.logs.clear: Очистить лог
@@ -375,20 +349,6 @@ panel.tools.logs.message: Сообщение
 panel.tools.logs.refresh: Обновить
 panel.tools.logs.search: Поиск по сообщениям
 panel.tools.tools: Инструменты
-panel.tools.updates: Обновления
-panel.updates.availableForInstall: доступен для установки
-panel.updates.check: Проверка обновлений
-panel.updates.install: Устанавливать
-panel.updates.installed: Обновление установлено!
-panel.updates.installPrompt: Вы хотите установить обновление?
-panel.updates.latestVersionAvailable: это последняя версия доступна
-panel.updates.status.cannotCheck: Невозможно проверить обновления. Попробуйте позже.
-panel.updates.status.cannotInstall: Не удается установить обновление
-panel.updates.status.cannotMakeBackup: Невозможно сделать резервную копию перед обновлением
-panel.updates.status.checking: Проверка обновлений...
-panel.updates.status.found: Обновления найдены
-panel.updates.status.installing: Установка обновлений ...
-panel.updates.status.upToDate: До настоящего времени!
 panel.uploader.uploaded: Файл загружен
 panel.user.actions: Действия
 panel.user.image.actions: Действия

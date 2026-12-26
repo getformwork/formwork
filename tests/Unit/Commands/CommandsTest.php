@@ -2,9 +2,9 @@
 
 namespace Formwork\Tests\Unit\Commands;
 
-use Formwork\Commands\BackupCommand;
 use Formwork\Commands\CacheCommand;
 use Formwork\Commands\Commands;
+use Formwork\Commands\ServeCommand;
 use Formwork\Tests\TestCase;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -17,7 +17,7 @@ final class CommandsTest extends TestCase
     {
         $commands = new Commands();
         $commands->add('foo', CacheCommand::class, 'Foo command');
-        $commands->add('bar', BackupCommand::class);
+        $commands->add('bar', ServeCommand::class);
 
         $this->assertTrue($commands->has('foo'));
         $this->assertFalse($commands->has('baz'));
@@ -29,9 +29,9 @@ final class CommandsTest extends TestCase
     {
         $commands = new Commands();
         $commands->add('foo', CacheCommand::class, 'Foo command');
-        $commands->add('foo', BackupCommand::class, 'New command');
+        $commands->add('foo', ServeCommand::class, 'New command');
 
-        $this->assertSame(BackupCommand::class, $commands->get('foo'));
+        $this->assertSame(ServeCommand::class, $commands->get('foo'));
         $this->assertSame(['foo' => 'New command'], $commands->descriptions());
     }
 

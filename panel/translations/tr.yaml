@@ -1,11 +1,3 @@
-panel.backup.backup: Yedek
-panel.backup.deleted: Yedek silindi
-panel.backup.error.cannotDelete: Yedek silinemiyor. %s.
-panel.backup.error.cannotDelete.invalidFilename: Geçersiz yedek dosyası
-panel.backup.error.cannotDownload: Yedek indirilemiyor. %s.
-panel.backup.error.cannotDownload.invalidFilename: Geçersiz yedek dosyası
-panel.backup.error.cannotMake: Yedek oluşturulamıyor. %s.
-panel.backup.ready: Yedek hazır. İndirme başlatılıyor...
 panel.cache.clear: Önbelleği temizle
 panel.cache.clear.all: Tüm önbellekleri temizle
 panel.cache.clear.config: Yapılandırma önbelleğini temizle
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Giriş sayfası
 panel.options.system.authentication.maxAttempts: Maksimum kimlik doğrulama denemesi sayısı
 panel.options.system.authentication.pendingLogin.duration: Giriş adımlarını tamamlama süresi
 panel.options.system.authentication.resetTime: Maksimum kimlik doğrulama denemesi sayısının sıfırlanma süresi
-panel.options.system.backup: Yedekleme
-panel.options.system.backup.backupFilesToKeep: Sunucuda tutulacak yedek sayısı
-panel.options.system.backup.maxExecutionTime: Yedek oluşturma için maksimum betik yürütme süresi
-panel.options.system.backup.name: Yedek adı
-panel.options.system.backup.name.description: Yedek adını oluşturmak için `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` yer tutucularını kullanın. Tarih ve saat otomatik olarak eklenir
 panel.options.system.cache: Önbellek
 panel.options.system.cache.check: Değişiklik denetimi
 panel.options.system.cache.check.description: '`Tüm dosyalar`, Formwork dışında yapılan değişiklikleri de algılar. `Yalnızca klasör` büyük sitelerde daha hızlıdır, ancak bu değişiklikler önbellek temizlenene kadar görünmez'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Devre dışı
 panel.options.system.plugins.enabled: Etkin
 panel.options.system.security: Güvenlik
 panel.options.system.session.duration: Oturum zaman aşımı
-panel.options.system.updates: Güncellemeler
-panel.options.system.updates.backupBefore: Güncellemeden önce yedek oluştur
-panel.options.system.updates.backupBefore.disabled: Devre dışı
-panel.options.system.updates.backupBefore.enabled: Etkin
-panel.options.system.updates.time: Güncelleme kontrolleri arasındaki minimum süre
 panel.options.system.uploads.processImages: Yüklenen görselleri işle (optimize et)
 panel.options.system.uploads.processImages.disabled: Devre dışı
 panel.options.system.uploads.processImages.enabled: Etkin
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Dil yok
 panel.site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
 panel.site.languages.preferredLanguage.disabled: Devre dışı
 panel.site.languages.preferredLanguage.enabled: Etkin
-panel.tools.backup.actions: İşlemler
-panel.tools.backup.date: Tarih
-panel.tools.backup.delete: Yedeği sil
-panel.tools.backup.file: Dosya
-panel.tools.backup.size: Boyut
-panel.tools.backups: Yedekler
 panel.tools.info: Bilgi
-panel.tools.latestBackup: 'Son yedek:'
-panel.tools.latestBackups: Son yedekler
 panel.tools.logs: Günlükler
 panel.tools.logs.allLevels: Tüm seviyeler
 panel.tools.logs.clear: Günlüğü temizle
@@ -375,20 +349,6 @@ panel.tools.logs.message: Mesaj
 panel.tools.logs.refresh: Yenile
 panel.tools.logs.search: Mesajlarda ara
 panel.tools.tools: Araçlar
-panel.tools.updates: Güncellemeler
-panel.updates.availableForInstall: yüklenebilir
-panel.updates.check: Güncellemeleri kontrol et
-panel.updates.install: Yükle
-panel.updates.installed: Güncelleme yüklendi!
-panel.updates.installPrompt: Güncellemeyi yüklemek ister misiniz?
-panel.updates.latestVersionAvailable: en son sürüm mevcut
-panel.updates.status.cannotCheck: Güncellemeler kontrol edilemiyor. Daha sonra tekrar deneyin.
-panel.updates.status.cannotInstall: Güncelleme yüklenemiyor
-panel.updates.status.cannotMakeBackup: Güncelleme öncesi yedek oluşturulamadı
-panel.updates.status.checking: Güncellemeler kontrol ediliyor...
-panel.updates.status.found: Güncellemeler bulundu
-panel.updates.status.installing: Güncellemeler yükleniyor...
-panel.updates.status.upToDate: Güncel!
 panel.uploader.uploaded: Dosya yüklendi
 panel.user.actions: İşlemler
 panel.user.image.actions: İşlemler

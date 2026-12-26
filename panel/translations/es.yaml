@@ -1,11 +1,3 @@
-panel.backup.backup: Respaldo
-panel.backup.deleted: Respaldo eliminado
-panel.backup.error.cannotDelete: No se puede eliminar el respaldo. %s.
-panel.backup.error.cannotDelete.invalidFilename: Archivo de respaldo inválido
-panel.backup.error.cannotDownload: No se puede descargar el respaldo. %s.
-panel.backup.error.cannotDownload.invalidFilename: Archivo de respaldo inválido
-panel.backup.error.cannotMake: No se puede crear el respaldo. %s.
-panel.backup.ready: Respaldo listo. Iniciando descarga...
 panel.cache.clear: Limpiar caché
 panel.cache.clear.all: Limpiar todas las cachés
 panel.cache.clear.config: Limpiar caché de configuración
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Iniciar sesión
 panel.options.system.authentication.maxAttempts: Número máximo de intentos de autenticación
 panel.options.system.authentication.pendingLogin.duration: Tiempo para completar los pasos de inicio de sesión
 panel.options.system.authentication.resetTime: Tiempo de restablecimiento de los intentos máximos de autenticación
-panel.options.system.backup: Respaldo
-panel.options.system.backup.backupFilesToKeep: Respaldo a mantener en el servidor
-panel.options.system.backup.maxExecutionTime: Tiempo máximo de ejecución del script para crear la copia de seguridad
-panel.options.system.backup.name: Nombre de la copia de seguridad
-panel.options.system.backup.name.description: Utiliza los marcadores `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` para crear el nombre de la copia de seguridad. La fecha y la hora se añaden automáticamente
 panel.options.system.cache: Caché
 panel.options.system.cache.check: Comprobación de cambios
 panel.options.system.cache.check.description: '`Todos los archivos` detecta también los cambios realizados fuera de Formwork. `Solo la carpeta` es más rápido en sitios grandes, pero esos cambios no se ven hasta que se vacía la caché'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Desactivado
 panel.options.system.plugins.enabled: Activado
 panel.options.system.security: Seguridad
 panel.options.system.session.duration: Tiempo de sesión
-panel.options.system.updates: Actualizaciones
-panel.options.system.updates.backupBefore: Crear una copia de seguridad antes de actualizar
-panel.options.system.updates.backupBefore.disabled: Desactivado
-panel.options.system.updates.backupBefore.enabled: Activado
-panel.options.system.updates.time: Tiempo mínimo entre comprobaciones de actualizaciones
 panel.options.system.uploads.processImages: Procesar (optimizar) imágenes cargadas
 panel.options.system.uploads.processImages.disabled: Desactivado
 panel.options.system.uploads.processImages.enabled: Activado
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Sin idiomas
 panel.site.languages.preferredLanguage: Usar idioma preferido del navegador
 panel.site.languages.preferredLanguage.disabled: Desactivado
 panel.site.languages.preferredLanguage.enabled: Activado
-panel.tools.backup.actions: Acciones
-panel.tools.backup.date: Fecha
-panel.tools.backup.delete: Borrar copia de seguridad
-panel.tools.backup.file: Archivo
-panel.tools.backup.size: Tamaño
-panel.tools.backups: Copias de seguridad
 panel.tools.info: Información
-panel.tools.latestBackup: 'Última copia de seguridad:'
-panel.tools.latestBackups: Últimas copias de seguridad
 panel.tools.logs: Registros
 panel.tools.logs.allLevels: Todos los niveles
 panel.tools.logs.clear: Vaciar registro
@@ -375,20 +349,6 @@ panel.tools.logs.message: Mensaje
 panel.tools.logs.refresh: Actualizar
 panel.tools.logs.search: Buscar en los mensajes
 panel.tools.tools: Herramientas
-panel.tools.updates: Actualizaciones
-panel.updates.availableForInstall: está disponible para instalar
-panel.updates.check: Comprobar actualizaciones
-panel.updates.install: Instalar
-panel.updates.installed: ¡Actualización instalada!
-panel.updates.installPrompt: ¿Te gustaría instalar la actualización?
-panel.updates.latestVersionAvailable: es la última versión disponible
-panel.updates.status.cannotCheck: No se pueden comprobar las actualizaciones. Inténtalo de nuevo más tarde.
-panel.updates.status.cannotInstall: No se puede instalar la actualización
-panel.updates.status.cannotMakeBackup: No se puede realizar una copia de seguridad antes de actualizar
-panel.updates.status.checking: Comprobando actualizaciones...
-panel.updates.status.found: Se encontraron actualizaciones
-panel.updates.status.installing: Instalando actualizaciones...
-panel.updates.status.upToDate: ¡Actualizado!
 panel.uploader.uploaded: Archivo cargado
 panel.user.actions: Acciones
 panel.user.image.actions: Acciones

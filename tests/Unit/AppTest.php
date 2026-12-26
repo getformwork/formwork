@@ -5,7 +5,6 @@ namespace Formwork\Tests\Unit;
 use ErrorException;
 use Formwork\App;
 use Formwork\Assets\Assets;
-use Formwork\Backup\Backupper;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
@@ -29,8 +28,6 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Log\Fixtures\RecordingHandlerFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Translations\Translations;
-use Formwork\Updater\SemVer;
-use Formwork\Updater\Updater;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use LogicException;
@@ -68,7 +65,7 @@ final class AppTest extends TestCase
 
     public function testVersionIsAValidSemanticVersion(): void
     {
-        $this->assertSame(App::VERSION, (string) SemVer::fromString(App::VERSION));
+        $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/', App::VERSION);
     }
 
     public function testInstanceIsShared(): void
@@ -479,8 +476,6 @@ final class AppTest extends TestCase
     }
 
     /**
-     * Updater and Backupper write inside the installation when they are created
-     *
      * @return iterable<string, array{string}>
      */
     public static function servicesProvider(): iterable
@@ -503,9 +498,6 @@ final class AppTest extends TestCase
         }
 
         foreach ($container->names() as $name) {
-            if (in_array($name, [Updater::class, Backupper::class], true)) {
-                continue;
-            }
             $definitions[$name] = [$name];
         }
 

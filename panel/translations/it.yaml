@@ -1,11 +1,3 @@
-panel.backup.backup: Esegui backup
-panel.backup.deleted: Backup eliminato
-panel.backup.error.cannotDelete: Impossibile eliminare il backup. %s.
-panel.backup.error.cannotDelete.invalidFilename: File di backup non valido
-panel.backup.error.cannotDownload: Impossibile scaricare il backup. %s.
-panel.backup.error.cannotDownload.invalidFilename: File di backup non valido.
-panel.backup.error.cannotMake: Impossibile eseguire il backup. %s.
-panel.backup.ready: Backup pronto. Inizio a scaricare...
 panel.cache.clear: Svuota cache
 panel.cache.clear.all: Svuota tutte le cache
 panel.cache.clear.config: Svuota cache configurazione
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Accedi
 panel.options.system.authentication.maxAttempts: Numero massimo di tentativi di autenticazione
 panel.options.system.authentication.pendingLogin.duration: Tempo per completare i passaggi di accesso
 panel.options.system.authentication.resetTime: Tempo di reimpostazione dei tentativi di autenticazione
-panel.options.system.backup: Backup
-panel.options.system.backup.backupFilesToKeep: Backup da tenere sul server
-panel.options.system.backup.maxExecutionTime: Tempo massimo di esecuzione per la creazione del backup
-panel.options.system.backup.name: Nome del backup
-panel.options.system.backup.name.description: Usa i segnaposto `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` per creare il nome del backup. Data e ora vengono aggiunte automaticamente
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Controllo delle modifiche
 panel.options.system.cache.check.description: '`Tutti i file` rileva anche le modifiche fatte fuori da Formwork. `Solo la cartella` è più veloce nei siti grandi, ma quelle modifiche non si vedono finché non si svuota la cache'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Disabilitati
 panel.options.system.plugins.enabled: Abilitati
 panel.options.system.security: Sicurezza
 panel.options.system.session.duration: Durata sessione
-panel.options.system.updates: Aggiornamenti
-panel.options.system.updates.backupBefore: Crea un backup prima dell'aggiornamento
-panel.options.system.updates.backupBefore.disabled: Disabilitato
-panel.options.system.updates.backupBefore.enabled: Abilitato
-panel.options.system.updates.time: Tempo minimo tra i controlli degli aggiornamenti
 panel.options.system.uploads.processImages: Elabora (ottimizza) le immagini caricate
 panel.options.system.uploads.processImages.disabled: Disabilitato
 panel.options.system.uploads.processImages.enabled: Abilitato
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Nessuna lingua
 panel.site.languages.preferredLanguage: Usa lingua preferita dal browser
 panel.site.languages.preferredLanguage.disabled: Disabilitato
 panel.site.languages.preferredLanguage.enabled: Abilitato
-panel.tools.backup.actions: Azioni
-panel.tools.backup.date: Data
-panel.tools.backup.delete: Elimina backup
-panel.tools.backup.file: File
-panel.tools.backup.size: Dimensioni
-panel.tools.backups: Backup
 panel.tools.info: Informazioni
-panel.tools.latestBackup: 'Ultimo backup:'
-panel.tools.latestBackups: Ultimi backup effettuati
 panel.tools.logs: Log
 panel.tools.logs.allLevels: Tutti i livelli
 panel.tools.logs.clear: Svuota log
@@ -375,20 +349,6 @@ panel.tools.logs.message: Messaggio
 panel.tools.logs.refresh: Aggiorna
 panel.tools.logs.search: Cerca nei messaggi
 panel.tools.tools: Strumenti
-panel.tools.updates: Aggiornamenti
-panel.updates.availableForInstall: è disponibile per l’installazione
-panel.updates.check: Cerca aggiornamenti
-panel.updates.install: Installa
-panel.updates.installed: Aggiornamento installato!
-panel.updates.installPrompt: Installare l’aggiornamento?
-panel.updates.latestVersionAvailable: è l’ultima versione disponibile
-panel.updates.status.cannotCheck: Impossibile cercare aggiornamenti. Riprova più tardi.
-panel.updates.status.cannotInstall: Impossibile installare l’aggiornamento
-panel.updates.status.cannotMakeBackup: Impossibile eseguire il backup prima di aggiornare
-panel.updates.status.checking: Cerco aggiornamenti...
-panel.updates.status.found: Aggiornamento disponibile
-panel.updates.status.installing: Installo aggiornamento...
-panel.updates.status.upToDate: Aggiornato!
 panel.uploader.uploaded: File caricato
 panel.user.actions: Azioni
 panel.user.image.actions: Azioni

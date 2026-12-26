@@ -4,8 +4,6 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Composer\InstalledVersions;
 use Formwork\App;
-use Formwork\Backup\Backupper;
-use Formwork\Http\Request;
 use Formwork\Panel\Controllers\ToolsController;
 use Formwork\Parsers\Json;
 use Formwork\Router\Router;
@@ -96,7 +94,7 @@ final class ToolsControllerTest extends TestCase
         $extensions = $this->invoke('getRequiredExtensions');
 
         $this->assertContains('mbstring', $extensions);
-        $this->assertContains('zip', $extensions);
+        $this->assertContains('gd', $extensions);
 
         foreach ($extensions as $extension) {
             $this->assertStringStartsNotWith('ext-', $extension);
@@ -126,15 +124,7 @@ final class ToolsControllerTest extends TestCase
 
     public function testPagesAreDisplayed(): void
     {
-        $path = TESTS_TMP_PATH . '/backups';
-        FileSystem::createDirectory($path);
-        FileSystem::write($path . '/backup.zip', 'zip');
-
-        $backupper = new Backupper(new Request(), ['path' => $path, 'name' => 'backup', 'maxExecutionTime' => 60, 'maxFiles' => 10, 'ignore' => []], App::instance()->rootPath(), App::instance());
-
         $responses = [
-            $this->controller()->updates(),
-            $this->controller()->backups($backupper),
             $this->controller()->info(),
             $this->makeController(ToolsController::class, system: ['debug' => ['enabled' => true]])->info(),
         ];

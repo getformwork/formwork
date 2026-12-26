@@ -18,7 +18,6 @@ use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ZipArchive;
 
 #[CoversClass(File::class)]
 #[UsesApplication]
@@ -78,7 +77,7 @@ final class FileTest extends TestCase
         yield 'markdown' => ['note.md', '# Title', 'text'];
         yield 'image' => ['picture.png', $png, 'image'];
         yield 'pdf' => ['report.pdf', '%PDF-1.4', 'pdf'];
-        yield 'zip archive' => ['bundle.zip', self::zipContent(), 'archive'];
+        yield 'zip archive' => ['bundle.zip', base64_decode('UEsDBBQAAAAAAAAAIQCpMMX+BwAAAAcAAAAJAAAAZW50cnkudHh0Y29udGVudFBLAQIUAxQAAAAAAAAAIQCpMMX+BwAAAAcAAAAJAAAAAAAAAAAAAACAAQAAAABlbnRyeS50eHRQSwUGAAAAAAEAAQA3AAAALgAAAAAA', true), 'archive'];
         yield 'gzip archive' => ['bundle.gz', (string) gzencode('content'), 'archive'];
         yield 'content wins over the extension' => ['picture.txt', $png, 'image'];
         yield 'unknown binary file' => ['blob.bin', "\0\1\2", null];
@@ -250,19 +249,6 @@ final class FileTest extends TestCase
         $file->save();
 
         $this->assertSame(['caption' => 'A custom caption'], Yaml::parseFile($meta));
-    }
-
-    private static function zipContent(): string
-    {
-        $path = (string) tempnam(sys_get_temp_dir(), 'zip');
-        $zipArchive = new ZipArchive();
-        $zipArchive->open($path, ZipArchive::OVERWRITE);
-        $zipArchive->addFromString('entry.txt', 'content');
-        $zipArchive->close();
-        $content = (string) file_get_contents($path);
-        unlink($path);
-
-        return $content;
     }
 
     private function app(): App

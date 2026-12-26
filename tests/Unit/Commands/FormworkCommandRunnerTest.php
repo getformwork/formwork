@@ -31,7 +31,7 @@ final class FormworkCommandRunnerTest extends TestCase
      */
     public static function commandResultProvider(): iterable
     {
-        $commands = ['Available Commands:', 'backup', 'cache', 'serve', 'updates'];
+        $commands = ['Available Commands:', 'cache', 'serve'];
 
         yield 'help without arguments' => [[], 0, $commands];
         yield 'help option' => [['--help'], 0, $commands];
@@ -41,10 +41,10 @@ final class FormworkCommandRunnerTest extends TestCase
         yield 'unknown command' => [['unknown'], 1, ['Invalid command: unknown.']];
         yield 'missing command' => [['--'], 1, ['The following arguments are required: [command].']];
         yield 'command arguments are passed to the command' => [['cache', 'bogus'], 1, ['Invalid action: bogus.']];
-        yield 'command options are not rejected' => [['backup', 'list', '--hostname=example.test'], 0, ['No backups found.']];
-        yield 'help of a command' => [['backup', '--help'], 0, ['Available Actions:', 'make', '!Available Commands:']];
+        yield 'command options are not rejected' => [['serve', '--host=invalid host'], 1, ['failed to listen on invalid host']];
+        yield 'help of a command' => [['cache', '--help'], 0, ['Available Actions:', 'clear', '!Available Commands:']];
         yield 'usage of a command shows its name' => [['cache', '--help'], 0, ['bin/formwork test cache', 'Available Actions:']];
-        yield 'missing arguments of a command' => [['backup', '--'], 1, ['The following arguments are required: [action].']];
+        yield 'missing arguments of a command' => [['cache', '--'], 1, ['The following arguments are required: [action].']];
     }
 
     public function testBinaryRunsTheCommands(): void
@@ -54,10 +54,12 @@ final class FormworkCommandRunnerTest extends TestCase
 
     public function testBinaryRunsOverTheSiteFormworkIsInstalledIn(): void
     {
-        $rootPath = App::instance()->rootPath();
-        FileSystem::createDirectory($rootPath . '/backup');
-        FileSystem::write($rootPath . '/backup/of-the-site.zip', '');
+        $contentPath = App::instance()->rootPath() . '/site/content/pages';
+        touch($contentPath, time() - 3600);
 
-        $this->assertBinary(['backup', 'list'], 0, ['of-the-site.zip']);
+        $this->assertBinary(['cache', 'invalidate', 'pages'], 0, ['Pages cache invalidated.']);
+
+        clearstatcache();
+        $this->assertGreaterThan(time() - 60, FileSystem::lastModifiedTime($contentPath));
     }
 }

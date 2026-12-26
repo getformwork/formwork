@@ -55,16 +55,6 @@ return fn(App $app, Site $site, Translation $translation) => [
         'permissions' => 'panel.tools',
         'icon'        => 'toolbox',
         'children'    => [
-            'backups' => [
-                'label'       => $translation->translate('panel.tools.backups'),
-                'uri'         => '/tools/backups/',
-                'permissions' => 'panel.tools.backups',
-            ],
-            'updates' => [
-                'label'       => $translation->translate('panel.tools.updates'),
-                'uri'         => '/tools/updates/',
-                'permissions' => 'panel.tools.updates',
-            ],
             'logs' => [
                 'label'       => $translation->translate('panel.tools.logs'),
                 'uri'         => '/tools/logs/',

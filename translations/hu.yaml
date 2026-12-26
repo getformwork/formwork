@@ -144,12 +144,3 @@ user.role.editor: Szerkesztő
 user.role.user: Felhasználó
 user.user: Felhasználó
 user.username: Felhasználónév
-zip.error.alreadyExists: Az archívum már létezik
-zip.error.cannotOpen: Az archívum nem nyitható meg
-zip.error.cannotRead: Az archívum nem olvasható
-zip.error.inconsistentArchive: Inkonzisztens archívum
-zip.error.invalidArgument: Érvénytelen argumentum
-zip.error.memoryFailure: Memóriahiba
-zip.error.notFound: Az archívum nem található
-zip.error.notZipArchive: Nem ZIP archívum
-zip.error.unspecified: Nem meghatározott hiba

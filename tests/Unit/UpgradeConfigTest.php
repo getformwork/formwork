@@ -20,9 +20,9 @@ use Symfony\Component\Process\Process;
 final class UpgradeConfigTest extends TestCase
 {
     /**
-     * The classes of this namespace are in the statistics plugin
+     * Namespaces of the plugins which were part of Formwork
      */
-    private const string PLUGIN_NAMESPACE = 'Formwork\Statistics\\';
+    private const array PLUGIN_NAMESPACES = ['Formwork\Backup', 'Formwork\Statistics'];
 
     public function testRenamedClassesExistOnlyWithTheirNewName(): void
     {
@@ -35,7 +35,7 @@ final class UpgradeConfigTest extends TestCase
         foreach ($matches as [, $old, $new]) {
             $this->assertFalse($this->isDefined($old), "{$old} should not exist anymore");
 
-            if (!str_starts_with($new, self::PLUGIN_NAMESPACE)) {
+            if (!array_any(self::PLUGIN_NAMESPACES, fn(string $namespace): bool => str_starts_with($new, $namespace . '\\'))) {
                 $this->assertTrue($this->isDefined($new), "{$new} should exist");
             }
         }

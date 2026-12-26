@@ -41,19 +41,5 @@ return fn(Panel $panel, Translation $translation) => [
                 ],
             ],
         ],
-        'backups' => [
-            'label'       => $translation->translate('panel.tools.backups'),
-            'icon'        => 'clock-rotate-left',
-            'variant'     => 'secondary',
-            'uri'         => $panel->uri('/tools/backups/'),
-            'permissions' => 'panel.tools.backups',
-        ],
-        'updates' => [
-            'label'       => $translation->translate('panel.updates.check'),
-            'icon'        => 'arrows-rotate-clockwise',
-            'variant'     => 'secondary',
-            'uri'         => $panel->uri('/tools/updates/'),
-            'permissions' => 'panel.tools.updates',
-        ],
     ],
 ];

@@ -1,11 +1,3 @@
-panel.backup.backup: Backup
-panel.backup.deleted: Backup verwijderd
-panel.backup.error.cannotDelete: Kan backup niet verwijderen. %s.
-panel.backup.error.cannotDelete.invalidFilename: Ongeldig back-upbestand
-panel.backup.error.cannotDownload: Kan backup niet downloaden. %s.
-panel.backup.error.cannotDownload.invalidFilename: Ongeldig back-upbestand
-panel.backup.error.cannotMake: Kan backup niet aanmaken. %s.
-panel.backup.ready: Backup gereed. Start downloaden...
 panel.cache.clear: Cache legen
 panel.cache.clear.all: Alle caches legen
 panel.cache.clear.config: Configuratiecache legen
@@ -184,11 +176,6 @@ panel.options.system.adminPanel.logoutRedirectsTo.login: Inlogpagina
 panel.options.system.authentication.maxAttempts: Maximumaantal authenticatiepogingen
 panel.options.system.authentication.pendingLogin.duration: Tijd om de inlogstappen te voltooien
 panel.options.system.authentication.resetTime: Hersteltijd voor het maximumaantal authenticatiepogingen
-panel.options.system.backup: Backup
-panel.options.system.backup.backupFilesToKeep: Backups om op de server te bewaren
-panel.options.system.backup.maxExecutionTime: Maximale uitvoertijd van het script voor het maken van de back-up
-panel.options.system.backup.name: Naam van de back-up
-panel.options.system.backup.name.description: Gebruik de tijdelijke aanduidingen `{{hostname}}`, `{{site}}`, `{{context}}`, `{{version}}`, `{{random}}` om de naam van de back-up op te bouwen. Datum en tijd worden automatisch toegevoegd
 panel.options.system.cache: Cache
 panel.options.system.cache.check: Controle op wijzigingen
 panel.options.system.cache.check.description: '`Alle bestanden` detecteert ook wijzigingen die buiten Formwork zijn gemaakt. `Alleen de map` is sneller op grote websites, maar die wijzigingen zijn pas zichtbaar nadat de cache is geleegd'
@@ -254,11 +241,6 @@ panel.options.system.plugins.disabled: Uitgeschakeld
 panel.options.system.plugins.enabled: Ingeschakeld
 panel.options.system.security: Beveiliging
 panel.options.system.session.duration: Sessie time-out
-panel.options.system.updates: Updates
-panel.options.system.updates.backupBefore: Een back-up maken vóór het bijwerken
-panel.options.system.updates.backupBefore.disabled: Uitgeschakeld
-panel.options.system.updates.backupBefore.enabled: Ingeschakeld
-panel.options.system.updates.time: Minimale tijd tussen updatecontroles
 panel.options.system.uploads.processImages: Verwerk (optimaliseer) geüploade afbeeldingen
 panel.options.system.uploads.processImages.disabled: Uitgeschakeld
 panel.options.system.uploads.processImages.enabled: Ingeschakeld
@@ -354,15 +336,7 @@ panel.site.languages.availableLanguages.noLanguages: Geen talen
 panel.site.languages.preferredLanguage: Gebruik door de browser geprefereerde taal
 panel.site.languages.preferredLanguage.disabled: Uitgeschakeld
 panel.site.languages.preferredLanguage.enabled: Ingeschakeld
-panel.tools.backup.actions: Acties
-panel.tools.backup.date: Datum
-panel.tools.backup.delete: Backup verwijderen
-panel.tools.backup.file: Bestand
-panel.tools.backup.size: Grootte
-panel.tools.backups: Backups
 panel.tools.info: Info
-panel.tools.latestBackup: 'Laatste backup:'
-panel.tools.latestBackups: Laatste backups
 panel.tools.logs: Logs
 panel.tools.logs.allLevels: Alle niveaus
 panel.tools.logs.clear: Log legen
@@ -375,20 +349,6 @@ panel.tools.logs.message: Bericht
 panel.tools.logs.refresh: Vernieuwen
 panel.tools.logs.search: Berichten doorzoeken
 panel.tools.tools: Hulpmiddelen
-panel.tools.updates: Updates
-panel.updates.availableForInstall: is beschikbaar voor installatie
-panel.updates.check: Controleer op updates
-panel.updates.install: Installeren
-panel.updates.installed: Update geïnstalleerd!
-panel.updates.installPrompt: Wil je de update installeren?
-panel.updates.latestVersionAvailable: is de nieuwste beschikbare versie
-panel.updates.status.cannotCheck: Kan niet controleren op updates. Probeer later opnieuw.
-panel.updates.status.cannotInstall: Kan update niet installeren
-panel.updates.status.cannotMakeBackup: Kan geen backup maken vóór het updaten
-panel.updates.status.checking: Controleren op updates...
-panel.updates.status.found: Updates gevonden
-panel.updates.status.installing: Updates installeren...
-panel.updates.status.upToDate: Up-to-date!
 panel.uploader.uploaded: Bestand geüpload
 panel.user.actions: Acties
 panel.user.image.actions: Acties
