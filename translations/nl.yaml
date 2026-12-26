@@ -103,6 +103,12 @@ site.info.author: Auteur
 site.info.description: Beschrijving
 site.info.language: Taal
 site.info.title: Titel
+site.languages: Talen
+site.languages.availableLanguages: Beschikbare talen
+site.languages.availableLanguages.noLanguages: Geen talen
+site.languages.preferredLanguage: Gebruik door de browser geprefereerde taal
+site.languages.preferredLanguage.disabled: Uitgeschakeld
+site.languages.preferredLanguage.enabled: Ingeschakeld
 site.maintenance: Onderhoud
 site.maintenance.enabled: Onderhoudsmodus
 site.maintenance.enabled.disabled: Uitgeschakeld
@@ -128,6 +134,8 @@ upload.error.noTemp: Tijdelijke map ontbreekt
 upload.error.partial: Het bestand is slechts gedeeltelijk geüpload
 upload.error.phpExtension: Uploaden gestopt door extensie
 upload.error.size: Het geüploade bestand overschrijdt de maximale bestandsgrootte
+user.cannotChangeEmail.alreadyUsed: Kan e-mail van gebruiker niet wijzigen, het adres is al gekoppeld aan een account
+user.cannotCreate.alreadyExists: Kan gebruiker niet aanmaken, een gebruiker met dezelfde naam bestaat al
 user.colorScheme: Kleurenschema
 user.colorScheme.auto: Automatisch
 user.colorScheme.dark: Donker
@@ -135,6 +143,7 @@ user.colorScheme.light: Licht
 user.email: E-mail
 user.fullname: Volledige naam
 user.image: Afbeelding
+user.image.cannotDelete.defaultImage: Kan standaardgebruikersafbeelding niet verwijderen
 user.language: Taal
 user.password: Wachtwoord
 user.password.placeholder: Typ een nieuw wachtwoord om te wijzigen...

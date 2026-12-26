@@ -154,6 +154,29 @@ final class RouterTest extends TestCase
         $this->assertSame('filtered', $router->dispatch()->content());
     }
 
+    #[DataProvider('filterExceptionProvider')]
+    public function testFiltersAreNotAppliedToTheirExceptions(string $request, string $expected): void
+    {
+        $router = $this->router($request);
+        $router->addFilter('maintenance', static fn(): Response => new Response('filtered'))->except('admin')->except('/api/');
+        $router->addRoute('page', '/{page:all}/')->action(static fn(): Response => new Response('route'));
+
+        $this->assertSame($expected, $router->dispatch()->content());
+        $this->assertSame(['admin', '/api/'], $router->filters()->get('maintenance')?->getExceptions());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function filterExceptionProvider(): iterable
+    {
+        yield 'an exception' => ['/admin/', 'route'];
+        yield 'inside an exception' => ['/admin/pages/', 'route'];
+        yield 'another exception' => ['/api/content/', 'route'];
+        yield 'an address starting like an exception' => ['/administration/', 'filtered'];
+        yield 'an exception inside another address' => ['/blog/admin/', 'filtered'];
+    }
+
     #[DataProvider('regexCharactersProvider')]
     public function testRegexCharactersInRoutesAreMatchedLiterally(string $route, string $path): void
     {

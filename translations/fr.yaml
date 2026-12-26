@@ -103,6 +103,12 @@ site.info.author: Auteur
 site.info.description: Description
 site.info.language: Langue
 site.info.title: Titre
+site.languages: Langues
+site.languages.availableLanguages: Langues disponibles
+site.languages.availableLanguages.noLanguages: Aucune langue
+site.languages.preferredLanguage: Utiliser la langue préférée du navigateur
+site.languages.preferredLanguage.disabled: Désactivé
+site.languages.preferredLanguage.enabled: Activé
 site.maintenance: Maintenance
 site.maintenance.enabled: Mode de maintenance
 site.maintenance.enabled.disabled: Désactivé
@@ -128,6 +134,8 @@ upload.error.noTemp: Absence du dossier temporaire
 upload.error.partial: Le fichier envoyé n’a été que partiellement téléversé
 upload.error.phpExtension: Téléversement du fichier arrêté par extension
 upload.error.size: Le fichier téléversé dépasse la taille de fichier maximale
+user.cannotChangeEmail.alreadyUsed: Impossible de modifier l’e-mail de l’utilisateur, l’adresse est déjà associée à un compte
+user.cannotCreate.alreadyExists: Impossible de créer l’utilisateur, un utilisateur portant le même nom existe déjà
 user.colorScheme: Schéma de couleur
 user.colorScheme.auto: Auto
 user.colorScheme.dark: Foncé
@@ -135,6 +143,7 @@ user.colorScheme.light: Clair
 user.email: Adresse de messagerie
 user.fullname: Nom complet
 user.image: Photo de profil
+user.image.cannotDelete.defaultImage: Impossible de supprimer l’image par défaut de l’utilisateur
 user.language: Langue
 user.password: Mot de passe
 user.password.placeholder: Tapez un nouveau mot de passe pour le modifier...

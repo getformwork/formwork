@@ -166,13 +166,17 @@ final class AppTest extends TestCase
             $translation = $app->translations()->getCurrent();
             $vars = (DynamicFieldValue::$varsLoader)();
 
-            $this->assertSame(['site', 'content', 'users', 'user', 'dateFormats', 'languages', 'mimeTypes', 'panel'], array_keys($vars));
+            $this->assertSame(['site', 'content', 'users', 'user', 'languages', 'mimeTypes', 'translations', 'dateFormats'], array_keys($vars));
             $this->assertSame($app->users()->loggedIn(), $vars['user']);
             // Loading the panel would replace the translation of the site
             $this->assertSame($translation, $app->translations()->getCurrent());
             $this->assertFalse($app->getService(Container::class)->isResolved(Panel::class));
 
-            $this->assertSame($app->panel()->availableTranslations(), Interpolator::interpolate('panel.availableTranslations()', $vars));
+            $translations = Interpolator::interpolate('translations.available()', $vars);
+            $this->assertIsArray($translations);
+            $this->assertCount(15, $translations);
+            $this->assertSame('de', array_key_first($translations));
+            $this->assertSame('English (en)', $translations['en']);
         } finally {
             $this->reload();
         }
@@ -445,7 +449,6 @@ final class AppTest extends TestCase
         $this->assertSame($app->getService(Templates::class), $app->templates());
         $this->assertSame($app->getService(Users::class), $app->users());
         $this->assertSame($app->getService(Assets::class), $app->assets());
-        $this->assertSame($app->getService(Panel::class), $app->panel());
         $this->assertSame($app->getService(EventDispatcher::class), $app->events());
         $this->assertSame($app->getService(Plugins::class), $app->plugins());
     }

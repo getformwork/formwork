@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Вимкнено
 panel.options.system.metadata.setGenerator.enabled: Увімкнено
 panel.options.system.pages.error: Сторінка помилки
 panel.options.system.pages.index: Головна сторінка
-panel.options.system.plugins: Плагіни
-panel.options.system.plugins.disabled: Вимкнено
-panel.options.system.plugins.enabled: Увімкнено
 panel.options.system.security: Безпека
 panel.options.system.session.duration: Часова сесія
 panel.options.system.uploads.processImages: Обробляти (оптимізувати) завантажені зображення
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork встановлено, але корист�
 panel.register.register: Зареєструвати нового користувача
 panel.request.error.postMaxSize: HTTP POST запит перевищує максимальний дозволений розмір
 panel.sections.toggle: Перемкнути розділ
-panel.site.languages: Мови
-panel.site.languages.availableLanguages: Доступні мови
-panel.site.languages.availableLanguages.noLanguages: Мови не доступні
-panel.site.languages.preferredLanguage: Використовувати мову браузера за замовчуванням
-panel.site.languages.preferredLanguage.disabled: Вимкнено
-panel.site.languages.preferredLanguage.enabled: Увімкнено
 panel.tools.info: Інформація
 panel.tools.logs: Логи
 panel.tools.logs.allLevels: Усі рівні
@@ -352,7 +343,6 @@ panel.tools.tools: Інструменти
 panel.uploader.uploaded: Файл завантажено
 panel.user.actions: Дії
 panel.user.image.actions: Дії
-panel.user.image.cannotDelete.defaultImage: Неможливо видалити зображення за замовчуванням користувача
 panel.user.image.delete: Видалити зображення користувача
 panel.user.image.delete.prompt: Ви впевнені, що хочете видалити зображення користувача? Цю дію не можна скасувати.
 panel.user.image.deleted: Зображення користувача видалено
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: від 3 до 20 літер, цифр �
 panel.users.nextUser: Наступний користувач
 panel.users.options: Налаштування
 panel.users.previousUser: Попередній користувач
-panel.users.user.cannotChangeEmail.alreadyUsed: Неможливо змінити електронну адресу користувача, ця адреса вже використовується
 panel.users.user.cannotChangePassword: Неможливо змінити пароль іншого користувача. Ця дія заборонена.
 panel.users.user.cannotChangeRole: Неможливо змінити роль %s. Ця дія заборонена.
-panel.users.user.cannotCreate.alreadyExists: Неможливо створити користувача, користувач з таким ім'ям вже існує
 panel.users.user.cannotCreate.emailAlreadyUsed: Неможливо створити користувача, електронна адреса вже прив’язана до облікового запису
 panel.users.user.cannotCreate.invalidFields: Неможливо створити користувача, деякі поля недійсні
 panel.users.user.cannotCreate.invalidRole: Неможливо створити користувача, недійсна роль

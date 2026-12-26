@@ -103,6 +103,12 @@ site.info.author: Συντάκτης
 site.info.description: Περιγραφή
 site.info.language: Γλώσσα
 site.info.title: Τίτλος
+site.languages: Γλώσσες
+site.languages.availableLanguages: Διαθέσιμες γλώσσες
+site.languages.availableLanguages.noLanguages: Δεν υπάρχουν γλώσσες
+site.languages.preferredLanguage: Χρήση προτιμώμενης γλώσσας του προγράμματος περιήγησης
+site.languages.preferredLanguage.disabled: Απενεργοποιημένο
+site.languages.preferredLanguage.enabled: Ενεργοποιημένο
 site.maintenance: Συντήρηση
 site.maintenance.enabled: Λειτουργία συντήρησης
 site.maintenance.enabled.disabled: Απενεργοποιημένη
@@ -128,6 +134,8 @@ upload.error.noTemp: Λείπει προσωρινός φάκελος
 upload.error.partial: Το αρχείο μεταφορτώθηκε μερικώς
 upload.error.phpExtension: Η μεταφόρτωση σταμάτησε από επέκταση PHP
 upload.error.size: Το αρχείο ξεπερνά το μέγιστο επιτρεπόμενο μέγεθος
+user.cannotChangeEmail.alreadyUsed: Δεν είναι δυνατή η αλλαγή email, η διεύθυνση χρησιμοποιείται ήδη
+user.cannotCreate.alreadyExists: Δεν είναι δυνατή η δημιουργία χρήστη, υπάρχει ήδη χρήστης με το ίδιο όνομα
 user.colorScheme: Χρωματικό θέμα
 user.colorScheme.auto: Αυτόματο
 user.colorScheme.dark: Σκούρο
@@ -135,6 +143,7 @@ user.colorScheme.light: Ανοιχτό
 user.email: Email
 user.fullname: Πλήρες όνομα
 user.image: Εικόνα
+user.image.cannotDelete.defaultImage: Δεν είναι δυνατή η διαγραφή της προεπιλεγμένης εικόνας χρήστη
 user.language: Γλώσσα
 user.password: Κωδικός πρόσβασης
 user.password.placeholder: Πληκτρολογήστε νέο κωδικό για αλλαγή...

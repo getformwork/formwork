@@ -262,7 +262,7 @@ final class FieldTest extends TestCase
 
     public function testViewIsNamedAfterTheType(): void
     {
-        $this->assertSame('@panel.fields.text', new FieldFixture('name', ['type' => 'text'])->view());
+        $this->assertNull(new FieldFixture('name', ['type' => 'text'])->view());
     }
 
     public function testValuesThatAreNotStringsAreNotTranslated(): void

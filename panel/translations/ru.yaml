@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Отключено
 panel.options.system.metadata.setGenerator.enabled: Включено
 panel.options.system.pages.error: Страница ошибки
 panel.options.system.pages.index: Главная страница
-panel.options.system.plugins: Плагины
-panel.options.system.plugins.disabled: Отключено
-panel.options.system.plugins.enabled: Включено
 panel.options.system.security: Безопасность
 panel.options.system.session.duration: Тайм-аут сеанса
 panel.options.system.uploads.processImages: Обрабатывать (оптимизировать) загруженные изображения
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork Администратор установл�
 panel.register.register: Регистрация нового пользователя
 panel.request.error.postMaxSize: Запрос HTTP POST превышает максимально допустимый размер
 panel.sections.toggle: Переключить раздел
-panel.site.languages: Языки
-panel.site.languages.availableLanguages: Доступные Языки
-panel.site.languages.availableLanguages.noLanguages: Нет Языков
-panel.site.languages.preferredLanguage: Использовать предпочитаемый язык браузера
-panel.site.languages.preferredLanguage.disabled: Выключить
-panel.site.languages.preferredLanguage.enabled: Включить
 panel.tools.info: Информация
 panel.tools.logs: Логи
 panel.tools.logs.allLevels: Все уровни
@@ -352,7 +343,6 @@ panel.tools.tools: Инструменты
 panel.uploader.uploaded: Файл загружен
 panel.user.actions: Действия
 panel.user.image.actions: Действия
-panel.user.image.cannotDelete.defaultImage: Невозможно удалить изображение пользователя по умолчанию
 panel.user.image.delete: Удалить изображение пользователя
 panel.user.image.delete.prompt: Вы уверены, что хотите удалить изображение пользователя? Это действие нельзя отменить.
 panel.user.image.deleted: Изображение пользователя удалено
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: между 3-20 букв, цифр и -
 panel.users.nextUser: Следующий пользователь
 panel.users.options: Параметры
 panel.users.previousUser: Предыдущий пользователь
-panel.users.user.cannotChangeEmail.alreadyUsed: Невозможно изменить адрес электронной почты, он уже связан с другим аккаунтом
 panel.users.user.cannotChangePassword: Невозможно изменить пароль другого пользователя. Действие не допускается.
 panel.users.user.cannotChangeRole: Невозможно изменить роль %s. Действие не допускается.
-panel.users.user.cannotCreate.alreadyExists: Невозможно создать пользователь, пользователь с таким именем уже существует
 panel.users.user.cannotCreate.emailAlreadyUsed: Невозможно создать пользователя, адрес электронной почты уже связан с другим аккаунтом
 panel.users.user.cannotCreate.invalidFields: Невозможно создать пользователя, некоторые поля недействительны
 panel.users.user.cannotCreate.invalidRole: Невозможно создать пользователя, недопустимая роль

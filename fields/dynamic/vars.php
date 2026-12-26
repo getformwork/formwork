@@ -1,13 +1,14 @@
 <?php
 
 use Formwork\App;
+use Formwork\Config\Config;
 use Formwork\Languages\LanguageCodes;
-use Formwork\Panel\DateFormats;
 use Formwork\Site;
 use Formwork\Users\Users;
+use Formwork\Utils\FileSystem;
 use Formwork\Utils\MimeType;
 
-return function (App $app, Site $site, Users $users) {
+return function (App $app, Config $config, Site $site, Users $users) {
     return [
         'site' => $site,
 
@@ -19,12 +20,6 @@ return function (App $app, Site $site, Users $users) {
         // The logged in user, if any. In the schemes of the users it's replaced by the user to which the fields belong
         'user' => $users->loggedIn(),
 
-        'dateFormats' => [
-            'date'      => DateFormats::date(),
-            'hour'      => DateFormats::hour(),
-            'timezones' => DateFormats::timezones(),
-        ],
-
         'languages' => [
             'names' => LanguageCodes::names(),
         ],
@@ -33,9 +28,20 @@ return function (App $app, Site $site, Users $users) {
             'getExtensionTypes' => MimeType::extensionTypes(...),
         ],
 
-        'panel' => [
-            // Resolving the panel changes the current translation, so do it only if needed
-            'availableTranslations' => fn() => $app->panel()->availableTranslations(),
+        'translations' => [
+            // Languages in which Formwork is translated, that users can choose
+            'available' => function () use ($config): array {
+                $translations = [];
+
+                foreach (FileSystem::listFiles($config->getString('system.translations.paths.system')) as $file) {
+                    $code = FileSystem::name($file);
+                    $translations[$code] = LanguageCodes::codeToNativeName($code) . " ({$code})";
+                }
+
+                ksort($translations);
+
+                return $translations;
+            },
         ],
     ];
 };

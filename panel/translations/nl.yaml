@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Uitgeschakeld
 panel.options.system.metadata.setGenerator.enabled: Ingeschakeld
 panel.options.system.pages.error: Foutpagina
 panel.options.system.pages.index: Indexpagina
-panel.options.system.plugins: Plug-ins
-panel.options.system.plugins.disabled: Uitgeschakeld
-panel.options.system.plugins.enabled: Ingeschakeld
 panel.options.system.security: Beveiliging
 panel.options.system.session.duration: Sessie time-out
 panel.options.system.uploads.processImages: Verwerk (optimaliseer) geüploade afbeeldingen
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork is geïnstalleerd maar er zijn geen gebruike
 panel.register.register: Nieuwe gebruiker registreren
 panel.request.error.postMaxSize: De HTTP POST-aanvraag overschrijdt de maximaal toegestane grootte
 panel.sections.toggle: Sectie wisselen
-panel.site.languages: Talen
-panel.site.languages.availableLanguages: Beschikbare talen
-panel.site.languages.availableLanguages.noLanguages: Geen talen
-panel.site.languages.preferredLanguage: Gebruik door de browser geprefereerde taal
-panel.site.languages.preferredLanguage.disabled: Uitgeschakeld
-panel.site.languages.preferredLanguage.enabled: Ingeschakeld
 panel.tools.info: Info
 panel.tools.logs: Logs
 panel.tools.logs.allLevels: Alle niveaus
@@ -352,7 +343,6 @@ panel.tools.tools: Hulpmiddelen
 panel.uploader.uploaded: Bestand geüpload
 panel.user.actions: Acties
 panel.user.image.actions: Acties
-panel.user.image.cannotDelete.defaultImage: Kan standaardgebruikersafbeelding niet verwijderen
 panel.user.image.delete: Gebruikersafbeelding verwijderen
 panel.user.image.delete.prompt: Weet je zeker dat je de gebruikersafbeelding wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.
 panel.user.image.deleted: Gebruikersafbeelding verwijderd
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: tussen 3-20 letters, cijfers en - . _
 panel.users.nextUser: Volgende gebruiker
 panel.users.options: Opties
 panel.users.previousUser: Vorige gebruiker
-panel.users.user.cannotChangeEmail.alreadyUsed: Kan e-mail van gebruiker niet wijzigen, het adres is al gekoppeld aan een account
 panel.users.user.cannotChangePassword: Kan wachtwoord van een andere gebruiker niet wijzigen. Deze actie is niet toegestaan.
 panel.users.user.cannotChangeRole: Kan rol van %s niet wijzigen. Deze actie is niet toegestaan.
-panel.users.user.cannotCreate.alreadyExists: Kan gebruiker niet aanmaken, een gebruiker met dezelfde naam bestaat al
 panel.users.user.cannotCreate.emailAlreadyUsed: Kan gebruiker niet aanmaken, het e-mailadres is al gekoppeld aan een account
 panel.users.user.cannotCreate.invalidFields: Gebruiker kan niet worden aangemaakt, sommige velden zijn ongeldig
 panel.users.user.cannotCreate.invalidRole: Kan gebruiker niet aanmaken, ongeldige rol

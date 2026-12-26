@@ -103,6 +103,12 @@ site.info.author: Författare
 site.info.description: Beskrivning
 site.info.language: Språk
 site.info.title: Titel
+site.languages: Språk
+site.languages.availableLanguages: Tillgängliga språk
+site.languages.availableLanguages.noLanguages: Inga språk
+site.languages.preferredLanguage: Använd webbläsarens föredragna språk
+site.languages.preferredLanguage.disabled: Inaktiverad
+site.languages.preferredLanguage.enabled: Aktiverad
 site.maintenance: Underhåll
 site.maintenance.enabled: Underhållsläge
 site.maintenance.enabled.disabled: Inaktiverat
@@ -128,6 +134,8 @@ upload.error.noTemp: Saknar temporär mapp
 upload.error.partial: Den uppladdade filen laddades bara upp delvis
 upload.error.phpExtension: Filuppladdningen stoppades av ett tillägg
 upload.error.size: Den uppladdade filen överskrider den maximala filstorleken
+user.cannotChangeEmail.alreadyUsed: Kan inte ändra användarens e-post, adressen är redan associerad med ett konto
+user.cannotCreate.alreadyExists: Kan inte skapa användare, en användare med samma namn finns redan
 user.colorScheme: Färgschema
 user.colorScheme.auto: Auto
 user.colorScheme.dark: Mörkt
@@ -135,6 +143,7 @@ user.colorScheme.light: Ljust
 user.email: E-post
 user.fullname: Fullständigt namn
 user.image: Bild
+user.image.cannotDelete.defaultImage: Kan inte ta bort standardanvändarbilden
 user.language: Språk
 user.password: Lösenord
 user.password.placeholder: Skriv ett nytt lösenord för att ändra...

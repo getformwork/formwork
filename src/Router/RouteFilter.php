@@ -47,6 +47,13 @@ class RouteFilter
     protected string $prefix = '';
 
     /**
+     * Prefixes of the requests to which the filter does not apply
+     *
+     * @var list<string>
+     */
+    protected array $exceptions = [];
+
+    /**
      * @param callable|string $action
      */
     public function __construct(
@@ -133,5 +140,28 @@ class RouteFilter
     public function getPrefix(): string
     {
         return $this->prefix;
+    }
+
+    /**
+     * Do not apply the filter to the requests with the given prefix, e.g. because they have their own checks
+     *
+     * @since 3.0.0
+     */
+    public function except(string $prefix): self
+    {
+        $this->exceptions[] = $prefix;
+        return $this;
+    }
+
+    /**
+     * Get the prefixes of the requests to which the filter does not apply
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function getExceptions(): array
+    {
+        return $this->exceptions;
     }
 }

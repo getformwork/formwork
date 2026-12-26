@@ -103,6 +103,12 @@ site.info.author: Автор
 site.info.description: Опис
 site.info.language: Мова
 site.info.title: Назва
+site.languages: Мови
+site.languages.availableLanguages: Доступні мови
+site.languages.availableLanguages.noLanguages: Мови не доступні
+site.languages.preferredLanguage: Використовувати мову браузера за замовчуванням
+site.languages.preferredLanguage.disabled: Вимкнено
+site.languages.preferredLanguage.enabled: Увімкнено
 site.maintenance: Обслуговування
 site.maintenance.enabled: Режим обслуговування
 site.maintenance.enabled.disabled: Вимкнено
@@ -128,6 +134,8 @@ upload.error.noTemp: Відсутня тимчасова папка
 upload.error.partial: Завантажено лише частину файлу
 upload.error.phpExtension: Завантаження файлу зупинено розширенням
 upload.error.size: Завантажений файл перевищує максимальний розмір
+user.cannotChangeEmail.alreadyUsed: Неможливо змінити електронну адресу користувача, ця адреса вже використовується
+user.cannotCreate.alreadyExists: Неможливо створити користувача, користувач з таким ім'ям вже існує
 user.colorScheme: Колірна схема
 user.colorScheme.auto: Авто
 user.colorScheme.dark: Темна
@@ -135,6 +143,7 @@ user.colorScheme.light: Світла
 user.email: Електронна пошта
 user.fullname: Повне ім'я
 user.image: Зображення
+user.image.cannotDelete.defaultImage: Неможливо видалити зображення за замовчуванням користувача
 user.language: Мова
 user.password: Пароль
 user.password.placeholder: Введіть новий пароль для зміни...

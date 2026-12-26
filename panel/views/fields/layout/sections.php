@@ -18,7 +18,7 @@
                         <?php foreach ($fields->getMultiple($section->get('fields', [])) as $field) : ?>
                             <?php if ($field?->isVisible()) : ?>
                                 <div class="<?= $this->classes(["col-md-{$field->get('width', '12-12')}"]) ?>">
-                                    <?php $this->insert($field->view(), ['field' => $field]) ?>
+                                    <?php $this->insert($this->fieldView($field), ['field' => $field]) ?>
                                 </div>
                             <?php endif ?>
                         <?php endforeach ?>

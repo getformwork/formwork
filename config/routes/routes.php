@@ -1,6 +1,5 @@
 <?php
 
-use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
@@ -67,11 +66,7 @@ return [
 
     'filters' => [
         'request.validateSize' => [
-            'action' => static function (Config $config, Request $request, Router $router, ErrorsControllerInterface $errorsController) {
-                if ($config->getBool('system.panel.enabled') && $router->requestHasPrefix($config->getString('system.panel.root'))) {
-                    return;
-                }
-
+            'action' => static function (Request $request, ErrorsControllerInterface $errorsController) {
                 // Validate HTTP request Content-Length according to `post_max_size` directive
                 if ($request->contentLength() !== null) {
                     $maxSize = FileSystem::shorthandToBytes(ini_get('post_max_size') ?: '0');
@@ -86,12 +81,7 @@ return [
         ],
 
         'request.validateCsrf' => [
-            'action' => static function (Config $config, Request $request, Router $router, CsrfToken $csrfToken, ErrorsControllerInterface $errorsController) {
-                if ($config->getBool('system.panel.enabled') && $router->requestHasPrefix($config->getString('system.panel.root'))) {
-                    // CSRF validation is handled by a separate filter in the panel routes
-                    return;
-                }
-
+            'action' => static function (Request $request, CsrfToken $csrfToken, ErrorsControllerInterface $errorsController) {
                 $tokenName = (string) $request->input()->get('csrf-token-name', 'site');
                 $token = (string) $request->input()->get('csrf-token');
 
@@ -105,7 +95,7 @@ return [
         ],
 
         'language' => [
-            'action' => function (Config $config, Request $request, Router $router, Languages $languages) {
+            'action' => function (Request $request, Router $router, Languages $languages) {
                 if (!$languages->hasMultiple()) {
                     return;
                 }
@@ -113,10 +103,6 @@ return [
                     // @phpstan-ignore method.internal
                     $router->setRequest(Str::removeStart($router->request(), '/' . $requested));
                 } elseif (($preferred = $languages->preferred()) !== null) {
-                    // Don't redirect if we are in Panel
-                    if ($config->getBool('system.panel.enabled') && $router->requestHasPrefix($config->getString('system.panel.root'))) {
-                        return;
-                    }
                     return new RedirectResponse($request->root() . $preferred . $router->request());
                 }
             },

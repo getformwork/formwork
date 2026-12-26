@@ -104,13 +104,13 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get the name of the view used to display the field in the panel
+     * Get the name of the view used to display the field, or `null` to use the default one for its type
      *
      * @since 3.0.0
      */
-    public function view(): string
+    public function view(): ?string
     {
-        return "@panel.fields.{$this->type()}";
+        return null;
     }
 
     /**

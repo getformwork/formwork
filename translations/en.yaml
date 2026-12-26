@@ -103,6 +103,12 @@ site.info.author: Author
 site.info.description: Description
 site.info.language: Language
 site.info.title: Title
+site.languages: Languages
+site.languages.availableLanguages: Available languages
+site.languages.availableLanguages.noLanguages: No languages
+site.languages.preferredLanguage: Use browser preferred language
+site.languages.preferredLanguage.disabled: Disabled
+site.languages.preferredLanguage.enabled: Enabled
 site.maintenance: Maintenance
 site.maintenance.enabled: Maintenance mode
 site.maintenance.enabled.disabled: Disabled
@@ -128,6 +134,8 @@ upload.error.noTemp: Missing a temporary folder
 upload.error.partial: The uploaded file was only partially uploaded
 upload.error.phpExtension: File upload stopped by extension
 upload.error.size: The uploaded file exceeds the maximum file size
+user.cannotChangeEmail.alreadyUsed: Cannot change the user email, the address is already associated with an account
+user.cannotCreate.alreadyExists: Cannot create user, a user with the same name already exists
 user.colorScheme: Color scheme
 user.colorScheme.auto: Auto
 user.colorScheme.dark: Dark
@@ -135,6 +143,7 @@ user.colorScheme.light: Light
 user.email: Email
 user.fullname: Full name
 user.image: Image
+user.image.cannotDelete.defaultImage: Cannot delete the default user image
 user.language: Language
 user.password: Password
 user.password.placeholder: Type a new password to change...

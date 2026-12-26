@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Απενεργοποιημ�
 panel.options.system.metadata.setGenerator.enabled: Ενεργοποιημένο
 panel.options.system.pages.error: Σελίδα σφάλματος
 panel.options.system.pages.index: Σελίδα ευρετηρίου
-panel.options.system.plugins: Πρόσθετα
-panel.options.system.plugins.disabled: Απενεργοποιημένο
-panel.options.system.plugins.enabled: Ενεργοποιημένο
 panel.options.system.security: Ασφάλεια
 panel.options.system.session.duration: Λήξη συνεδρίας
 panel.options.system.uploads.processImages: Βελτιστοποίηση εικόνων κατά τη μεταφόρτωση
@@ -330,12 +327,6 @@ panel.register.createUser: Το Formwork έχει εγκατασταθεί αλ�
 panel.register.register: Εγγραφή νέου χρήστη
 panel.request.error.postMaxSize: Το αίτημα HTTP POST υπερβαίνει το μέγιστο επιτρεπόμενο μέγεθος
 panel.sections.toggle: Εναλλαγή ενότητας
-panel.site.languages: Γλώσσες
-panel.site.languages.availableLanguages: Διαθέσιμες γλώσσες
-panel.site.languages.availableLanguages.noLanguages: Δεν υπάρχουν γλώσσες
-panel.site.languages.preferredLanguage: Χρήση προτιμώμενης γλώσσας του προγράμματος περιήγησης
-panel.site.languages.preferredLanguage.disabled: Απενεργοποιημένο
-panel.site.languages.preferredLanguage.enabled: Ενεργοποιημένο
 panel.tools.info: Πληροφορίες
 panel.tools.logs: Καταγραφές
 panel.tools.logs.allLevels: Όλα τα επίπεδα
@@ -352,7 +343,6 @@ panel.tools.tools: Εργαλεία
 panel.uploader.uploaded: Το αρχείο μεταφορτώθηκε
 panel.user.actions: Ενέργειες
 panel.user.image.actions: Ενέργειες
-panel.user.image.cannotDelete.defaultImage: Δεν είναι δυνατή η διαγραφή της προεπιλεγμένης εικόνας χρήστη
 panel.user.image.delete: Διαγραφή εικόνας χρήστη
 panel.user.image.delete.prompt: Θέλεις σίγουρα να διαγράψεις την εικόνα; Η ενέργεια δεν μπορεί να αναιρεθεί.
 panel.user.image.deleted: Η εικόνα χρήστη διαγράφηκε
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: 3–20 γράμματα, αριθμοί
 panel.users.nextUser: Επόμενος χρήστης
 panel.users.options: Επιλογές
 panel.users.previousUser: Προηγούμενος χρήστης
-panel.users.user.cannotChangeEmail.alreadyUsed: Δεν είναι δυνατή η αλλαγή email, η διεύθυνση χρησιμοποιείται ήδη
 panel.users.user.cannotChangePassword: Δεν μπορείς να αλλάξεις τον κωδικό άλλου χρήστη. Η ενέργεια δεν επιτρέπεται.
 panel.users.user.cannotChangeRole: Δεν είναι δυνατή η αλλαγή ρόλου του %s. Η ενέργεια δεν επιτρέπεται.
-panel.users.user.cannotCreate.alreadyExists: Δεν είναι δυνατή η δημιουργία χρήστη, υπάρχει ήδη χρήστης με το ίδιο όνομα
 panel.users.user.cannotCreate.emailAlreadyUsed: Δεν είναι δυνατή η δημιουργία χρήστη, το email χρησιμοποιείται ήδη
 panel.users.user.cannotCreate.invalidFields: Δεν είναι δυνατή η δημιουργία χρήστη, ορισμένα πεδία δεν είναι έγκυρα
 panel.users.user.cannotCreate.invalidRole: Δεν είναι δυνατή η δημιουργία χρήστη, μη έγκυρος ρόλος

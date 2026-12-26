@@ -194,7 +194,7 @@ class Users extends ContentType
     public function deleteImage(User $user): void
     {
         if ($user->image() === null) {
-            throw new TranslatedException('Cannot delete default user image', 'panel.user.image.cannotDelete.defaultImage');
+            throw new TranslatedException('Cannot delete default user image', 'user.image.cannotDelete.defaultImage');
         }
 
         $user->set('image', null);
@@ -275,7 +275,7 @@ class Users extends ContentType
         $existingUsername = array_find($this->store->ids(), static fn(string $id): bool => strcasecmp($id, $username) === 0);
 
         if ($existingUsername !== null && $this->find($existingUsername) !== $user) {
-            throw new TranslatedException(sprintf('Cannot save the user "%s", the username is already used', $username), 'panel.users.user.cannotCreate.alreadyExists');
+            throw new TranslatedException(sprintf('Cannot save the user "%s", the username is already used', $username), 'user.cannotCreate.alreadyExists');
         }
     }
 
@@ -294,7 +294,7 @@ class Users extends ContentType
 
         foreach ($this->store->all() as $id => $data) {
             if ($id !== $username && strcasecmp((string) ($data['email'] ?? ''), $email) === 0) {
-                throw new TranslatedException(sprintf('Cannot change the email of the user "%s", the address is already used', $username), 'panel.users.user.cannotChangeEmail.alreadyUsed');
+                throw new TranslatedException(sprintf('Cannot change the email of the user "%s", the address is already used', $username), 'user.cannotChangeEmail.alreadyUsed');
             }
         }
     }

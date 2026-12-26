@@ -332,7 +332,7 @@ return [
         ],
 
         'panel.checkAssets' => [
-            'action' => static function (App $app, Config $config) {
+            'action' => static function (Panel $panel, Config $config, ViewFactory $viewFactory) {
                 $path = $config->getString('system.panel.paths.assets');
                 $assets = ['css/panel.min.css', 'js/app.min.js'];
 
@@ -340,7 +340,7 @@ return [
                     $assetPath = FileSystem::joinPaths($path, $asset);
                     if (!FileSystem::isFile($assetPath, assertExists: false)) {
                         return new Response(
-                            $app->getService(ViewFactory::class)->make('@system.errors.panel.assets')->render(),
+                            $viewFactory->make('@panel.errors.assets')->render(),
                             ResponseStatus::InternalServerError,
                         );
                     }

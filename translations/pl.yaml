@@ -103,6 +103,12 @@ site.info.author: Autor
 site.info.description: Opis
 site.info.language: Język
 site.info.title: Tytuł
+site.languages: Języki
+site.languages.availableLanguages: Dostępne języki
+site.languages.availableLanguages.noLanguages: Brak języków
+site.languages.preferredLanguage: Użyj preferowanego języka przeglądarki
+site.languages.preferredLanguage.disabled: Wyłączone
+site.languages.preferredLanguage.enabled: Włączone
 site.maintenance: Tryb konserwacji
 site.maintenance.enabled: Tryb konserwacji
 site.maintenance.enabled.disabled: Wyłączony
@@ -128,6 +134,8 @@ upload.error.noTemp: Brak folderu tymczasowego
 upload.error.partial: Plik został przesłany tylko częściowo
 upload.error.phpExtension: Przesyłanie pliku zatrzymane przez rozszerzenie
 upload.error.size: Rozmiar pliku przekracza maksymalny dozwolony
+user.cannotChangeEmail.alreadyUsed: Nie można zmienić adresu e-mail użytkownika, adres jest już powiązany z kontem
+user.cannotCreate.alreadyExists: Nie można utworzyć użytkownika, użytkownik o tej samej nazwie już istnieje
 user.colorScheme: Schemat kolorów
 user.colorScheme.auto: Automatyczny
 user.colorScheme.dark: Ciemny
@@ -135,6 +143,7 @@ user.colorScheme.light: Jasny
 user.email: Email
 user.fullname: Pełne imię i nazwisko
 user.image: Obraz
+user.image.cannotDelete.defaultImage: Nie można usunąć domyślnego obrazu użytkownika
 user.language: Język
 user.password: Hasło
 user.password.placeholder: Wpisz nowe hasło, aby je zmienić...

@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Desactivado
 panel.options.system.metadata.setGenerator.enabled: Activado
 panel.options.system.pages.error: Página de error
 panel.options.system.pages.index: Página de índice
-panel.options.system.plugins: Complementos
-panel.options.system.plugins.disabled: Desactivado
-panel.options.system.plugins.enabled: Activado
 panel.options.system.security: Seguridad
 panel.options.system.session.duration: Tiempo de sesión
 panel.options.system.uploads.processImages: Procesar (optimizar) imágenes cargadas
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork está instalado pero no se encontraron usuar
 panel.register.register: Registrar nuevo usuario
 panel.request.error.postMaxSize: La solicitud POST excede el tamaño máximo permitido
 panel.sections.toggle: Alternar sección
-panel.site.languages: Idiomas
-panel.site.languages.availableLanguages: Idiomas disponibles
-panel.site.languages.availableLanguages.noLanguages: Sin idiomas
-panel.site.languages.preferredLanguage: Usar idioma preferido del navegador
-panel.site.languages.preferredLanguage.disabled: Desactivado
-panel.site.languages.preferredLanguage.enabled: Activado
 panel.tools.info: Información
 panel.tools.logs: Registros
 panel.tools.logs.allLevels: Todos los niveles
@@ -352,7 +343,6 @@ panel.tools.tools: Herramientas
 panel.uploader.uploaded: Archivo cargado
 panel.user.actions: Acciones
 panel.user.image.actions: Acciones
-panel.user.image.cannotDelete.defaultImage: No se puede eliminar la imagen predeterminada del usuario
 panel.user.image.delete: Eliminar imagen del usuario
 panel.user.image.delete.prompt: ¿Está seguro de que desea eliminar la imagen del usuario? Esta acción no se puede deshacer.
 panel.user.image.deleted: Imagen del usuario eliminada
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: entre 3 y 20 letras, dígitos y - . _
 panel.users.nextUser: Usuario siguiente
 panel.users.options: Opciones
 panel.users.previousUser: Usuario anterior
-panel.users.user.cannotChangeEmail.alreadyUsed: No se puede cambiar el correo del usuario, la dirección ya está asociada a una cuenta
 panel.users.user.cannotChangePassword: No se puede cambiar la contraseña de otro usuario. La acción no está permitida.
 panel.users.user.cannotChangeRole: No se puede cambiar el rol de %s. La acción no está permitida.
-panel.users.user.cannotCreate.alreadyExists: No se puede crear el usuario, ya existe un usuario con el mismo nombre
 panel.users.user.cannotCreate.emailAlreadyUsed: No se puede crear el usuario, la dirección de correo ya está asociada a una cuenta
 panel.users.user.cannotCreate.invalidFields: No se puede crear el usuario, algunos campos no son válidos
 panel.users.user.cannotCreate.invalidRole: No se puede crear el usuario, rol no válido

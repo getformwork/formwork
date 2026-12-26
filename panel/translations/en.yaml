@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Disabled
 panel.options.system.metadata.setGenerator.enabled: Enabled
 panel.options.system.pages.error: Error page
 panel.options.system.pages.index: Index page
-panel.options.system.plugins: Plugins
-panel.options.system.plugins.disabled: Disabled
-panel.options.system.plugins.enabled: Enabled
 panel.options.system.security: Security
 panel.options.system.session.duration: Session timeout
 panel.options.system.uploads.processImages: Process (optimize) uploaded images
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork is installed but no users were found. Please
 panel.register.register: Register new user
 panel.request.error.postMaxSize: The HTTP POST request exceeds the maximum allowed size
 panel.sections.toggle: Toggle section
-panel.site.languages: Languages
-panel.site.languages.availableLanguages: Available languages
-panel.site.languages.availableLanguages.noLanguages: No languages
-panel.site.languages.preferredLanguage: Use browser preferred language
-panel.site.languages.preferredLanguage.disabled: Disabled
-panel.site.languages.preferredLanguage.enabled: Enabled
 panel.tools.info: Info
 panel.tools.logs: Logs
 panel.tools.logs.allLevels: All levels
@@ -352,7 +343,6 @@ panel.tools.tools: Tools
 panel.uploader.uploaded: File uploaded
 panel.user.actions: Actions
 panel.user.image.actions: Actions
-panel.user.image.cannotDelete.defaultImage: Cannot delete the default user image
 panel.user.image.delete: Delete user image
 panel.user.image.delete.prompt: Are you sure you want to delete the user image? This action can’t be undone.
 panel.user.image.deleted: User image deleted
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: between 3-20 letters, digits and - . _
 panel.users.nextUser: Next user
 panel.users.options: Options
 panel.users.previousUser: Previous user
-panel.users.user.cannotChangeEmail.alreadyUsed: Cannot change the user email, the address is already associated with an account
 panel.users.user.cannotChangePassword: Cannot change the password of another user. The action is not allowed.
 panel.users.user.cannotChangeRole: Cannot change the role of %s. The action is not allowed.
-panel.users.user.cannotCreate.alreadyExists: Cannot create user, a user with the same name already exists
 panel.users.user.cannotCreate.emailAlreadyUsed: Cannot create user, the email address is already associated with an account
 panel.users.user.cannotCreate.invalidFields: Cannot create user, some fields are invalid
 panel.users.user.cannotCreate.invalidRole: Cannot create user, invalid role

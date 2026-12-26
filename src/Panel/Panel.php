@@ -8,7 +8,6 @@ use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Session\MessageType;
-use Formwork\Languages\LanguageCodes;
 use Formwork\Panel\Actions\ActionCollection;
 use Formwork\Panel\Events\PanelActionsLoadedEvent;
 use Formwork\Panel\Events\PanelNavigationLoadedEvent;
@@ -57,13 +56,6 @@ final class Panel
      * @var array<string, SectionCollection>
      */
     private array $sections = [];
-
-    /**
-     * Available panel translations
-     *
-     * @var array<string, string>
-     */
-    private array $availableTranslations;
 
     public function __construct(
         private readonly Container $container,
@@ -276,33 +268,6 @@ final class Panel
     public function compatibleColorSchemes(): string
     {
         return $this->colorSchemeOption()->getCompatibleSchemes();
-    }
-
-    /**
-     * Get the available translations of the panel, by language code
-     *
-     * @return array<string, string>
-     */
-    public function availableTranslations(): array
-    {
-        if (isset($this->availableTranslations)) {
-            return $this->availableTranslations;
-        }
-
-        $translations = [];
-
-        $path = $this->config->getString('system.translations.paths.panel');
-
-        foreach (FileSystem::listFiles($path) as $file) {
-            if (FileSystem::extension($file) === 'yaml') {
-                $code = FileSystem::name($file);
-                $translations[$code] = LanguageCodes::codeToNativeName($code) . " ({$code})";
-            }
-        }
-
-        ksort($translations);
-
-        return $this->availableTranslations = $translations;
     }
 
     /**

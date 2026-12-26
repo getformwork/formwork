@@ -269,7 +269,7 @@ final class FieldViewsTest extends TestCase
         $field = $this->app->getService(FieldFactory::class)->make('field', ['type' => $type, ...$config]);
         $field->set('value', $value);
 
-        return $this->renderView($field->view(), ['field' => $field]);
+        return $this->renderView($field->view() ?? "@panel.fields.{$field->type()}", ['field' => $field]);
     }
 
     /**

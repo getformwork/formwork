@@ -61,7 +61,7 @@ final class AccessGuard
                 return;
             }
 
-            $this->request->session()->set(AuthenticationController::SESSION_REDIRECT_KEY, $this->app->panel()->route());
+            $this->request->session()->set(AuthenticationController::SESSION_REDIRECT_KEY, $this->app->getService(Panel::class)->route());
             $routeActionResolvedEvent->setAction(fn() => new RedirectResponse($this->app->uri()->route('panel.login')));
         }
     }

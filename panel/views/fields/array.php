@@ -23,7 +23,7 @@
                 <?php endif ?>
                 <div class="form-input-array-value">
                     <?php $items->set('autofocus', $autofocus && !$field->isAssociative()) ?>
-                    <?php $this->insert($items->view(), ['field' => $items]) ?>
+                    <?php $this->insert($this->fieldView($items), ['field' => $items]) ?>
                 </div>
             </div>
             <button type="button" class="button button-link form-input-array-remove" title="<?= $this->translate('fields.array.remove') ?>" aria-label="<?= $this->translate('fields.array.remove') ?>"><?= $this->icon('minus-circle') ?></button>

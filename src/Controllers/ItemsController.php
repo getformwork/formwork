@@ -25,7 +25,7 @@ final class ItemsController extends AbstractController
      */
     public function load(RouteParams $routeParams): Response
     {
-        if ($this->app->site()->get('maintenance.enabled') && !$this->app->panel()->isLoggedIn()) {
+        if ($this->app->site()->get('maintenance.enabled') && $this->app->users()->loggedIn() === null) {
             return $this->forward(PageController::class, 'load');
         }
 

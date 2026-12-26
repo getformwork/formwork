@@ -8,6 +8,9 @@ use Formwork\Config\Config;
 use Formwork\Content\ContentServiceProvider;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
+use Formwork\Files\Exceptions\FileUriGenerationException;
+use Formwork\Files\File;
+use Formwork\Files\FileUriGenerator;
 use Formwork\Http\Request;
 use Formwork\Http\Session\Session;
 use Formwork\Languages\Languages;
@@ -64,6 +67,34 @@ final class PanelServiceTest extends TestCase
         $expires = $request->session()->get(PendingLogin::SESSION_PENDING_LOGIN_KEY)['expires'];
         $this->assertGreaterThanOrEqual($before + 60, $expires);
         $this->assertLessThanOrEqual(time() + 60, $expires);
+    }
+
+    public function testUrisOfTheFilesOfThePanelFollowItsRoot(): void
+    {
+        $config = App::instance()->config();
+        $fileUriGenerator = App::instance()->getService(FileUriGenerator::class);
+
+        $this->assertStringEndsWith('/panel/users/images/avatar.png', $fileUriGenerator->generate(new File($config->getString('system.users.paths.images') . '/avatar.png')));
+        $this->assertStringEndsWith('/panel/assets/icons/my%20menu.svg', $fileUriGenerator->generate(new File($config->getString('system.panel.paths.assets') . '/icons/my menu.svg')));
+
+        foreach (['system.users.paths.images', 'system.panel.paths.assets'] as $path) {
+            try {
+                $fileUriGenerator->generate(new File($config->getString($path) . '-private/file.png'));
+                $this->fail('The files of other folders have no URI');
+            } catch (FileUriGenerationException) {
+            }
+        }
+    }
+
+    public function testFiltersOfTheSiteAreNotAppliedToThePanel(): void
+    {
+        $filters = App::instance()->router()->filters();
+
+        foreach (['request.validateSize', 'request.validateCsrf', 'language'] as $name) {
+            $this->assertSame(['panel'], $filters->get($name)?->getExceptions());
+        }
+
+        $this->assertSame([], $filters->get('cache')?->getExceptions());
     }
 
     public function testPanelOfLoggedInUsersUsesTheirLanguageAndErrorPages(): void

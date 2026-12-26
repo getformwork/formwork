@@ -103,6 +103,12 @@ site.info.author: Автор
 site.info.description: Описание
 site.info.language: Язык
 site.info.title: Заглавие
+site.languages: Языки
+site.languages.availableLanguages: Доступные Языки
+site.languages.availableLanguages.noLanguages: Нет Языков
+site.languages.preferredLanguage: Использовать предпочитаемый язык браузера
+site.languages.preferredLanguage.disabled: Выключить
+site.languages.preferredLanguage.enabled: Включить
 site.maintenance: Обслуживание
 site.maintenance.enabled: Режим обслуживания
 site.maintenance.enabled.disabled: Отключено
@@ -128,6 +134,8 @@ upload.error.noTemp: Отсутствующие временную папку
 upload.error.partial: Загруженный файл был загружен только частично
 upload.error.phpExtension: Загрузка файла останавливали расширения
 upload.error.size: Загруженный файл превышает максимальный размер файла
+user.cannotChangeEmail.alreadyUsed: Невозможно изменить адрес электронной почты, он уже связан с другим аккаунтом
+user.cannotCreate.alreadyExists: Невозможно создать пользователь, пользователь с таким именем уже существует
 user.colorScheme: Цветовая схема
 user.colorScheme.auto: Авто
 user.colorScheme.dark: Тёмная
@@ -135,6 +143,7 @@ user.colorScheme.light: Светлая
 user.email: Email
 user.fullname: Полное имя
 user.image: Аватар
+user.image.cannotDelete.defaultImage: Невозможно удалить изображение пользователя по умолчанию
 user.language: Язык
 user.password: Пароль
 user.password.placeholder: Введите новый пароль для изменения ...

@@ -103,6 +103,12 @@ site.info.author: Szerző
 site.info.description: Leírás
 site.info.language: Nyelv
 site.info.title: Cím
+site.languages: Nyelvek
+site.languages.availableLanguages: Elérhető nyelvek
+site.languages.availableLanguages.noLanguages: Nincsenek nyelvek
+site.languages.preferredLanguage: Böngésző által preferált nyelv használata
+site.languages.preferredLanguage.disabled: Kikapcsolva
+site.languages.preferredLanguage.enabled: Bekapcsolva
 site.maintenance: Karbantartás
 site.maintenance.enabled: Karbantartási mód
 site.maintenance.enabled.disabled: Kikapcsolva
@@ -128,6 +134,8 @@ upload.error.noTemp: Hiányzik az ideiglenes mappa
 upload.error.partial: A fájl csak részben lett feltöltve
 upload.error.phpExtension: A feltöltést egy PHP kiterjesztés leállította
 upload.error.size: A fájl meghaladja a maximális méretet
+user.cannotChangeEmail.alreadyUsed: Nem lehet módosítani az e-mail címet, már használatban van
+user.cannotCreate.alreadyExists: Nem lehet létrehozni a felhasználót, már létezik ilyen nevű
 user.colorScheme: Színséma
 user.colorScheme.auto: Automatikus
 user.colorScheme.dark: Sötét
@@ -135,6 +143,7 @@ user.colorScheme.light: Világos
 user.email: E-mail
 user.fullname: Teljes név
 user.image: Kép
+user.image.cannotDelete.defaultImage: Az alapértelmezett felhasználói kép nem törölhető
 user.language: Nyelv
 user.password: Jelszó
 user.password.placeholder: Új jelszó megadása…

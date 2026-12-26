@@ -574,7 +574,8 @@ class Router
     {
         return $this->matchMethods($routeFilter->getMethods())
             && $this->matchTypes($routeFilter->getTypes())
-            && $this->matchPrefix($routeFilter->getPrefix());
+            && $this->matchPrefix($routeFilter->getPrefix())
+            && !array_any($routeFilter->getExceptions(), $this->matchPrefix(...));
     }
 
     /**

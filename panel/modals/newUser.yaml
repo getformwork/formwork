@@ -36,7 +36,7 @@ fields:
         icon: translate
         required: true
         translate: [label]
-        options@: panel.availableTranslations()
+        options@: translations.available()
         default@: user.language
 
     role:

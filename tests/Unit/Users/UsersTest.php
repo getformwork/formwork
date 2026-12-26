@@ -255,7 +255,7 @@ final class UsersTest extends TestCase
         // On case-insensitive file systems the account would be overwritten even if the case is different
         $translatedException = $this->captureException(TranslatedException::class, fn() => $this->users()->save($this->makeUser(['username' => $username, 'fullname' => 'Another User'])));
 
-        $this->assertSame('panel.users.user.cannotCreate.alreadyExists', $translatedException->getLanguageString());
+        $this->assertSame('user.cannotCreate.alreadyExists', $translatedException->getLanguageString());
         $this->assertSame('Test User', $this->readAccount('user')['fullname']);
         $this->assertSame(['user'], $this->users()->all()->keys());
     }
@@ -280,7 +280,7 @@ final class UsersTest extends TestCase
 
         $translatedException = $this->captureException(TranslatedException::class, static fn() => $users->save($user));
 
-        $this->assertSame('panel.users.user.cannotChangeEmail.alreadyUsed', $translatedException->getLanguageString());
+        $this->assertSame('user.cannotChangeEmail.alreadyUsed', $translatedException->getLanguageString());
         $this->assertSame('another-user@example.test', $this->readAccount('another-user')['email']);
     }
 

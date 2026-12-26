@@ -24,7 +24,6 @@ use Formwork\Languages\Languages;
 use Formwork\Log\LogServiceProvider;
 use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
-use Formwork\Panel\Panel;
 use Formwork\Panel\PanelServiceProvider;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Events\RoutesAfterLoadEvent;
@@ -245,14 +244,6 @@ final class App
     public function assets(): Assets
     {
         return $this->container->get(Assets::class);
-    }
-
-    /**
-     * Get Panel instance
-     */
-    public function panel(): Panel
-    {
-        return $this->container->get(Panel::class);
     }
 
     /**

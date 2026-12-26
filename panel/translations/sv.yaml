@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Inaktiverad
 panel.options.system.metadata.setGenerator.enabled: Aktiverad
 panel.options.system.pages.error: Felsida
 panel.options.system.pages.index: Indexsida
-panel.options.system.plugins: Insticksprogram
-panel.options.system.plugins.disabled: Inaktiverad
-panel.options.system.plugins.enabled: Aktiverad
 panel.options.system.security: Säkerhet
 panel.options.system.session.duration: Sessionstid
 panel.options.system.uploads.processImages: Behandla (optimera) uppladdade bilder
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork är installerat men inga användare hittades
 panel.register.register: Registrera ny användare
 panel.request.error.postMaxSize: HTTP POST-begäran överskrider maximal tillåten storlek
 panel.sections.toggle: Växla sektion
-panel.site.languages: Språk
-panel.site.languages.availableLanguages: Tillgängliga språk
-panel.site.languages.availableLanguages.noLanguages: Inga språk
-panel.site.languages.preferredLanguage: Använd webbläsarens föredragna språk
-panel.site.languages.preferredLanguage.disabled: Inaktiverad
-panel.site.languages.preferredLanguage.enabled: Aktiverad
 panel.tools.info: Information
 panel.tools.logs: Loggar
 panel.tools.logs.allLevels: Alla nivåer
@@ -352,7 +343,6 @@ panel.tools.tools: Verktyg
 panel.uploader.uploaded: Fil uppladdad
 panel.user.actions: Åtgärder
 panel.user.image.actions: Åtgärder
-panel.user.image.cannotDelete.defaultImage: Kan inte ta bort standardanvändarbilden
 panel.user.image.delete: Ta bort användarbild
 panel.user.image.delete.prompt: Är du säker på att du vill ta bort användarbilden? Åtgärden kan inte ångras.
 panel.user.image.deleted: Användarbild borttagen
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: mellan 3-20 bokstäver, siffror och - .
 panel.users.nextUser: Nästa användare
 panel.users.options: Alternativ
 panel.users.previousUser: Föregående användare
-panel.users.user.cannotChangeEmail.alreadyUsed: Kan inte ändra användarens e-post, adressen är redan associerad med ett konto
 panel.users.user.cannotChangePassword: Kan inte ändra lösenordet för en annan användare. Åtgärden är inte tillåten.
 panel.users.user.cannotChangeRole: Kan inte ändra rollen för %s. Åtgärden är inte tillåten.
-panel.users.user.cannotCreate.alreadyExists: Kan inte skapa användare, en användare med samma namn finns redan
 panel.users.user.cannotCreate.emailAlreadyUsed: Kan inte skapa användare, e-postadressen är redan associerad med ett konto
 panel.users.user.cannotCreate.invalidFields: Kan inte skapa användare, vissa fält är ogiltiga
 panel.users.user.cannotCreate.invalidRole: Kan inte skapa användare, ogiltig roll

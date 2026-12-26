@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Devre dışı
 panel.options.system.metadata.setGenerator.enabled: Etkin
 panel.options.system.pages.error: Hata sayfası
 panel.options.system.pages.index: Dizin sayfası
-panel.options.system.plugins: Eklentiler
-panel.options.system.plugins.disabled: Devre dışı
-panel.options.system.plugins.enabled: Etkin
 panel.options.system.security: Güvenlik
 panel.options.system.session.duration: Oturum zaman aşımı
 panel.options.system.uploads.processImages: Yüklenen görselleri işle (optimize et)
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork kuruldu fakat kullanıcı bulunamadı. Lütf
 panel.register.register: Yeni kullanıcı kaydı
 panel.request.error.postMaxSize: HTTP POST isteği izin verilen maksimum boyutu aşıyor
 panel.sections.toggle: Bölümü aç/kapat
-panel.site.languages: Diller
-panel.site.languages.availableLanguages: Mevcut diller
-panel.site.languages.availableLanguages.noLanguages: Dil yok
-panel.site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
-panel.site.languages.preferredLanguage.disabled: Devre dışı
-panel.site.languages.preferredLanguage.enabled: Etkin
 panel.tools.info: Bilgi
 panel.tools.logs: Günlükler
 panel.tools.logs.allLevels: Tüm seviyeler
@@ -352,7 +343,6 @@ panel.tools.tools: Araçlar
 panel.uploader.uploaded: Dosya yüklendi
 panel.user.actions: İşlemler
 panel.user.image.actions: İşlemler
-panel.user.image.cannotDelete.defaultImage: Varsayılan kullanıcı görseli silinemez
 panel.user.image.delete: Kullanıcı görselini sil
 panel.user.image.delete.prompt: Kullanıcı görselini silmek istediğinize emin misiniz? Bu işlem geri alınamaz.
 panel.user.image.deleted: Kullanıcı görseli silindi
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: 3-20 harf, rakam ve - . _
 panel.users.nextUser: Sonraki kullanıcı
 panel.users.options: Seçenekler
 panel.users.previousUser: Önceki kullanıcı
-panel.users.user.cannotChangeEmail.alreadyUsed: Kullanıcının e-postası değiştirilemiyor, adres başka bir hesapta kullanılıyor
 panel.users.user.cannotChangePassword: Başka bir kullanıcının şifresi değiştirilemez. Bu işlem izin verilmemektedir.
 panel.users.user.cannotChangeRole: '%s rolü değiştirilemiyor. Bu işlem izin verilmemektedir.'
-panel.users.user.cannotCreate.alreadyExists: Kullanıcı oluşturulamıyor, aynı isimde bir kullanıcı zaten mevcut
 panel.users.user.cannotCreate.emailAlreadyUsed: Kullanıcı oluşturulamıyor, e-posta zaten mevcut
 panel.users.user.cannotCreate.invalidFields: Kullanıcı oluşturulamıyor, bazı alanlar geçersiz
 panel.users.user.cannotCreate.invalidRole: Kullanıcı oluşturulamıyor, geçersiz rol

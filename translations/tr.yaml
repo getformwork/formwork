@@ -103,6 +103,12 @@ site.info.author: Yazar
 site.info.description: Açıklama
 site.info.language: Dil
 site.info.title: Başlık
+site.languages: Diller
+site.languages.availableLanguages: Mevcut diller
+site.languages.availableLanguages.noLanguages: Dil yok
+site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
+site.languages.preferredLanguage.disabled: Devre dışı
+site.languages.preferredLanguage.enabled: Etkin
 site.maintenance: Bakım
 site.maintenance.enabled: Bakım modu
 site.maintenance.enabled.disabled: Devre dışı
@@ -128,6 +134,8 @@ upload.error.noTemp: Geçici klasör eksik
 upload.error.partial: Dosya yalnızca kısmen yüklendi
 upload.error.phpExtension: PHP uzantısı yüklemeyi durdurdu
 upload.error.size: Dosya izin verilen maksimum boyutu aşıyor
+user.cannotChangeEmail.alreadyUsed: Kullanıcının e-postası değiştirilemiyor, adres başka bir hesapta kullanılıyor
+user.cannotCreate.alreadyExists: Kullanıcı oluşturulamıyor, aynı isimde bir kullanıcı zaten mevcut
 user.colorScheme: Renk şeması
 user.colorScheme.auto: Otomatik
 user.colorScheme.dark: Koyu
@@ -135,6 +143,7 @@ user.colorScheme.light: Açık
 user.email: E-posta
 user.fullname: Tam ad
 user.image: Görsel
+user.image.cannotDelete.defaultImage: Varsayılan kullanıcı görseli silinemez
 user.language: Dil
 user.password: Şifre
 user.password.placeholder: Değiştirmek için yeni bir şifre yazın...

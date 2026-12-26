@@ -103,6 +103,12 @@ site.info.author: Autor
 site.info.description: Descriere
 site.info.language: Limbă
 site.info.title: Titlu
+site.languages: Limbi
+site.languages.availableLanguages: Limbi disponibile
+site.languages.availableLanguages.noLanguages: Nici o limbă
+site.languages.preferredLanguage: Folosește limba preferată a browserului
+site.languages.preferredLanguage.disabled: Dezactivat
+site.languages.preferredLanguage.enabled: Activat
 site.maintenance: Mentenanță
 site.maintenance.enabled: Mod de mentenanță
 site.maintenance.enabled.disabled: Dezactivat
@@ -128,6 +134,8 @@ upload.error.noTemp: Lipsește un dosar temporar
 upload.error.partial: Fișierul a fost încărcat doar parțial
 upload.error.phpExtension: Încărcarea fișierului a fost oprită de o extensie
 upload.error.size: Fișierul încărcat depășește dimensiunea maximă permisă
+user.cannotChangeEmail.alreadyUsed: Nu se poate schimba e-mailul utilizatorului, adresa este deja asociată unui cont
+user.cannotCreate.alreadyExists: Nu se poate crea utilizatorul, un utilizator cu același nume există deja
 user.colorScheme: Schemat de culori
 user.colorScheme.auto: Automat
 user.colorScheme.dark: Întunecat
@@ -135,6 +143,7 @@ user.colorScheme.light: Deschis
 user.email: Email
 user.fullname: Nume complet
 user.image: Imagine
+user.image.cannotDelete.defaultImage: Nu se poate șterge imaginea implicită a utilizatorului
 user.language: Limbă
 user.password: Parolă
 user.password.placeholder: Tastează o parolă nouă pentru a o schimba...

@@ -2,6 +2,7 @@
 
 namespace Formwork\Files;
 
+use Closure;
 use Formwork\Config\Config;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Http\Request;
@@ -12,11 +13,30 @@ use RuntimeException;
 
 class FileUriGenerator
 {
+    /**
+     * Functions giving the URI of the files in other folders, by path
+     *
+     * @var array<string, Closure(File): string>
+     */
+    protected array $generators = [];
+
     public function __construct(
         protected Config $config,
         protected Request $request,
         protected UriGenerator $uriGenerator,
     ) {}
+
+    /**
+     * Add the function giving the URI of the files in a folder, e.g. the one of a plugin
+     *
+     * @param Closure(File): string $generator
+     *
+     * @since 3.0.0
+     */
+    public function add(string $path, Closure $generator): void
+    {
+        $this->generators[$path] = $generator;
+    }
 
     /**
      * Generate URI for the given File
@@ -39,13 +59,10 @@ class FileUriGenerator
             return $this->uriGenerator->path(Path::join([$uriPath, rawurlencode(basename($path))]));
         }
 
-        if (Path::isRelativeTo($path, $this->config->getString('system.users.paths.images'))) {
-            return $this->uriGenerator->route('panel.users.images', ['image' => rawurlencode(basename($path))]);
-        }
-
-        if (Path::isRelativeTo($path, $panelAssetsPath = $this->config->getString('system.panel.paths.assets'))) {
-            // Slashes are restored after encoding, since they separate the segments of the path
-            return $this->uriGenerator->path(Path::join(['panel/assets/', str_replace('%2F', '/', rawurlencode(Path::makeRelative($path, $panelAssetsPath)))]));
+        foreach ($this->generators as $generatorPath => $generator) {
+            if (Path::isRelativeTo($path, $generatorPath)) {
+                return $generator($file);
+            }
         }
 
         throw new FileUriGenerationException(sprintf('Cannot generate uri for "%s": missing file generator', $file->name()));

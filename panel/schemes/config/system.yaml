@@ -32,11 +32,6 @@ layout:
             label: '{{panel.options.system.adminPanel}}'
             fields: [panel.translation, panel.logoutRedirect, panel.colorScheme]
 
-        plugins:
-            collapsible: true
-            label: '{{panel.options.system.plugins}}'
-            fields: [plugins.enabled]
-
         debug:
             collapsible: true
             label: '{{panel.options.system.debug}}'
@@ -241,7 +236,7 @@ fields:
         label: '{{panel.options.system.adminPanel.defaultLanguage}}'
         icon: translate
         translate: [label]
-        options@: panel.availableTranslations()
+        options@: translations.available()
 
     panel.logoutRedirect:
         type: togglegroup
@@ -257,13 +252,6 @@ fields:
             light: '{{panel.options.system.adminPanel.defaultColorScheme.light}}'
             dark: '{{panel.options.system.adminPanel.defaultColorScheme.dark}}'
             auto: '{{panel.options.system.adminPanel.defaultColorScheme.auto}}'
-
-    plugins.enabled:
-        type: togglegroup
-        label: '{{panel.options.system.plugins}}'
-        options:
-            1: '{{panel.options.system.plugins.enabled}}'
-            0: '{{panel.options.system.plugins.disabled}}'
 
     debug.enabled:
         type: togglegroup

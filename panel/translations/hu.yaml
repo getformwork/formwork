@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Letiltva
 panel.options.system.metadata.setGenerator.enabled: Engedélyezve
 panel.options.system.pages.error: Hibaoldal
 panel.options.system.pages.index: Indexoldal
-panel.options.system.plugins: Bővítmények
-panel.options.system.plugins.disabled: Letiltva
-panel.options.system.plugins.enabled: Engedélyezve
 panel.options.system.security: Biztonság
 panel.options.system.session.duration: Munkamenet időtúllépés
 panel.options.system.uploads.processImages: Feltöltött képek feldolgozása (optimalizálása)
@@ -330,12 +327,6 @@ panel.register.createUser: A Formwork telepítve van, de nincs felhasználó. K�
 panel.register.register: Új felhasználó regisztrálása
 panel.request.error.postMaxSize: A HTTP POST kérés meghaladja a megengedett maximális méretet
 panel.sections.toggle: Szakasz váltása
-panel.site.languages: Nyelvek
-panel.site.languages.availableLanguages: Elérhető nyelvek
-panel.site.languages.availableLanguages.noLanguages: Nincsenek nyelvek
-panel.site.languages.preferredLanguage: Böngésző által preferált nyelv használata
-panel.site.languages.preferredLanguage.disabled: Kikapcsolva
-panel.site.languages.preferredLanguage.enabled: Bekapcsolva
 panel.tools.info: Információ
 panel.tools.logs: Naplók
 panel.tools.logs.allLevels: Minden szint
@@ -352,7 +343,6 @@ panel.tools.tools: Eszközök
 panel.uploader.uploaded: Fájl feltöltve
 panel.user.actions: Műveletek
 panel.user.image.actions: Műveletek
-panel.user.image.cannotDelete.defaultImage: Az alapértelmezett felhasználói kép nem törölhető
 panel.user.image.delete: Felhasználói kép törlése
 panel.user.image.delete.prompt: Biztosan törli a felhasználói képet? A művelet nem vonható vissza.
 panel.user.image.deleted: Felhasználói kép törölve
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: 3–20 betű, szám és - . _
 panel.users.nextUser: Következő felhasználó
 panel.users.options: Beállítások
 panel.users.previousUser: Előző felhasználó
-panel.users.user.cannotChangeEmail.alreadyUsed: Nem lehet módosítani az e-mail címet, már használatban van
 panel.users.user.cannotChangePassword: Más felhasználó jelszava nem módosítható
 panel.users.user.cannotChangeRole: Nem lehet módosítani %s szerepkörét
-panel.users.user.cannotCreate.alreadyExists: Nem lehet létrehozni a felhasználót, már létezik ilyen nevű
 panel.users.user.cannotCreate.emailAlreadyUsed: Nem lehet létrehozni a felhasználót, az e-mail cím már használatban van
 panel.users.user.cannotCreate.invalidFields: Nem lehet létrehozni a felhasználót, egyes mezők érvénytelenek
 panel.users.user.cannotCreate.invalidRole: Nem lehet létrehozni a felhasználót, érvénytelen szerepkör

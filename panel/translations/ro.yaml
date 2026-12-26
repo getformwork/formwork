@@ -236,9 +236,6 @@ panel.options.system.metadata.setGenerator.disabled: Dezactivat
 panel.options.system.metadata.setGenerator.enabled: Activat
 panel.options.system.pages.error: Pagina de eroare
 panel.options.system.pages.index: Pagina de index
-panel.options.system.plugins: Module
-panel.options.system.plugins.disabled: Dezactivat
-panel.options.system.plugins.enabled: Activat
 panel.options.system.security: Securitate
 panel.options.system.session.duration: Timp expirare sesiune
 panel.options.system.uploads.processImages: Procesează (optimizează) imaginile încărcate
@@ -330,12 +327,6 @@ panel.register.createUser: Formwork este instalat dar nu s-au găsit utilizatori
 panel.register.register: Înregistrează utilizator nou
 panel.request.error.postMaxSize: Cererea HTTP POST depășește dimensiunea maximă permisă
 panel.sections.toggle: Comută secțiunea
-panel.site.languages: Limbi
-panel.site.languages.availableLanguages: Limbi disponibile
-panel.site.languages.availableLanguages.noLanguages: Nici o limbă
-panel.site.languages.preferredLanguage: Folosește limba preferată a browserului
-panel.site.languages.preferredLanguage.disabled: Dezactivat
-panel.site.languages.preferredLanguage.enabled: Activat
 panel.tools.info: Informații
 panel.tools.logs: Jurnale
 panel.tools.logs.allLevels: Toate nivelurile
@@ -352,7 +343,6 @@ panel.tools.tools: Unelte
 panel.uploader.uploaded: Fișier încărcat
 panel.user.actions: Acțiuni
 panel.user.image.actions: Acțiuni
-panel.user.image.cannotDelete.defaultImage: Nu se poate șterge imaginea implicită a utilizatorului
 panel.user.image.delete: Șterge imaginea utilizatorului
 panel.user.image.delete.prompt: Ești sigur că vrei să ștergi imaginea utilizatorului? Această acțiune nu poate fi anulată.
 panel.user.image.deleted: Imaginea utilizatorului a fost ștearsă
@@ -366,10 +356,8 @@ panel.users.newUser.username.suggestion: între 3-20 de litere, cifre și - . _
 panel.users.nextUser: Utilizatorul următor
 panel.users.options: Opțiuni
 panel.users.previousUser: Utilizatorul anterior
-panel.users.user.cannotChangeEmail.alreadyUsed: Nu se poate schimba e-mailul utilizatorului, adresa este deja asociată unui cont
 panel.users.user.cannotChangePassword: Nu se poate schimba parola altui utilizator. Această acțiune nu este permisă.
 panel.users.user.cannotChangeRole: Nu se poate schimba rolul lui %s. Această acțiune nu este permisă.
-panel.users.user.cannotCreate.alreadyExists: Nu se poate crea utilizatorul, un utilizator cu același nume există deja
 panel.users.user.cannotCreate.emailAlreadyUsed: Nu se poate crea utilizatorul, adresa de e-mail este deja asociată unui cont
 panel.users.user.cannotCreate.invalidFields: Nu se poate crea utilizatorul, unele câmpuri sunt nevalide
 panel.users.user.cannotCreate.invalidRole: Nu se poate crea utilizatorul, rol invalid

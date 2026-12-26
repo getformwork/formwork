@@ -269,36 +269,6 @@ final class PanelTest extends TestCase
         $this->assertSame('dark', $panel->compatibleColorSchemes());
     }
 
-    public function testAvailableTranslationsAreListedFromThePanelTranslations(): void
-    {
-        $translations = $this->panel()->availableTranslations();
-
-        $this->assertArrayHasKey('en', $translations);
-        $this->assertSame('English (en)', $translations['en']);
-        $this->assertSame(array_keys($translations), array_values(array_unique(array_keys($translations))));
-
-        $sorted = $translations;
-        ksort($sorted);
-
-        $this->assertSame($sorted, $translations);
-    }
-
-    public function testAvailableTranslationsAreReadFromThePathOfEachPanel(): void
-    {
-        foreach (['first' => ['it.yaml', 'readme.txt'], 'second' => ['de.yaml']] as $directory => $files) {
-            FileSystem::createDirectory(TESTS_TMP_PATH . "/{$directory}", recursive: true);
-            foreach ($files as $file) {
-                FileSystem::write(TESTS_TMP_PATH . "/{$directory}/{$file}", '');
-            }
-        }
-
-        $first = $this->panel(system: ['translations' => ['paths' => ['panel' => TESTS_TMP_PATH . '/first']]]);
-        $second = $this->panel(system: ['translations' => ['paths' => ['panel' => TESTS_TMP_PATH . '/second']]]);
-
-        $this->assertSame(['it'], array_keys($first->availableTranslations()));
-        $this->assertSame(['de'], array_keys($second->availableTranslations()));
-    }
-
     public function testNavigationIsBuiltFromTheConfigAndDispatchedToListeners(): void
     {
         $events = new EventDispatcher();

@@ -103,6 +103,12 @@ site.info.author: Autor
 site.info.description: Beschreibung
 site.info.language: Sprache
 site.info.title: Titel
+site.languages: Sprachen
+site.languages.availableLanguages: Verfügbare Sprachen
+site.languages.availableLanguages.noLanguages: Keine Sprachen
+site.languages.preferredLanguage: Bevorzugte Browsersprache verwenden
+site.languages.preferredLanguage.disabled: Deaktiviert
+site.languages.preferredLanguage.enabled: Aktiviert
 site.maintenance: Wartung
 site.maintenance.enabled: Wartungsmodus
 site.maintenance.enabled.disabled: Deaktiviert
@@ -128,6 +134,8 @@ upload.error.noTemp: Temporärer Ordner fehlt
 upload.error.partial: Die hochgeladene Datei wurde nur teilweise übertragen
 upload.error.phpExtension: Dateiupload wurde durch eine Erweiterung gestoppt
 upload.error.size: Die hochgeladene Datei überschreitet die maximale Dateigröße
+user.cannotChangeEmail.alreadyUsed: E-Mail des Benutzers kann nicht geändert werden, die Adresse ist bereits mit einem Konto verknüpft
+user.cannotCreate.alreadyExists: Benutzer kann nicht erstellt werden, ein Benutzer mit demselben Namen existiert bereits
 user.colorScheme: Farbschema
 user.colorScheme.auto: Automatisch
 user.colorScheme.dark: Dunkel
@@ -135,6 +143,7 @@ user.colorScheme.light: Hell
 user.email: E-Mail
 user.fullname: Vollständiger Name
 user.image: Bild
+user.image.cannotDelete.defaultImage: Das Standard-Benutzerbild kann nicht gelöscht werden
 user.language: Sprache
 user.password: Passwort
 user.password.placeholder: Geben Sie ein neues Passwort ein, um es zu ändern...
