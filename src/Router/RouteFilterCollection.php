@@ -3,18 +3,14 @@
 namespace Formwork\Router;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * @extends AbstractCollection<RouteFilter>
  */
+#[Collection(dataType: RouteFilter::class, associative: true, mutable: true)]
 class RouteFilterCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = RouteFilter::class;
-
-    protected bool $mutable = true;
-
     /**
      * Add filter to collection
      *

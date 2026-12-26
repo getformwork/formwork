@@ -3,17 +3,15 @@
 namespace Formwork\Fields\Layout;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
  * @extends AbstractCollection<Tab>
  */
+#[Collection(dataType: Tab::class, associative: true)]
 class TabCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Tab::class;
-
     /**
      * @param array<string, array<string, mixed>> $tabs
      */

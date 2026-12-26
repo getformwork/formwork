@@ -3,6 +3,7 @@
 namespace Formwork\Pages;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 use Formwork\Collections\Paginable;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
@@ -13,12 +14,9 @@ use RuntimeException;
  *
  * @implements Paginable<Page>
  */
+#[Collection(dataType: Page::class, associative: true)]
 class PageCollection extends AbstractCollection implements Paginable
 {
-    protected ?string $dataType = Page::class;
-
-    protected bool $associative = true;
-
     /**
      * Pagination related to the collection
      */

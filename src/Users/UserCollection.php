@@ -3,17 +3,12 @@
 namespace Formwork\Users;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * Users by username
  *
  * @extends AbstractCollection<User>
  */
-class UserCollection extends AbstractCollection
-{
-    protected bool $associative = true;
-
-    protected ?string $dataType = User::class;
-
-    protected bool $mutable = true;
-}
+#[Collection(dataType: User::class, associative: true, mutable: true)]
+class UserCollection extends AbstractCollection {}

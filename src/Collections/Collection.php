@@ -2,6 +2,7 @@
 
 namespace Formwork\Collections;
 
+use Formwork\Collections\Attributes\Collection as CollectionAttribute;
 use Formwork\Utils\Arr;
 use LogicException;
 
@@ -23,7 +24,7 @@ final class Collection extends AbstractCollection
             throw new LogicException('Cannot convert an already mutable collection to mutable');
         }
         $collection = $this->clone();
-        $collection->mutable = true;
+        $collection->definition = new CollectionAttribute($this->dataType(), $this->isAssociative(), mutable: true);
         return $collection;
     }
 
@@ -38,7 +39,7 @@ final class Collection extends AbstractCollection
             throw new LogicException('Cannot convert an already immutable collection to immutable');
         }
         $collection = $this->clone();
-        $collection->mutable = false;
+        $collection->definition = new CollectionAttribute($this->dataType(), $this->isAssociative(), mutable: false);
         return $collection;
     }
 
@@ -54,10 +55,7 @@ final class Collection extends AbstractCollection
     {
         $collection = new self();
 
-        $collection->associative = $associative;
-        $collection->dataType = $dataType;
-        $collection->mutable = $mutable;
-
+        $collection->definition = new CollectionAttribute($dataType, $associative, $mutable);
         $collection->__construct($data);
 
         return $collection;

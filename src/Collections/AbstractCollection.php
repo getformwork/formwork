@@ -4,6 +4,7 @@ namespace Formwork\Collections;
 
 use Closure;
 use Countable;
+use Formwork\Collections\Attributes\Collection as CollectionAttribute;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataCountableIterator;
 use Formwork\Data\Traits\DataMultipleGetter;
@@ -12,6 +13,7 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 use Iterator;
 use LogicException;
+use ReflectionClass;
 
 /**
  * @implements Iterator<int|string, T>
@@ -35,19 +37,16 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     protected array $data = [];
 
     /**
-     * Whether the collection is associative
+     * Definition of this collection, or `null` to use the one of its class
      */
-    protected bool $associative = false;
+    protected ?CollectionAttribute $definition = null;
 
     /**
-     * The type of collection data
+     * Definitions given by the attributes of the classes
+     *
+     * @var array<class-string<self<mixed>>, CollectionAttribute>
      */
-    protected ?string $dataType = null;
-
-    /**
-     * Whether the collection is mutable
-     */
-    protected bool $mutable = false;
+    private static array $classDefinitions = [];
 
     /**
      * @param array<int|string, T> $data
@@ -64,7 +63,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             ));
         }
 
-        if (($dataType = $this->dataType) !== null && !array_all($data, fn($value) => Constraint::isOfType($value, $dataType, unionTypes: true))) {
+        if (($dataType = $this->dataType()) !== null && !array_all($data, fn($value) => Constraint::isOfType($value, $dataType, unionTypes: true))) {
             throw new LogicException('Typed collections cannot be created from data of different types');
         }
 
@@ -76,7 +75,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function isAssociative(): bool
     {
-        return $this->associative;
+        return $this->definition()->associative;
     }
 
     /**
@@ -84,7 +83,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function isMutable(): bool
     {
-        return $this->mutable;
+        return $this->definition()->mutable;
     }
 
     /**
@@ -92,7 +91,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function isTyped(): bool
     {
-        return $this->dataType !== null;
+        return $this->dataType() !== null;
     }
 
     /**
@@ -100,7 +99,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function dataType(): ?string
     {
-        return $this->dataType;
+        return $this->definition()->dataType;
     }
 
     /**
@@ -535,7 +534,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     {
         $collection = $this->clone();
         $collection->data = array_combine($this->extract($key, $default), $collection->data);
-        $collection->associative = true;
+        $collection->definition = new CollectionAttribute($this->dataType(), associative: true, mutable: $this->isMutable());
         return $collection;
     }
 
@@ -553,8 +552,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
         $collection = $this->clone();
 
         foreach ($values as $value) {
-            if ($this->dataType !== null && !Constraint::isOfType($value, $this->dataType, unionTypes: true)) {
-                throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType, get_debug_type($value)));
+            if ($this->dataType() !== null && !Constraint::isOfType($value, $this->dataType(), unionTypes: true)) {
+                throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType(), get_debug_type($value)));
             }
 
             if (!$collection->contains($value)) {
@@ -668,8 +667,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             throw new LogicException('Values can be added only to mutable and non-associative collections');
         }
 
-        if ($this->dataType !== null && !Constraint::isOfType($value, $this->dataType, unionTypes: true)) {
-            throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType, get_debug_type($value)));
+        if ($this->dataType() !== null && !Constraint::isOfType($value, $this->dataType(), unionTypes: true)) {
+            throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType(), get_debug_type($value)));
         }
 
         $this->data[] = $value;
@@ -771,8 +770,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             throw new LogicException('Values can be set only to associative and mutable collections');
         }
 
-        if ($this->dataType !== null && !Constraint::isOfType($value, $this->dataType, unionTypes: true)) {
-            throw new LogicException(sprintf('Value must be of type %s, %s given', $this->dataType, get_debug_type($value)));
+        if ($this->dataType() !== null && !Constraint::isOfType($value, $this->dataType(), unionTypes: true)) {
+            throw new LogicException(sprintf('Value must be of type %s, %s given', $this->dataType(), get_debug_type($value)));
         }
 
         if ($this->dataType() !== 'array') {
@@ -824,5 +823,33 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     public function toArray(): array
     {
         return $this->data;
+    }
+
+    /**
+     * Return the definition of the collection
+     */
+    private function definition(): CollectionAttribute
+    {
+        return $this->definition ??= self::$classDefinitions[static::class] ??= self::resolveClassDefinition(static::class);
+    }
+
+    /**
+     * Get the definition from the attribute of the given class or of its closest parent which has it
+     *
+     * @param class-string<self<mixed>> $class
+     */
+    private static function resolveClassDefinition(string $class): CollectionAttribute
+    {
+        $reflectionClass = new ReflectionClass($class);
+
+        do {
+            $attributes = $reflectionClass->getAttributes(CollectionAttribute::class);
+
+            if ($attributes !== []) {
+                return $attributes[0]->newInstance();
+            }
+        } while ($reflectionClass = $reflectionClass->getParentClass());
+
+        return new CollectionAttribute();
     }
 }

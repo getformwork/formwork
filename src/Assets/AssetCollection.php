@@ -3,18 +3,14 @@
 namespace Formwork\Assets;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * @extends AbstractCollection<Asset>
  */
+#[Collection(dataType: Asset::class, associative: true, mutable: true)]
 class AssetCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Asset::class;
-
-    protected bool $mutable = true;
-
     /**
      * Get stylesheets from the collection
      */

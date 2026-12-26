@@ -3,13 +3,10 @@
 namespace Formwork\Templates;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * @extends AbstractCollection<Template>
  */
-class TemplateCollection extends AbstractCollection
-{
-    protected bool $associative = true;
-
-    protected ?string $dataType = Template::class;
-}
+#[Collection(dataType: Template::class, associative: true)]
+class TemplateCollection extends AbstractCollection {}

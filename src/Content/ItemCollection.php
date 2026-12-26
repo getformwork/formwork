@@ -3,6 +3,7 @@
 namespace Formwork\Content;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * Items of the same content type by id
@@ -11,9 +12,5 @@ use Formwork\Collections\AbstractCollection;
  *
  * @extends AbstractCollection<Item>
  */
-class ItemCollection extends AbstractCollection
-{
-    protected bool $associative = true;
-
-    protected ?string $dataType = Item::class;
-}
+#[Collection(dataType: Item::class, associative: true)]
+class ItemCollection extends AbstractCollection {}

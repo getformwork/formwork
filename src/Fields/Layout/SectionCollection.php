@@ -3,17 +3,15 @@
 namespace Formwork\Fields\Layout;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
  * @extends AbstractCollection<Section>
  */
+#[Collection(dataType: Section::class, associative: true)]
 class SectionCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Section::class;
-
     /**
      * @param array<string, array<string, mixed>> $sections
      */

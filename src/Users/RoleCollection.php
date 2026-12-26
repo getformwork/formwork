@@ -3,15 +3,10 @@
 namespace Formwork\Users;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * @extends AbstractCollection<Role>
  */
-class RoleCollection extends AbstractCollection
-{
-    protected bool $associative = true;
-
-    protected ?string $dataType = Role::class;
-
-    protected bool $mutable = true;
-}
+#[Collection(dataType: Role::class, associative: true, mutable: true)]
+class RoleCollection extends AbstractCollection {}

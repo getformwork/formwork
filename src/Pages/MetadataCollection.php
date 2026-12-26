@@ -3,18 +3,14 @@
 namespace Formwork\Pages;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
  * @extends AbstractCollection<Metadata>
  */
+#[Collection(dataType: Metadata::class, associative: true, mutable: true)]
 class MetadataCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Metadata::class;
-
-    protected bool $mutable = true;
-
     /**
      * @param array<Metadata> $data
      */

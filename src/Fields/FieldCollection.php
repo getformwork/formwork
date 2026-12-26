@@ -3,6 +3,7 @@
 namespace Formwork\Fields;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 use Formwork\Content\Model;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Http\Request;
@@ -12,14 +13,9 @@ use ReflectionClass;
 /**
  * @extends AbstractCollection<Field>
  */
+#[Collection(dataType: Field::class, associative: true, mutable: true)]
 class FieldCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Field::class;
-
-    protected bool $mutable = true;
-
     /**
      * Fields layout
      */

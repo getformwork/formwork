@@ -3,17 +3,15 @@
 namespace Formwork\Files;
 
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
  * @extends AbstractCollection<File>
  */
+#[Collection(dataType: File::class, associative: true)]
 class FileCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = File::class;
-
     /**
      * @param array<string, File>|list<File> $data
      */
