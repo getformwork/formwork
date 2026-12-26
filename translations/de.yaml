@@ -61,10 +61,6 @@ page.postsPerPage: Beiträge pro Seite
 page.publishDate: Veröffentlichungsdatum
 page.routable: Routbar
 page.routable.description: Routbare Seiten sind über ihre Adresse zugänglich
-page.routes.aliases: Frühere Adressen
-page.routes.aliases.description: Sie leiten auf diese Seite weiter
-page.routes.canonical: Adresse
-page.routes.canonical.description: Ersetzt die Adresse, die sich aus dem Slug und der übergeordneten Seite ergibt
 page.slug: Slug
 page.slug.suggestion: Nur Buchstaben, Zahlen und Bindestriche
 page.status: Status

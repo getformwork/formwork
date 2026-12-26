@@ -61,10 +61,6 @@ page.postsPerPage: Публікацій на сторінку
 page.publishDate: Дата публікації
 page.routable: Маршрутизовано
 page.routable.description: Маршрутизовані сторінки доступні за їх адресою
-page.routes.aliases: Попередні адреси
-page.routes.aliases.description: Перенаправляють на цю сторінку
-page.routes.canonical: Адреса
-page.routes.canonical.description: Замінює адресу, яка визначається слагом і батьківською сторінкою
 page.slug: Слаг
 page.slug.suggestion: лише літери, цифри та дефіси
 page.status: Статус

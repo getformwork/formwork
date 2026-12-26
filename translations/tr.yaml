@@ -61,10 +61,6 @@ page.postsPerPage: Sayfa başına gönderi
 page.publishDate: Yayın tarihi
 page.routable: Yönlendirilebilir
 page.routable.description: Yönlendirilebilir sayfalar adreslerinden erişilebilir
-page.routes.aliases: Önceki adresler
-page.routes.aliases.description: Bu sayfaya yönlendirirler
-page.routes.canonical: Adres
-page.routes.canonical.description: Slug ve üst sayfadan oluşan adresin yerini alır
 page.slug: Slug
 page.slug.suggestion: yalnızca harfler, sayılar ve tireler
 page.status: Durum

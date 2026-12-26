@@ -61,10 +61,6 @@ page.postsPerPage: Berichten per pagina
 page.publishDate: Publicatiedatum
 page.routable: Routbaar
 page.routable.description: Routbare pagina’s zijn bereikbaar via hun adres
-page.routes.aliases: Eerdere adressen
-page.routes.aliases.description: Ze verwijzen door naar deze pagina
-page.routes.canonical: Adres
-page.routes.canonical.description: Vervangt het adres dat volgt uit de slug en de bovenliggende pagina
 page.slug: Slug
 page.slug.suggestion: alleen letters, cijfers en streepjes
 page.status: Status

@@ -61,10 +61,6 @@ page.postsPerPage: Δημοσιεύσεις ανά σελίδα
 page.publishDate: Ημερομηνία δημοσίευσης
 page.routable: Προσβάσιμη
 page.routable.description: Οι προσβάσιμες σελίδες ανοίγουν από τη διεύθυνσή τους
-page.routes.aliases: Προηγούμενες διευθύνσεις
-page.routes.aliases.description: Ανακατευθύνουν σε αυτή τη σελίδα
-page.routes.canonical: Διεύθυνση
-page.routes.canonical.description: Αντικαθιστά τη διεύθυνση που προκύπτει από το slug και τη γονική σελίδα
 page.slug: Slug
 page.slug.suggestion: μόνο γράμματα, αριθμοί και παύλες
 page.status: Κατάσταση

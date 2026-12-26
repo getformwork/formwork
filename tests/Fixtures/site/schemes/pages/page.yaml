@@ -6,7 +6,7 @@ layout:
             fields: [title, content, files]
 
         attributes:
-            fields: [status, publishDate, unpublishDate, routable, listed, cacheable, slug, parent, template, routes.canonical, routes.aliases]
+            fields: [status, publishDate, unpublishDate, routable, listed, cacheable, slug, parent, template]
 
 fields:
     title:
@@ -70,14 +70,6 @@ fields:
         label: Template
         required: true
         default@: site.get('defaultTemplate', 'default')
-
-    routes.canonical:
-        type: text
-        label: Address
-
-    routes.aliases:
-        type: array
-        label: Previous addresses
 
     files:
         type: upload

@@ -61,10 +61,6 @@ page.postsPerPage: Articles par page
 page.publishDate: Date de publication
 page.routable: Accessible
 page.routable.description: Les pages routables sont accessibles depuis leur adresse
-page.routes.aliases: Anciennes adresses
-page.routes.aliases.description: Elles redirigent vers cette page
-page.routes.canonical: Adresse
-page.routes.canonical.description: Elle remplace l’adresse donnée par le slug et la page parente
 page.slug: Slug
 page.slug.suggestion: lettres, chiffres et tirets seulement
 page.status: Statut
