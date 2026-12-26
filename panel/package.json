@@ -48,7 +48,6 @@
         "@codemirror/view": "^6.44.2",
         "@lezer/highlight": "^1.2.5",
         "@preact/signals-core": "^1.14.5",
-        "chartist": "^2.4.0",
         "markdown-it": "^14.3.3",
         "prosemirror-commands": "^1.7.2",
         "prosemirror-history": "^1.5.3",

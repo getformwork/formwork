@@ -17,14 +17,12 @@ import { Dropdowns } from "./components/ui/dropdowns";
 import { Navigation } from "./components/ui/navigation";
 import { Notifications } from "./components/ui/notifications";
 import { Sections } from "./components/ui/sections";
-import { initStatisticsChart } from "./components/ui/statistics-chart";
 import { Tabs } from "./components/ui/tabs";
 import { Tooltips } from "./components/ui/tooltips";
 import { app } from "./services/app";
 import { Forms } from "./services/forms";
 import { Modals } from "./services/modals";
 import { Translation } from "./services/translation";
-import { initBackups } from "./views/backups";
 import { initDashboard } from "./views/dashboard";
 import { confirmDeletion } from "./views/deletions";
 import { initFileForm, initFilesView } from "./views/files";
@@ -32,7 +30,6 @@ import { initLogin } from "./views/login";
 import { initLogs } from "./views/logs";
 import { initDuplicatePageModal, initNewPageModal, initPagePreview, initPagesTree, initSortable } from "./views/pages";
 import { initPluginToggle } from "./views/plugins";
-import { initUpdates } from "./views/updates";
 
 // The services come first: the other components use them while they start
 app.service("translation", Translation);
@@ -58,10 +55,7 @@ app.modal("duplicatePageModal", initDuplicatePageModal);
 app.view("[data-form=page-editor-form]", initPagePreview);
 app.view("[data-view=files]", initFilesView);
 app.view("[data-form=file-form]", initFileForm);
-app.view(".statistics-chart", initStatisticsChart);
-app.view("[data-view=backups]", initBackups);
 app.view("[data-view=logs]", initLogs);
-app.view("#updater-component", initUpdates);
 app.views<HTMLInputElement>(".plugin-status-toggle", initPluginToggle);
 
 // Commands of the actions that delete something, asking for a confirmation before
@@ -71,7 +65,11 @@ app.command("deleteUser", confirmDeletion("panel.users.deleteUser"));
 app.command("deleteUserImage", confirmDeletion("panel.user.image.delete"));
 app.command("clearLog", confirmDeletion("panel.tools.logs.clear"));
 
+export { circleSmallFill } from "./components/ui/icons";
 export { Notification, type NotificationType } from "./components/ui/notification";
+export { renderSpinner, type SpinnerStatus } from "./components/ui/spinner";
+export { Tooltip, type TooltipOptions } from "./components/ui/tooltip";
 export { Modal } from "./services/modal";
 export { type PanelResponse, Request } from "./services/request";
+export { submitPostForm } from "./utils/forms";
 export { app };

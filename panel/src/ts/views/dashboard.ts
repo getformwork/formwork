@@ -1,5 +1,4 @@
 import { Notification } from "../components/ui/notification";
-import { initStatisticsChart } from "../components/ui/statistics-chart";
 import { app } from "../services/app";
 import { Request } from "../services/request";
 import { $ } from "../utils/selectors";
@@ -34,11 +33,5 @@ function clearCache(type?: string) {
 export function initDashboard(view: HTMLElement) {
     for (const [command, type] of Object.entries(clearCacheCommands)) {
         $(`[data-command=${command}]`, view)?.addEventListener("click", () => clearCache(type));
-    }
-
-    const chart = $(".dashboard-chart");
-
-    if (chart) {
-        initStatisticsChart(chart);
     }
 }

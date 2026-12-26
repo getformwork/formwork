@@ -227,9 +227,6 @@ importers:
       '@preact/signals-core':
         specifier: ^1.14.5
         version: 1.14.5
-      chartist:
-        specifier: ^2.4.0
-        version: 2.4.0
       markdown-it:
         specifier: ^14.3.3
         version: 14.3.3
@@ -840,10 +837,6 @@ packages:
     resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
     engines: {node: '>=4.0'}
 
-  chartist@2.4.0:
-    resolution: {integrity: sha512-XC+exwQzdk3gyRyEf1nUZqfikQ89GpTDr8SvgybbtluWwwW/CwO9L4Q1jfquqCMut+I2Y40tJc/POu35xAV6ug==}
-    engines: {node: '>=14'}
-
   chokidar@5.0.0:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
@@ -1442,8 +1435,6 @@ snapshots:
   buffer-image-size@0.6.4:
     dependencies:
       '@types/node': 26.6.11
-
-  chartist@2.4.0: {}
 
   chokidar@5.0.0:
     dependencies:
