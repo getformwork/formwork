@@ -1,5 +1,5 @@
 date.distance.ago: 'před %s'
-date.distance.in: 'in %s'
+date.distance.in: 'za %s'
 date.duration.days: ['den', 'dny']
 date.duration.hours: ['hodina', 'hodiny']
 date.duration.minutes: ['minuta', 'minuty']
