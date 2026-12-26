@@ -6,10 +6,6 @@ phpunit.xml
 
 /vendor/*
 
-/panel/assets/css/*
-/panel/assets/js/*
-/panel/node_modules/*
-
 # Files of the sites run from this folder before `starter-site`
 /assets/
 /backup/

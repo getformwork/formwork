@@ -88,11 +88,6 @@ final class DependenciesTest extends TestCase
 
         foreach (['config', 'fields', 'schemes', 'src', 'translations', 'views'] as $directory) {
             foreach (FileSystem::listRecursive("{$root}/{$directory}", FileSystem::LIST_FILES) as $file) {
-                // The panel is still in this repository, and it is configured with the rest
-                if (str_starts_with("{$directory}/{$file}", 'src/Panel/') || in_array("{$directory}/{$file}", ['config/system.yaml', 'src/App.php'], true)) {
-                    continue;
-                }
-
                 if (preg_match('/Formwork\\\Panel|@panel|->panel\(|[\'"{.]panel\.[a-z]/i', FileSystem::read("{$root}/{$directory}/{$file}"), $matches) === 1) {
                     $references["{$directory}/{$file}"] = $matches[0];
                 }

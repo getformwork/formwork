@@ -39,7 +39,6 @@ return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/config',
         __DIR__ . '/fields',
-        __DIR__ . '/panel',
         __DIR__ . '/src',
         __DIR__ . '/tests',
         __DIR__ . '/server.php',
@@ -50,8 +49,6 @@ return RectorConfig::configure()
     ])
     ->reportUnusedSkips()
     ->withSkip([
-        __DIR__ . '/panel/node_modules/*',
-        __DIR__ . '/panel/views',
         __DIR__ . '/tests/Fixtures',
         __DIR__ . '/tests/Unit/*/Fixtures/*',
         AddArrowFunctionReturnTypeRector::class,

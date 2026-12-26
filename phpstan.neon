@@ -7,14 +7,11 @@ parameters:
     paths:
         - config
         - fields
-        - panel
         - rector
         - src
         - tests
         - server.php
     excludePaths:
-        - panel/node_modules(?)
-        - panel/views
         - tests/Fixtures
         - tests/*/Fixtures/*
     ignoreErrors:

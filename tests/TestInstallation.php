@@ -45,4 +45,22 @@ final class TestInstallation
 
         return $root;
     }
+
+    /**
+     * Add a plugin to an installation and enable it
+     *
+     * Its files are linked, except the folders used only to develop it, which would be in the backups of the installation.
+     */
+    public static function addPlugin(string $root, string $id, string $path): void
+    {
+        FileSystem::createDirectory("{$root}/site/plugins/{$id}");
+
+        foreach (FileSystem::listContents($path) as $name) {
+            if (!in_array($name, ['node_modules', 'site', 'tests', 'vendor'], true)) {
+                symlink("{$path}/{$name}", "{$root}/site/plugins/{$id}/{$name}");
+            }
+        }
+
+        FileSystem::write("{$root}/site/config/plugins/{$id}.yaml", "enabled: true\n");
+    }
 }

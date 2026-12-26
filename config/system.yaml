@@ -93,23 +93,6 @@ pages:
         useCachedImages: true
         commonmarkExtensions: []
 
-panel:
-    enabled: true
-    root: panel
-    path: '${%SYSTEM_PATH%}/panel'
-    translation: en
-    logoutRedirect: login
-    userImageSize: 512
-    colorScheme: auto
-    paths:
-        assets: '${system.panel.path}/assets'
-        modals: '${system.panel.path}/modals'
-    config:
-        app: '${system.panel.path}/config/app.php'
-        navigation: '${system.panel.path}/config/navigation.php'
-        actions: '${system.panel.path}/config/actions'
-        sections: '${system.panel.path}/config/sections'
-
 plugins:
     enabled: true
     path: '${%ROOT_PATH%}/site/plugins'
@@ -122,12 +105,10 @@ users:
 
 routes:
     files:
-        panel: '${system.panel.path}/config/routes/routes.php'
         system: '${%SYSTEM_PATH%}/config/routes/routes.php'
 
 schemes:
     paths:
-        panel: '${system.panel.path}/schemes'
         system: '${%SYSTEM_PATH%}/schemes'
         site: '${%ROOT_PATH%}/site/schemes'
 
@@ -142,7 +123,6 @@ templates:
 translations:
     fallback: en
     paths:
-        panel: '${system.panel.path}/translations'
         system: '${%SYSTEM_PATH%}/translations'
         site: '${%ROOT_PATH%}/site/translations'
 
@@ -151,8 +131,6 @@ uploads:
 
 views:
     paths:
-        panel: '${system.panel.path}/views'
         system: '${%SYSTEM_PATH%}/views'
     methods:
-        panel: '${system.panel.path}/config/views/methods.php'
         system: '${%SYSTEM_PATH%}/config/views/methods.php'

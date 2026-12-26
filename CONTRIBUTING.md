@@ -38,13 +38,10 @@ Good pull requests such as patches, translations, improvements and new features 
 
 ### Development setup
 
-Fork and clone the repository, then install the dependencies and build the assets of the administration panel with [pnpm](https://pnpm.io/):
+Fork and clone the repository, then install the dependencies:
 
 ```shell
 composer install
-cd panel
-pnpm install
-pnpm build
 ```
 
 To try your changes you need a site. Clone the [starter site](https://github.com/getformwork/starter-site) next to the `formwork` folder and create there a `composer.local.json` file, which uses your copy of Formwork:
@@ -63,7 +60,7 @@ COMPOSER=composer.local.json composer install
 vendor/bin/formwork serve
 ```
 
-Open pull requests for Formwork 3.0 against the `3.x` branch.
+Open pull requests for Formwork 3.0 against the `3.x` branch. The administration panel is in [its own repository](https://github.com/getformwork/plugin-panel).
 
 ### Before submitting
 
@@ -74,14 +71,6 @@ composer rector:check  # automated refactoring rules
 composer fix:check     # coding style (use `composer fix` to fix it)
 composer phpstan       # static analysis
 composer test          # PHPUnit tests
-```
-
-If you changed the panel sources, also run:
-
-```shell
-cd panel
-pnpm check             # lint TypeScript and CSS (use `pnpm lint` to fix)
-pnpm build             # build the assets
 ```
 
 Add or update tests for the code you change whenever possible, and describe what the pull request does and why.

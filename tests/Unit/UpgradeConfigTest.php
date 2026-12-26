@@ -22,7 +22,7 @@ final class UpgradeConfigTest extends TestCase
     /**
      * Namespaces of the plugins which were part of Formwork
      */
-    private const array PLUGIN_NAMESPACES = ['Formwork\Backup', 'Formwork\Statistics'];
+    private const array PLUGIN_NAMESPACES = ['Formwork\Backup', 'Formwork\Panel', 'Formwork\Statistics'];
 
     public function testRenamedClassesExistOnlyWithTheirNewName(): void
     {

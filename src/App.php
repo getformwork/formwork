@@ -24,7 +24,6 @@ use Formwork\Languages\Languages;
 use Formwork\Log\LogServiceProvider;
 use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
-use Formwork\Panel\PanelServiceProvider;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Events\RoutesAfterLoadEvent;
 use Formwork\Router\Events\RoutesBeforeLoadEvent;
@@ -62,7 +61,6 @@ final class App
         ContentServiceProvider::class,
         FilesServiceProvider::class,
         UsersServiceProvider::class,
-        PanelServiceProvider::class,
     ];
 
     /**

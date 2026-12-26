@@ -14,7 +14,6 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Interpolator\Interpolator;
 use Formwork\Log\LoggerManager;
 use Formwork\Pages\Page;
-use Formwork\Panel\Panel;
 use Formwork\Plugins\Plugins;
 use Formwork\Router\Router;
 use Formwork\Router\UriGenerator;
@@ -154,7 +153,7 @@ final class AppTest extends TestCase
         }
     }
 
-    public function testDynamicFieldVariablesAreExplicitAndDoNotLoadThePanel(): void
+    public function testDynamicFieldVariablesAreExplicit(): void
     {
         $app = App::instance();
 
@@ -163,14 +162,10 @@ final class AppTest extends TestCase
             $app->load();
             $app->schemes();
 
-            $translation = $app->translations()->getCurrent();
             $vars = (DynamicFieldValue::$varsLoader)();
 
-            $this->assertSame(['site', 'content', 'users', 'user', 'languages', 'mimeTypes', 'translations', 'dateFormats'], array_keys($vars));
+            $this->assertSame(['site', 'content', 'users', 'user', 'languages', 'mimeTypes', 'translations'], array_keys($vars));
             $this->assertSame($app->users()->loggedIn(), $vars['user']);
-            // Loading the panel would replace the translation of the site
-            $this->assertSame($translation, $app->translations()->getCurrent());
-            $this->assertFalse($app->getService(Container::class)->isResolved(Panel::class));
 
             $translations = Interpolator::interpolate('translations.available()', $vars);
             $this->assertIsArray($translations);
@@ -255,40 +250,6 @@ final class AppTest extends TestCase
             $this->assertSame(ResponseStatus::OK, $response->status());
             $this->assertSame('', $response->content());
         } finally {
-            $this->reload();
-        }
-    }
-
-    public function testPanelRoutesAreLoaded(): void
-    {
-        $this->assertTrue(App::instance()->router()->routes()->has('panel.login'));
-    }
-
-    public function testPanelRoutesOfTheEnabledPluginsGoBeforeThePanelOnes(): void
-    {
-        $app = App::instance();
-        $pluginPath = $app->rootPath() . '/site/plugins/app-routes-demo';
-        $configFile = $app->rootPath() . '/site/config/plugins/app-routes-demo.yaml';
-
-        FileSystem::createDirectory($pluginPath . '/routes', recursive: true);
-        FileSystem::write($pluginPath . '/app-routes-demo.php', "<?php\n\nnamespace Formwork\\Plugins;\n\nclass AppRoutesDemoPlugin extends Plugin\n{\n    public function onRoutesBeforeLoad(\\Formwork\\Router\\Events\\RoutesBeforeLoadEvent \$event): void\n    {\n        \$event->router()->addRoute('panel.bar', '/panel/bar/')->action(fn() => 'bar');\n    }\n}\n");
-        FileSystem::write($pluginPath . '/plugin.yaml', "title: Routes demo\nversion: 1.0.0\n");
-        FileSystem::write($pluginPath . '/routes/panel.php', "<?php\n\nreturn ['routes' => ['panel.foo' => ['path' => '/foo/', 'action' => fn() => 'bar']]];\n");
-        FileSystem::write($configFile, "enabled: true\n");
-
-        try {
-            $this->reload();
-
-            $routes = $app->router()->routes();
-            $names = $routes->keys();
-
-            $this->assertTrue($routes->has('panel.foo'));
-            $this->assertSame('/panel/', $routes->get('panel.foo')?->getPrefix());
-            $this->assertLessThan(array_search('panel.errors.notFound', $names, true), array_search('panel.foo', $names, true));
-            $this->assertLessThan(array_search('panel.errors.notFound', $names, true), array_search('panel.bar', $names, true));
-        } finally {
-            FileSystem::deleteDirectory($pluginPath, recursive: true);
-            FileSystem::delete($configFile);
             $this->reload();
         }
     }

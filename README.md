@@ -1,4 +1,4 @@
-# <img src="panel/assets/images/icon.svg" height="28"> Formwork
+# <img src=".github/icon.svg" height="28"> Formwork
 
 [![PHP from Packagist](https://img.shields.io/packagist/php-v/getformwork/formwork.svg?color=%237a86b8&version=3.x-dev)](#requirements)
 [![PHPStan Level](https://img.shields.io/badge/PHPStan-level%208-brightgreen)](https://github.com/phpstan/phpstan)
@@ -15,7 +15,7 @@
 - 📝 Markdown + YAML for your content
 - 🪗 Flexible structured content
 - 💡 Intuitive API
-- 🛠️ Built-in administration panel
+- 🛠️ Administration panel, with the [panel plugin](https://github.com/getformwork/plugin-panel)
 
 ![](.github/formwork.png)
 
