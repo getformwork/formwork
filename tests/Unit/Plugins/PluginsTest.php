@@ -297,6 +297,29 @@ final class PluginsTest extends TestCase
         $this->assertSame(1, $this->config->get('plugins.configHyphen.nested.a'));
     }
 
+    public function testNestedDefaultsAreMergedAndTheirReferencesResolved(): void
+    {
+        $this->plugins->load('configNested', $this->makePluginDirectory('config-nested', files: ['plugin.yaml' => <<<'YAML'
+            config:
+                path: '${%ROOT_PATH%}/demo'
+                literal: '\${value}'
+                cleanup:
+                    probability: 5
+                    ttl: 86400
+                ignore: [cache/*]
+            YAML]));
+        $this->config->set('plugins.configNested', ['cleanup' => ['ttl' => 10], 'ignore' => ['logs/*']]);
+
+        $this->plugins->initialize('configNested');
+
+        $this->assertEquals([
+            'path'    => App::instance()->rootPath() . '/demo',
+            'literal' => '${value}',
+            'cleanup' => ['probability' => 5, 'ttl' => 10],
+            'ignore'  => ['cache/*', 'logs/*'],
+        ], $this->config->get('plugins.configNested'));
+    }
+
     public function testManifestConfigIsAvailableWhenRegistering(): void
     {
         $this->plugins->load('configRegister', $this->makePluginDirectory('config-register', <<<'PHP'

@@ -4,7 +4,6 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\App;
 use Formwork\Collections\AbstractCollection;
-use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
@@ -80,7 +79,6 @@ final class PluginsControllerTest extends TestCase
 
         $app = App::instance();
         $pluginId = 'panel-options-data-provider';
-        $pluginName = 'panelOptionsDataProvider';
         $pluginPath = TESTS_TMP_PATH . '/plugins/' . $pluginId;
         $outputPath = $app->rootPath() . "/site/config/plugins/{$pluginId}.yaml";
         $originalOutput = FileSystem::isFile($outputPath, assertExists: false)
@@ -93,11 +91,8 @@ final class PluginsControllerTest extends TestCase
         try {
             $app->schemes();
             $plugin = new Plugin($pluginPath, $app);
-            $config = new Config(['plugins' => [$pluginName => $existingOptions]], resolved: true);
-            $controller = $this->makeController(
-                PluginsController::class,
-                services: [Config::class => $config],
-            );
+            Yaml::encodeToFile($existingOptions, $outputPath);
+            $controller = $this->makeController(PluginsController::class);
             $reflectionMethod = new ReflectionMethod($controller, 'updatePluginsOptions');
             $reflectionMethod->invoke($controller, $plugin, $formData);
 
@@ -164,6 +159,29 @@ final class PluginsControllerTest extends TestCase
         $this->controller(input: ['message' => 'Hello ${name}'], server: ['REQUEST_METHOD' => 'POST'])->plugin(new RouteParams(['id' => 'alpha']), App::instance()->plugins());
 
         $this->assertSame('Hello \${name}', Yaml::parseFile($this->configFile('alpha'))['message']);
+    }
+
+    public function testReferencesInTheConfigFileAreRetained(): void
+    {
+        $this->loadPlugins();
+        Yaml::encodeToFile(['config' => ['path' => '${%ROOT_PATH%}/alpha', 'message' => 'Hi']], TESTS_TMP_PATH . '/plugins/alpha/plugin.yaml');
+        Yaml::encodeToFile(['cache' => '${%ROOT_PATH%}/cache/alpha'], $this->configFile('alpha'));
+
+        $this->controller(input: ['message' => 'Hello', 'enabled' => '1'], server: ['REQUEST_METHOD' => 'POST'])->plugin(new RouteParams(['id' => 'alpha']), App::instance()->plugins());
+
+        $this->assertSame(['cache' => '${%ROOT_PATH%}/cache/alpha', 'enabled' => true, 'message' => 'Hello'], Yaml::parseFile($this->configFile('alpha')));
+    }
+
+    public function testDefaultsAreValidatedWhenPluginsAreEnabled(): void
+    {
+        // Without a default the message is missing, and the plugin cannot be enabled
+        $this->loadPlugins();
+        Yaml::encodeToFile(['config' => ['message' => 'Hi']], TESTS_TMP_PATH . '/plugins/alpha/plugin.yaml');
+
+        $response = $this->controller()->enable(new RouteParams(['id' => 'alpha']), App::instance()->plugins());
+
+        $this->assertSame(ResponseStatus::OK, $response->status());
+        $this->assertSame(['enabled' => true], Yaml::parseFile($this->configFile('alpha')));
     }
 
     public function testUnknownPluginsCannotBeEnabled(): void

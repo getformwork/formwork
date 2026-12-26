@@ -59,7 +59,7 @@ final class PluginsController extends AbstractController
 
         $fields = $plugin->scheme()->fields();
 
-        $fields->setValues($this->config->getArray("plugins.{$name}", []));
+        $fields->setValues($this->pluginOptions($plugin));
 
         $form = $this->form('plugin-options', $fields)
             ->processRequest($this->request);
@@ -97,7 +97,7 @@ final class PluginsController extends AbstractController
 
         $fields = $plugin->scheme()->fields();
 
-        $fields->setValues($this->config->getArray("plugins.{$name}", []));
+        $fields->setValues($this->pluginOptions($plugin));
 
         if (!$fields->isValid()) {
             return JsonResponse::error($this->translate('panel.plugins.plugin.cannotSave.invalidFields'), ResponseStatus::UnprocessableEntity);
@@ -145,6 +145,18 @@ final class PluginsController extends AbstractController
     }
 
     /**
+     * Get the options of a plugin, whose defaults are loaded in the config only if it is enabled
+     *
+     * @return array<string, mixed>
+     */
+    private function pluginOptions(Plugin $plugin): array
+    {
+        $options = $this->config->getArray("plugins.{$plugin->name()}", []);
+
+        return $plugin->isInitialized() ? $options : Arr::extend($plugin->defaultConfig(), $options);
+    }
+
+    /**
      * Update plugin options in its config file and return the saved ones
      *
      * @param array<string, mixed> $data
@@ -153,27 +165,25 @@ final class PluginsController extends AbstractController
      */
     private function updatePluginsOptions(Plugin $plugin, array $data): array
     {
-        $options = $this->config->getArray("plugins.{$plugin->name()}", []);
+        $configPath = $this->app->rootPath() . '/site/config/plugins';
+        $path = FileSystem::joinPaths($configPath, Path::resolve("{$plugin->id()}.yaml", '/', DIRECTORY_SEPARATOR));
 
-        // Replace with form data so removed array keys are not retained
-        foreach ($data as $key => $value) {
+        // The options are read from the file and not from the config, where the references are already resolved
+        $options = FileSystem::isFile($path, assertExists: false) ? Yaml::parseFile($path) : [];
+
+        // Replace with form data so removed array keys are not retained, escaping
+        // interpolation sequences so that they are not resolved as config references
+        foreach ($this->escapeConfigValues($data) as $key => $value) {
             Arr::set($options, $key, $value);
         }
 
-        // Escape interpolation sequences, as the options come from the resolved config and the form data,
-        // so that they are not resolved as config references
-        $options = $this->escapeConfigValues($options);
-
-        // Keep only the overrides of the plugin manifest defaults
-        $options = Arr::exclude($options, Arr::undot($plugin->manifest()->config()));
-
-        $configPath = $this->app->rootPath() . '/site/config/plugins';
+        // Keep only the overrides of the plugin defaults
+        $options = Arr::exclude($options, $plugin->defaultConfig());
 
         if (!FileSystem::isDirectory($configPath . '/', assertExists: false)) {
             FileSystem::createDirectory($configPath . '/');
         }
 
-        $path = FileSystem::joinPaths($configPath, Path::resolve("{$plugin->id()}.yaml", '/', DIRECTORY_SEPARATOR));
         Yaml::encodeToFile($options, $path);
 
         return $options;

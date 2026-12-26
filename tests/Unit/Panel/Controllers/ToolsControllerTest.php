@@ -79,13 +79,6 @@ final class ToolsControllerTest extends TestCase
         parent::tearDown();
     }
 
-    public function testIndexRedirectsToTheBackups(): void
-    {
-        $response = $this->controller()->index();
-
-        $this->assertOutcome(['to' => 'panel.tools.backups'], $response);
-    }
-
     public function testRequiredDependenciesExcludePhpAndExtensions(): void
     {
         $dependencies = $this->invoke('getRequiredDependencies');

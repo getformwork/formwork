@@ -238,59 +238,73 @@ class Config implements ArraySerializable
      */
     public function resolve(array $vars = []): void
     {
-        // References are looked up in the unresolved config and resolved recursively,
+        $this->config = $this->resolveValues($this->config, $vars);
+        $this->resolved = true;
+    }
+
+    /**
+     * Resolve values that are not in the config, like the defaults of a plugin, with its keys and the given variables
+     *
+     * @param array<array-key, mixed> $values
+     * @param array<string, string>   $vars
+     *
+     * @throws ConfigResolutionException If a value cannot be resolved with undefined key or non-string value
+     *
+     * @return array<array-key, mixed>
+     *
+     * @since 3.0.0
+     */
+    public function resolveValues(array $values, array $vars = []): array
+    {
+        $resolving = [];
+
+        // References are looked up in the config as it is and resolved recursively,
         // so they work regardless of the order in which keys are defined
-        $source = $this->config;
+        $resolve = function (string $value) use (&$resolve, &$resolving, $vars): string {
+            return (string) preg_replace_callback(self::INTERPOLATION_REGEX, function (array $matches) use (&$resolve, &$resolving, $vars): string {
+                [, $escape, $key] = $matches;
 
-        $resolver = function (&$array) use (&$resolver, $source, $vars) {
-            static $resolving = [];
-
-            array_walk_recursive($array, function (&$value) use (&$resolver, &$resolving, $source, $vars): void {
-                if (is_string($value)) {
-                    $value = preg_replace_callback(self::INTERPOLATION_REGEX, function ($matches) use (&$resolver, &$resolving, $source, $vars) {
-                        [, $escape, $key] = $matches;
-
-                        if (is_string($escape)) {
-                            return '${' . $key . '}';
-                        }
-
-                        $isConfigKey = Arr::has($source, $key);
-
-                        if (!$isConfigKey && !Arr::has($vars, $key)) {
-                            throw new ConfigResolutionException(sprintf('Cannot resolve a config value with undefined key or variable "%s"', $key));
-                        }
-
-                        $referenced = $isConfigKey ? Arr::get($source, $key) : Arr::get($vars, $key);
-
-                        if (!is_string($referenced)) {
-                            throw new ConfigResolutionException(sprintf('Cannot resolve a config value with non-string "%s"', $key));
-                        }
-
-                        if (!$isConfigKey) {
-                            return $referenced;
-                        }
-
-                        if (isset($resolving[$key])) {
-                            throw new ConfigResolutionException(sprintf('Cannot resolve a config value with circular reference "%s"', $key));
-                        }
-
-                        $resolving[$key] = true;
-
-                        try {
-                            $wrapper = [$referenced];
-                            $resolver($wrapper);
-                            return $wrapper[0];
-                        } finally {
-                            unset($resolving[$key]);
-                        }
-                    }, $value, flags: PREG_UNMATCHED_AS_NULL);
+                if (is_string($escape)) {
+                    return '${' . $key . '}';
                 }
-            });
+
+                $isConfigKey = Arr::has($this->config, $key);
+
+                if (!$isConfigKey && !Arr::has($vars, $key)) {
+                    throw new ConfigResolutionException(sprintf('Cannot resolve a config value with undefined key or variable "%s"', $key));
+                }
+
+                $referenced = $isConfigKey ? Arr::get($this->config, $key) : Arr::get($vars, $key);
+
+                if (!is_string($referenced)) {
+                    throw new ConfigResolutionException(sprintf('Cannot resolve a config value with non-string "%s"', $key));
+                }
+
+                if (!$isConfigKey || $this->resolved) {
+                    return $referenced;
+                }
+
+                if (isset($resolving[$key])) {
+                    throw new ConfigResolutionException(sprintf('Cannot resolve a config value with circular reference "%s"', $key));
+                }
+
+                $resolving[$key] = true;
+
+                try {
+                    return $resolve($referenced);
+                } finally {
+                    unset($resolving[$key]);
+                }
+            }, $value, flags: PREG_UNMATCHED_AS_NULL);
         };
 
-        $resolver($this->config);
+        array_walk_recursive($values, static function (mixed &$value) use ($resolve): void {
+            if (is_string($value)) {
+                $value = $resolve($value);
+            }
+        });
 
-        $this->resolved = true;
+        return $values;
     }
 
     /**

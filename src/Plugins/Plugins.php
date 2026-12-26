@@ -15,6 +15,7 @@ use Formwork\Router\UriGenerator;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Translations\Translations;
+use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use Formwork\View\ViewFactory;
@@ -195,11 +196,9 @@ class Plugins extends PluginCollection
      */
     private function loadConfig(Plugin $plugin): void
     {
-        foreach ($plugin->manifest()->config() as $key => $value) {
-            if (!$this->config->has("plugins.{$plugin->name()}.{$key}")) {
-                $this->config->set("plugins.{$plugin->name()}.{$key}", $value);
-            }
-        }
+        $key = "plugins.{$plugin->name()}";
+
+        $this->config->set($key, Arr::extend($plugin->defaultConfig(), $this->config->getArray($key, [])));
     }
 
     /**

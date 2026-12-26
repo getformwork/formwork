@@ -33,12 +33,14 @@ final class ToolsController extends AbstractController
     private array $composerJson;
 
     /**
-     * Tools@index action
+     * Tools@index action, which opens the first tool the user can see
      */
-    #[Permission('panel.tools.backups')]
-    public function index(): RedirectResponse
+    #[Permission('panel.tools')]
+    public function index(): Response
     {
-        return $this->redirect($this->generateRoute('panel.tools.backups'));
+        $tool = $this->panel->navigation()->get('tools')?->children()?->available($this->hasPermission(...))->first();
+
+        return $tool !== null ? $this->redirect($this->panel->uri($tool->uri())) : $this->forward(ErrorsController::class, 'forbidden');
     }
 
     /**

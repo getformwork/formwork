@@ -259,6 +259,19 @@ final class ConfigTest extends TestCase
         $this->assertSame('${name}', $config->getString('literal'));
     }
 
+    public function testValuesOutsideTheConfigAreResolvedWithIt(): void
+    {
+        // What was escaped in the config is a literal value once it is resolved
+        $config = new Config(['site' => ['path' => '/site', 'literal' => '\${unknown}']]);
+        $config->resolve();
+
+        $this->assertSame(
+            ['a' => ['/site/files', 1], 'b' => '/root', 'c' => '${unknown}', 'd' => '${site.path}'],
+            $config->resolveValues(['a' => ['${site.path}/files', 1], 'b' => '${%ROOT%}', 'c' => '${site.literal}', 'd' => '\${site.path}'], ['%ROOT%' => '/root']),
+        );
+        $this->assertSame(['path' => '/site', 'literal' => '${unknown}'], $config->get('site'));
+    }
+
     public function testLoadFileLoadsYamlIntoACamelCaseKey(): void
     {
         $path = TESTS_TMP_PATH . '/site-name.yaml';

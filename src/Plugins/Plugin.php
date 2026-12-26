@@ -9,6 +9,7 @@ use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
+use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
@@ -130,6 +131,21 @@ class Plugin implements Arrayable, ServiceProviderInterface
             $this->loadManifest();
         }
         return $this->manifest;
+    }
+
+    /**
+     * Get the default config of the plugin, defined in its manifest, with the references resolved
+     *
+     * @return array<string, mixed>
+     *
+     * @since 3.0.0
+     */
+    final public function defaultConfig(): array
+    {
+        return $this->app->config()->resolveValues(Arr::undot($this->manifest()->config()), [
+            '%ROOT_PATH%'   => $this->app->rootPath(),
+            '%SYSTEM_PATH%' => $this->app->systemPath(),
+        ]);
     }
 
     /**
