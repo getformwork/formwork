@@ -7,7 +7,7 @@ use Formwork\App;
 use Formwork\Content\ContentTypes;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Interpolator\Interpolator;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Content\Fixtures\CountingContentType;
@@ -26,9 +26,9 @@ final class ContentTypesTest extends TestCase
         $app = App::instance();
         $pages = $app->content('pages');
 
-        $this->assertInstanceOf(PageContentType::class, $pages);
+        $this->assertInstanceOf(Pages::class, $pages);
         $this->assertSame($pages, $app->contentTypes()->get('pages'));
-        $this->assertSame($pages, $app->getService(PageContentType::class));
+        $this->assertSame($pages, $app->getService(Pages::class));
         $this->assertSame($app->config()->getString('system.pages.path') . '/', $pages->path());
         $this->assertSame($pages->all()->count(), $pages->count());
     }

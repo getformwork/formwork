@@ -4,7 +4,7 @@ namespace Formwork\Tests;
 
 use Formwork\App;
 use Formwork\Content\ContentTypes;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Services\Container;
 use ReflectionProperty;
 
@@ -39,12 +39,12 @@ final class TestApplication
     /**
      * Replace the pages of the application until the end of the current test
      */
-    public static function replacePages(PageContentType $pageContentType): void
+    public static function replacePages(Pages $pages): void
     {
-        self::replaceService(PageContentType::class, $pageContentType);
+        self::replaceService(Pages::class, $pages);
         self::replaceService(ContentTypes::class, new ContentTypes(App::instance()->getService(Container::class)));
 
-        App::instance()->contentTypes()->add('pages', static fn(): PageContentType => $pageContentType);
+        App::instance()->contentTypes()->add('pages', static fn(): Pages => $pages);
     }
 
     /**

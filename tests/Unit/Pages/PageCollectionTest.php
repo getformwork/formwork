@@ -6,7 +6,7 @@ use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -24,7 +24,7 @@ final class PageCollectionTest extends TestCase
 
     private App $app;
 
-    private PageContentType $pages;
+    private Pages $pages;
 
     protected function setUp(): void
     {

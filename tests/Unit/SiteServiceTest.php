@@ -10,8 +10,8 @@ use Formwork\Content\ContentTypes;
 use Formwork\Events\EventDispatcher;
 use Formwork\Languages\Languages;
 use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
+use Formwork\Pages\Pages;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Site;
@@ -46,13 +46,13 @@ final class SiteServiceTest extends TestCase
     {
         $pages = $this->container(['title' => 'My site', 'contentPath' => '/etc'])->get(ContentTypes::class)->get('pages');
 
-        $this->assertInstanceOf(PageContentType::class, $pages);
+        $this->assertInstanceOf(Pages::class, $pages);
         $this->assertSame(TESTS_TMP_PATH . '/content/', $pages->path());
     }
 
     public function testPagesOfTheContentPathAreAvailable(): void
     {
-        $pages = $this->container(['title' => 'My site'])->get(PageContentType::class);
+        $pages = $this->container(['title' => 'My site'])->get(Pages::class);
 
         $this->assertSame('/about/', $pages->find('/about')?->route());
     }

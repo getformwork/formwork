@@ -226,7 +226,7 @@ final class FieldTypesTest extends TestCase
     public function testPageFieldsReturnThePageOrNull(): void
     {
         $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => 'page', 'allowSite' => true]);
-        $page = App::instance()->content('pages')->find('/about/');
+        $page = App::instance()->pages()->find('/about/');
         $this->assertInstanceOf(Page::class, $page);
 
         foreach ([$page, '/about/'] as $value) {

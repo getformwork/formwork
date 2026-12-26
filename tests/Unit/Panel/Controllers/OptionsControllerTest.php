@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\App;
 use Formwork\Events\EventDispatcher;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\Controllers\OptionsController;
 use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
@@ -99,7 +99,7 @@ final class OptionsControllerTest extends TestCase
         $site->method('data')->willReturn(['title' => 'Old title']);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: ['title' => 'New title'], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: ['title' => 'New title'], services: [Site::class => $site, Pages::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
 
             $response = $controller->siteOptions($this->schemes());
 
@@ -126,7 +126,7 @@ final class OptionsControllerTest extends TestCase
         $site->method('data')->willReturn(['title' => 'Old title']);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: ['title' => 'Costs ${price}'], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: ['title' => 'Costs ${price}'], services: [Site::class => $site, Pages::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
 
             $controller->siteOptions($this->schemes());
 
@@ -150,7 +150,7 @@ final class OptionsControllerTest extends TestCase
         $site->method('data')->willReturn([]);
 
         try {
-            $controller = $this->makeController(OptionsController::class, input: [], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
+            $controller = $this->makeController(OptionsController::class, input: [], services: [Site::class => $site, Pages::class => $this->pagesFromPath($content)], server: ['REQUEST_METHOD' => 'POST']);
 
             $controller->siteOptions($this->schemes());
 
@@ -181,7 +181,7 @@ final class OptionsControllerTest extends TestCase
 
         try {
             foreach (['New title', 'New title'] as $title) {
-                $controller = $this->makeController(OptionsController::class, input: ['title' => $title], services: [Site::class => $site, PageContentType::class => $this->pagesFromPath($content), EventDispatcher::class => $events], server: ['REQUEST_METHOD' => 'POST']);
+                $controller = $this->makeController(OptionsController::class, input: ['title' => $title], services: [Site::class => $site, Pages::class => $this->pagesFromPath($content), EventDispatcher::class => $events], server: ['REQUEST_METHOD' => 'POST']);
                 $controller->siteOptions($this->schemes());
             }
 
@@ -216,7 +216,7 @@ final class OptionsControllerTest extends TestCase
         $original = Yaml::parseFile($path);
 
         // The real pages are used, as their content path is touched
-        $content = App::instance()->content('pages')->path();
+        $content = App::instance()->pages()->path();
         $modified = (int) filemtime($content);
         touch($content, 1000);
 

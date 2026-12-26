@@ -321,6 +321,6 @@ final class CacheCommand implements CommandInterface
      */
     private function invalidatePagesCache(): void
     {
-        FileSystem::touch($this->app->content('pages')->path());
+        FileSystem::touch($this->app->pages()->path());
     }
 }

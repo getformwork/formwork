@@ -12,8 +12,8 @@ use Formwork\Http\RequestData;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
+use Formwork\Pages\Pages;
 use Formwork\Panel\ContentHistory\ContentHistory;
 use Formwork\Panel\ContentHistory\ContentHistoryEvent;
 use Formwork\Parsers\Json;
@@ -33,7 +33,7 @@ final class PagesController extends AbstractController
 {
     public function __construct(
         private Container $container,
-        private PageContentType $pages,
+        private Pages $pages,
     ) {
         $this->container->call(parent::__construct(...));
     }

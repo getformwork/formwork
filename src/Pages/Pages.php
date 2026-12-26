@@ -36,13 +36,13 @@ use UnexpectedValueException;
  * The id of a page is its route, e.g. `/blog/hello-world/`, so it changes when the page is moved.
  *
  * Queries work on the frontmatter of the content files in the current language, with the default values of the pages in
- * place of the missing ones, along with `content` and the keys in `PageContentType::PAGE_KEYS`.
+ * place of the missing ones, along with `content` and the keys in `Pages::PAGE_KEYS`.
  *
  * @since 3.0.0
  *
  * @extends ContentType<Page, PageCollection>
  */
-final class PageContentType extends ContentType
+final class Pages extends ContentType
 {
     /**
      * Keys obtained from the path of the page, which are the same in all the languages

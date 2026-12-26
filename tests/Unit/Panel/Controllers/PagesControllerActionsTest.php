@@ -8,7 +8,7 @@ use Formwork\Fields\FieldFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\ContentHistory\ContentHistory;
 use Formwork\Panel\ContentHistory\ContentHistoryEvent;
 use Formwork\Panel\ContentHistory\ContentHistoryItem;
@@ -45,7 +45,7 @@ final class PagesControllerActionsTest extends TestCase
 
     private string $pagesPath;
 
-    private PageContentType $pages;
+    private Pages $pages;
 
     protected function setUp(): void
     {
@@ -659,7 +659,7 @@ final class PagesControllerActionsTest extends TestCase
         return $this->makeController(
             PagesController::class,
             ...$arguments,
-            services: [PageContentType::class => $this->pages, Modals::class => $modals, FileUploader::class => $this->uploader([$this->pagesPath], $this->pagesPath), ...$services],
+            services: [Pages::class => $this->pages, Modals::class => $modals, FileUploader::class => $this->uploader([$this->pagesPath], $this->pagesPath), ...$services],
         );
     }
 

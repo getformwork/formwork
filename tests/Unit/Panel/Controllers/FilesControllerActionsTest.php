@@ -14,7 +14,7 @@ use Formwork\Files\FileUploader;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Response;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\Controllers\FilesController;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\Modals;
@@ -379,7 +379,7 @@ final class FilesControllerActionsTest extends TestCase
             FilesController::class,
             system: ['files' => ['paths' => ['site' => $destination]]],
             input: ['uploadFileModal' => $input],
-            services: [PageContentType::class => $this->pages(), Modals::class => $modals, FileUploader::class => $uploader],
+            services: [Pages::class => $this->pages(), Modals::class => $modals, FileUploader::class => $uploader],
             server: ['REQUEST_METHOD' => 'POST'],
             files: $files === [] ? [] : ['uploadFileModal' => ['files' => $files]],
         );
@@ -442,7 +442,7 @@ final class FilesControllerActionsTest extends TestCase
     /**
      * Get the pages of the application, where the one under test has files of any type
      */
-    private function pages(): PageContentType
+    private function pages(): Pages
     {
         $pages = $this->pagesFromPath(App::instance()->config()->getString('system.pages.path'));
 
@@ -456,6 +456,6 @@ final class FilesControllerActionsTest extends TestCase
      */
     private function controller(array $services = [], mixed ...$arguments): FilesController
     {
-        return $this->makeController(FilesController::class, ...$arguments, services: [PageContentType::class => $this->pages(), ...$services]);
+        return $this->makeController(FilesController::class, ...$arguments, services: [Pages::class => $this->pages(), ...$services]);
     }
 }

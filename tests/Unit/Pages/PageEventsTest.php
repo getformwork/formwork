@@ -135,7 +135,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $this->contentTypeOf($page)->save($page);
+        $this->pagesOf($page)->save($page);
 
         $this->assertSame(['before', 'after'], $events);
     }
@@ -156,10 +156,10 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->contentTypeOf($page)->save($page));
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->pagesOf($page)->save($page));
         $this->assertSame('blocked', $runtimeException->getMessage());
 
-        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
+        $page = new Page(['path' => $page->path()], $this->app, $this->pagesOf($page));
         $this->assertSame('About', $page->title());
         $this->assertFalse($afterCalled);
     }
@@ -174,7 +174,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->contentTypeOf($page)->delete($page));
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->pagesOf($page)->delete($page));
         $this->assertSame('blocked', $runtimeException->getMessage());
 
         $this->assertDirectoryExists((string) $path);
@@ -190,7 +190,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $duplicate = $this->contentTypeOf($page)->duplicate($page, ['title' => 'Original override']);
+        $duplicate = $this->pagesOf($page)->duplicate($page, ['title' => 'Original override']);
 
         $this->assertSame('From listener', $duplicate->title());
     }
@@ -205,10 +205,10 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->contentTypeOf($page)->save($page));
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->pagesOf($page)->save($page));
         $this->assertSame('after failure', $runtimeException->getMessage());
 
-        $page = new Page(['path' => $page->path()], $this->app, $this->contentTypeOf($page));
+        $page = new Page(['path' => $page->path()], $this->app, $this->pagesOf($page));
         $this->assertSame('Persisted', $page->title());
     }
 
@@ -231,7 +231,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $this->contentTypeOf($page)->save($page);
+        $this->pagesOf($page)->save($page);
 
         $this->assertSame(['before' => 'About', 'after' => 'Changed by listener'], $titles);
     }

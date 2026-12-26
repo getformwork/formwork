@@ -15,7 +15,7 @@ return fn(App $app, Site $site, Translation $translation) => [
         'label'       => $translation->translate('panel.pages.pages'),
         'uri'         => '/pages/',
         'permissions' => 'panel.pages',
-        'badge'       => $app->content('pages')->count(),
+        'badge'       => $app->pages()->count(),
         'icon'        => 'pages',
     ],
     'files' => [

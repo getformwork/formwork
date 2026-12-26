@@ -14,10 +14,10 @@ final class PageFactory
      * Create a new Page instance
      *
      * @param array<string, mixed> $data
-     * @param PageContentType|null $contentType Content type the page belongs to, or `null` for the one of the application
+     * @param Pages|null           $pages Pages which the page belongs to, or `null` for the ones of the application
      */
-    public function make(array $data = [], ?PageContentType $contentType = null): Page
+    public function make(array $data = [], ?Pages $pages = null): Page
     {
-        return $this->container->build(Page::class, ['data' => $data, 'contentType' => $contentType]);
+        return $this->container->build(Page::class, ['data' => $data, 'pages' => $pages]);
     }
 }

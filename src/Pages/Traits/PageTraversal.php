@@ -7,7 +7,7 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Path;
 use RuntimeException;
@@ -91,7 +91,7 @@ trait PageTraversal
         $parentPath = Path::dirname($this->relativePath(), DIRECTORY_SEPARATOR);
 
         return $this->parent = $parentPath !== DIRECTORY_SEPARATOR
-            ? $this->contentType()->at($parentPath . DIRECTORY_SEPARATOR)
+            ? $this->pages()->at($parentPath . DIRECTORY_SEPARATOR)
             : null;
     }
 
@@ -125,7 +125,7 @@ trait PageTraversal
             return $this->children = $this->app()->getService(PageCollectionFactory::class)->make([]);
         }
 
-        return $this->children = $this->contentType()->childrenOf($this);
+        return $this->children = $this->pages()->childrenOf($this);
     }
 
     /**
@@ -178,7 +178,7 @@ trait PageTraversal
             return $this->descendants = $this->app()->getService(PageCollectionFactory::class)->make([]);
         }
 
-        return $this->descendants = $this->contentType()->under($this->relativePath(), recursive: true);
+        return $this->descendants = $this->pages()->under($this->relativePath(), recursive: true);
     }
 
     /**
@@ -258,7 +258,7 @@ trait PageTraversal
             return $this->inclusiveSiblings = $this->app()->getService(PageCollectionFactory::class)->make([$this->route() ?? '' => $this]);
         }
 
-        return $this->inclusiveSiblings = $this->parent()?->children() ?? $this->contentType()->topLevel();
+        return $this->inclusiveSiblings = $this->parent()?->children() ?? $this->pages()->topLevel();
     }
 
     /**
@@ -318,7 +318,7 @@ trait PageTraversal
     abstract protected function app(): App;
 
     /**
-     * Get the content type the page belongs to
+     * Get the pages which the page belongs to
      */
-    abstract protected function contentType(): PageContentType;
+    abstract protected function pages(): Pages;
 }

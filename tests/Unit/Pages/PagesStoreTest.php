@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Pages;
 
 use Formwork\App;
 use Formwork\Pages\ContentFile;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Pages\PagesStore;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -156,7 +156,7 @@ final class PagesStoreTest extends TestCase
         $this->assertSame(['en', ['en'], null], [$content['language'], $content['languages'], $content['contentFile']]);
     }
 
-    private function storeOf(PageContentType $pages): PagesStore
+    private function storeOf(Pages $pages): PagesStore
     {
         return new PagesStore($pages->path(), '.md', App::instance()->templates());
     }

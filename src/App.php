@@ -23,7 +23,7 @@ use Formwork\Http\Response;
 use Formwork\Languages\Languages;
 use Formwork\Log\LogServiceProvider;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\Panel;
 use Formwork\Panel\PanelServiceProvider;
 use Formwork\Plugins\Plugins;
@@ -223,6 +223,16 @@ final class App
     }
 
     /**
+     * Get Pages instance
+     *
+     * @since 3.0.0
+     */
+    public function pages(): Pages
+    {
+        return $this->container->get(Pages::class);
+    }
+
+    /**
      * Get Users instance
      *
      * @since 3.0.0
@@ -285,7 +295,7 @@ final class App
      *
      * @throws InvalidArgumentException If the content type is not defined
      *
-     * @return ($name is 'pages' ? PageContentType : ContentType<object, AbstractCollection<mixed>>)
+     * @return ($name is 'pages' ? Pages : ContentType<object, AbstractCollection<mixed>>)
      *
      * @since 3.0.0
      */

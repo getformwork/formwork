@@ -9,7 +9,7 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
@@ -24,7 +24,7 @@ final class PageController extends AbstractController
     public function __construct(
         private Container $container,
         private Site $site,
-        private PageContentType $pages,
+        private Pages $pages,
         #[Service('cache.pages')]
         private AbstractCache $cache,
         private Users $users,

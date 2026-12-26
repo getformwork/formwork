@@ -5,8 +5,8 @@ namespace Formwork\Tests\Unit\Pages;
 use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
+use Formwork\Pages\Pages;
 use Formwork\Tests\TestCase;
 use Formwork\Utils\FileSystem;
 use ReflectionProperty;
@@ -23,7 +23,7 @@ trait BuildsPages
     /**
      * Get the pages of a copy of the given fixture directory
      */
-    protected function pagesFromFixture(string $fixturePath = __DIR__ . '/Fixtures/site'): PageContentType
+    protected function pagesFromFixture(string $fixturePath = __DIR__ . '/Fixtures/site'): Pages
     {
         $path = FileSystem::joinPaths(TESTS_TMP_PATH, 'pages-' . ++$this->directoryCounter);
         FileSystem::copyDirectory($fixturePath, $path);
@@ -34,11 +34,11 @@ trait BuildsPages
     /**
      * Get the pages of an existing content directory
      */
-    protected function pagesFromPath(string $path): PageContentType
+    protected function pagesFromPath(string $path): Pages
     {
         $app = App::instance();
 
-        return new PageContentType(
+        return new Pages(
             'pages',
             $path,
             $app->config(),
@@ -56,7 +56,7 @@ trait BuildsPages
      *
      * @param array<string, string> $files
      */
-    protected function pagesFromFiles(array $files): PageContentType
+    protected function pagesFromFiles(array $files): Pages
     {
         $path = FileSystem::joinPaths(TESTS_TMP_PATH, 'pages-' . ++$this->directoryCounter);
         FileSystem::createDirectory($path, recursive: true);
@@ -72,16 +72,16 @@ trait BuildsPages
         return $this->pagesFromPath($path);
     }
 
-    protected function pageAt(PageContentType $pages, string $route): Page
+    protected function pageAt(Pages $pages, string $route): Page
     {
         return $pages->find($route) ?? $this->fail(sprintf('Page %s was not found', $route));
     }
 
     /**
-     * Get the content type a page belongs to, which is the one of the application if it has not been given
+     * Get the pages which a page belongs to, which are the ones of the application if they have not been given
      */
-    protected function contentTypeOf(Page $page): PageContentType
+    protected function pagesOf(Page $page): Pages
     {
-        return new ReflectionProperty(Page::class, 'contentType')->getValue($page) ?? App::instance()->content('pages');
+        return new ReflectionProperty(Page::class, 'pages')->getValue($page) ?? App::instance()->pages();
     }
 }

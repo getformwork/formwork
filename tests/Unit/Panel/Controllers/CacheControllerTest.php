@@ -6,7 +6,7 @@ use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheManager;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\ResponseStatus;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\Controllers\CacheController;
 use Formwork\Parsers\Json;
 use Formwork\Router\RouteParams;
@@ -149,7 +149,7 @@ final class CacheControllerTest extends TestCase
 
     public function testClearingTouchesTheContentDirectoryToInvalidateDerivedCaches(): void
     {
-        $this->controller(services: [PageContentType::class => $this->pagesFromPath($this->contentPath)])->clear(new RouteParams(['type' => 'pages']));
+        $this->controller(services: [Pages::class => $this->pagesFromPath($this->contentPath)])->clear(new RouteParams(['type' => 'pages']));
 
         clearstatcache();
         $this->assertGreaterThan(1000, filemtime($this->contentPath));
@@ -157,7 +157,7 @@ final class CacheControllerTest extends TestCase
 
     public function testImagesClearingDoesNotTouchTheContentDirectory(): void
     {
-        $this->controller(services: [PageContentType::class => $this->pagesFromPath($this->contentPath)])->clear(new RouteParams(['type' => 'images']));
+        $this->controller(services: [Pages::class => $this->pagesFromPath($this->contentPath)])->clear(new RouteParams(['type' => 'images']));
 
         clearstatcache();
         $this->assertSame(1000, filemtime($this->contentPath));

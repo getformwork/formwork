@@ -5,14 +5,12 @@ namespace Formwork\Rector\Rules;
 use Formwork\App;
 use Formwork\Site;
 use PhpParser\Node;
-use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name\FullyQualified;
-use PhpParser\Node\Scalar\String_;
 use PHPStan\Analyser\Scope;
 use PHPStan\Type\ObjectType;
 use Rector\NodeTypeResolver\Node\AttributeKey;
@@ -24,7 +22,7 @@ use Rector\Rector\AbstractRector;
 final class SiteMethodCallRector extends AbstractRector
 {
     /**
-     * Methods of the site and the ones replacing them, called on the `pages` content type
+     * Methods of the site and the ones replacing them, called on the pages
      */
     public const array PAGES_METHODS = [
         'children'         => 'topLevel',
@@ -67,7 +65,7 @@ final class SiteMethodCallRector extends AbstractRector
         }
 
         if (isset(self::PAGES_METHODS[$method])) {
-            $pages = new MethodCall($this->app($node), 'content', [new Arg(new String_('pages'))]);
+            $pages = new MethodCall($this->app($node), 'pages');
             return new MethodCall($pages, self::PAGES_METHODS[$method], $node->args);
         }
 

@@ -187,7 +187,7 @@ final class AppTest extends TestCase
         $this->assertNull($app->current());
 
         try {
-            $page = $app->content('pages')->index();
+            $page = $app->pages()->index();
             $this->assertFalse($page->isCurrent());
             $this->assertSame($page, $app->setCurrent($page));
             $this->assertSame($page, $app->current());
@@ -321,7 +321,7 @@ final class AppTest extends TestCase
     public function testFilesWithCharactersNotAllowedInUrisAreServedFromTheirUri(): void
     {
         $app = App::instance();
-        $path = $app->content('pages')->find('/about/')?->contentPath() . 'My photo #1.png';
+        $path = $app->pages()->find('/about/')?->contentPath() . 'My photo #1.png';
         imagepng(imagecreatetruecolor(2, 2), $path);
 
         try {
@@ -348,7 +348,7 @@ final class AppTest extends TestCase
             $this->reload();
 
             try {
-                $app->content('pages');
+                $app->pages();
                 $this->fail('The old folder has not been detected');
             } catch (RuntimeException $e) {
                 $this->assertStringContainsString("must be moved from \"{$oldPath}\" to \"{$path}\"", $e->getMessage());
@@ -356,7 +356,7 @@ final class AppTest extends TestCase
 
             // The old folder can still be used if it is the one written in the configuration
             $app->config()->set('system.pages.path', $oldPath);
-            $this->assertInstanceOf(Page::class, $app->content('pages')->find('/about/'));
+            $this->assertInstanceOf(Page::class, $app->pages()->find('/about/'));
         } finally {
             FileSystem::moveDirectory($oldPath, $path);
             $this->reload();

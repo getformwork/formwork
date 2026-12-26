@@ -12,8 +12,8 @@ use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
-use Formwork\Pages\PageContentType;
 use Formwork\Pages\PageFactory;
+use Formwork\Pages\Pages;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestApplication;
@@ -25,10 +25,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
 
-#[CoversClass(PageContentType::class)]
+#[CoversClass(Pages::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
-final class PageContentTypeTest extends TestCase
+final class PagesTest extends TestCase
 {
     use BuildsPages;
 
@@ -327,7 +327,7 @@ final class PageContentTypeTest extends TestCase
         $page = $this->pageAt($pages, '/a/');
 
         $page->set('slug', 'b');
-        $this->contentTypeOf($page)->save($page);
+        $this->pagesOf($page)->save($page);
 
         $this->assertNotSame($page, $pages->at('/a/'));
         $this->assertNull($pages->find('/a/'));
@@ -547,7 +547,7 @@ final class PageContentTypeTest extends TestCase
 
         // New pages of a sorted level do not have a position
         $page = new Page(['slug' => 'new', 'title' => 'New'], App::instance(), $pages);
-        $this->contentTypeOf($page)->save($page);
+        $this->pagesOf($page)->save($page);
         $this->assertNull($page->num());
         $this->assertDirectoryExists($pages->path() . 'new');
     }
@@ -603,7 +603,7 @@ final class PageContentTypeTest extends TestCase
         $this->assertSame(1, $contentType->count());
     }
 
-    private function sitePages(): PageContentType
+    private function sitePages(): Pages
     {
         return $this->pagesFromFiles([
             'index/index.md'           => "---\ntitle: Home\n---\nHome\n",
@@ -644,7 +644,7 @@ final class PageContentTypeTest extends TestCase
         ];
     }
 
-    private function contentType(PageContentType $pages, ?string $language = null): PageContentType
+    private function contentType(Pages $pages, ?string $language = null): Pages
     {
         if ($language !== null) {
             TestApplication::replaceService(Languages::class, new Languages(['available' => ['en', 'it', 'fr'], 'default' => 'en', 'current' => $language]));
@@ -652,7 +652,7 @@ final class PageContentTypeTest extends TestCase
 
         $app = App::instance();
 
-        return new PageContentType(
+        return new Pages(
             'pages',
             $pages->path(),
             $app->config(),

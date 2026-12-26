@@ -21,7 +21,7 @@ return fn(Translation $translation) => [
         'lastModifiedPages' => [
             'title' => $translation->translate('panel.dashboard.lastModifiedPages'),
             'view'  => '@panel.dashboard.sections.last-modified-pages',
-            'vars'  => fn(App $app) => ['pages' => $app->content('pages')->query()->sortBy('lastModifiedTime', SORT_DESC)->limit(5)->get()],
+            'vars'  => fn(App $app) => ['pages' => $app->pages()->query()->sortBy('lastModifiedTime', SORT_DESC)->limit(5)->get()],
         ],
     ],
 ];

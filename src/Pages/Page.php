@@ -167,12 +167,12 @@ class Page extends Model implements Stringable
 
     /**
      * @param array<string, mixed> $data
-     * @param PageContentType|null $contentType Content type the page belongs to, or `null` for the one of the application
+     * @param Pages|null           $pages Pages which the page belongs to, or `null` for the ones of the application
      */
     public function __construct(
         array $data,
         ?App $app = null,
-        protected ?PageContentType $contentType = null,
+        protected ?Pages $pages = null,
     ) {
         if ($app !== null) {
             $this->app = $app;
@@ -510,7 +510,7 @@ class Page extends Model implements Stringable
      */
     public function isIndexPage(): bool
     {
-        return $this === $this->contentType()->index();
+        return $this === $this->pages()->index();
     }
 
     /**
@@ -518,7 +518,7 @@ class Page extends Model implements Stringable
      */
     public function isErrorPage(): bool
     {
-        return $this === $this->contentType()->error();
+        return $this === $this->pages()->error();
     }
 
     /**
@@ -563,7 +563,7 @@ class Page extends Model implements Stringable
     {
         return $this->num() !== null
             && $this->scheme()->options()->get('orderable', true)
-            && ($this->parent()?->hasOrderableChildren() ?? $this->contentType()->hasOrderableTopLevel());
+            && ($this->parent()?->hasOrderableChildren() ?? $this->pages()->hasOrderableTopLevel());
     }
 
     /**
@@ -715,7 +715,7 @@ class Page extends Model implements Stringable
      * Default values are not part of the data, they are used by `get()` in place of the missing ones
      *
      * No validation occurs during load to allow loading pages with invalid data.
-     * Validation happens when saving through `PageContentType::save()`
+     * Validation happens when saving through `Pages::save()`
      */
     protected function load(): void
     {
@@ -723,7 +723,7 @@ class Page extends Model implements Stringable
         $language = ($this->language ?? $this->app()->languages()->current())?->code();
 
         $content = $this->relativePath !== null
-            ? $this->contentType()->readContent($this->relativePath, $language)
+            ? $this->pages()->readContent($this->relativePath, $language)
             : ['language' => null, 'languages' => [], 'template' => 'default', 'contentFile' => null];
 
         // Set actual language
@@ -754,11 +754,11 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get the content type the page belongs to
+     * Get the pages which the page belongs to
      */
-    protected function contentType(): PageContentType
+    protected function pages(): Pages
     {
-        return $this->contentType ??= $this->app()->content('pages');
+        return $this->pages ??= $this->app()->pages();
     }
 
     /**
@@ -777,7 +777,7 @@ class Page extends Model implements Stringable
 
         $this->path = FileSystem::normalizePath($path . '/');
 
-        $this->relativePath = Str::prepend(Path::makeRelative($this->path, $this->contentType()->path(), DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
+        $this->relativePath = Str::prepend(Path::makeRelative($this->path, $this->pages()->path(), DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
 
         $this->route ??= PagesStore::pathToRoute($this->relativePath);
 
@@ -839,7 +839,7 @@ class Page extends Model implements Stringable
         if ($parent === null || $parent === '') {
             $parent = null;
         } elseif (is_string($parent)) {
-            $parent = $this->contentType()->find($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
+            $parent = $this->pages()->find($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
         }
         if ($parent !== $this->parent() && $this->isLocked()) {
             throw new InvalidValueException('Cannot change parent of index or error pages', 'invalidParent');
@@ -871,7 +871,7 @@ class Page extends Model implements Stringable
     /**
      * Set page language
      *
-     * The language determines the content file to load. To get the page in another language use `PageContentType::at()`
+     * The language determines the content file to load. To get the page in another language use `Pages::at()`
      *
      * @throws LogicException If the page is already loaded
      */

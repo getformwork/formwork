@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Pages\Traits;
 
 use Formwork\App;
 use Formwork\Languages\Languages;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Pages\Traits\PageUri;
 use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
@@ -21,7 +21,7 @@ final class PageUriTest extends TestCase
 {
     use BuildsPages;
 
-    private PageContentType $pages;
+    private Pages $pages;
 
     protected function setUp(): void
     {

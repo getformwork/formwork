@@ -6,7 +6,7 @@ use Formwork\Cache\CacheManager;
 use Formwork\Config\ConfigLoader;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
@@ -18,7 +18,7 @@ final class CacheController extends AbstractController
 {
     public function __construct(
         private Container $container,
-        private PageContentType $pages,
+        private Pages $pages,
         private CacheManager $cacheManager,
         #[Service('logger.cache')]
         private ?LoggerInterface $logger = null,

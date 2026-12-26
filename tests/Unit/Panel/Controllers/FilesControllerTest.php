@@ -10,7 +10,7 @@ use Formwork\Files\FileFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Http\RedirectResponse;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\Controllers\FilesController;
 use Formwork\Parsers\Yaml;
 use Formwork\Router\RouteParams;
@@ -84,7 +84,7 @@ final class FilesControllerTest extends TestCase
         $filesController = $this->makeController(
             FilesController::class,
             input: ['title' => 'untitled', ...$submitted],
-            services: [PageContentType::class => $pages, FileUploader::class => $this->createStub(FileUploader::class), FileFactory::class => $app->getService(FileFactory::class)],
+            services: [Pages::class => $pages, FileUploader::class => $this->createStub(FileUploader::class), FileFactory::class => $app->getService(FileFactory::class)],
         );
 
         $response = $filesController->edit(new RouteParams(['model' => 'page', 'id' => '/about/', 'filename' => 'sample.txt']));

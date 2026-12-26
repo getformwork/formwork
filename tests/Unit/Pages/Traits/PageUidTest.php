@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Pages\Traits;
 
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Pages\Traits\PageUid;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Pages\BuildsPages;
@@ -17,7 +17,7 @@ final class PageUidTest extends TestCase
 {
     use BuildsPages;
 
-    private PageContentType $pages;
+    private Pages $pages;
 
     protected function setUp(): void
     {

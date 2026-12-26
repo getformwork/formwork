@@ -7,7 +7,7 @@ use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Utils\Constraint;
 
 /**
@@ -19,7 +19,7 @@ class PageField extends Field
         string $name,
         array $data,
         ?FieldCollection $parentFieldCollection,
-        protected PageContentType $pages,
+        protected Pages $pages,
     ) {
         parent::__construct($name, $data, $parentFieldCollection);
     }

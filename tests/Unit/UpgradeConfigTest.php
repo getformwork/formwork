@@ -3,7 +3,7 @@
 namespace Formwork\Tests\Unit;
 
 use Formwork\App;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Rector\Rules\SiteMethodCallRector;
 use Formwork\Site;
 use Formwork\Tests\TestCase;
@@ -37,7 +37,7 @@ final class UpgradeConfigTest extends TestCase
     {
         require_once dirname(__DIR__, 2) . '/rector/Rules/SiteMethodCallRector.php';
 
-        foreach ([PageContentType::class => SiteMethodCallRector::PAGES_METHODS, App::class => SiteMethodCallRector::APP_METHODS] as $class => $methods) {
+        foreach ([Pages::class => SiteMethodCallRector::PAGES_METHODS, App::class => SiteMethodCallRector::APP_METHODS] as $class => $methods) {
             foreach ($methods as $old => $new) {
                 $this->assertFalse(method_exists(Site::class, $old), "Site::{$old}() should not exist anymore");
                 $this->assertTrue(method_exists($class, $new), "{$class}::{$new}() should exist");
@@ -68,13 +68,13 @@ final class UpgradeConfigTest extends TestCase
         $this->assertTrue($process->isSuccessful(), $process->getOutput() . $process->getErrorOutput());
 
         $this->assertSame(<<<'PHP'
-            <?php foreach ($app->content('pages')->topLevel()->published() as $item): ?>
-            <a href="<?= $site->uri() ?>"><?= $app->content('pages')->find('/blog/')->title() ?></a>
+            <?php foreach ($app->pages()->topLevel()->published() as $item): ?>
+            <a href="<?= $site->uri() ?>"><?= $app->pages()->find('/blog/')->title() ?></a>
             <?php endforeach ?>
             <?php
-            $app->setCurrent($app->content('pages')->error());
+            $app->setCurrent($app->pages()->error());
             $all = function () use ($site) {
-                return \Formwork\App::instance()->content('pages')->all();
+                return \Formwork\App::instance()->pages()->all();
             };
             PHP, FileSystem::read($file));
     }

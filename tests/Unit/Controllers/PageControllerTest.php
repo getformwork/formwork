@@ -15,7 +15,7 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageOutputEvent;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Site;
@@ -41,7 +41,7 @@ final class PageControllerTest extends TestCase
     use BuildsControllers;
     use BuildsPages;
 
-    private PageContentType $pages;
+    private Pages $pages;
 
     /**
      * @var array<string, mixed>
@@ -543,7 +543,7 @@ final class PageControllerTest extends TestCase
             $server,
             [
                 Site::class            => $freshSite,
-                PageContentType::class => $pages,
+                Pages::class           => $pages,
                 Users::class           => $users,
                 'cache.pages'          => $this->cache,
                 AbstractCache::class   => $this->cache,

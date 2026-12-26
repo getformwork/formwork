@@ -9,7 +9,7 @@ if ($router->params()->has('taxonomy')) {
 $posts = $posts->paginate($page->postsPerPage(), (int) $router->params()->get('paginationPage', 1));
 
 if ($posts->isEmpty() || !$posts->pagination()->has((int) $router->params()->get('paginationPage', 1))) {
-    $app->setCurrent($app->content('pages')->error());
+    $app->setCurrent($app->pages()->error());
 }
 
 return ['posts' => $posts];

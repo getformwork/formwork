@@ -6,7 +6,7 @@ use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 
 /**
  * @since 3.0.0
@@ -17,7 +17,7 @@ class SlugField extends TextField
         string $name,
         array $data,
         ?FieldCollection $parentFieldCollection,
-        protected PageContentType $pages,
+        protected Pages $pages,
     ) {
         parent::__construct($name, $data, $parentFieldCollection);
     }

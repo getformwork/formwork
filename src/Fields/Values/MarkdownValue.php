@@ -49,7 +49,7 @@ final readonly class MarkdownValue implements Stringable
     public function toHTML(): string
     {
         $config = $this->app->config();
-        $page = $this->app->current() ?? $this->app->content('pages')->find('/');
+        $page = $this->app->current() ?? $this->app->pages()->find('/');
 
         return Markdown::parse(
             $this->markdown,

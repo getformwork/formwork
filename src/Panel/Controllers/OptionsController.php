@@ -5,7 +5,7 @@ namespace Formwork\Panel\Controllers;
 use Formwork\Config\Config;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Response;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Panel\Events\PanelOptionsSavedEvent;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
@@ -23,7 +23,7 @@ final class OptionsController extends AbstractController
 
     public function __construct(
         private Container $container,
-        private PageContentType $pages,
+        private Pages $pages,
     ) {
         $this->container->call(parent::__construct(...));
     }

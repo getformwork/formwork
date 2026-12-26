@@ -17,7 +17,7 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Images\Image;
 use Formwork\Pages\Page;
-use Formwork\Pages\PageContentType;
+use Formwork\Pages\Pages;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Container;
 use Formwork\Site;
@@ -34,7 +34,7 @@ final class FilesController extends AbstractController
 {
     public function __construct(
         private Container $container,
-        private PageContentType $pages,
+        private Pages $pages,
     ) {
         $this->container->call(parent::__construct(...));
     }
