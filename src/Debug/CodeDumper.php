@@ -199,7 +199,7 @@ final class CodeDumper
     private static bool $stylesDumped = false;
 
     /**
-     * Dump a file line with context
+     * Dump a file line with its context
      */
     public static function dumpLine(string $file, int $line, int $contextLines = 5): void
     {
@@ -283,7 +283,7 @@ final class CodeDumper
     }
 
     /**
-     * Dump styles
+     * Dump the styles
      */
     private static function dumpStyles(): void
     {

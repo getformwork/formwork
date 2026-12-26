@@ -82,7 +82,7 @@ final class FieldTypes
     }
 
     /**
-     * Return whether a field type is defined
+     * Check if a field type is defined
      */
     public function has(string $type): bool
     {

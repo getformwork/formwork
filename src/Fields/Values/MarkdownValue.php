@@ -28,7 +28,7 @@ final readonly class MarkdownValue implements Stringable
     }
 
     /**
-     * Return whether there is no text
+     * Check if there is no text
      */
     public function isEmpty(): bool
     {
@@ -36,7 +36,7 @@ final readonly class MarkdownValue implements Stringable
     }
 
     /**
-     * Return the text as it is written, before being converted
+     * Get the text as it is written, before being converted
      */
     public function toMarkdown(): string
     {
@@ -66,7 +66,7 @@ final readonly class MarkdownValue implements Stringable
     }
 
     /**
-     * Return the text without formatting
+     * Get the text without formatting
      *
      * Since HTML entities are decoded, the result can contain characters like `<` and `&`
      * and must be escaped when printed in HTML

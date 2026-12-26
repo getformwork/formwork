@@ -56,7 +56,7 @@ class CacheManager
     }
 
     /**
-     * Return whether a cache instance exists with the given name
+     * Check if a cache instance exists with the given name
      *
      * @param non-empty-string $name
      */

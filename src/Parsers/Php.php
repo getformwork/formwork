@@ -66,7 +66,7 @@ final class Php extends AbstractEncoder
     }
 
     /**
-     * Encodes the given data like var_export() would do, but uses the short array syntax, avoids unneeded integer
+     * Encode the given data like var_export() would do, but uses the short array syntax, avoids unneeded integer
      * array keys, outputs lowercase null and serializes objects which don't implement the __set_state() method
      */
     private static function encodeData(mixed $data, int $indent = 0): string

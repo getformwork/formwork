@@ -21,7 +21,7 @@ class PageRenderEvent extends Event
     }
 
     /**
-     * Get the rendered page
+     * Get the page being rendered
      */
     public function page(): Page
     {

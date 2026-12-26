@@ -34,7 +34,7 @@ use UnexpectedValueException;
 class Items extends ContentType
 {
     /**
-     * Items already created by id
+     * Items already created by ID
      *
      * @var array<string, Item>
      */
@@ -111,7 +111,7 @@ class Items extends ContentType
     }
 
     /**
-     * Get the route of the item with the given id, or `null` if the items do not have their own pages
+     * Get the route of the item with the given ID, or `null` if the items do not have their own pages
      *
      * @internal
      */
@@ -321,7 +321,7 @@ class Items extends ContentType
     }
 
     /**
-     * Get the first available id for a new item from its title
+     * Get the first available ID for a new item from its title
      *
      * @throws LogicException If the item has no title
      */

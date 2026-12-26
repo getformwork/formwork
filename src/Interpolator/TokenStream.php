@@ -48,7 +48,7 @@ class TokenStream
     }
 
     /**
-     * Consume the current token only if it matches the given type or value. Throw a SyntaxError otherwise
+     * Consume the current token only if it matches the given type or value
      */
     public function expect(string $type, ?string $value = null): Token
     {
@@ -62,7 +62,7 @@ class TokenStream
     }
 
     /**
-     * Expect the end of stream. Throw a SyntaxError otherwise
+     * Assert that the stream is at its end
      */
     public function expectEnd(): void
     {

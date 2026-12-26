@@ -26,7 +26,7 @@ class Section implements Arrayable
     }
 
     /**
-     * Get section name
+     * Get the section name
      */
     public function name(): ?string
     {
@@ -34,7 +34,7 @@ class Section implements Arrayable
     }
 
     /**
-     * Get a value by key and return whether it is equal to boolean `true`
+     * Check if the value of a key is equal to boolean `true`
      */
     public function is(string $key, bool $default = false): bool
     {
@@ -42,7 +42,7 @@ class Section implements Arrayable
     }
 
     /**
-     * Get section label
+     * Get the section label
      */
     public function label(): ?string
     {
@@ -50,7 +50,7 @@ class Section implements Arrayable
     }
 
     /**
-     * Get section order
+     * Get the section order
      *
      * @since 2.2.0
      */

@@ -25,7 +25,7 @@ use Psr\SimpleCache\CacheInterface;
 abstract class ContentType implements IteratorAggregate
 {
     /**
-     * Data of all the items by id, as of the last time they were read
+     * Data of all the items by ID, as of the last time they were read
      *
      * @var array<string, array<string, mixed>>
      */
@@ -51,7 +51,7 @@ abstract class ContentType implements IteratorAggregate
     ) {}
 
     /**
-     * Get an item by id, or return `null` if it does not exist
+     * Get an item by ID, or return `null` if it does not exist
      *
      * @return TItem|null
      */
@@ -99,7 +99,7 @@ abstract class ContentType implements IteratorAggregate
     }
 
     /**
-     * Return whether an item exists
+     * Check if an item exists
      */
     public function has(string $id): bool
     {
@@ -160,7 +160,7 @@ abstract class ContentType implements IteratorAggregate
     }
 
     /**
-     * Get the data of all the items by id, which are read only once until they change
+     * Get the data of all the items by ID, which are read only once until they change
      *
      * @internal
      *
@@ -248,7 +248,7 @@ abstract class ContentType implements IteratorAggregate
     }
 
     /**
-     * Read the data of all the items by id, in their default order
+     * Read the data of all the items by ID, in their default order
      *
      * @return iterable<string, array<string, mixed>>
      */

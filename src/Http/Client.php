@@ -45,7 +45,7 @@ class Client
     }
 
     /**
-     * Fetch contents from a URI
+     * Fetch the content of a URI
      *
      * @param array<string, mixed> $options
      */
@@ -78,7 +78,7 @@ class Client
     }
 
     /**
-     * Fetch headers from a URI
+     * Fetch the headers of a URI
      *
      * @param array<string, mixed> $options
      */
@@ -92,7 +92,7 @@ class Client
     }
 
     /**
-     * Download contents from an URI to a file
+     * Download the content of a URI to a file
      *
      * @param array<string, mixed> $options
      */
@@ -129,7 +129,7 @@ class Client
     }
 
     /**
-     * Default client options
+     * Get the default client options
      *
      * @return array<string, mixed>
      */
@@ -150,7 +150,7 @@ class Client
     }
 
     /**
-     * Connect to URI and retrieve status, headers, length and stream handle
+     * Connect to a URI and retrieve the status, the headers, the length and the stream handle
      *
      * @param array<string, mixed> $options
      *
@@ -203,7 +203,7 @@ class Client
     }
 
     /**
-     * Create stream context options
+     * Create the options of the stream context
      *
      * @param array<string, mixed> $options
      *
@@ -243,7 +243,7 @@ class Client
     }
 
     /**
-     * Split HTTP response header lines
+     * Split the lines of an HTTP response header
      *
      * @param array<string> $lines
      *
@@ -270,7 +270,7 @@ class Client
     }
 
     /**
-     * Split header contents into a target array
+     * Split the contents of a header into a target array
      *
      * @param array<string, string> $target
      */
@@ -284,7 +284,7 @@ class Client
     }
 
     /**
-     * Normalize header keys case
+     * Normalize the case of header keys
      *
      * @param array<string, string> $headers
      *

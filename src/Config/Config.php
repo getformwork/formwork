@@ -192,7 +192,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Load config from a path
+     * Load the config files from a path
      */
     public function loadFromPath(string $path, ?string $prefix = null): void
     {
@@ -202,7 +202,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Load config from a file
+     * Load a config file
      *
      * @throws ConfigLoadingException If the config file does not exist or has an unsupported type
      */
@@ -233,7 +233,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Resolve config values with the given variables
+     * Resolve the config values with the given variables
      *
      * @param array<string, string> $vars
      *
@@ -246,7 +246,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Resolve values that are not in the config, like the defaults of a plugin, with its keys and the given variables
+     * Resolve the values that are not in the config, like the defaults of a plugin, with its keys and the given variables
      *
      * @param array<array-key, mixed> $values
      * @param array<string, string>   $vars
@@ -311,7 +311,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Get config as array
+     * Get the config as an array
      *
      * @throws UnresolvedConfigException If the config has not been resolved
      */

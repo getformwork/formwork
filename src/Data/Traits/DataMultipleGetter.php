@@ -13,7 +13,7 @@ trait DataMultipleGetter
     use DataGetter;
 
     /**
-     * Return whether multiple keys are present
+     * Check if multiple keys are present
      *
      * @param list<key-of<TData>> $keys
      */

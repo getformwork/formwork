@@ -13,7 +13,7 @@ class Renderer
     use StaticClass;
 
     /**
-     * Load a script passing variables and binding to given instance and context
+     * Load a script passing variables and binding it to the given instance and context
      *
      * @param array<string, mixed>       $vars
      * @param 'static'|class-string|null $context
@@ -25,7 +25,7 @@ class Renderer
     }
 
     /**
-     * Return rendering closure bound to given instance and context
+     * Get the rendering closure bound to the given instance and context
      *
      * @param 'static'|class-string|null $context
      */

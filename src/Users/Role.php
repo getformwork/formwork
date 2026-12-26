@@ -18,7 +18,7 @@ class Role
     ) {}
 
     /**
-     * Return role id
+     * Get the role ID
      */
     public function id(): string
     {
@@ -26,7 +26,7 @@ class Role
     }
 
     /**
-     * Return role title
+     * Get the role title
      */
     public function title(): string
     {
@@ -34,7 +34,7 @@ class Role
     }
 
     /**
-     * Return image path
+     * Get the role permissions
      */
     public function permissions(): Permissions
     {

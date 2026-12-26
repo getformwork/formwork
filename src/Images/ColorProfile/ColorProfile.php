@@ -180,7 +180,7 @@ class ColorProfile
     }
 
     /**
-     * Create a ColorProfile instance from a file
+     * Create a color profile from a file
      */
     public static function fromFile(string $path): ColorProfile
     {

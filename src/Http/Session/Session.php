@@ -104,7 +104,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Return whether the request has the ID of an existing session, without starting
+     * Check if the request has the ID of an existing session, without starting
      * a session for visitors who have none or whose session is missing or expired
      *
      * @since 2.4.0
@@ -167,7 +167,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Save session data
+     * Save the session data
      */
     public function save(): void
     {
@@ -223,7 +223,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Return whether the session has been started
+     * Check if the session has been started
      */
     public function isStarted(): bool
     {
@@ -282,7 +282,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Get session messages
+     * Get the session messages
      */
     public function messages(): Messages
     {
@@ -300,7 +300,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Return whether the session has the given key
+     * Check if the session has the given key
      */
     public function has(string $key): bool
     {

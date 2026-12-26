@@ -46,7 +46,7 @@ final class PageStatuses
     }
 
     /**
-     * Return whether a status is a default one
+     * Check if a status is a default one
      */
     public function isDefault(string $name): bool
     {

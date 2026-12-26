@@ -140,7 +140,7 @@ class Request
     }
 
     /**
-     * Get request method
+     * Get the request method
      */
     public function method(): RequestMethod
     {
@@ -148,7 +148,7 @@ class Request
     }
 
     /**
-     * Get request root relative to the current script location
+     * Get the request root relative to the current script location
      */
     public function root(): string
     {
@@ -156,7 +156,7 @@ class Request
     }
 
     /**
-     * Get request base URI
+     * Get the request base URI
      */
     public function baseUri(): string
     {
@@ -200,7 +200,7 @@ class Request
     }
 
     /**
-     * Get request IP address
+     * Get the request IP address
      */
     public function ip(): ?string
     {
@@ -323,7 +323,7 @@ class Request
     }
 
     /**
-     * Get accepted MIME types with quality values
+     * Get the accepted MIME types with quality values
      *
      * @return array<float>
      */
@@ -333,7 +333,7 @@ class Request
     }
 
     /**
-     * Get accepted encodings with quality values
+     * Get the accepted encodings with quality values
      *
      * @return array<float>
      */
@@ -343,7 +343,7 @@ class Request
     }
 
     /**
-     * Get accepted languages with quality values
+     * Get the accepted languages with quality values
      *
      * @return array<float>
      */
@@ -353,7 +353,7 @@ class Request
     }
 
     /**
-     * Get request raw GET or POST data
+     * Get the request raw GET or POST data
      */
     public function content(): ?string
     {
@@ -364,7 +364,7 @@ class Request
     }
 
     /**
-     * Return whether request is secure or not
+     * Check if the request is secure
      */
     public function isSecure(): bool
     {
@@ -378,7 +378,7 @@ class Request
     }
 
     /**
-     * Return whether a request comes from localhost
+     * Check if the request comes from localhost
      *
      * Requests forwarded by untrusted proxies are never considered as coming from localhost,
      * since a proxy running on the same host would make every client appear as local
@@ -393,7 +393,7 @@ class Request
     }
 
     /**
-     * Return whether a request has been forwarded by a proxy
+     * Check if the request has been forwarded by a proxy
      *
      * @since 2.4.0
      */
@@ -403,7 +403,7 @@ class Request
     }
 
     /**
-     * Return whether a request is an XMLHttpRequest
+     * Check if the request is an XMLHttpRequest
      */
     public function isXmlHttpRequest(): bool
     {
@@ -419,7 +419,7 @@ class Request
     }
 
     /**
-     * Set trusted proxies
+     * Set the trusted proxies
      *
      * @param list<string> $proxies
      */
@@ -429,7 +429,7 @@ class Request
     }
 
     /**
-     * Return whether a request comes from a trusted proxy
+     * Check if the request comes from a trusted proxy
      */
     public function isFromTrustedProxy(): bool
     {
@@ -505,7 +505,7 @@ class Request
     }
 
     /**
-     * Get the session associated to the request or create a new one
+     * Get the session associated with the request or create a new one
      */
     public function session(): Session
     {
@@ -521,7 +521,7 @@ class Request
     }
 
     /**
-     * Initialize request data
+     * Initialize the request data
      *
      * @param array<string, string> $input
      * @param array<string, string> $query
@@ -540,7 +540,7 @@ class Request
     }
 
     /**
-     * Get forwarded directives
+     * Get the forwarded directives
      *
      * @return array<array<string, string>>
      */
@@ -594,7 +594,7 @@ class Request
     }
 
     /**
-     * Prepare data keys by decoding URL-encoded characters
+     * Prepare the data keys by decoding URL-encoded characters
      *
      * @since 2.2.0
      *
@@ -618,7 +618,7 @@ class Request
     }
 
     /**
-     * Normalize files data
+     * Normalize the files data
      *
      * @param array<mixed> $files
      * @param string|null  $parentName Name of the parent field of nested files

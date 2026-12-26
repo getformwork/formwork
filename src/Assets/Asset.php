@@ -52,7 +52,7 @@ class Asset
     }
 
     /**
-     * Get asset path
+     * Get the asset path
      */
     public function path(): string
     {
@@ -60,7 +60,7 @@ class Asset
     }
 
     /**
-     * Get asset URI
+     * Get the asset URI
      */
     public function uri(bool $includeVersion = false): string
     {
@@ -72,7 +72,7 @@ class Asset
     }
 
     /**
-     * Get asset version
+     * Get the asset version
      */
     public function version(): string
     {
@@ -80,7 +80,7 @@ class Asset
     }
 
     /**
-     * Get asset integrity hash
+     * Get the asset integrity hash
      */
     public function integrityHash(): string
     {
@@ -88,7 +88,7 @@ class Asset
     }
 
     /**
-     * Get asset MIME type
+     * Get the asset MIME type
      */
     public function mimeType(): string
     {
@@ -96,7 +96,7 @@ class Asset
     }
 
     /**
-     * Get asset content
+     * Get the asset content
      */
     public function content(): string
     {
@@ -104,7 +104,7 @@ class Asset
     }
 
     /**
-     * Get asset content as base64 encoded string
+     * Get the asset content as a base64 encoded string
      */
     public function toBase64(): string
     {
@@ -112,7 +112,7 @@ class Asset
     }
 
     /**
-     * Get asset metadata value by key
+     * Get the asset metadata value by key
      *
      * @since 2.2.0
      */

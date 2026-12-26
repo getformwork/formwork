@@ -36,7 +36,7 @@ class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterIn
     }
 
     /**
-     * Format the context array as JSON or empty string if the context is empty
+     * Format the context as JSON, or return an empty string if it is empty
      *
      * @param array<mixed> $context
      */

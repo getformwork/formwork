@@ -14,7 +14,7 @@ use Formwork\Utils\Constraint;
 class NumberField extends Field
 {
     /**
-     * Return the minimum allowed value for the field
+     * Get the minimum allowed value for the field
      *
      * If not set, no minimum value is enforced
      */
@@ -24,7 +24,7 @@ class NumberField extends Field
     }
 
     /**
-     * Return the maximum allowed value for the field
+     * Get the maximum allowed value for the field
      *
      * If not set, no maximum value is enforced
      */
@@ -34,7 +34,7 @@ class NumberField extends Field
     }
 
     /**
-     * Return the step value for the field
+     * Get the step value for the field
      *
      * If not set, no step value is enforced. Like in browsers, steps that are not positive numbers fall back to 1
      */

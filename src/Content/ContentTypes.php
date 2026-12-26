@@ -52,7 +52,7 @@ final class ContentTypes
     }
 
     /**
-     * Return whether a content type is defined
+     * Check if a content type is defined
      */
     public function has(string $name): bool
     {

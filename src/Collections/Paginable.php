@@ -10,7 +10,7 @@ namespace Formwork\Collections;
 interface Paginable
 {
     /**
-     * Return the pagination for the collection
+     * Get the pagination for the collection
      *
      * @return Pagination<T>
      */

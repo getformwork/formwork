@@ -59,7 +59,7 @@ final class RateLimiter
     }
 
     /**
-     * Return whether attempts limit is reached
+     * Check if the attempts limit is reached
      */
     public function hasReachedLimit(): bool
     {
@@ -82,7 +82,7 @@ final class RateLimiter
     }
 
     /**
-     * Reset attempts registry
+     * Reset the registry of the attempts
      */
     public function resetAttempts(): void
     {

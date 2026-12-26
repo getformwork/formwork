@@ -27,7 +27,7 @@ class Layout
     public function __construct(protected array $data, protected Translation|Translations $translation) {}
 
     /**
-     * Get layout sections
+     * Get the layout sections
      */
     public function sections(): SectionCollection
     {
@@ -37,7 +37,7 @@ class Layout
     }
 
     /**
-     * Get layout tabs
+     * Get the layout tabs
      *
      * @since 2.2.0
      */

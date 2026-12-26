@@ -48,7 +48,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template name
+     * Get the template name
      */
     public function name(): string
     {
@@ -56,7 +56,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template scheme
+     * Get the template scheme
      */
     public function scheme(): Scheme
     {
@@ -64,7 +64,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template title
+     * Get the template title
      */
     public function title(): string
     {
@@ -72,7 +72,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template path
+     * Get the template path
      */
     public function path(): string
     {
@@ -80,7 +80,7 @@ class Template implements Stringable
     }
 
     /**
-     * Render template
+     * Render the template
      *
      * @param array<string, mixed> $vars
      *
@@ -112,7 +112,7 @@ class Template implements Stringable
     }
 
     /**
-     * Load template controller if exists
+     * Load the template controller, if it exists
      *
      * @param array<string, mixed> $vars
      *

@@ -14,7 +14,7 @@ class CacheItem implements CacheItemInterface
     ) {}
 
     /**
-     * Return the cached value
+     * Get the cached value
      */
     public function value(): mixed
     {
@@ -22,7 +22,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Return the expiration time
+     * Get the expiration time
      */
     public function expirationTime(): ?int
     {
@@ -30,7 +30,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Return the caching time
+     * Get the caching time
      */
     public function cachedTime(): int
     {
@@ -38,7 +38,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Return whether the cache item is expired
+     * Check if the cache item is expired
      */
     public function isExpired(): bool
     {
@@ -58,7 +58,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Create instance from array
+     * Create an instance from an array
      *
      * @param array{value: mixed, expirationTime: int, cachedTime: int} $data
      */

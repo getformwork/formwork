@@ -119,7 +119,7 @@ abstract class AbstractHandler implements HandlerInterface
     }
 
     /**
-     * Get handler default options
+     * Get the handler default options
      *
      * @return array{
      *     jpegQuality: int,
@@ -147,17 +147,17 @@ abstract class AbstractHandler implements HandlerInterface
     }
 
     /**
-     * Get image decoder
+     * Get the image decoder
      */
     abstract protected function getDecoder(): DecoderInterface;
 
     /**
-     * Set image data from a GD image
+     * Set the image data from a GD image
      */
     abstract protected function setDataFromGdImage(GdImage $gdImage): void;
 
     /**
-     * Get image as a GD image
+     * Get the image as a GD image
      */
     protected function toGdImage(): GdImage
     {

@@ -32,7 +32,7 @@ final class Text
     private const int DEFAULT_WORDS_PER_MINUTE = 180;
 
     /**
-     * Normalize whitespace of a given text
+     * Normalize the whitespace of a given text
      *
      * @throws RuntimeException If the whitespace normalization fails
      */
@@ -65,7 +65,7 @@ final class Text
     }
 
     /**
-     * Truncate a given text up to a length, preserving words and appending ellipsis sequence if characters were removed
+     * Truncate a given text up to a length, preserving words and appending the ellipsis sequence if characters were removed
      *
      * @param int    $length   Maximum length of the truncated text
      * @param string $ellipsis The ellipsis sequence to append when text is truncated
@@ -89,7 +89,7 @@ final class Text
     }
 
     /**
-     * Truncate a given text leaving a given number of words, appending ellipsis sequence if content was removed
+     * Truncate a given text to a number of words, appending the ellipsis sequence if content was removed
      *
      * @param int    $count    Maximum number of words to keep
      * @param string $ellipsis The ellipsis sequence to append when text is truncated
@@ -102,7 +102,7 @@ final class Text
     }
 
     /**
-     * Estimate reading time of a text in minutes
+     * Estimate the reading time of a text in minutes
      *
      * @param string $text           The text to analyze
      * @param int    $wordsPerMinute Average reading speed in words per minute

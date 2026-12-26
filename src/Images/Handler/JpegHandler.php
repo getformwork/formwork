@@ -210,7 +210,7 @@ final class JpegHandler extends AbstractHandler
     }
 
     /**
-     * Whether a marker is a start of frame (SOF) one
+     * Check if a marker is a start of frame (SOF) one
      */
     private function isStartOfFrame(int $type): bool
     {
@@ -255,7 +255,7 @@ final class JpegHandler extends AbstractHandler
     }
 
     /**
-     * Get color space from number of components
+     * Get the color space from the number of components
      */
     private function getColorSpace(int $components): ColorSpace
     {
@@ -268,7 +268,7 @@ final class JpegHandler extends AbstractHandler
     }
 
     /**
-     * Encode ICC profile data into JPEG segments
+     * Encode the data of an ICC profile into JPEG segments
      */
     private function encodeColorProfile(string $data): string
     {
@@ -288,7 +288,7 @@ final class JpegHandler extends AbstractHandler
     }
 
     /**
-     * Encode EXIF data into a JPEG segment
+     * Encode the EXIF data into a JPEG segment
      */
     private function encodeExifData(string $data): string
     {

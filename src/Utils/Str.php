@@ -156,7 +156,7 @@ final class Str
     }
 
     /**
-     * Return the portion of $haystack before the last occurrence $needle
+     * Return the portion of $haystack before the last occurrence of $needle
      */
     public static function beforeLast(string $haystack, string $needle): string
     {
@@ -219,7 +219,7 @@ final class Str
     }
 
     /**
-     * Make slug from a given string
+     * Make a slug from a given string
      */
     public static function slug(string $string): string
     {
@@ -273,7 +273,7 @@ final class Str
     }
 
     /**
-     * Convert dot notation to brackets notation
+     * Convert the dot notation to the brackets notation
      */
     public static function dotNotationToBrackets(string $string): string
     {
@@ -282,7 +282,7 @@ final class Str
     }
 
     /**
-     * Interpolate values between `{{` and `}}` in a string using an array or a callback
+     * Interpolate the values between `{{` and `}}` in a string using an array or a callback
      *
      * @param string                       $string The string containing interpolation sequences
      * @param array<string, mixed>|Closure $data   Array of key-value pairs or callback function for interpolation
@@ -310,7 +310,7 @@ final class Str
     }
 
     /**
-     * Split a string in chunks of given length with a delimiter
+     * Split a string in chunks of the given length with a delimiter
      *
      * @param int    $length    The length of each chunk
      * @param string $delimiter The delimiter to use between chunks

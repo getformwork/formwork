@@ -86,7 +86,7 @@ final class ItemLocationBox implements Encodable
     }
 
     /**
-     * Get a copy of the box with different items
+     * Return a copy of the box with different items
      *
      * @param array<int, ItemLocation> $items
      */

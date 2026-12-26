@@ -49,7 +49,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Initialize session
+     * Initialize the session
      */
     public function open(string $savePath, string $name): bool
     {
@@ -65,7 +65,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Close session
+     * Close the session
      */
     public function close(): bool
     {
@@ -85,7 +85,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Read session data
+     * Read the session data
      */
     public function read(string $sessionId): string|false
     {
@@ -118,7 +118,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Write session data
+     * Write the session data
      */
     public function write(string $sessionId, string $data): bool
     {
@@ -169,7 +169,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Garbage collect old sessions
+     * Delete the expired sessions
      */
     public function gc(int $maxLifetime): int|false
     {
@@ -236,7 +236,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Update session timestamp
+     * Update the session timestamp
      */
     public function updateTimestamp(string $sessionId, string $data): bool
     {
@@ -255,7 +255,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Return whether a session file exists and its last activity is older than the lifetime
+     * Check if a session file exists and its last activity is older than the lifetime
      */
     protected function isExpired(string $file): bool
     {
@@ -271,7 +271,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Get a file handle with exclusive lock
+     * Get a file handle with an exclusive lock
      *
      * @return false|resource
      */
@@ -290,7 +290,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Write data using an open handle, then release lock and close.
+     * Write data using an open handle, then release the lock and close it
      *
      * @param resource $handle
      */
@@ -318,7 +318,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     }
 
     /**
-     * Get the default session path from php.ini or system temp directory
+     * Get the default session path from `php.ini` or the system temporary directory
      */
     protected function getDefaultPath(): string
     {

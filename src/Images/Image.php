@@ -90,7 +90,7 @@ class Image extends File
     }
 
     /**
-     * Rotate image by a given angle in degrees
+     * Rotate the image by a given angle in degrees
      */
     public function rotate(float $angle): self
     {
@@ -100,7 +100,7 @@ class Image extends File
     }
 
     /**
-     * Flip image horizontally
+     * Flip the image horizontally
      */
     public function flipHorizontal(): self
     {
@@ -110,7 +110,7 @@ class Image extends File
     }
 
     /**
-     * Flip image vertically
+     * Flip the image vertically
      */
     public function flipVertical(): self
     {
@@ -120,7 +120,7 @@ class Image extends File
     }
 
     /**
-     * Flip image both horizontally and vertically
+     * Flip the image both horizontally and vertically
      */
     public function flipBoth(): self
     {
@@ -130,7 +130,7 @@ class Image extends File
     }
 
     /**
-     * Scale image by a given factor
+     * Scale the image by a given factor
      */
     public function scale(float $factor): self
     {
@@ -140,7 +140,7 @@ class Image extends File
     }
 
     /**
-     * Resize image to a given width and height
+     * Resize the image to a given width and height
      *
      * @param ?int              $width  Target width in pixels
      * @param ?int              $height Target height in pixels
@@ -157,7 +157,7 @@ class Image extends File
     }
 
     /**
-     * Resize image to a square of a given size
+     * Resize the image to a square of a given size
      *
      * @param int|null          $size Target size in pixels (null for auto)
      * @param ResizeMode|string $mode Resize mode to use
@@ -169,7 +169,7 @@ class Image extends File
     }
 
     /**
-     * Crop image to a given width and height starting from a given origin
+     * Crop the image to a given width and height starting from a given origin
      *
      * @param int $originX Starting X coordinate
      * @param int $originY Starting Y coordinate
@@ -184,7 +184,7 @@ class Image extends File
     }
 
     /**
-     * Blur image by a given amount using a given mode
+     * Blur the image by a given amount using a given mode
      */
     public function blur(int $amount, BlurMode $blurMode = BlurMode::Mean): self
     {
@@ -194,7 +194,7 @@ class Image extends File
     }
 
     /**
-     * Adjust image brightness by a given amount
+     * Adjust the image brightness by a given amount
      */
     public function brightness(int $amount): self
     {
@@ -204,7 +204,7 @@ class Image extends File
     }
 
     /**
-     * Colorize image with a given color
+     * Colorize the image with a given color
      */
     public function colorize(int $red, int $green, int $blue, int $alpha = 0): self
     {
@@ -214,7 +214,7 @@ class Image extends File
     }
 
     /**
-     * Adjust image contrast by a given amount
+     * Adjust the image contrast by a given amount
      */
     public function contrast(int $amount): self
     {
@@ -224,7 +224,7 @@ class Image extends File
     }
 
     /**
-     * Desaturate image
+     * Desaturate the image
      */
     public function desaturate(): self
     {
@@ -244,7 +244,7 @@ class Image extends File
     }
 
     /**
-     * Emboss image
+     * Emboss the image
      */
     public function emboss(): self
     {
@@ -254,7 +254,7 @@ class Image extends File
     }
 
     /**
-     * Invert image colors
+     * Invert the image colors
      */
     public function invert(): self
     {
@@ -264,7 +264,7 @@ class Image extends File
     }
 
     /**
-     * Pixelate image by a given amount
+     * Pixelate the image by a given amount
      */
     public function pixelate(int $amount): self
     {
@@ -274,7 +274,7 @@ class Image extends File
     }
 
     /**
-     * Sharpen image
+     * Sharpen the image
      */
     public function sharpen(): self
     {
@@ -284,7 +284,7 @@ class Image extends File
     }
 
     /**
-     * Smoothen image
+     * Smooth the image
      */
     public function smoothen(): self
     {
@@ -294,7 +294,7 @@ class Image extends File
     }
 
     /**
-     * Return whether the image has a color profile
+     * Check if the image has a color profile
      */
     public function hasColorProfile(): bool
     {
@@ -302,7 +302,7 @@ class Image extends File
     }
 
     /**
-     * Get color profile
+     * Get the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
      */
@@ -313,7 +313,7 @@ class Image extends File
     }
 
     /**
-     * Set color profile
+     * Set the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
      */
@@ -324,7 +324,7 @@ class Image extends File
     }
 
     /**
-     * Remove color profile
+     * Remove the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
      */
@@ -334,7 +334,7 @@ class Image extends File
     }
 
     /**
-     * Return whether the image has EXIF data
+     * Check if the image has EXIF data
      */
     public function hasExifData(): bool
     {
@@ -342,7 +342,7 @@ class Image extends File
     }
 
     /**
-     * Get EXIF data
+     * Get the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
      */
@@ -353,7 +353,7 @@ class Image extends File
     }
 
     /**
-     * Set EXIF data
+     * Set the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
      */
@@ -364,7 +364,7 @@ class Image extends File
     }
 
     /**
-     * Remove EXIF data
+     * Remove the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
      */
@@ -374,7 +374,7 @@ class Image extends File
     }
 
     /**
-     * Save image and its metadata
+     * Save the image and its metadata
      *
      * The image is encoded again only if it has transforms. Other instances of the same file,
      * like the image a transformed copy comes from, keep the data they have already read
@@ -395,7 +395,7 @@ class Image extends File
     }
 
     /**
-     * Perform image processing and return a new Image instance
+     * Process the image and return a new instance
      *
      * @param bool $forceCache                  Whether to save the image in the cache even if no processing is needed
      * @param bool $ignoreUnsupportedTransforms Whether to discard pending transforms if the image type does not support them
@@ -440,7 +440,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to GIF
+     * Convert the image to GIF
      */
     public function toGif(): Image
     {
@@ -448,7 +448,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to JPEG
+     * Convert the image to JPEG
      */
     public function toJpeg(): Image
     {
@@ -456,7 +456,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to PNG
+     * Convert the image to PNG
      */
     public function toPng(): Image
     {
@@ -464,7 +464,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to WebP
+     * Convert the image to WebP
      */
     public function toWebp(): Image
     {
@@ -472,7 +472,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to AVIF
+     * Convert the image to AVIF
      */
     public function toAvif(): Image
     {
@@ -480,7 +480,7 @@ class Image extends File
     }
 
     /**
-     * Save image to a given path with a given MIME type
+     * Save the image to a given path with a given MIME type
      *
      * @throws UnsupportedTypeException       If the image type is unsupported
      * @throws UnsupportedTransformsException If the image transforms are not supported
@@ -527,7 +527,7 @@ class Image extends File
     }
 
     /**
-     * Get image info
+     * Get the image info
      */
     #[Getter]
     public function info(): ImageInfo
@@ -536,7 +536,7 @@ class Image extends File
     }
 
     /**
-     * Get image width. The width is computed after applying transforms (if any).
+     * Get the image width, computed after applying the transforms, if any
      * To get the original image width, use `info()->width()`.
      *
      * @since 2.1.0
@@ -548,7 +548,7 @@ class Image extends File
     }
 
     /**
-     * Get image height. The height is computed after applying transforms (if any).
+     * Get the image height, computed after applying the transforms, if any
      * To get the original image height, use `info()->height()`.
      *
      * @since 2.1.0
@@ -560,7 +560,7 @@ class Image extends File
     }
 
     /**
-     * Get image hash based on its path, transforms and format
+     * Get the image hash based on its path, transforms and format
      *
      * @throws UnsupportedTypeException If the image type is unsupported
      */
@@ -582,7 +582,7 @@ class Image extends File
     }
 
     /**
-     * Get handler for the image
+     * Get the handler for the image
      */
     protected function handler(): AbstractHandler
     {
@@ -590,7 +590,7 @@ class Image extends File
     }
 
     /**
-     * Get handler for the image according to its MIME type
+     * Get the handler for the image according to its MIME type
      *
      * @throws UnsupportedTypeException If the image type is unsupported
      */

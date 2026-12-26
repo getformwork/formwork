@@ -56,7 +56,7 @@ class Tokenizer implements TokenizerInterface
     }
 
     /**
-     * Tokenize input
+     * Tokenize the input
      */
     public function tokenize(): TokenStream
     {

@@ -29,7 +29,7 @@ trait Methods
     }
 
     /**
-     * Return the defined methods
+     * Get the defined methods
      *
      * @return array<string, Closure>
      */
@@ -39,7 +39,7 @@ trait Methods
     }
 
     /**
-     * Return whether a method is defined in the `$method` property
+     * Check if a method is defined in the `$method` property
      */
     public function hasMethod(string $method): bool
     {

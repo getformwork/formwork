@@ -46,7 +46,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Set fields layout
+     * Set the fields layout
      */
     public function setLayout(Layout $layout): void
     {
@@ -54,7 +54,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return fields layout
+     * Get the fields layout
      */
     public function layout(): Layout
     {
@@ -62,7 +62,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Set fields model
+     * Set the fields model
      */
     public function setModel(?Model $model): void
     {
@@ -70,7 +70,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return fields model
+     * Get the fields model
      */
     public function model(): ?Model
     {
@@ -92,7 +92,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return whether every field in the collection is valid
+     * Check if every field in the collection is valid
      */
     public function isValid(): bool
     {
@@ -109,7 +109,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return whether every field in the collection has been validated
+     * Check if every field in the collection has been validated
      */
     public function isValidated(): bool
     {
@@ -117,7 +117,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Set field values from the given data
+     * Set the field values from the given data
      *
      * If the `$default` argument is given, it will be used instead of missing data
      */
@@ -137,7 +137,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Set field values from a Request
+     * Set the field values from a request
      */
     public function setValuesFromRequest(Request $request, mixed $default = null): static
     {

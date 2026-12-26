@@ -11,7 +11,7 @@ use Formwork\Utils\Arr;
 class FilesData extends RequestData
 {
     /**
-     * Return whether all uploaded files are empty
+     * Check if all the uploaded files are empty
      */
     public function isEmpty(): bool
     {

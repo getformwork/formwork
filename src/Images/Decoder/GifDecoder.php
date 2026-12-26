@@ -120,7 +120,7 @@ final class GifDecoder implements DecoderInterface
     }
 
     /**
-     * Parse logical screen descriptor
+     * Parse a logical screen descriptor
      *
      * @return array<string, int>
      */
@@ -144,7 +144,7 @@ final class GifDecoder implements DecoderInterface
     }
 
     /**
-     * Parse image descriptor
+     * Parse an image descriptor
      *
      * @return array<string, int>
      */

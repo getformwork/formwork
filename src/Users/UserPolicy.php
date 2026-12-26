@@ -10,7 +10,7 @@ namespace Formwork\Users;
 final class UserPolicy
 {
     /**
-     * Return whether an account can be deleted by the given user
+     * Check if an account can be deleted by the given user
      */
     public function canDelete(User $user, User $by): bool
     {
@@ -18,7 +18,7 @@ final class UserPolicy
     }
 
     /**
-     * Return whether an account can be edited by the given user
+     * Check if an account can be edited by the given user
      */
     public function canEdit(User $user, User $by): bool
     {
@@ -26,7 +26,7 @@ final class UserPolicy
     }
 
     /**
-     * Return whether the password of an account can be changed by the given user
+     * Check if the password of an account can be changed by the given user
      */
     public function canChangePassword(User $user, User $by): bool
     {
@@ -34,7 +34,7 @@ final class UserPolicy
     }
 
     /**
-     * Return whether the role of an account can be changed by the given user
+     * Check if the role of an account can be changed by the given user
      */
     public function canChangeRole(User $user, User $by): bool
     {

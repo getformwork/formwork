@@ -18,7 +18,7 @@ class PageAfterDuplicateEvent extends Event
     }
 
     /**
-     * Get the loaded page
+     * Get the original page
      */
     public function page(): Page
     {

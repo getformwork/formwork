@@ -126,7 +126,7 @@ class Site extends Model implements Stringable
     }
 
     /**
-     * Get site metadata
+     * Get the site metadata
      */
     #[Getter]
     public function metadata(): MetadataCollection
@@ -146,7 +146,7 @@ class Site extends Model implements Stringable
     }
 
     /**
-     * Get site files
+     * Get the site files
      */
     #[Getter]
     public function files(): FileCollection

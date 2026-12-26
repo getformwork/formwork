@@ -293,7 +293,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Split request message into parts
+     * Split a request message into parts
      *
      * @return list<?string>
      */
@@ -305,7 +305,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Colorize status code
+     * Colorize a status code
      */
     private function colorStatus(int $status): string
     {
@@ -326,7 +326,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Check if host is a valid IP address or hostname
+     * Check if a host is a valid IP address or hostname
      */
     private function isValidHost(string $host): bool
     {
@@ -334,7 +334,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Format host for display and binding
+     * Format a host for display and binding
      */
     private function formatHost(string $host): string
     {
@@ -345,7 +345,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Format time interval
+     * Format a time interval
      */
     private function formatTime(float $dt): string
     {
@@ -389,7 +389,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Get local network IP addresses, excluding loopback interfaces
+     * Get the local network IP addresses, excluding loopback interfaces
      *
      * @return list<string>
      */

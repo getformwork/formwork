@@ -88,7 +88,7 @@ final class MetaBox implements Encodable
     }
 
     /**
-     * Get a copy of the box with a different item location box and item data box content
+     * Return a copy of the box with a different item location box and item data box content
      */
     public function withItemData(ItemLocationBox $locations, string $idat): self
     {

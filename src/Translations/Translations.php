@@ -46,7 +46,7 @@ class Translations
     }
 
     /**
-     * Load translation files from a path
+     * Load the translation files from a path
      */
     public function loadFromPath(string $path): void
     {
@@ -56,7 +56,7 @@ class Translations
     }
 
     /**
-     * Return whether a translation matching the given code is available
+     * Check if a translation with the given code is available
      */
     public function has(string $code): bool
     {
@@ -64,7 +64,7 @@ class Translations
     }
 
     /**
-     * Get a translation from code
+     * Get a translation by code
      *
      * @throws InvalidArgumentException If the translation code is invalid and fallback is not requested
      */
@@ -100,7 +100,7 @@ class Translations
     }
 
     /**
-     * Get multiple translations from an array of codes
+     * Get multiple translations by code
      *
      * @param list<string> $codes
      *
@@ -120,7 +120,7 @@ class Translations
     }
 
     /**
-     * Get all loaded translations
+     * Get all the loaded translations
      *
      * @return array<string, Translation>
      *
@@ -132,7 +132,7 @@ class Translations
     }
 
     /**
-     * Set current translation from language code
+     * Set the current translation from a language code
      */
     public function setCurrent(string $code): void
     {
@@ -140,7 +140,7 @@ class Translations
     }
 
     /**
-     * Get current translation
+     * Get the current translation
      *
      * @throws InvalidArgumentException If the fallback translation code is invalid
      */

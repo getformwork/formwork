@@ -56,7 +56,7 @@ final readonly class ItemReference
     }
 
     /**
-     * Get a copy of the reference without the given item, or null if nothing is left to reference
+     * Return a copy of the reference without the given item, or `null` if nothing is left to reference
      */
     public function withoutItem(int $id): ?self
     {

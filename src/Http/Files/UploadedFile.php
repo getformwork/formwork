@@ -147,7 +147,7 @@ class UploadedFile
     }
 
     /**
-     * Return whether there is no file uploaded
+     * Check if there is no file uploaded
      */
     public function isEmpty(): bool
     {
@@ -155,7 +155,7 @@ class UploadedFile
     }
 
     /**
-     * Return whether the file has been uploaded
+     * Check if the file has been uploaded
      */
     public function isUploaded(): bool
     {

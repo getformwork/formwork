@@ -87,7 +87,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file path
+     * Get the file path
      */
     #[Getter]
     public function path(): string
@@ -96,7 +96,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file name
+     * Get the file name
      */
     #[Getter]
     public function name(): string
@@ -105,7 +105,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file extension
+     * Get the file extension
      */
     #[Getter]
     public function extension(): string
@@ -114,7 +114,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file MIME type
+     * Get the file MIME type
      */
     #[Getter]
     public function mimeType(): string
@@ -123,7 +123,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file type in a human-readable format (`archive`, `audio`, `document`, `image`, `pdf`, `presentation`, `spreadsheet`, `text`, `video` or `null` if unknown)
+     * Get the file type in a human-readable format (`archive`, `audio`, `document`, `image`, `pdf`, `presentation`, `spreadsheet`, `text`, `video` or `null` if unknown)
      *
      * Image, audio and video types are restricted to the supported formats
      *
@@ -166,7 +166,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file size
+     * Get the file size
      */
     #[Getter]
     public function size(): string
@@ -175,7 +175,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file last modified time
+     * Get the file last modified time
      */
     #[Getter]
     public function lastModifiedTime(): int
@@ -184,7 +184,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file hash
+     * Get the file hash
      */
     #[Getter(export: false)]
     public function hash(): string
@@ -193,7 +193,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file content hash
+     * Get the file content hash
      *
      * @throws RuntimeException If file hash calculation fails
      */
@@ -210,7 +210,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Set URI generator
+     * Set the URI generator
      *
      * @internal
      */
@@ -221,7 +221,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file URI
+     * Get the file URI
      *
      * @throws FileUriGenerationException If URI generator is not set
      */
@@ -234,7 +234,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file absolute URI
+     * Get the file absolute URI
      *
      * @throws FileUriGenerationException If URI generator is not set
      */
@@ -247,7 +247,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Set file scheme
+     * Set the file scheme
      */
     #[Setter]
     public function setScheme(Scheme $scheme): void
@@ -270,7 +270,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Save file metadata
+     * Save the file metadata
      *
      * @throws ValidationException If a modified value is not valid
      *
@@ -286,7 +286,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Write file metadata to the specified path
+     * Write the file metadata to the given path
      */
     protected function writeMetadata(string $path): void
     {
@@ -305,7 +305,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Match MIME type with an array of extensions
+     * Match a MIME type with an array of extensions
      *
      * @param list<string> $extensions
      */

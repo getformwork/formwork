@@ -43,7 +43,7 @@ final class Password
     }
 
     /**
-     * Verify if given password matches an hash
+     * Check if a password matches a hash
      */
     public static function verify(
         #[SensitiveParameter]

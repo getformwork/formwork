@@ -48,7 +48,7 @@ final class PageQuery extends Query
     }
 
     /**
-     * Get only the pages having the specified taxonomy terms
+     * Get only the pages having the given taxonomy terms
      *
      * @param array<string, list<string>> $taxonomy Taxonomy terms to filter by
      * @param bool                        $slug     Whether the provided terms are slugs

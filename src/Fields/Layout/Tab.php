@@ -28,7 +28,7 @@ class Tab implements Arrayable
     }
 
     /**
-     * Get tab name
+     * Get the tab name
      */
     public function name(): ?string
     {
@@ -36,7 +36,7 @@ class Tab implements Arrayable
     }
 
     /**
-     * Get a value by key and return whether it is equal to boolean `true`
+     * Check if the value of a key is equal to boolean `true`
      */
     public function is(string $key, bool $default = false): bool
     {
@@ -44,7 +44,7 @@ class Tab implements Arrayable
     }
 
     /**
-     * Get tab label
+     * Get the tab label
      */
     public function label(): ?string
     {
@@ -52,7 +52,7 @@ class Tab implements Arrayable
     }
 
     /**
-     * Get tab order
+     * Get the tab order
      */
     public function order(): int
     {

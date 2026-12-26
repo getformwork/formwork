@@ -48,7 +48,7 @@ class FileUploader
     }
 
     /**
-     * Get allowed MIME types
+     * Get the allowed MIME types
      *
      * @return array<string>
      */

@@ -105,7 +105,7 @@ class SvgSanitizer extends DomSanitizer
     }
 
     /**
-     * Return whether a `<style>` element cannot hide markup from the HTML parser of browsers
+     * Check if a `<style>` element cannot hide markup from the HTML parser of browsers
      */
     private function isSafeStyle(Element $element): bool
     {
@@ -119,7 +119,7 @@ class SvgSanitizer extends DomSanitizer
     }
 
     /**
-     * Return whether a comment is read by browsers as it is by XML parsers
+     * Check if a comment is read by browsers as it is by XML parsers
      *
      * Browsers end comments in foreign content early at `<!-->` and `<!--->`, and at `--!>`,
      * so the markup that follows would be parsed. Processing instructions are always removed.
@@ -133,7 +133,7 @@ class SvgSanitizer extends DomSanitizer
     }
 
     /**
-     * Return whether the SMIL `attributeName` is allowed and not a URI attribute (which would be unsafe)
+     * Check if the SMIL `attributeName` is allowed and not a URI attribute (which would be unsafe)
      */
     private function isSafeSmilAttributeName(string $attributeName): bool
     {

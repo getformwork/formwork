@@ -10,7 +10,7 @@ namespace Formwork\Fields\Types;
 class RangeField extends NumberField
 {
     /**
-     * Return whether the field should display ticks
+     * Check if the field should display ticks
      */
     public function ticks(): bool
     {

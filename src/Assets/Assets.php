@@ -31,7 +31,7 @@ class Assets
     }
 
     /**
-     * Set assets resolution paths
+     * Set the resolution paths of the assets
      *
      * @param array<string, array{path: string, uri: string}> $paths
      *
@@ -61,7 +61,7 @@ class Assets
     }
 
     /**
-     * Return whether the collection has an asset with the given key
+     * Check if the collection has an asset with the given key
      *
      * @since 2.2.0
      */
@@ -84,7 +84,7 @@ class Assets
     }
 
     /**
-     * Get stylesheets from the assets collection
+     * Get the stylesheets from the assets collection
      */
     public function stylesheets(): AssetCollection
     {
@@ -92,7 +92,7 @@ class Assets
     }
 
     /**
-     * Get scripts from the assets collection
+     * Get the scripts from the assets collection
      */
     public function scripts(): AssetCollection
     {
@@ -100,7 +100,7 @@ class Assets
     }
 
     /**
-     * Get images from the assets collection
+     * Get the images from the assets collection
      */
     public function images(): AssetCollection
     {
@@ -108,7 +108,7 @@ class Assets
     }
 
     /**
-     * Resolve asset path and URI from key, supporting namespaced syntax
+     * Resolve the path and the URI of an asset from its key, supporting the namespaced syntax
      *
      * @return array{path: string, uri: string}
      *

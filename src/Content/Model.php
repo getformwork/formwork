@@ -104,7 +104,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return the model identifier
+     * Get the model identifier
      */
     public function getModelIdentifier(): string
     {
@@ -112,7 +112,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return the model scheme
+     * Get the model scheme
      */
     #[Getter]
     public function scheme(): Scheme
@@ -121,7 +121,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return the model fields
+     * Get the model fields
      *
      * All the fields are created at the first call and cached for the lifetime of the model.
      * To read a value use `get()`, which creates only the field needed
@@ -147,7 +147,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return whether a key is present
+     * Check if a key is present
      */
     public function has(string $key): bool
     {
@@ -161,7 +161,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Get data by key returning a default value if key is not present
+     * Get a value by key, or the given default value if the key is not present
      *
      * Values are read from the getters first, then from the scheme fields and lastly from the raw data
      */
@@ -184,7 +184,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Set a data value by key
+     * Set a value by key
      *
      * The corresponding field, if any, converts the value to the one to store (for example a page to its route),
      * but does not validate it. Values are validated by `validate()` and before saving the model
@@ -333,7 +333,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return the model data
+     * Get the model data
      *
      * @return array<string, mixed>
      */
@@ -379,7 +379,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return whether the scheme has a field with the given name
+     * Check if the scheme has a field with the given name
      */
     protected function hasField(string $name): bool
     {
@@ -441,7 +441,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return whether the value of a field, or a part of it, has been set since the model was loaded or saved
+     * Check if the value of a field, or a part of it, has been set since the model was loaded or saved
      */
     protected function isModified(string $name): bool
     {
@@ -462,7 +462,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Return whether a key is read or set using a getter or a setter
+     * Check if a key is read or set using a getter or a setter
      */
     private function hasAccessor(string $key): bool
     {

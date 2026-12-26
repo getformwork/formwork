@@ -15,7 +15,7 @@ class Permissions
     public function __construct(protected array $permissions) {}
 
     /**
-     * Return whether a permission is granted
+     * Check if a permission is granted
      */
     public function has(string $permission): bool
     {

@@ -26,7 +26,7 @@ abstract class TranslatedException extends Exception
     }
 
     /**
-     * Get language string
+     * Get the language string
      */
     public function getLanguageString(): string
     {

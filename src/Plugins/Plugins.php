@@ -60,7 +60,7 @@ class Plugins extends PluginCollection
     }
 
     /**
-     * Load plugin files from a path
+     * Load the plugins from a path
      */
     public function loadFromPath(string $path): void
     {

@@ -45,7 +45,7 @@ final class ItemPropertiesBox implements Encodable
     }
 
     /**
-     * Get all properties
+     * Get all the properties
      *
      * @return list<Box>
      */

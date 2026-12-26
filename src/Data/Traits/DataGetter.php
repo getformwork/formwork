@@ -19,7 +19,7 @@ trait DataGetter
     protected array $data = [];
 
     /**
-     * Return whether a key is present
+     * Check if a key is present
      *
      * @param key-of<TData> $key
      */
@@ -30,7 +30,7 @@ trait DataGetter
     }
 
     /**
-     * Get data by key returning a default value if key is not present
+     * Get a value by key, or the given default value if the key is not present
      *
      * @template TKey of key-of<TData>
      * @template TDefault

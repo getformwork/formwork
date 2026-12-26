@@ -15,7 +15,7 @@ final class Arr
     use StaticClass;
 
     /**
-     * Get data by key returning a default value if key is not present in a given array,
+     * Get a value by key, or the given default value if the key is not present,
      * using dot notation to traverse if literal key is not found
      *
      * @template TValue
@@ -41,7 +41,7 @@ final class Arr
     }
 
     /**
-     * Return whether a key is present in a given array, using dot notation to traverse
+     * Check if a key is present in an array, using dot notation to traverse it
      * if literal key is not found
      *
      * @template TValue
@@ -63,7 +63,7 @@ final class Arr
     }
 
     /**
-     * Set data by key using dot notation to traverse if literal key is not found
+     * Set a value by key, using dot notation to traverse the array if the literal key is not found
      *
      * @template TValue
      *
@@ -92,7 +92,7 @@ final class Arr
     }
 
     /**
-     * Remove data by key using dot notation to traverse if literal key is not found
+     * Remove a value by key, using dot notation to traverse the array if the literal key is not found
      *
      * @param array<array-key, mixed> $array
      */
@@ -160,7 +160,7 @@ final class Arr
     }
 
     /**
-     * Remove from an array all the occurrences of the given value
+     * Remove all the occurrences of the given value from an array
      *
      * @template TValue
      *
@@ -176,7 +176,7 @@ final class Arr
     }
 
     /**
-     * Remove a portion of the array and replace it with something else like `array_splice` but also preserve string keys from the replacement array
+     * Remove a portion of the array and replace it with something else, like `array_splice()`, but preserving the string keys of the replacement array
      *
      * @template TKey of array-key
      * @template TValue
@@ -294,7 +294,7 @@ final class Arr
     }
 
     /**
-     * Get the index of the given value or null if not found
+     * Get the index of the given value or `null` if not found
      *
      * @param array<mixed> $array
      */
@@ -305,7 +305,7 @@ final class Arr
     }
 
     /**
-     * Get the key of the given value or null if not found
+     * Get the key of the given value or `null` if not found
      *
      * @template TKey of array-key
      * @template TValue
@@ -321,7 +321,7 @@ final class Arr
     }
 
     /**
-     * Return the duplicate items of the array
+     * Return the duplicate items of an array
      *
      * Values are compared strictly, the first occurrence of each one is not considered a duplicate
      *
@@ -452,7 +452,7 @@ final class Arr
     }
 
     /**
-     * Return a random value from a given array
+     * Get a random value from an array
      *
      * @template TValue
      *
@@ -467,7 +467,7 @@ final class Arr
     }
 
     /**
-     * Return a given array with its values shuffled optionally preserving the key/value pairs
+     * Return an array with its values shuffled, optionally preserving the key/value pairs
      *
      * @template TKey of array-key
      * @template TValue
@@ -572,7 +572,7 @@ final class Arr
     }
 
     /**
-     * Extract an array of values corresponding to the specified key from the given array
+     * Extract an array of values corresponding to the given key from the given array
      *
      * The original array keys are preserved
      *
@@ -590,7 +590,7 @@ final class Arr
     }
 
     /**
-     * Group array items using the return value of the given callback
+     * Group the array items using the return value of the given callback
      *
      * @template TKey of array-key
      * @template TReturn of string|Stringable
@@ -620,7 +620,7 @@ final class Arr
     }
 
     /**
-     * Flatten array items up to the specified depth
+     * Flatten the array items up to the given depth
      *
      * @template TKey of array-key
      * @template TValue
@@ -789,7 +789,7 @@ final class Arr
     }
 
     /**
-     * Try to convert the given object to array
+     * Try to convert the given object to an array
      *
      * @template TKey of array-key
      * @template TValue

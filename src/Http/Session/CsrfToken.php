@@ -29,7 +29,7 @@ final class CsrfToken
     }
 
     /**
-     * Check if CSRF token exists
+     * Check if a CSRF token exists
      */
     public function has(string $name): bool
     {
@@ -37,7 +37,7 @@ final class CsrfToken
     }
 
     /**
-     * Get CSRF token by name
+     * Get a CSRF token by name
      */
     public function get(string $name, bool $autoGenerate = false): ?string
     {
@@ -48,7 +48,7 @@ final class CsrfToken
     }
 
     /**
-     * Check if given CSRF token is valid
+     * Check if the given CSRF token is valid
      */
     public function validate(string $name, string $token): bool
     {
@@ -56,7 +56,7 @@ final class CsrfToken
     }
 
     /**
-     * Remove CSRF token from session data
+     * Remove a CSRF token from the session data
      */
     public function destroy(string $name): void
     {

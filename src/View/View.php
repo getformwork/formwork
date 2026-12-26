@@ -65,8 +65,6 @@ class View
     protected bool $allowMethods = false;
 
     /**
-     * Create a new View instance
-     *
      * @param array<string, mixed>   $vars
      * @param array<string>|string   $resolutionPaths Paths to resolve the view file, optionally prefixed
      * @param array<string, Closure> $methods         Available methods for the view
@@ -84,7 +82,7 @@ class View
     }
 
     /**
-     * Get view name
+     * Get the view name
      */
     public function name(): string
     {
@@ -92,7 +90,7 @@ class View
     }
 
     /**
-     * Get view path
+     * Get the view path
      */
     public function path(): string
     {
@@ -100,7 +98,7 @@ class View
     }
 
     /**
-     * Set view layout
+     * Set the view layout
      *
      * @throws RenderingException If the layout is already set
      */
@@ -179,7 +177,7 @@ class View
     }
 
     /**
-     * Start the capturing of a block
+     * Start capturing a block
      *
      * @throws RenderingException If called outside of rendering context
      * @throws RenderingException If the block name `content` is used (reserved)
@@ -198,7 +196,7 @@ class View
     }
 
     /**
-     * Return whether the specified block is defined
+     * Check if the given block is defined
      *
      * @throws RenderingException If called outside of rendering context
      *
@@ -214,7 +212,7 @@ class View
     }
 
     /**
-     * End the capturing of last block
+     * End capturing the last block
      *
      * @throws RenderingException If called outside of rendering context
      * @throws RenderingException If there are no blocks to end
@@ -268,7 +266,7 @@ class View
     }
 
     /**
-     * Get the view file
+     * Resolve the view path and file
      *
      * @param array<string, string>|string $resolutionPaths
      *
@@ -295,7 +293,7 @@ class View
     }
 
     /**
-     * Return the layout view instance
+     * Create the layout view
      *
      * @param array<string, mixed> $vars
      *

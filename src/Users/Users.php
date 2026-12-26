@@ -102,7 +102,7 @@ class Users extends ContentType
     }
 
     /**
-     * Get the titles of the roles by id
+     * Get the titles of the roles by ID
      *
      * @return array<string, string>
      */

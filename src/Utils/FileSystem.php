@@ -79,7 +79,7 @@ final class FileSystem
     private const array FILE_SIZE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB'];
 
     /**
-     * Normalize path slashes
+     * Normalize the slashes of a path
      */
     public static function normalizePath(string $path): string
     {
@@ -95,7 +95,7 @@ final class FileSystem
     }
 
     /**
-     * Resolve a relative path against current working directory
+     * Resolve a relative path against the current working directory
      */
     public static function resolvePath(string $path): string
     {
@@ -103,7 +103,7 @@ final class FileSystem
     }
 
     /**
-     * Get file name without extension given a file
+     * Get the name of a file without the extension
      */
     public static function name(string $file): string
     {
@@ -111,7 +111,7 @@ final class FileSystem
     }
 
     /**
-     * Get extension of a file
+     * Get the extension of a file
      */
     public static function extension(string $file): string
     {
@@ -119,7 +119,7 @@ final class FileSystem
     }
 
     /**
-     * Return current working directory
+     * Get the current working directory
      *
      * @throws FileSystemException If unable to get current working directory
      */
@@ -132,7 +132,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a file or a directory is visible (starts with a dot) or not
+     * Check if a file or a directory is visible (does not start with a dot)
      */
     public static function isVisible(string $path): bool
     {
@@ -140,7 +140,7 @@ final class FileSystem
     }
 
     /**
-     * Get MIME type of a file
+     * Get the MIME type of a file
      */
     public static function mimeType(string $file): string
     {
@@ -148,7 +148,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a file exists
+     * Check if a file exists
      */
     public static function exists(string $path): bool
     {
@@ -156,7 +156,7 @@ final class FileSystem
     }
 
     /**
-     * Assert a file exists or not
+     * Assert that a file exists
      *
      * @param bool $value Whether to assert if file exists or not
      *
@@ -178,7 +178,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a file or directory is readable
+     * Check if a file or a directory is readable
      */
     public static function isReadable(string $path, bool $assertExists = true): bool
     {
@@ -189,7 +189,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a file or a directory is writable
+     * Check if a file or a directory is writable
      */
     public static function isWritable(string $path, bool $assertExists = true): bool
     {
@@ -200,7 +200,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a path corresponds to a file
+     * Check if a path corresponds to a file
      */
     public static function isFile(string $path, bool $assertExists = true): bool
     {
@@ -211,7 +211,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a path corresponds to a directory
+     * Check if a path corresponds to a directory
      */
     public static function isDirectory(string $path, bool $assertExists = true): bool
     {
@@ -222,7 +222,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a directory is empty
+     * Check if a directory is empty
      */
     public static function isEmptyDirectory(string $path, bool $assertExists = true): bool
     {
@@ -236,7 +236,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a path corresponds to a symbolic link
+     * Check if a path corresponds to a symbolic link
      */
     public static function isLink(string $path, bool $assertExists = true): bool
     {
@@ -251,7 +251,7 @@ final class FileSystem
     }
 
     /**
-     * Get access time of a file or a directory
+     * Get the access time of a file or a directory
      *
      * @throws FileSystemException If unable to get access time
      */
@@ -265,7 +265,7 @@ final class FileSystem
     }
 
     /**
-     * Get creation time of a file or a directory
+     * Get the creation time of a file or a directory
      *
      * @throws FileSystemException If unable to get creation time
      */
@@ -279,7 +279,7 @@ final class FileSystem
     }
 
     /**
-     * Get last modified time of a file or a directory
+     * Get the last modified time of a file or a directory
      *
      * @throws FileSystemException If unable to get last modified time
      */
@@ -293,7 +293,7 @@ final class FileSystem
     }
 
     /**
-     * Return whether a directory has been modified since a given time
+     * Check if a directory has been modified since a given time
      *
      * @param int $time The timestamp to compare against
      *
@@ -324,7 +324,7 @@ final class FileSystem
     }
 
     /**
-     * Update last modified and access time of a file or a directory
+     * Update the last modified and access times of a file or a directory
      *
      * @throws FileSystemException If unable to touch the path
      */
@@ -338,7 +338,7 @@ final class FileSystem
     }
 
     /**
-     * Get an integer representing permissions of a file or a directory
+     * Get the permissions of a file or a directory as an integer
      *
      * @throws FileSystemException If unable to get permissions
      */
@@ -352,7 +352,7 @@ final class FileSystem
     }
 
     /**
-     * Get file, directory or symbolic link size in bytes
+     * Get the file, directory or symbolic link size in bytes
      *
      * The size of a symbolic link is the size of the link itself, not of its target
      *
@@ -373,7 +373,7 @@ final class FileSystem
     }
 
     /**
-     * Get file size in bytes
+     * Get the file size in bytes
      *
      * @throws InvalidArgumentException If the path is not a file
      * @throws FileSystemException      If unable to get file size
@@ -390,7 +390,7 @@ final class FileSystem
     }
 
     /**
-     * Get symbolic link size in bytes, without following the link
+     * Get the symbolic link size in bytes, without following the link
      *
      * @throws InvalidArgumentException If the path is not a symbolic link
      * @throws FileSystemException      If unable to get symbolic link size
@@ -409,7 +409,7 @@ final class FileSystem
     }
 
     /**
-     * Get directory size in bytes recursively, counting symbolic links as links
+     * Get the directory size in bytes recursively, counting symbolic links as links
      *
      * @throws InvalidArgumentException If the path is not a directory
      */
@@ -715,7 +715,7 @@ final class FileSystem
     }
 
     /**
-     * List files and directories contained in a path
+     * List the files and directories contained in a path
      *
      * @param int-mask-of<self::LIST_*> $flags Any of `FileSystem::LIST_FILES`, `FileSystem::LIST_DIRECTORIES`, `FileSystem::LIST_EXCLUDE_EMPTY_DIRECTORIES`, `FileSystem::LIST_HIDDEN`, `FileSystem::LIST_VISIBLE`, `FileSystem::LIST_ALL` flags
      *
@@ -756,7 +756,7 @@ final class FileSystem
     }
 
     /**
-     * Recursively list files and directories contained in a path
+     * Recursively list the files and directories contained in a path
      *
      * @param int-mask-of<self::LIST_*> $flags Any of `FileSystem::LIST_FILES`, `FileSystem::LIST_DIRECTORIES`, `FileSystem::LIST_EXCLUDE_EMPTY_DIRECTORIES`, `FileSystem::LIST_HIDDEN`, `FileSystem::LIST_VISIBLE`, `FileSystem::LIST_ALL` flags
      *
@@ -786,7 +786,7 @@ final class FileSystem
     }
 
     /**
-     * List files contained in a path
+     * List the files contained in a path
      *
      * @param bool $includeHidden Whether to return only visible or all files
      *
@@ -802,7 +802,7 @@ final class FileSystem
     }
 
     /**
-     * List directories contained in a path
+     * List the directories contained in a path
      *
      * @param bool $includeHidden Whether to return only visible or all directories
      * @param bool $includeEmpty  Whether to include empty directories in the result
@@ -856,7 +856,7 @@ final class FileSystem
     }
 
     /**
-     * Try to create a temporary file in the specified directory and return its path
+     * Try to create a temporary file in the given directory and return its path
      *
      * @param string $directory The directory where to create the temporary file
      * @param string $prefix    Optional prefix for the temporary file name
@@ -879,7 +879,7 @@ final class FileSystem
     }
 
     /**
-     * Write content to file atomically
+     * Write content to a file atomically
      *
      * @throws InvalidArgumentException If the path exists but is not a file
      * @throws FileSystemException      If unable to write to the file
@@ -911,7 +911,7 @@ final class FileSystem
     }
 
     /**
-     * Create a empty directory
+     * Create an empty directory
      *
      * @param bool $recursive Whether to create directory recursively
      *
@@ -957,7 +957,7 @@ final class FileSystem
     }
 
     /**
-     * Convert shorthand bytes notation to an integer
+     * Convert the shorthand bytes notation to an integer
      *
      * @param string $shorthand Shorthand bytes notation (e.g., '1K', '2M', '3G')
      *
@@ -991,7 +991,7 @@ final class FileSystem
     }
 
     /**
-     * Return the message string of the last error
+     * Get the message of the last error
      */
     private static function getLastErrorMessage(): string
     {

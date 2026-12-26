@@ -135,7 +135,7 @@ final class App
     }
 
     /**
-     * Get Config instance
+     * Get the Config instance
      */
     public function config(): Config
     {
@@ -143,7 +143,7 @@ final class App
     }
 
     /**
-     * Get Router instance
+     * Get the Router instance
      */
     public function router(): Router
     {
@@ -151,7 +151,7 @@ final class App
     }
 
     /**
-     * Get UriGenerator instance
+     * Get the UriGenerator instance
      *
      * @since 2.4.0
      */
@@ -161,7 +161,7 @@ final class App
     }
 
     /**
-     * Get Site instance
+     * Get the Site instance
      */
     public function site(): Site
     {
@@ -169,7 +169,7 @@ final class App
     }
 
     /**
-     * Get Request instance
+     * Get the Request instance
      */
     public function request(): Request
     {
@@ -177,7 +177,7 @@ final class App
     }
 
     /**
-     * Get Schemes instance
+     * Get the Schemes instance
      */
     public function schemes(): Schemes
     {
@@ -185,7 +185,7 @@ final class App
     }
 
     /**
-     * Get Translations instance
+     * Get the Translations instance
      */
     public function translations(): Translations
     {
@@ -193,7 +193,7 @@ final class App
     }
 
     /**
-     * Get Languages instance
+     * Get the Languages instance
      *
      * @since 3.0.0
      */
@@ -203,7 +203,7 @@ final class App
     }
 
     /**
-     * Get Templates instance
+     * Get the Templates instance
      *
      * @since 3.0.0
      */
@@ -213,7 +213,7 @@ final class App
     }
 
     /**
-     * Get Assets instance
+     * Get the Assets instance
      *
      * @since 2.3.0
      */
@@ -223,7 +223,7 @@ final class App
     }
 
     /**
-     * Get EventDispatcher instance
+     * Get the EventDispatcher instance
      *
      * @since 2.3.0
      */
@@ -233,7 +233,7 @@ final class App
     }
 
     /**
-     * Get Plugins instance
+     * Get the Plugins instance
      *
      * @since 2.3.0
      */
@@ -243,7 +243,7 @@ final class App
     }
 
     /**
-     * Get Commands instance
+     * Get the Commands instance
      *
      * @since 3.0.0
      */
@@ -325,7 +325,7 @@ final class App
     }
 
     /**
-     * Load Formwork app
+     * Load the Formwork app
      *
      * @since 2.1.0
      *
@@ -431,7 +431,7 @@ final class App
     }
 
     /**
-     * Load routes
+     * Load the routes
      */
     private function loadRoutes(): void
     {
@@ -450,7 +450,7 @@ final class App
     }
 
     /**
-     * Load error handler
+     * Load the error handler
      */
     private function loadErrorHandler(): void
     {

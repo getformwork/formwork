@@ -11,12 +11,12 @@ use Formwork\Utils\Path;
 trait PageUri
 {
     /**
-     * Get page route
+     * Get the page route
      */
     abstract public function route(): ?string;
 
     /**
-     * Get page canonical route
+     * Get the page canonical route
      */
     abstract public function canonicalRoute(): ?string;
 
@@ -26,7 +26,7 @@ trait PageUri
     abstract public function site(): Site;
 
     /**
-     * Return a URI relative to page
+     * Return a URI relative to the page
      */
     public function uri(string $path = '', bool|string $includeLanguage = true): string
     {
@@ -34,7 +34,7 @@ trait PageUri
     }
 
     /**
-     * Get page absolute URI
+     * Get the page absolute URI
      */
     public function absoluteUri(string $path = '', bool|string $includeLanguage = true): string
     {

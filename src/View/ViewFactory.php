@@ -35,7 +35,7 @@ class ViewFactory
     }
 
     /**
-     * Set view methods
+     * Set the view methods
      *
      * @param array<string, Closure>|Closure $methods
      */
@@ -45,7 +45,7 @@ class ViewFactory
     }
 
     /**
-     * Add a view resolution path
+     * Set the view resolution paths
      *
      * @param array<string, string> $resolutionPaths
      *

@@ -212,7 +212,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Return whether any of the pages has been modified since the given time
+     * Check if any of the pages has been modified since the given time
      */
     public function modifiedSince(int $time): bool
     {

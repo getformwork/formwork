@@ -35,7 +35,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Return the Pagination object related to the collection
+     * Get the pagination of the collection
      */
     public function pagination(): Pagination
     {
@@ -56,7 +56,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get a copy of the collection which is the current page of a pagination
+     * Return a copy of the collection which is the current page of a pagination
      *
      * @internal
      */
@@ -73,7 +73,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the listed pages in the collection
+     * Get the listed pages of the collection
      */
     public function listed(): static
     {
@@ -81,7 +81,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the published pages in the collection
+     * Get the published pages of the collection
      */
     public function published(): static
     {
@@ -89,7 +89,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the routable pages in the collection
+     * Get the routable pages of the collection
      *
      * @since 2.2.1
      */
@@ -99,7 +99,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection which allow children
+     * Get the pages of the collection which allow children
      */
     public function allowingChildren(): static
     {
@@ -107,7 +107,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection having the specified taxonomy terms
+     * Get the pages of the collection having the given taxonomy terms
      *
      * @since 2.2.0
      *
@@ -131,7 +131,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Search pages in the collection
+     * Search the pages in the collection
      *
      * For each page, a score is computed based on the number of matches found in its fields. The
      * final collection contains only pages with a score greater than zero, sorted by score in
@@ -225,7 +225,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the children of the specified one
+     * Get the pages of the collection without the children of the given one
      */
     public function withoutChildren(Page $page): static
     {
@@ -233,7 +233,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the specified one and its children
+     * Get the pages of the collection without the given one and its children
      */
     public function withoutPageAndChildren(Page $page): static
     {
@@ -241,7 +241,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the descendants of the specified one
+     * Get the pages of the collection without the descendants of the given one
      */
     public function withoutDescendants(Page $page): static
     {
@@ -249,7 +249,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the specified one and its descendants
+     * Get the pages of the collection without the given one and its descendants
      */
     public function withoutPageAndDescendants(Page $page): static
     {
@@ -257,7 +257,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the parent of the specified one
+     * Get the pages of the collection without the parent of the given one
      */
     public function withoutParent(Page $page): static
     {
@@ -268,7 +268,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the specified one and its parent
+     * Get the pages of the collection without the given one and its parent
      */
     public function withoutPageAndParent(Page $page): static
     {
@@ -279,7 +279,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the ancestors of the specified one
+     * Get the pages of the collection without the ancestors of the given one
      */
     public function withoutAncestors(Page $page): static
     {
@@ -287,7 +287,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the specified one and its ancestors
+     * Get the pages of the collection without the given one and its ancestors
      */
     public function withoutPageAndAncestors(Page $page): static
     {
@@ -295,7 +295,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the siblings of the specified one
+     * Get the pages of the collection without the siblings of the given one
      */
     public function withoutSiblings(Page $page): static
     {
@@ -303,7 +303,7 @@ class PageCollection extends AbstractCollection implements Paginable
     }
 
     /**
-     * Get all the pages in the collection without the specified one and its siblings
+     * Get the pages of the collection without the given one and its siblings
      */
     public function withoutPageAndSiblings(Page $page): static
     {

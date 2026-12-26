@@ -87,7 +87,7 @@ final class Container
     }
 
     /**
-     * Get the timeline of the image sequence, or null if the file does not contain one
+     * Get the timeline of the image sequence, or `null` if the file does not contain one
      */
     public function imageSequence(): ?ImageSequence
     {
@@ -130,7 +130,7 @@ final class Container
     }
 
     /**
-     * Get the data of an item, or null if the item does not exist or its data cannot be read
+     * Get the data of an item, or `null` if the item does not exist or its data cannot be read
      */
     public function itemData(int $id): ?string
     {

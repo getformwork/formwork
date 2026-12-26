@@ -19,7 +19,7 @@ class DurationField extends NumberField
     protected const array UNITS = ['seconds', 'minutes', 'hours', 'days', 'weeks', 'months', 'years'];
 
     /**
-     * Return the unit of the duration field
+     * Get the unit of the duration field
      *
      * This can be `seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, or `years`.
      *
@@ -31,7 +31,7 @@ class DurationField extends NumberField
     }
 
     /**
-     * Return the intervals that can be used to display the duration in a more human-readable format
+     * Get the intervals that can be used to display the duration in a more human-readable format
      *
      * The default is `['days', 'hours', 'minutes', 'seconds']`.
      *

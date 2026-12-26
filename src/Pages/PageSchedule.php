@@ -58,7 +58,7 @@ final readonly class PageSchedule
     }
 
     /**
-     * Return whether the page is published at the given time
+     * Check if the page is published at the given time
      */
     public function isPublished(int $time): bool
     {
@@ -68,7 +68,7 @@ final readonly class PageSchedule
     }
 
     /**
-     * Return whether the dates still have an effect on the page after the given time
+     * Check if the dates still have an effect on the page after the given time
      */
     public function isNeeded(int $time): bool
     {

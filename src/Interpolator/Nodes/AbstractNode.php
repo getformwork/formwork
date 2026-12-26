@@ -25,7 +25,7 @@ abstract class AbstractNode implements Stringable
     }
 
     /**
-     * Get node type
+     * Get the node type
      */
     public function type(): string
     {
@@ -33,7 +33,7 @@ abstract class AbstractNode implements Stringable
     }
 
     /**
-     * Get node value
+     * Get the node value
      */
     public function value(): mixed
     {

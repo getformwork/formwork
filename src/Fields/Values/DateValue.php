@@ -21,7 +21,7 @@ final readonly class DateValue implements Stringable
     ) {}
 
     /**
-     * Return the date as `YYYY-MM-DD`, or an empty string if there is no date
+     * Get the date as `YYYY-MM-DD`, or an empty string if there is no date
      */
     public function __toString(): string
     {
@@ -29,7 +29,7 @@ final readonly class DateValue implements Stringable
     }
 
     /**
-     * Return whether there is no date
+     * Check if there is no date
      */
     public function isEmpty(): bool
     {
@@ -57,7 +57,7 @@ final readonly class DateValue implements Stringable
     }
 
     /**
-     * Return the date as a timestamp
+     * Get the date as a timestamp
      */
     public function toTimestamp(): ?int
     {
@@ -65,7 +65,7 @@ final readonly class DateValue implements Stringable
     }
 
     /**
-     * Return the distance between the date and the current time as a human-readable translated string
+     * Get the distance between the date and the current time as a human-readable translated string
      */
     public function toTimeDistance(): string
     {
@@ -73,7 +73,7 @@ final readonly class DateValue implements Stringable
     }
 
     /**
-     * Return the date in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format
+     * Get the date in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format
      *
      * The seconds are removed if they are zero
      */

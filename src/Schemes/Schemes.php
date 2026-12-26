@@ -40,7 +40,7 @@ class Schemes
     }
 
     /**
-     * Load scheme files from a path
+     * Load the scheme files from a path
      */
     public function loadFromPath(string $path): void
     {
@@ -51,7 +51,7 @@ class Schemes
     }
 
     /**
-     * Return whether a scheme matching the given id is available
+     * Check if a scheme with the given ID is available
      */
     public function has(string $id): bool
     {
@@ -59,7 +59,7 @@ class Schemes
     }
 
     /**
-     * Get the ids of all the available schemes, without loading them
+     * Get the IDs of all the available schemes, without loading them
      *
      * @return list<string>
      *
@@ -71,7 +71,7 @@ class Schemes
     }
 
     /**
-     * Get a scheme from id
+     * Get a scheme by ID
      *
      * @throws InvalidArgumentException If the scheme ID is invalid or not found
      */
@@ -91,7 +91,7 @@ class Schemes
     }
 
     /**
-     * Get multiple schemes from ids
+     * Get multiple schemes by ID
      *
      * @param list<string> $ids
      *
@@ -109,7 +109,7 @@ class Schemes
     }
 
     /**
-     * Get all loaded schemes
+     * Get all the loaded schemes
      *
      * @return array<string, Scheme>
      *

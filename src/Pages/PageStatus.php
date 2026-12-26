@@ -21,7 +21,7 @@ interface PageStatus
     public function name(): string;
 
     /**
-     * Return whether the pages with this status are considered published, so that they are in lists and menus
+     * Check if the pages with this status are considered published, so that they are in lists and menus
      *
      * It must be the same for all the visitors, since the results of queries are cached
      */
@@ -37,7 +37,7 @@ interface PageStatus
     public function respond(Page $page, Request $request): ?Response;
 
     /**
-     * Return whether the pages can be cached, which must not happen if they are not the same for all the visitors
+     * Check if the pages can be cached, which must not happen if they are not the same for all the visitors
      *
      * `respond()` is not called when a page is served from the cache
      */

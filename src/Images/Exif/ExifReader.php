@@ -257,7 +257,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF binary value
+     * Parse an EXIF binary value
      */
     protected function parseBinary(string $value): string
     {
@@ -272,7 +272,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF coordinates value
+     * Parse an EXIF coordinates value
      *
      * @param array{string, string, string} $value
      */
@@ -287,7 +287,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF datetime value
+     * Parse an EXIF date and time value
      */
     protected function parseDateTime(string $value, ?string $subseconds, ?string $timeoffset): ?ExifDateTime
     {
@@ -295,7 +295,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF rational value
+     * Parse an EXIF rational value
      */
     protected function parseRational(string $value): float
     {
@@ -307,7 +307,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF text value
+     * Parse an EXIF text value
      */
     protected function parseText(string &$value, string $byteOrder): ?string
     {
@@ -320,7 +320,7 @@ class ExifReader
     }
 
     /**
-     * Get text encoding of an EXIF string
+     * Get the text encoding of an EXIF string
      */
     protected function getTextEncoding(string &$value, string $byteOrder): string
     {
@@ -334,7 +334,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF version value
+     * Parse an EXIF version value
      */
     protected function parseVersion(string $value): string
     {

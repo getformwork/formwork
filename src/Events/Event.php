@@ -19,8 +19,6 @@ class Event implements StoppableEventInterface
     protected bool $propagationStopped = false;
 
     /**
-     * Create a new Event instance
-     *
      * @param string               $name Event name
      * @param array<string, mixed> $data Event data
      */
@@ -30,7 +28,7 @@ class Event implements StoppableEventInterface
     }
 
     /**
-     * Get event name
+     * Get the event name
      */
     public function name(): string
     {
@@ -38,7 +36,7 @@ class Event implements StoppableEventInterface
     }
 
     /**
-     * Get event data
+     * Get the event data
      *
      * @return array<string, mixed>
      */
@@ -48,7 +46,7 @@ class Event implements StoppableEventInterface
     }
 
     /**
-     * Stop event propagation
+     * Stop the event propagation
      */
     public function stopPropagation(): void
     {

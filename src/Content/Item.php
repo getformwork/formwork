@@ -30,7 +30,7 @@ class Item extends Model
     }
 
     /**
-     * Get the id of the item, or `null` if it is given when the item is saved
+     * Get the ID of the item, or `null` if it is given when the item is saved
      */
     #[Getter]
     public function id(): ?string
@@ -64,7 +64,7 @@ class Item extends Model
     }
 
     /**
-     * Return whether the item is the one being displayed
+     * Check if the item is the one being displayed
      */
     public function isCurrent(): bool
     {

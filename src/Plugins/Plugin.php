@@ -23,7 +23,7 @@ use ReflectionMethod;
 class Plugin implements Arrayable, ServiceProviderInterface
 {
     /**
-     * Plugin id
+     * Plugin ID
      */
     protected string $id;
 
@@ -165,7 +165,7 @@ class Plugin implements Arrayable, ServiceProviderInterface
     public function boot(App $app): void {}
 
     /**
-     * Return whether the plugin is enabled
+     * Check if the plugin is enabled
      */
     final public function isEnabled(): bool
     {
@@ -173,7 +173,7 @@ class Plugin implements Arrayable, ServiceProviderInterface
     }
 
     /**
-     * Return whether the plugin has been initialized
+     * Check if the plugin has been initialized
      */
     final public function isInitialized(): bool
     {
@@ -240,7 +240,7 @@ class Plugin implements Arrayable, ServiceProviderInterface
     }
 
     /**
-     * Load plugin manifest
+     * Load the plugin manifest
      */
     protected function loadManifest(): void
     {
@@ -255,7 +255,7 @@ class Plugin implements Arrayable, ServiceProviderInterface
     }
 
     /**
-     * Determine if a name is a valid event listener method
+     * Check if a name is the one of an event listener method
      */
     private function isEventListenerMethod(string $name): bool
     {

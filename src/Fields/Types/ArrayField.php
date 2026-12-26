@@ -27,7 +27,7 @@ class ArrayField extends Field
     }
 
     /**
-     * Return whether the field is associative
+     * Check if the field is associative
      */
     public function isAssociative(): bool
     {
@@ -35,7 +35,7 @@ class ArrayField extends Field
     }
 
     /**
-     * Return whether the field allows empty values
+     * Check if the field allows empty values
      */
     public function allowEmptyValues(): bool
     {

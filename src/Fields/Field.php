@@ -74,7 +74,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field name
+     * Get the field name
      */
     #[Getter]
     public function name(): string
@@ -83,7 +83,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return the parent field collection
+     * Get the parent field collection
      */
     public function parent(): ?FieldCollection
     {
@@ -91,7 +91,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return field name with correct syntax to be used in forms
+     * Get the field name with the correct syntax to be used in forms
      */
     public function formName(): string
     {
@@ -99,7 +99,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field type
+     * Get the field type
      */
     public function type(): string
     {
@@ -117,7 +117,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field label
+     * Get the field label
      */
     public function label(): string
     {
@@ -125,7 +125,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field placeholder label
+     * Get the field placeholder label
      */
     public function placeholder(): ?string
     {
@@ -133,7 +133,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field value
+     * Get the field value
      */
     public function value(): mixed
     {
@@ -168,7 +168,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field default value
+     * Get the field default value
      */
     public function defaultValue(): mixed
     {
@@ -176,7 +176,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether field is empty
+     * Check if the field is empty
      */
     public function isEmpty(): bool
     {
@@ -184,7 +184,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether field is required
+     * Check if the field is required
      */
     public function isRequired(): bool
     {
@@ -192,7 +192,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether field is disabled
+     * Check if the field is disabled
      */
     public function isDisabled(): bool
     {
@@ -200,7 +200,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is visible
+     * Check if the field is visible
      */
     public function isVisible(): bool
     {
@@ -208,7 +208,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is not visible
+     * Check if the field is not visible
      */
     public function isHidden(): bool
     {
@@ -216,7 +216,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is readonly
+     * Check if the field is read-only
      */
     public function isReadonly(): bool
     {
@@ -224,7 +224,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field should get the focus when its form or modal is shown
+     * Check if the field should get the focus when its form or modal is shown
      *
      * @since 2.5.0
      */
@@ -234,7 +234,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Validate field value
+     * Validate the field value
      *
      * @throws RecursionException  If there is recursion in field validation
      * @throws ValidationException If the field is required but empty
@@ -265,7 +265,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is valid
+     * Check if the field is valid
      */
     public function isValid(): bool
     {
@@ -278,7 +278,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get validation error message
+     * Get the validation error message
      *
      * @since 2.3.0
      */
@@ -293,7 +293,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field has been validated
+     * Check if the field has been validated
      */
     public function isValidated(): bool
     {
@@ -301,7 +301,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get a value by key and return whether it is equal to boolean `true`
+     * Check if the value of a key is equal to boolean `true`
      */
     public function is(string $key, bool $default = false): bool
     {
@@ -369,7 +369,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return the field value as a string, which is empty if it cannot be converted
+     * Get the field value as a string, which is empty if it cannot be converted
      *
      * @since 3.0.0
      */
@@ -411,7 +411,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether a field key is translatable
+     * Check if a field key is translatable
      */
     protected function isTranslatable(string $key): bool
     {
@@ -429,7 +429,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return default field data
+     * Get the default field data
      *
      * @return array<string, mixed>
      */

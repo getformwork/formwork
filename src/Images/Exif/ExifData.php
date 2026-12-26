@@ -26,7 +26,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get raw EXIF data
+     * Get the raw EXIF data
      */
     public function getData(): string
     {
@@ -34,7 +34,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get EXIF tags
+     * Get the EXIF tags
      *
      * @return array<string, mixed>
      */
@@ -49,7 +49,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get parsed EXIF tags
+     * Get the parsed EXIF tags
      *
      * @return Generator<string, mixed>
      */
@@ -79,7 +79,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get raw value of a tag
+     * Get the raw value of a tag
      */
     public function getRaw(string $key, mixed $default = null): mixed
     {
@@ -87,7 +87,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get parsed value of a tag
+     * Get the parsed value of a tag
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -97,7 +97,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Return whether the image has geolocation data
+     * Check if the image has geolocation data
      */
     public function hasPositionData(): bool
     {
@@ -205,7 +205,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get if the photo is captured with auto white balance
+     * Check if the photo is captured with auto white balance
      */
     public function hasAutoWhiteBalance(): ?bool
     {
@@ -213,7 +213,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get if the flash has fired
+     * Check if the flash has fired
      */
     public function hasFlashFired(): ?bool
     {

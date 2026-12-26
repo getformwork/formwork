@@ -44,7 +44,7 @@ class ContentFile extends File
     }
 
     /**
-     * Return whether the content file is empty
+     * Check if the content file is empty
      */
     public function isEmpty(): bool
     {
@@ -52,7 +52,7 @@ class ContentFile extends File
     }
 
     /**
-     * Get the data from the Yaml frontmatter
+     * Get the data from the YAML frontmatter
      *
      * @return array<string, mixed>
      */
@@ -93,7 +93,7 @@ class ContentFile extends File
     }
 
     /**
-     * Load data from the content file
+     * Load the data from the content file
      */
     protected function load(): void
     {

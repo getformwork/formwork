@@ -67,7 +67,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter name
+     * Get the filter name
      */
     public function getName(): string
     {
@@ -75,7 +75,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter action
+     * Get the filter action
      *
      * @return callable|string
      */
@@ -85,7 +85,7 @@ class RouteFilter
     }
 
     /**
-     * Set filter methods
+     * Set the filter methods
      */
     public function methods(string ...$methods): self
     {
@@ -97,7 +97,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter methods
+     * Get the filter methods
      *
      * @return list<string>
      */
@@ -107,7 +107,7 @@ class RouteFilter
     }
 
     /**
-     * Set filter types
+     * Set the filter types
      */
     public function types(string ...$types): self
     {
@@ -119,7 +119,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter types
+     * Get the filter types
      *
      * @return list<string>
      */
@@ -129,7 +129,7 @@ class RouteFilter
     }
 
     /**
-     * Set filter prefix
+     * Set the filter prefix
      */
     public function prefix(string $prefix): self
     {
@@ -138,7 +138,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter prefix
+     * Get the filter prefix
      */
     public function getPrefix(): string
     {

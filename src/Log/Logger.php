@@ -64,7 +64,7 @@ class Logger extends AbstractLogger implements LoggerInterface
     }
 
     /**
-     * Log with an arbitrary level
+     * Log a message with an arbitrary level
      *
      * @param LogLevel::* $level
      */

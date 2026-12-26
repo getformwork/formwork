@@ -53,7 +53,7 @@ class HtmlSanitizer extends DomSanitizer
     }
 
     /**
-     * Return whether the given `<meta http-equiv="refresh" content="...">` is safe
+     * Check if the given `<meta http-equiv="refresh" content="...">` is safe
      */
     private function isSafeMetaRefresh(string $content): bool
     {

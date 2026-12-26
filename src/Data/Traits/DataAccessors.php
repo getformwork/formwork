@@ -27,7 +27,7 @@ trait DataAccessors
     private static array $dataAccessors = [];
 
     /**
-     * Get registered data accessors
+     * Get the registered data accessors
      *
      * @return array{
      *     getters: array<string, array{type: 'method'|'property', name: string, export: bool}>,
@@ -40,7 +40,7 @@ trait DataAccessors
     }
 
     /**
-     * Get registered data getters
+     * Get the registered data getters
      *
      * @return array<string, array{type: 'method'|'property', name: string, export: bool}>
      */
@@ -50,7 +50,7 @@ trait DataAccessors
     }
 
     /**
-     * Get registered data setters
+     * Get the registered data setters
      *
      * @return array<string, array{type: 'method'|'property', name: string}>
      */
@@ -60,7 +60,7 @@ trait DataAccessors
     }
 
     /**
-     * Resolve data accessors
+     * Resolve the data accessors
      *
      * @return array{
      *     getters: array<string, array{type: 'method'|'property', name: string, export: bool}>,

@@ -170,7 +170,7 @@ class FileResponse extends Response
     }
 
     /**
-     * Set filename for download
+     * Set the filename for the download
      *
      * @throws LogicException If the response is not a download response
      *

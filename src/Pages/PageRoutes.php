@@ -30,7 +30,7 @@ final readonly class PageRoutes
     }
 
     /**
-     * Get the id of the page which defines a route, or `null` if there is none
+     * Get the ID of the page which defines a route, or `null` if there is none
      */
     public function find(string $route): ?string
     {
@@ -38,7 +38,7 @@ final readonly class PageRoutes
     }
 
     /**
-     * Get the ids of the pages by the routes they define. If more pages have the same one, canonical routes come first
+     * Get the IDs of the pages by the routes they define. If more pages have the same one, canonical routes come first
      *
      * @return array<string, string>
      */

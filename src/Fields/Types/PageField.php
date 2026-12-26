@@ -29,7 +29,7 @@ class PageField extends Field
     }
 
     /**
-     * Return whether the field should allow selecting the site instead of a page, which corresponds to an empty value
+     * Check if the field should allow selecting the site instead of a page, which corresponds to an empty value
      */
     public function allowSite(): bool
     {
@@ -83,7 +83,7 @@ class PageField extends Field
     }
 
     /**
-     * Return the page, or `null` if there is none or the site is selected
+     * Get the page, or `null` if there is none or the site is selected
      */
     public function toValue(): ?Page
     {

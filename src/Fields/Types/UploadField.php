@@ -29,7 +29,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return the accepted MIME types for the field
+     * Get the accepted MIME types for the field
      *
      * @return array<array-key, string>
      */
@@ -45,7 +45,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return the collection of files associated with the field
+     * Get the collection of files associated with the field
      */
     public function collection(): FileCollection
     {
@@ -53,7 +53,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return whether the field is set to auto-upload files
+     * Check if the field is set to auto-upload files
      */
     public function autoUpload(): bool
     {
@@ -61,7 +61,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return whether the field accepts multiple files
+     * Check if the field accepts multiple files
      */
     public function isMultiple(): bool
     {
@@ -69,7 +69,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return the destination path for uploaded files
+     * Get the destination path for uploaded files
      */
     public function destination(): ?string
     {
@@ -77,7 +77,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return whether the field allows overwriting existing files
+     * Check if the field allows overwriting existing files
      */
     public function overwrite(): bool
     {
@@ -85,7 +85,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return the filename for the uploaded file
+     * Get the filename for the uploaded file
      *
      * This is only applicable when the field does not allow multiple files.
      */
@@ -157,7 +157,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return the value of the field when no file has been uploaded
+     * Get the value of the field when no file has been uploaded
      *
      * @throws ValidationException If the field is required
      */
@@ -171,7 +171,7 @@ class UploadField extends Field
     }
 
     /**
-     * Return the extensions allowed by the configuration
+     * Get the extensions allowed by the configuration
      *
      * @return array<array-key, string>
      */

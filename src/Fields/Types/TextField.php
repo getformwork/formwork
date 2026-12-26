@@ -17,7 +17,7 @@ class TextField extends Field
     use LengthLimits;
 
     /**
-     * Return the regular expression that the field value must match
+     * Get the regular expression that the field value must match
      *
      * If not set, no pattern validation is performed
      */
@@ -27,7 +27,7 @@ class TextField extends Field
     }
 
     /**
-     * Return the autocomplete attribute for the field
+     * Get the autocomplete attribute for the field
      *
      * This is used to specify the type of data that the field represents,
      * which can help browsers to provide better autocomplete suggestions.

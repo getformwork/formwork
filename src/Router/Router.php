@@ -102,7 +102,7 @@ class Router
     }
 
     /**
-     * Get request
+     * Get the request
      */
     public function request(): string
     {
@@ -118,7 +118,7 @@ class Router
     }
 
     /**
-     * Set the router request URI
+     * Set the request URI to match routes against
      *
      * @throws UnexpectedValueException If the request path cannot be determined
      *
@@ -141,7 +141,7 @@ class Router
     }
 
     /**
-     * Return the route collection
+     * Get the route collection
      */
     public function routes(): RouteCollection
     {
@@ -160,7 +160,7 @@ class Router
     }
 
     /**
-     * Return the route filter collection
+     * Get the route filter collection
      */
     public function filters(): RouteFilterCollection
     {
@@ -168,7 +168,7 @@ class Router
     }
 
     /**
-     * Return the current route
+     * Get the current route
      */
     public function current(): ?Route
     {
@@ -176,7 +176,7 @@ class Router
     }
 
     /**
-     * Return the current route params
+     * Get the current route params
      */
     public function params(): RouteParams
     {
@@ -184,7 +184,7 @@ class Router
     }
 
     /**
-     * Dispatch matching route
+     * Dispatch the matching route
      *
      * @throws RouteNotFoundException If no route matches the request
      */
@@ -249,7 +249,7 @@ class Router
     }
 
     /**
-     * Generate a route with given params
+     * Generate a route with the given params
      *
      * @param array<string, mixed> $params
      */
@@ -262,7 +262,7 @@ class Router
     }
 
     /**
-     * Generate a route with given params overriding the current ones
+     * Generate a route with the given params overriding the current ones
      *
      * @param array<string, mixed> $params
      */
@@ -275,7 +275,7 @@ class Router
     }
 
     /**
-     * Rewrite current route with given params
+     * Rewrite the current route with the given params
      *
      * @param array<string, mixed> $params
      *
@@ -290,7 +290,7 @@ class Router
     }
 
     /**
-     * Load routes and filters from file
+     * Load the routes and filters from a file
      *
      * @param array<string, mixed> $actionParameters
      */
@@ -358,7 +358,7 @@ class Router
     }
 
     /**
-     * Compile a route to a valid regex and params list
+     * Compile a route to a valid regex and a list of params
      *
      * @throws InvalidRouteException If the route compilation fails
      */
@@ -400,7 +400,7 @@ class Router
     }
 
     /**
-     * Generate route path with given parameters
+     * Generate the path of a route with the given params
      *
      * @param array<string, mixed> $params
      *
@@ -444,7 +444,7 @@ class Router
     }
 
     /**
-     * Build route params
+     * Build the route params
      *
      * @param list<string>            $names
      * @param array<int, string|null> $matches
@@ -466,7 +466,7 @@ class Router
     }
 
     /**
-     * Resolve pattern shortcut
+     * Resolve a pattern shortcut
      */
     protected function resolvePatternShortcut(?string $pattern): string
     {
@@ -475,7 +475,7 @@ class Router
     }
 
     /**
-     * Parse callback
+     * Parse a route action
      *
      * @param callable|string      $action
      * @param array<string, mixed> $actionParameters
@@ -502,7 +502,7 @@ class Router
     }
 
     /**
-     * Validate param separator
+     * Validate a param separator
      *
      * @throws InvalidRouteException If the parameter is not preceded by a separator
      */
@@ -516,7 +516,7 @@ class Router
     }
 
     /**
-     * Validate param name
+     * Validate a param name
      *
      * @param list<string> $params
      *
@@ -536,7 +536,7 @@ class Router
     }
 
     /**
-     * Match current HTTP method with the given ones
+     * Check if the method of the current request is among the given ones
      *
      * @param list<string> $methods
      */
@@ -553,7 +553,7 @@ class Router
     }
 
     /**
-     * Match current request type (HTTP, XHR) with the given ones
+     * Check if the type of the current request (HTTP, XHR) is among the given ones
      *
      * @param list<string> $types
      */
@@ -563,7 +563,7 @@ class Router
     }
 
     /**
-     * Match prefix with current request
+     * Check if the current request has the given prefix
      */
     protected function matchPrefix(?string $prefix): bool
     {
@@ -571,7 +571,7 @@ class Router
     }
 
     /**
-     * Match route filter requirements
+     * Check if the current request matches the requirements of a filter
      */
     protected function matchFilter(RouteFilter $routeFilter): bool
     {
@@ -582,7 +582,7 @@ class Router
     }
 
     /**
-     * Match route requirements
+     * Check if the current request matches the requirements of a route
      */
     protected function matchRoute(Route $route): bool
     {

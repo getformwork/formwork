@@ -70,7 +70,7 @@ final class Criteria
     }
 
     /**
-     * Return whether the given item matches the criteria
+     * Check if the given item matches the criteria
      *
      * @param array<string, mixed>          $item
      * @param Closure(string): mixed        $read    Function returning the value of a field, called only for the needed ones
@@ -169,7 +169,7 @@ final class Criteria
     }
 
     /**
-     * Return whether the given item matches a single condition
+     * Check if the given item matches a single condition
      *
      * @param array<string, mixed>          $item
      * @param Closure(string): mixed        $read
@@ -214,7 +214,7 @@ final class Criteria
     }
 
     /**
-     * Return whether two values are equal, without the implicit conversions of PHP
+     * Check if two values are equal, without the implicit conversions of PHP
      */
     private function isEqual(mixed $value, mixed $expected): bool
     {
@@ -223,7 +223,7 @@ final class Criteria
     }
 
     /**
-     * Return whether a value is equal to any of the given ones
+     * Check if a value is equal to any of the given ones
      *
      * @param array<mixed> $values
      */
@@ -233,7 +233,7 @@ final class Criteria
     }
 
     /**
-     * Return whether an array contains a value, or a string another one
+     * Check if an array contains a value, or a string another one
      */
     private function contains(mixed $value, mixed $expected): bool
     {
@@ -259,7 +259,7 @@ final class Criteria
     }
 
     /**
-     * Return whether a value is an integer or a float, but not a numeric string
+     * Check if a value is an integer or a float, but not a numeric string
      */
     private function isNumber(mixed $value): bool
     {

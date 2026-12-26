@@ -55,7 +55,7 @@ class Token implements Stringable
     }
 
     /**
-     * Get token type
+     * Get the token type
      */
     public function type(): string
     {
@@ -63,7 +63,7 @@ class Token implements Stringable
     }
 
     /**
-     * Get token value
+     * Get the token value
      */
     public function value(): ?string
     {
@@ -71,7 +71,7 @@ class Token implements Stringable
     }
 
     /**
-     * Get token position
+     * Get the token position
      */
     public function position(): int
     {
@@ -79,7 +79,7 @@ class Token implements Stringable
     }
 
     /**
-     * Test if token matches the given type and value
+     * Check if the token matches the given type and value
      */
     public function test(string $type, ?string $value = null): bool
     {

@@ -18,7 +18,7 @@ class IdentifierNode extends AbstractNode
     }
 
     /**
-     * Return node arguments
+     * Get the node arguments
      */
     public function arguments(): ?ArgumentsNode
     {
@@ -26,7 +26,7 @@ class IdentifierNode extends AbstractNode
     }
 
     /**
-     * Return the node used to traverse
+     * Get the node used to traverse
      */
     public function traverse(): ?AbstractNode
     {

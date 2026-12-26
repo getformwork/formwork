@@ -36,7 +36,7 @@ abstract class AbstractHandler implements HandlerInterface
     abstract public function handle(DateTimeInterface $datetime, string $level, string $message, array $context): void;
 
     /**
-     * Determine if the handler should handle a log record with the given level
+     * Check if the handler should handle a log record with the given level
      *
      * @param LogLevel::* $level
      */
@@ -50,7 +50,7 @@ abstract class AbstractHandler implements HandlerInterface
     }
 
     /**
-     * Determine if the handler should handle a log record of the given channel
+     * Check if the handler should handle a log record of the given channel
      *
      * @since 2.4.0
      */

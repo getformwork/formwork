@@ -201,7 +201,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Output config cache stats
+     * Output the config cache stats
      */
     private function configCacheStats(): void
     {
@@ -215,7 +215,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Output images cache stats
+     * Output the images cache stats
      */
     private function imagesCacheStats(): void
     {
@@ -230,7 +230,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Output stats of a cache of the cache manager
+     * Output the stats of a cache of the cache manager
      *
      * @param non-empty-string $name
      */
@@ -248,7 +248,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Clear specified caches
+     * Clear the given caches
      *
      * @param array<non-empty-string> $types
      */
@@ -274,7 +274,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Clear images cache
+     * Clear the images cache
      */
     private function clearImagesCache(): void
     {
@@ -311,7 +311,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Clear config cache
+     * Clear the config cache
      */
     private function clearConfigCache(): void
     {
@@ -319,7 +319,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Invalidate pages cache
+     * Invalidate the pages cache
      */
     private function invalidatePagesCache(): void
     {

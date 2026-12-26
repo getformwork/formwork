@@ -99,7 +99,7 @@ class User extends Model
     }
 
     /**
-     * Return user image
+     * Get the user image
      *
      * @throws UserImageNotFoundException If the user image file is not a valid image
      */
@@ -126,7 +126,7 @@ class User extends Model
     }
 
     /**
-     * Return user role
+     * Get the user role
      */
     public function role(): Role
     {
@@ -145,7 +145,7 @@ class User extends Model
     }
 
     /**
-     * Return user color scheme
+     * Get the user color scheme
      */
     public function colorScheme(): ColorScheme
     {
@@ -153,7 +153,7 @@ class User extends Model
     }
 
     /**
-     * Return user permissions
+     * Get the user permissions
      */
     public function permissions(): Permissions
     {
@@ -161,7 +161,7 @@ class User extends Model
     }
 
     /**
-     * Return whether a given password authenticates the user
+     * Check if the given password authenticates the user
      */
     public function verifyPassword(
         #[SensitiveParameter]
@@ -171,7 +171,7 @@ class User extends Model
     }
 
     /**
-     * Return whether the user has 'admin' role
+     * Check if the user has the `admin` role
      */
     public function isAdmin(): bool
     {
@@ -185,7 +185,7 @@ class User extends Model
     }
 
     /**
-     * Set user username
+     * Set the user username
      *
      * @throws LogicException if the username is already set
      */
@@ -210,7 +210,7 @@ class User extends Model
     }
 
     /**
-     * Get user password hash
+     * Get the user password hash
      */
     protected function getPasswordHash(): string
     {
@@ -219,7 +219,7 @@ class User extends Model
     }
 
     /**
-     * Set user password hash
+     * Set the user password hash
      *
      * @throws InvalidValueException If the password is too short
      */
@@ -242,7 +242,7 @@ class User extends Model
     }
 
     /**
-     * Set user email, which is checked not to be used by another user when saving
+     * Set the user email, which is checked not to be used by another user when saving
      *
      * @throws InvalidValueException If the e-mail address is not valid
      */
@@ -257,7 +257,7 @@ class User extends Model
     }
 
     /**
-     * Set user role
+     * Set the user role
      *
      * @throws InvalidValueException if the role does not exist
      */
@@ -272,7 +272,7 @@ class User extends Model
     }
 
     /**
-     * Set user image. The file of the previous one is deleted when saving
+     * Set the user image. The file of the previous one is deleted when saving
      */
     #[Setter]
     protected function setImage(string|Image|null $image): void

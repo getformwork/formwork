@@ -150,7 +150,7 @@ class DomSanitizer
     }
 
     /**
-     * Return whether data is valid Unicode
+     * Check if the data is valid Unicode
      */
     protected function isValidData(string $data): bool
     {
@@ -158,7 +158,7 @@ class DomSanitizer
     }
 
     /**
-     * Return whether a document fragment is valid
+     * Check if a document fragment is valid
      */
     protected function isValidDocument(DocumentFragment $documentFragment): bool
     {
@@ -247,7 +247,7 @@ class DomSanitizer
     }
 
     /**
-     * Return whether an attribute is allowed and its value is safe
+     * Check if an attribute is allowed and its value is safe
      */
     protected function isSafeAttribute(Element $element, Attr $attribute): bool
     {
@@ -275,7 +275,7 @@ class DomSanitizer
     }
 
     /**
-     * Return whether the given URI attribute is safe according to the allowed URI schemes and external URI policy
+     * Check if the given URI attribute is safe according to the allowed URI schemes and external URI policy
      */
     protected function isSafeUriAttribute(Element $element, Attr $attribute): bool
     {
@@ -283,7 +283,7 @@ class DomSanitizer
     }
 
     /**
-     * Return whether the given URI is safe according to the allowed URI schemes and external URI policy
+     * Check if the given URI is safe according to the allowed URI schemes and external URI policy
      */
     protected function isSafeUri(string $uri): bool
     {

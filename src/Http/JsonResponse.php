@@ -19,7 +19,7 @@ class JsonResponse extends Response
     }
 
     /**
-     * Shortcut for success response
+     * Create a success response
      *
      * @param array<mixed> $data
      */
@@ -34,7 +34,7 @@ class JsonResponse extends Response
     }
 
     /**
-     * Shortcut for error response
+     * Create an error response
      *
      * @param array<mixed> $data
      */

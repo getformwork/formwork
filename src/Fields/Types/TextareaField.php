@@ -17,7 +17,7 @@ class TextareaField extends Field
     use LengthLimits;
 
     /**
-     * Return the rows displayed by default in the textarea
+     * Get the rows displayed by default in the textarea
      *
      * If not set, the default is 5 rows
      */
@@ -27,7 +27,7 @@ class TextareaField extends Field
     }
 
     /**
-     * Return whether the entered text can be autocompleted by the browser
+     * Check if the entered text can be autocompleted by the browser
      *
      * By default, autocomplete is `false`, meaning that the browser will not suggest previously entered values
      */
@@ -37,7 +37,7 @@ class TextareaField extends Field
     }
 
     /**
-     * Return whether the field should be spellchecked by the browser
+     * Check if the field should be spellchecked by the browser
      *
      * By default, spellcheck is `true`, meaning that the browser will check the spelling of the entered text
      */

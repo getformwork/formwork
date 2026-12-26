@@ -39,7 +39,7 @@ final class Header
     }
 
     /**
-     * Set Content-Type header
+     * Send the `Content-Type` header
      */
     public static function contentType(string $mimeType): void
     {
@@ -47,7 +47,7 @@ final class Header
     }
 
     /**
-     * Send HTTP 404 Not Found status
+     * Send the HTTP status `404 Not Found`
      */
     public static function notFound(): void
     {
@@ -70,7 +70,7 @@ final class Header
     }
 
     /**
-     * Make header content
+     * Make the content of a header
      *
      * @param array<int|string, string> $data
      */

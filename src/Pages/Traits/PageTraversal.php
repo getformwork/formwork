@@ -57,17 +57,17 @@ trait PageTraversal
     protected PageCollection $inclusiveSiblings;
 
     /**
-     * Get page path relative to the content path
+     * Get the page path relative to the content path
      */
     abstract public function relativePath(): ?string;
 
     /**
-     * Get page route
+     * Get the page route
      */
     abstract public function route(): ?string;
 
     /**
-     * Get parent page, or `null` for the pages of the first level
+     * Get the parent page, or `null` for the pages of the first level
      */
     #[Getter]
     public function parent(): ?Page
@@ -88,7 +88,7 @@ trait PageTraversal
     }
 
     /**
-     * Return children pages
+     * Get the children pages
      */
     #[Getter]
     public function children(): PageCollection
@@ -105,7 +105,7 @@ trait PageTraversal
     }
 
     /**
-     * Return whether the page has children
+     * Check if the page has children
      */
     public function hasChildren(): bool
     {
@@ -113,7 +113,7 @@ trait PageTraversal
     }
 
     /**
-     * Return descendant pages
+     * Get the descendant pages
      */
     #[Getter]
     public function descendants(): PageCollection
@@ -130,7 +130,7 @@ trait PageTraversal
     }
 
     /**
-     * Return whether the page is descendant of the specified one
+     * Check if the page is a descendant of the given one
      */
     public function isDescendantOf(Page $page): bool
     {
@@ -138,7 +138,7 @@ trait PageTraversal
     }
 
     /**
-     * Return ancestor pages
+     * Get the ancestor pages
      */
     #[Getter]
     public function ancestors(): PageCollection
@@ -160,7 +160,7 @@ trait PageTraversal
     }
 
     /**
-     * Return sibling pages
+     * Get the sibling pages
      */
     #[Getter]
     public function siblings(): PageCollection
@@ -169,7 +169,7 @@ trait PageTraversal
     }
 
     /**
-     * Return a collection containing the page and its siblings
+     * Get the page and its siblings
      */
     #[Getter]
     public function inclusiveSiblings(): PageCollection
@@ -186,7 +186,7 @@ trait PageTraversal
     }
 
     /**
-     * Return the previous sibling of the page
+     * Get the previous sibling of the page
      */
     public function previousSibling(): ?Page
     {
@@ -195,7 +195,7 @@ trait PageTraversal
     }
 
     /**
-     * Return the next sibling of the page
+     * Get the next sibling of the page
      */
     public function nextSibling(): ?Page
     {
@@ -204,7 +204,7 @@ trait PageTraversal
     }
 
     /**
-     * Return the page index between its siblings
+     * Get the index of the page among its siblings
      */
     public function index(): int
     {
@@ -213,7 +213,7 @@ trait PageTraversal
     }
 
     /**
-     * Return the page level in the hierarchy, which is `1` for the pages of the first level
+     * Get the page level in the hierarchy, which is `1` for the pages of the first level
      */
     public function level(): int
     {

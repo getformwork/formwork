@@ -52,7 +52,7 @@ class Scheme implements Arrayable
     protected array $defaultValues;
 
     /**
-     * Scheme IDs currently being extended.
+     * Scheme IDs currently being extended
      *
      * @var array<string, true>
      */
@@ -103,7 +103,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Get scheme options
+     * Get the scheme options
      */
     public function options(): SchemeOptions
     {
@@ -111,7 +111,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Get scheme id
+     * Get the scheme ID
      */
     public function id(): string
     {
@@ -119,7 +119,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Get scheme title
+     * Get the scheme title
      */
     public function title(): string
     {
@@ -190,7 +190,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Return whether the scheme has a field with the given name
+     * Check if the scheme has a field with the given name
      *
      * @since 3.0.0
      */
@@ -200,7 +200,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Return the names of the scheme fields
+     * Get the names of the scheme fields
      *
      * @return list<string>
      *
@@ -232,7 +232,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Return the names of the fields whose initial value is given by an expression with `default@`
+     * Get the names of the fields whose initial value is given by an expression with `default@`
      *
      * @return list<string>
      *

@@ -18,7 +18,7 @@ class HeadersData extends RequestData
     }
 
     /**
-     * Initialize headers data
+     * Initialize the headers data
      *
      * @param array<string, string> $headers
      */

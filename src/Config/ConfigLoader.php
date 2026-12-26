@@ -66,7 +66,7 @@ final class ConfigLoader
     }
 
     /**
-     * Clear config cache
+     * Clear the config cache
      *
      * @internal
      */

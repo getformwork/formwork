@@ -71,7 +71,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Return whether the response to the current request can be saved if it displays the given page
+     * Check if the response to the current request can be saved if it displays the given page
      */
     public function accepts(Page $page): bool
     {
@@ -103,7 +103,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Return whether the cache can be used for the current request
+     * Check if the cache can be used for the current request
      *
      * What logged in users see may depend on them, so it must neither be served from nor saved to the cache
      */
@@ -117,7 +117,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Return whether any content has been modified since the given time, as pages can display also the other ones
+     * Check if any content has been modified since the given time, as pages can display also the other ones
      *
      * The date of the folders alone is enough for the changes made with Formwork, which always update it
      */
@@ -129,7 +129,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Return whether changes are detected from the date of the content folders, without checking all their files
+     * Check if changes are detected from the date of the content folders, without checking all their files
      */
     private function checksOnlyFolders(): bool
     {

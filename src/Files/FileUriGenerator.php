@@ -42,7 +42,7 @@ class FileUriGenerator
     }
 
     /**
-     * Generate URI for the given File
+     * Generate the URI for the given file
      */
     public function generate(File $file): string
     {

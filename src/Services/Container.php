@@ -171,7 +171,7 @@ class Container implements ContainerInterface
     }
 
     /**
-     * Return whether a service is defined
+     * Check if a service is defined
      */
     public function has(string $name): bool
     {
@@ -179,7 +179,7 @@ class Container implements ContainerInterface
     }
 
     /**
-     * Return whether a service is resolved
+     * Check if a service is resolved
      */
     public function isResolved(string $name): bool
     {
@@ -274,7 +274,7 @@ class Container implements ContainerInterface
     }
 
     /**
-     * Build arguments for a function or method
+     * Build the arguments of a function or a method
      *
      * @param array<string, mixed> $parameters
      *

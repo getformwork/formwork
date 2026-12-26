@@ -13,7 +13,7 @@ use Formwork\Utils\Constraint;
 class TogglegroupField extends Field
 {
     /**
-     * Return the field options
+     * Get the field options
      *
      * @return array<array-key, mixed>
      */

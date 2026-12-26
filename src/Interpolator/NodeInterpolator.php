@@ -222,7 +222,7 @@ class NodeInterpolator
     }
 
     /**
-     * Validate array key
+     * Validate an array key
      *
      * @see https://www.php.net/manual/en/language.types.array.php
      */

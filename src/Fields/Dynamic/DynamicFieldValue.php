@@ -47,7 +47,7 @@ class DynamicFieldValue
     ) {}
 
     /**
-     * Compute dynamic field value
+     * Compute the dynamic field value
      */
     public function compute(): void
     {
@@ -101,7 +101,7 @@ class DynamicFieldValue
     }
 
     /**
-     * Return whether the dynamic value has been computed
+     * Check if the dynamic value has been computed
      */
     public function isComputed(): bool
     {
@@ -109,7 +109,7 @@ class DynamicFieldValue
     }
 
     /**
-     * Return the field to which the dynamic value belongs
+     * Get the field to which the dynamic value belongs
      */
     public function field(): Field
     {

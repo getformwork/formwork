@@ -17,7 +17,7 @@ class CompiledRoute
     ) {}
 
     /**
-     * Get route path
+     * Get the route path
      */
     public function path(): string
     {
@@ -25,7 +25,7 @@ class CompiledRoute
     }
 
     /**
-     * Get compiled route regex
+     * Get the compiled route regex
      */
     public function regex(): string
     {
@@ -33,7 +33,7 @@ class CompiledRoute
     }
 
     /**
-     * Get route params
+     * Get the route params
      *
      * @return list<string>
      */

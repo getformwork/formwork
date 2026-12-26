@@ -47,7 +47,7 @@ final class FieldFactory
     }
 
     /**
-     * Return whether the type of a field, and the one of its items if any, exists
+     * Check if the type of a field, and the one of its items if any, exists
      *
      * @param array<string, mixed> $data
      *
@@ -74,7 +74,7 @@ final class FieldFactory
     }
 
     /**
-     * Return whether the constructor of a field class has more parameters than `Field`
+     * Check if the constructor of a field class has more parameters than `Field`
      *
      * @param class-string<Field> $class
      */

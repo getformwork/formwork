@@ -180,7 +180,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Get the matching items by id
+     * Get the matching items by ID
      *
      * @return TCollection
      */
@@ -190,7 +190,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Iterate over the matching items by id
+     * Iterate over the matching items by ID
      */
     public function getIterator(): Traversable
     {
@@ -198,7 +198,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Get only some fields of the matching items, by id
+     * Get only some fields of the matching items, by ID
      *
      * Unlike `get()`, values are cached too, so the items are not read again. They are the ones in the data, not converted
      * by the fields. Missing fields are `null`
@@ -234,7 +234,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Get the ids of the matching items
+     * Get the IDs of the matching items
      *
      * @return Collection<string>
      */
@@ -258,7 +258,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Return whether any item matches the query within limit and offset
+     * Check if any item matches the query within limit and offset
      */
     public function exists(): bool
     {
@@ -283,7 +283,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Get the strings which the content type finds the matching items by, that is their ids
+     * Get the strings which the content type finds the matching items by, that is their IDs
      *
      * @return list<string>
      */
@@ -336,7 +336,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Return whether an item matches the conditions
+     * Check if an item matches the conditions
      *
      * @param array<string, mixed> $item
      */
@@ -395,7 +395,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Compare two values of any type: different types are sorted as null, booleans, numbers, strings and arrays
+     * Compare two values of any type: different types are sorted as `null`, booleans, numbers, strings and arrays
      */
     private function compare(mixed $a, mixed $b): int
     {

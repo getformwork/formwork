@@ -142,7 +142,7 @@ final class ContentServiceProvider implements ServiceProviderInterface
     }
 
     /**
-     * Return whether a template is used by the items of a content type
+     * Check if a template is used by the items of a content type
      */
     private function isItemTemplate(string $name, Schemes $schemes): bool
     {

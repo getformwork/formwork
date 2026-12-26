@@ -12,7 +12,7 @@ enum ColorScheme: string
     case Auto = 'auto';
 
     /**
-     * Get compatible schemes for the current scheme
+     * Get the compatible schemes for the current scheme
      *
      * @return 'dark'|'light dark'|'light'
      */

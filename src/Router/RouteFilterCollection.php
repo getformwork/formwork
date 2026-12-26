@@ -14,7 +14,7 @@ use Formwork\Collections\Attributes\Collection;
 class RouteFilterCollection extends AbstractCollection
 {
     /**
-     * Add filter to collection
+     * Add a filter to the collection
      *
      * @param RouteFilter $filter
      */

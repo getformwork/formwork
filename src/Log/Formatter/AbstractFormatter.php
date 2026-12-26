@@ -22,7 +22,7 @@ abstract class AbstractFormatter implements FormatterInterface
     abstract public function format(DateTimeInterface $datetime, string $level, string $message, array $context): string;
 
     /**
-     * Interpolate context values into the message placeholders
+     * Interpolate the context values into the message placeholders
      *
      * @param array<mixed> $context
      */

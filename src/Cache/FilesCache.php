@@ -24,7 +24,7 @@ class FilesCache extends AbstractCache implements CountableCache
     ) {}
 
     /**
-     * Return the cache path
+     * Get the cache path
      *
      * @since 2.4.0
      */

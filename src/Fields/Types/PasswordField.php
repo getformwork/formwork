@@ -12,7 +12,7 @@ use Formwork\Utils\Constraint;
 class PasswordField extends TextField
 {
     /**
-     * Return whether to ignore empty values when setting the field value
+     * Check if empty values are ignored when setting the field value
      *
      * This is useful for password fields, where you don't want to overwrite the existing password with an empty value if the user doesn't enter a new password.
      */

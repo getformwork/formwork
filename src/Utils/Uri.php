@@ -19,7 +19,7 @@ final class Uri
     private const array DEFAULT_PORTS = ['http' => 80, 'https' => 443];
 
     /**
-     * Get the scheme of current or a given URI
+     * Get the scheme of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -30,7 +30,7 @@ final class Uri
     }
 
     /**
-     * Get the host of current or a given URI
+     * Get the host of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -41,7 +41,7 @@ final class Uri
     }
 
     /**
-     * Get the port of current or a given URI
+     * Get the port of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -51,7 +51,7 @@ final class Uri
     }
 
     /**
-     * Return the default port of current URI or a given scheme
+     * Get the default port of the current URI or a given scheme
      *
      * @throws InvalidArgumentException If the scheme is unknown
      */
@@ -61,7 +61,7 @@ final class Uri
     }
 
     /**
-     * Return whether current or a given port is default
+     * Check if the current or a given port is default
      *
      * @throws InvalidArgumentException If the scheme is unknown
      */
@@ -71,7 +71,7 @@ final class Uri
     }
 
     /**
-     * Get the path of current or a given URI
+     * Get the path of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -81,7 +81,7 @@ final class Uri
     }
 
     /**
-     * Get the absolute path of current or a given URI
+     * Get the absolute path of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -91,7 +91,7 @@ final class Uri
     }
 
     /**
-     * Get the query of current or a given URI
+     * Get the query of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -101,7 +101,7 @@ final class Uri
     }
 
     /**
-     * Get the fragment of current or a given URI
+     * Get the fragment of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -111,7 +111,7 @@ final class Uri
     }
 
     /**
-     * Get the base URI (scheme://host:port) of current or a given URI
+     * Get the base URI (scheme://host:port) of the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      */
@@ -121,7 +121,7 @@ final class Uri
     }
 
     /**
-     * Convert the query of current or a given URI to array
+     * Convert the query of the current or a given URI to an array
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      *
@@ -135,7 +135,7 @@ final class Uri
     }
 
     /**
-     * Parse current or a given URI and get an associative array
+     * Parse the current or a given URI into an associative array
      * containing its scheme, host, port, path, query and fragment
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
@@ -196,7 +196,7 @@ final class Uri
     }
 
     /**
-     * Normalize URI fixing required parts and slashes
+     * Normalize a URI fixing the required parts and slashes
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      * @throws InvalidArgumentException If the scheme is unknown
@@ -207,7 +207,7 @@ final class Uri
     }
 
     /**
-     * Remove query from current or a given URI
+     * Remove the query from the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      * @throws InvalidArgumentException If the scheme is unknown
@@ -218,7 +218,7 @@ final class Uri
     }
 
     /**
-     * Remove fragment from current or a given URI
+     * Remove the fragment from the current or a given URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      * @throws InvalidArgumentException If the scheme is unknown
@@ -229,7 +229,7 @@ final class Uri
     }
 
     /**
-     * Resolve a relative URI against current or a given base URI
+     * Resolve a relative URI against the current or a given base URI
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      * @throws InvalidArgumentException If the scheme is unknown
@@ -268,7 +268,7 @@ final class Uri
     }
 
     /**
-     * Encode all characters except those that are allowed by the URI syntax.
+     * Encode all characters except those that are allowed by the URI syntax
      * Compared to `rawurlencode()`, this method encodes less characters
      *
      * @throws InvalidArgumentException If the URI contains malformed data
@@ -280,7 +280,7 @@ final class Uri
     }
 
     /**
-     * Parse URI component, throwing an exception when the URI is invalid
+     * Parse a component of a URI
      *
      * @param int $component The URI component to parse
      *

@@ -27,7 +27,7 @@ class RateLimitExceededException extends RuntimeException
     }
 
     /**
-     * Get reset time
+     * Get the reset time
      */
     public function getResetTime(): int
     {

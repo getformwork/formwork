@@ -8,7 +8,7 @@ namespace Formwork\Data\Contracts;
 interface ArraySerializable extends Arrayable
 {
     /**
-     * Create instance from array
+     * Create an instance from an array
      *
      * @param array<mixed> $data
      */

@@ -19,7 +19,7 @@ abstract class ListField extends Field
     }
 
     /**
-     * Return the maximum number of items allowed in the field
+     * Get the maximum number of items allowed in the field
      */
     public function limit(): ?int
     {
@@ -27,7 +27,7 @@ abstract class ListField extends Field
     }
 
     /**
-     * Return whether the field items are orderable
+     * Check if the field items are orderable
      */
     public function isOrderable(): bool
     {
@@ -51,7 +51,7 @@ abstract class ListField extends Field
     }
 
     /**
-     * Return the items of the field value as strings
+     * Get the items of the field value as strings
      *
      * @return list<string>
      */

@@ -33,7 +33,7 @@ class ListenerProvider implements ListenerProviderInterface
     }
 
     /**
-     * Get the listeners for a given event object
+     * Get the listeners for the given event object
      *
      * @return iterable<Closure>
      */

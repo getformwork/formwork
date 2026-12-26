@@ -14,7 +14,7 @@ use Formwork\Collections\Attributes\Collection;
 class RouteCollection extends AbstractCollection
 {
     /**
-     * Add route to the collection
+     * Add a route to the collection
      *
      * @param Route $route
      */

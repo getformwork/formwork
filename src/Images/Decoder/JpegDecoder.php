@@ -86,7 +86,7 @@ final class JpegDecoder implements DecoderInterface
     }
 
     /**
-     * Whether a marker is not followed by a length field
+     * Check if a marker is not followed by a length field
      */
     private function hasNoLength(int $type): bool
     {

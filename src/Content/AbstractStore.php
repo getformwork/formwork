@@ -25,19 +25,19 @@ abstract class AbstractStore
     protected const string EXTENSION = '';
 
     /**
-     * Ids which can be used as file names
+     * IDs which can be used as file names
      */
     private const string ID_REGEX = '/^\w([\w.-]*\w)?$/';
 
     /**
-     * Status of the folder when it was read, and the ids found in it
+     * Status of the folder when it was read, and the IDs found in it
      *
      * @var array{status: string, ids: list<string>}|null
      */
     private ?array $folder = null;
 
     /**
-     * Status of the files when they were read, and their data, by id
+     * Status of the files when they were read, and their data, by ID
      *
      * @var array<string, array{status: string, data: array<string, mixed>}>
      */
@@ -48,7 +48,7 @@ abstract class AbstractStore
     ) {}
 
     /**
-     * Get the ids of all the documents, in alphabetical order
+     * Get the IDs of all the documents, in alphabetical order
      *
      * @return list<string>
      *
@@ -98,7 +98,7 @@ abstract class AbstractStore
     }
 
     /**
-     * Get the data of all the documents by id
+     * Get the data of all the documents by ID
      *
      * @return iterable<string, array<string, mixed>>
      */
@@ -110,7 +110,7 @@ abstract class AbstractStore
     }
 
     /**
-     * Write a document, replacing the one with the same id if any
+     * Write a document, replacing the one with the same ID if any
      *
      * @param array<string, mixed> $data
      *

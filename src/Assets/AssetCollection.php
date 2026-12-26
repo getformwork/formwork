@@ -14,7 +14,7 @@ use Formwork\Collections\Attributes\Collection;
 class AssetCollection extends AbstractCollection
 {
     /**
-     * Get stylesheets from the collection
+     * Get the stylesheets from the collection
      */
     public function stylesheets(): static
     {
@@ -24,7 +24,7 @@ class AssetCollection extends AbstractCollection
     }
 
     /**
-     * Get scripts from the collection
+     * Get the scripts from the collection
      */
     public function scripts(): static
     {
@@ -34,7 +34,7 @@ class AssetCollection extends AbstractCollection
     }
 
     /**
-     * Get images from the collection
+     * Get the images from the collection
      */
     public function images(): static
     {

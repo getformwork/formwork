@@ -20,7 +20,7 @@ trait Translations
     protected TranslationsService $translations;
 
     /**
-     * Set translation
+     * Set the translation
      */
     public function setTranslation(Translation $translation): void
     {
@@ -50,7 +50,7 @@ trait Translations
     }
 
     /**
-     * Translate value
+     * Translate a value
      */
     protected function translate(mixed $value): mixed
     {

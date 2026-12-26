@@ -92,7 +92,7 @@ class Form
     }
 
     /**
-     * Set default uploads destination for upload fields
+     * Set the default destination of upload fields
      */
     public function setDefaultUploadsDestination(?string $path): static
     {
@@ -101,7 +101,7 @@ class Form
     }
 
     /**
-     * Get form data
+     * Get the form data
      */
     public function data(): FormData
     {
@@ -129,7 +129,7 @@ class Form
     }
 
     /**
-     * Get appropriate HTTP response status based on form validity
+     * Get the appropriate HTTP response status based on form validity
      */
     public function getResponseStatus(): ResponseStatus
     {
@@ -155,7 +155,7 @@ class Form
     }
 
     /**
-     * Get uploaded files
+     * Get the uploaded files
      *
      * @return array<File>
      */
@@ -168,7 +168,7 @@ class Form
     }
 
     /**
-     * Handle file uploads for all the given upload fields
+     * Handle the uploads of the given upload fields
      */
     private function processUploads(FieldCollection $fields): void
     {

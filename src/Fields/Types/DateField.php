@@ -38,7 +38,7 @@ class DateField extends Field
     }
 
     /**
-     * Return whether the field has a time component
+     * Check if the field has a time component
      */
     public function hasTime(): bool
     {
@@ -103,7 +103,7 @@ class DateField extends Field
     }
 
     /**
-     * Return the formats accepted for the field value
+     * Get the formats accepted for the field value
      *
      * @return list<string>
      */
@@ -116,7 +116,7 @@ class DateField extends Field
     }
 
     /**
-     * Return the format used to save dates
+     * Get the format used to save dates
      */
     protected function storageFormat(): string
     {

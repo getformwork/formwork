@@ -33,7 +33,7 @@ final class Commands
     }
 
     /**
-     * Return whether a command is available
+     * Check if a command is available
      */
     public function has(string $name): bool
     {

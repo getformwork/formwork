@@ -31,7 +31,7 @@ class ServiceDefinition
     ) {}
 
     /**
-     * Get service name
+     * Get the service name
      */
     public function getName(): string
     {
@@ -39,7 +39,7 @@ class ServiceDefinition
     }
 
     /**
-     * Get service object
+     * Get the service object
      */
     public function getObject(): ?object
     {
@@ -56,7 +56,7 @@ class ServiceDefinition
     }
 
     /**
-     * Get service parameters
+     * Get the service parameters
      *
      * @return array<string, mixed>
      */
@@ -91,7 +91,7 @@ class ServiceDefinition
     }
 
     /**
-     * Set service alias
+     * Set the service alias
      */
     public function alias(string $alias): self
     {

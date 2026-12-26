@@ -27,7 +27,7 @@ class Authenticator
     ) {}
 
     /**
-     * Login a user with given credentials
+     * Log in a user with the given credentials
      *
      * @throws AuthenticationFailedException If authentication fails
      * @throws RateLimitExceededException    If rate limit is exceeded
@@ -95,7 +95,7 @@ class Authenticator
     }
 
     /**
-     * Return whether a user is logged in
+     * Check if a user is logged in
      */
     public function isLoggedIn(): bool
     {
@@ -103,7 +103,7 @@ class Authenticator
     }
 
     /**
-     * Logout currently logged in user
+     * Log out the currently logged in user
      */
     public function logout(): void
     {
@@ -115,7 +115,7 @@ class Authenticator
     }
 
     /**
-     * Get currently logged in user if any
+     * Get the currently logged in user, if any
      */
     public function getUser(): ?User
     {

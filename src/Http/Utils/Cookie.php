@@ -90,7 +90,7 @@ final class Cookie
     }
 
     /**
-     * Remove 'Set-Cookie' headers from headers list
+     * Remove the `Set-Cookie` headers from the headers list
      */
     private static function removeSetCookieHeaders(string $name): ?string
     {
@@ -116,7 +116,7 @@ final class Cookie
     }
 
     /**
-     * Return an array containing the default cookie attributes
+     * Get the default cookie attributes
      *
      * @return array{expires: int, path: string, domain: string, secure: bool, httpOnly: bool, sameSite: self::SAMESITE_LAX|self::SAMESITE_NONE|self::SAMESITE_STRICT}
      */

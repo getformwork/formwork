@@ -25,7 +25,7 @@ class TagsField extends ListField
     }
 
     /**
-     * Return whether the field accepts dropdown options
+     * Check if the field accepts dropdown options
      */
     public function accept(): string
     {

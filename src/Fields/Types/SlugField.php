@@ -37,7 +37,7 @@ class SlugField extends TextField
     }
 
     /**
-     * Return whether the field is set to auto-update its value
+     * Check if the field is set to auto-update its value
      */
     public function autoUpdate(): bool
     {

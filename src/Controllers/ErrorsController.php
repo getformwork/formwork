@@ -86,7 +86,7 @@ final class ErrorsController extends AbstractController implements ErrorsControl
     }
 
     /**
-     * Get full trace including the exception origin
+     * Get the full trace including the exception origin
      *
      * @return array<array{file?: string, line?: int, function?: string, class?: string, object?: object, type?: string, args?: list<mixed>}>
      */

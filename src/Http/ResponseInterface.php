@@ -20,37 +20,37 @@ interface ResponseInterface extends ArraySerializable
     public static function __set_state(array $properties): static;
 
     /**
-     * Return Response content
+     * Get the response content
      */
     public function content(): string;
 
     /**
-     * Return HTTP status
+     * Get the HTTP status
      */
     public function status(): ResponseStatus;
 
     /**
-     * Return HTTP headers
+     * Get the HTTP headers
      */
     public function headers(): ResponseHeaders;
 
     /**
-     * Prepare response according to the given HTTP request
+     * Prepare the response according to the given HTTP request
      */
     public function prepare(Request $request): static;
 
     /**
-     * Send HTTP status
+     * Send the HTTP status
      */
     public function sendStatus(): void;
 
     /**
-     * Send HTTP status and headers
+     * Send the HTTP status and headers
      */
     public function sendHeaders(): void;
 
     /**
-     * Send HTTP status, headers and render content
+     * Send the HTTP status and headers and output the content
      */
     public function send(): void;
 }

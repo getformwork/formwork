@@ -286,7 +286,7 @@ final class Debug
     }
 
     /**
-     * Dump data to string
+     * Dump data to a string
      *
      * @throws UnexpectedValueException If an unexpected value type is encountered during debugging
      */

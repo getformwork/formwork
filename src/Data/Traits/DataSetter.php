@@ -20,7 +20,7 @@ trait DataSetter
     protected array $data = [];
 
     /**
-     * Set a data value by key
+     * Set a value by key
      *
      * @param key-of<TData>   $key
      * @param value-of<TData> $value
@@ -43,7 +43,7 @@ trait DataSetter
     }
 
     /**
-     * Remove a data value by key
+     * Remove a value by key
      *
      * @param key-of<TData> $key
      */

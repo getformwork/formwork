@@ -18,7 +18,7 @@ trait PageUid
     protected string $uid;
 
     /**
-     * Get page path relative to the content path
+     * Get the page path relative to the content path
      */
     abstract public function relativePath(): ?string;
 

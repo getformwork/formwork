@@ -38,7 +38,7 @@ class Translation
     }
 
     /**
-     * Return whether a language string is set
+     * Check if a language string is set
      */
     public function has(string $key): bool
     {
@@ -70,7 +70,7 @@ class Translation
     }
 
     /**
-     * Return the language strings for a given key with multiple values (e.g. plural forms, weekdays, etc.)
+     * Get the language strings of a key with multiple values (e.g. plural forms, weekdays, etc.)
      *
      * @throws InvalidArgumentException If the language string key is invalid and no fallback is available
      *
@@ -90,7 +90,7 @@ class Translation
     }
 
     /**
-     * Return all language strings
+     * Get all the language strings
      *
      * @return array<string, list<string>|string>
      *

@@ -28,7 +28,7 @@ class MarkdownField extends TextareaField
     }
 
     /**
-     * Return the rows displayed by default in the textarea
+     * Get the rows displayed by default in the textarea
      *
      * If not set, the default is 15 rows
      */

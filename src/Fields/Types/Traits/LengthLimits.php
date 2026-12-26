@@ -12,7 +12,7 @@ use Formwork\Fields\Exceptions\ValidationException;
 trait LengthLimits
 {
     /**
-     * Return the minimum allowed length for the field
+     * Get the minimum allowed length for the field
      *
      * If not set, no minimum length is enforced
      */
@@ -22,7 +22,7 @@ trait LengthLimits
     }
 
     /**
-     * Return the maximum allowed length for the field
+     * Get the maximum allowed length for the field
      *
      * If not set, no maximum length is enforced
      */

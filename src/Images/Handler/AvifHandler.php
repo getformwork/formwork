@@ -289,7 +289,7 @@ final class AvifHandler extends AbstractHandler
     }
 
     /**
-     * Return whether a property is an embedded ICC profile
+     * Check if a property is an embedded ICC profile
      */
     private function isColorProfile(Box $property): bool
     {

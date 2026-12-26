@@ -73,7 +73,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection is associative
+     * Check if the collection is associative
      */
     public function isAssociative(): bool
     {
@@ -81,7 +81,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection is mutable
+     * Check if the collection is mutable
      */
     public function isMutable(): bool
     {
@@ -89,7 +89,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection is typed
+     * Check if the collection is typed
      */
     public function isTyped(): bool
     {
@@ -108,7 +108,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether collection is empty
+     * Check if the collection is empty
      */
     public function isEmpty(): bool
     {
@@ -116,7 +116,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return the collection item at the specified index
+     * Get the collection item at the given index
      *
      * @return T|null
      */
@@ -126,7 +126,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return the collection item at the specified index
+     * Get the collection item at the given index
      *
      * A negative index starts from the last item
      *
@@ -138,7 +138,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return first collection item
+     * Get the first collection item
      *
      * @return T|null
      */
@@ -148,7 +148,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return last collection item
+     * Get the last collection item
      *
      * @return T|null
      */
@@ -158,7 +158,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return a random item or a given default value if the collection is empty
+     * Get a random item or the given default value if the collection is empty
      *
      * @param T|null $default
      *
@@ -222,7 +222,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection contains the given value
+     * Check if the collection contains the given value
      */
     public function contains(mixed $value): bool
     {
@@ -230,7 +230,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the given callback returns `true` for every item in the collection
+     * Check if the given callback returns `true` for every item in the collection
      */
     public function every(callable $callback): bool
     {
@@ -238,7 +238,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the given callback returns `true` for some item in the collection
+     * Check if the given callback returns `true` for any item in the collection
      */
     public function some(callable $callback): bool
     {
@@ -417,7 +417,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Group collection items using a callback
+     * Group the collection items using a callback
      *
      * @return array<string, list<T>>
      */
@@ -427,7 +427,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Extract an associative array of values corresponding to the specified key from the collection items
+     * Extract an associative array of values corresponding to the given key from the collection items
      *
      * Typed collections should implement their own version of this method, optimised for their data type
      *
@@ -440,7 +440,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Extract a list of values corresponding to the specified key from the collection items
+     * Extract a list of values corresponding to the given key from the collection items
      *
      * This method is similar to `extract()` but does not preserve keys
      *
@@ -452,7 +452,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Flatten the collection items up to the specified depth
+     * Flatten the collection items up to the given depth
      */
     public function flatten(int $depth = PHP_INT_MAX): static
     {
@@ -728,7 +728,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection has an item with the given key
+     * Check if the collection has an item with the given key
      *
      * @throws LogicException If the collection is not associative
      */
@@ -740,7 +740,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
         return Arr::has($this->data, $key);
     }
 
-    /** Get a collection item by the given key
+    /**
+     * Get a collection item by key
      *
      * A default value is returned if the item is not present
      *
@@ -802,7 +803,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Merge another collection into the current
+     * Merge another collection into the current one
      *
      * @param self<T> ...$collection
      *
@@ -831,7 +832,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return the definition of the collection
+     * Get the definition of the collection
      */
     private function definition(): CollectionAttribute
     {

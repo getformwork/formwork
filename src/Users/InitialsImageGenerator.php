@@ -19,7 +19,7 @@ class InitialsImageGenerator
     private static array $cache = [];
 
     /**
-     * Generate a svg data URI for a user image with the initials of the given name
+     * Generate an SVG data URI for a user image with the initials of the given name
      */
     public static function generate(string $name): string
     {

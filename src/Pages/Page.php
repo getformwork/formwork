@@ -193,7 +193,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return site
+     * Get the site
      */
     #[Getter]
     public function site(): Site
@@ -239,7 +239,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Render page to string
+     * Render the page to a string
      */
     public function render(): string
     {
@@ -251,7 +251,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page path
+     * Get the page path
      */
     #[Getter]
     public function path(): ?string
@@ -260,7 +260,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page relative path
+     * Get the page relative path
      */
     #[Getter]
     public function relativePath(): ?string
@@ -269,7 +269,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page route
+     * Get the page route
      */
     #[Getter]
     public function route(): ?string
@@ -287,7 +287,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page slug
+     * Get the page slug
      */
     #[Getter]
     public function slug(): ?string
@@ -296,7 +296,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page num
+     * Get the page number
      */
     #[Getter]
     public function num(): ?int
@@ -310,7 +310,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return page icon
+     * Get the page icon
      */
     #[Getter]
     public function icon(): string
@@ -319,7 +319,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page filename
+     * Get the page content file
      */
     #[Getter]
     public function contentFile(): ?ContentFile
@@ -328,7 +328,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page template
+     * Get the page template
      */
     #[Getter]
     public function template(): Template
@@ -337,7 +337,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page last modified time
+     * Get the page last modified time
      */
     #[Getter]
     public function lastModifiedTime(): ?int
@@ -354,7 +354,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page language
+     * Get the page language
      */
     #[Getter]
     public function language(): ?Language
@@ -363,7 +363,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page languages
+     * Get the page languages
      */
     #[Getter]
     public function languages(): Languages
@@ -372,7 +372,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page metadata
+     * Get the page metadata
      */
     #[Getter]
     public function metadata(): MetadataCollection
@@ -387,7 +387,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page taxonomy
+     * Get the page taxonomy
      *
      * @return array<string, list<string>>
      *
@@ -400,7 +400,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page HTTP response status
+     * Get the page HTTP response status
      */
     #[Getter]
     public function responseStatus(): ResponseStatus
@@ -424,7 +424,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page files
+     * Get the page files
      */
     #[Getter]
     public function files(): FileCollection
@@ -458,7 +458,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page images
+     * Get all the page images
      */
     #[Getter(export: false)]
     public function images(): FileCollection
@@ -467,7 +467,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page videos
+     * Get all the page videos
      */
     #[Getter(export: false)]
     public function videos(): FileCollection
@@ -476,7 +476,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page audios
+     * Get all the page audio files
      *
      * @since 2.3.6
      */
@@ -487,7 +487,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page media files (images, videos, and audios)
+     * Get all the page media files (images, videos and audio files)
      */
     #[Getter(export: false)]
     public function media(): FileCollection
@@ -496,7 +496,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page has a content file
+     * Check if the page has a content file
      */
     public function hasContentFile(): bool
     {
@@ -504,7 +504,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page content data is empty
+     * Check if the page content data is empty
      */
     public function isEmpty(): bool
     {
@@ -522,7 +522,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is published at the moment
+     * Check if the page is published at the moment
      *
      * Pages with an unknown status are not published, e.g. if the plugin which added it has been removed
      */
@@ -539,7 +539,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is the index page
+     * Check if the page is the index page
      */
     public function isIndexPage(): bool
     {
@@ -547,7 +547,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is the error page
+     * Check if the page is the error page
      */
     public function isErrorPage(): bool
     {
@@ -555,7 +555,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is locked
+     * Check if the page is locked
      *
      * The index and error pages are found by their route, so they cannot be renamed, moved or deleted
      *
@@ -567,7 +567,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether this is the currently active page
+     * Check if the page is the one being displayed
      */
     public function isCurrent(): bool
     {
@@ -575,7 +575,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page scheme allows children
+     * Check if the page scheme allows children
      *
      * @since 3.0.0
      */
@@ -585,7 +585,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page can be reordered among its siblings
+     * Check if the page can be reordered among its siblings
      *
      * Pages without a num don't have a position, others can be reordered if allowed by both their scheme and the parent one,
      * or the one of the content type for the pages of the first level
@@ -603,7 +603,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is deletable
+     * Check if the page is deletable
      */
     public function isDeletable(): bool
     {
@@ -611,7 +611,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is duplicable
+     * Check if the page is duplicable
      *
      * @since 2.2.0
      */
@@ -709,7 +709,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Load page from disk and initialize fields
+     * Load the page from disk and initialize its fields
      *
      * Data loading order (later sources override earlier ones):
      * 1. Data passed to constructor
@@ -776,7 +776,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page path
+     * Set the page path
      */
     #[Setter]
     protected function setPath(?string $path): void
@@ -799,7 +799,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page slug
+     * Set the page slug
      *
      * @throws InvalidValueException If the slug is invalid or for index or error pages
      */
@@ -820,7 +820,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page num
+     * Set the page number
      */
     #[Setter]
     protected function setNum(?int $num): void
@@ -829,7 +829,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page parent
+     * Set the page parent
      *
      * Pages with an empty parent belong to the first level
      *
@@ -854,7 +854,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page template
+     * Set the page template
      *
      * @throws InvalidValueException If the template is invalid
      */
@@ -871,7 +871,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page language
+     * Set the page language
      *
      * The language determines the content file to load. To get the page in another language use `Pages::at()`
      *
@@ -888,7 +888,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page metadata
+     * Set the page metadata
      *
      * @since 2.2.0
      *
@@ -907,7 +907,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page taxonomy
+     * Set the page taxonomy
      *
      * @param array<mixed> $taxonomy
      *
@@ -924,7 +924,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Set page HTTP response status
+     * Set the page HTTP response status
      *
      * @since 2.2.0
      */
@@ -946,7 +946,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Validate page slug helper
+     * Validate a page slug
      */
     protected function validateSlug(string $slug): bool
     {

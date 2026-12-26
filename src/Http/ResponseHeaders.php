@@ -82,7 +82,7 @@ class ResponseHeaders implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Initialize headers
+     * Initialize the headers
      *
      * @param array<string, string> $headers
      */

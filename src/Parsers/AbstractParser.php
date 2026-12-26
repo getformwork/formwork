@@ -13,14 +13,14 @@ abstract class AbstractParser
     use StaticClass;
 
     /**
-     * Parse input from a string
+     * Parse a string
      *
      * @param array<string, mixed> $options
      */
     abstract public static function parse(string $input, array $options = []): mixed;
 
     /**
-     * Parse file contents
+     * Parse a file
      *
      * @param array<string, mixed> $options
      */

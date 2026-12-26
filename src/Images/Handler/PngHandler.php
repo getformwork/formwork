@@ -183,7 +183,7 @@ final class PngHandler extends AbstractHandler
     }
 
     /**
-     * Get color space and alpha channel from color type
+     * Get the color space and the alpha channel from the color type
      *
      * @return array{ColorSpace, bool}
      */

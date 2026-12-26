@@ -100,7 +100,7 @@ final class LanguageCodes
     ];
 
     /**
-     * Return whether a language code is available
+     * Check if a language code is available
      */
     public static function hasCode(string $code): bool
     {
@@ -108,7 +108,7 @@ final class LanguageCodes
     }
 
     /**
-     * Return language native names optionally filtered by continent
+     * Get the native names of the languages, optionally filtered by continent
      * 'AF' = Africa, 'AS' = Asia, 'EU' = Europe,
      * 'NA' = North America, 'OC' = Oceania, 'SA' = South America
      *
@@ -127,7 +127,7 @@ final class LanguageCodes
     }
 
     /**
-     * Return language name from language code (e.g. 'it')
+     * Get the name of a language from its code (e.g. `it`)
      *
      * @throws InvalidArgumentException If the language code is invalid
      */
@@ -140,7 +140,7 @@ final class LanguageCodes
     }
 
     /**
-     * Return language native name from language code (e.g. 'it')
+     * Get the native name of a language from its code (e.g. `it`)
      *
      * @throws InvalidArgumentException If the language code is invalid
      */

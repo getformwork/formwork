@@ -1283,7 +1283,7 @@ final class MimeType
     ];
 
     /**
-     * Get MIME types from file extension
+     * Get the MIME type from a file extension
      */
     public static function fromExtension(string $extension): string
     {
@@ -1292,7 +1292,7 @@ final class MimeType
     }
 
     /**
-     * Get MIME type from a file
+     * Get the MIME type of a file
      *
      * @throws RuntimeException If the given path is not a readable file
      * @throws RuntimeException If the `fileinfo` extension is not loaded
@@ -1372,7 +1372,7 @@ final class MimeType
     }
 
     /**
-     * Get an array of extensions associated to the given MIME type
+     * Get the extensions associated with a MIME type
      *
      * @return array<string>
      */
@@ -1382,7 +1382,7 @@ final class MimeType
     }
 
     /**
-     * Get the extension associated to a MIME type
+     * Get the extension associated with a MIME type
      */
     public static function toExtension(string $mimeType): ?string
     {
@@ -1390,7 +1390,7 @@ final class MimeType
     }
 
     /**
-     * Get an array of extensions associated to the corresponding MIME type
+     * Get the MIME types and the extensions associated with them
      *
      * @return array<string, string>
      */

@@ -22,7 +22,7 @@ abstract class AbstractCache implements CacheInterface
     abstract public function defaultTtl(): int|DateInterval|null;
 
     /**
-     * Get cached item
+     * Get a cached item
      *
      * @template TDefault of mixed
      *
@@ -36,7 +36,7 @@ abstract class AbstractCache implements CacheInterface
     abstract public function get(string $key, mixed $default = null): mixed;
 
     /**
-     * Set data to cache
+     * Save data to the cache
      *
      * @param non-empty-string $key
      *
@@ -45,7 +45,7 @@ abstract class AbstractCache implements CacheInterface
     abstract public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool;
 
     /**
-     * Delete cached item
+     * Delete a cached item
      *
      * @param non-empty-string $key
      *
@@ -54,12 +54,12 @@ abstract class AbstractCache implements CacheInterface
     abstract public function delete(string $key): bool;
 
     /**
-     * Clear cache
+     * Clear the cache
      */
     abstract public function clear(): bool;
 
     /**
-     * Get multiple items from cache
+     * Get multiple items from the cache
      *
      * @param iterable<non-empty-string> $keys
      *
@@ -109,7 +109,7 @@ abstract class AbstractCache implements CacheInterface
     }
 
     /**
-     * Return whether an item is cached
+     * Check if an item is cached
      *
      * @param non-empty-string $key
      *
@@ -118,7 +118,7 @@ abstract class AbstractCache implements CacheInterface
     abstract public function has(string $key): bool;
 
     /**
-     * Return whether multiple items are cached
+     * Check if multiple items are cached
      *
      * @param iterable<non-empty-string> $keys
      *
@@ -135,7 +135,7 @@ abstract class AbstractCache implements CacheInterface
     }
 
     /**
-     * Return the time when an item was cached
+     * Get the time when an item was cached
      *
      * @param non-empty-string $key
      *
@@ -157,7 +157,7 @@ abstract class AbstractCache implements CacheInterface
     abstract public function getItem(string $key): ?CacheItemInterface;
 
     /**
-     * Return whether a cache key is valid
+     * Check if a cache key is valid
      *
      * @since 2.4.0
      */
@@ -167,7 +167,7 @@ abstract class AbstractCache implements CacheInterface
     }
 
     /**
-     * Parse ttl value and return it as an integer
+     * Parse a time-to-live value and return it as an integer
      *
      * @since 2.4.0
      */

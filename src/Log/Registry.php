@@ -33,7 +33,7 @@ class Registry
     ) {}
 
     /**
-     * Save the registry on instance destruction
+     * Save the registry when the instance is destroyed
      */
     public function __destruct()
     {
@@ -43,7 +43,7 @@ class Registry
     }
 
     /**
-     * Return whether the registry has changes that are not saved yet
+     * Check if the registry has changes that are not saved yet
      *
      * @since 2.3.18
      */
@@ -53,7 +53,7 @@ class Registry
     }
 
     /**
-     * Return whether a key is in the registry
+     * Check if a key is in the registry
      */
     public function has(string $key): bool
     {
@@ -62,7 +62,7 @@ class Registry
     }
 
     /**
-     * Get a key from the registry
+     * Get a value from the registry
      */
     public function get(string $key): mixed
     {
@@ -74,7 +74,7 @@ class Registry
     }
 
     /**
-     * Add a key to the registry
+     * Set a value in the registry
      */
     public function set(string $key, mixed $value): void
     {
@@ -84,7 +84,7 @@ class Registry
     }
 
     /**
-     * Remove a key from the registry
+     * Remove a value from the registry
      */
     public function remove(string $key): void
     {
@@ -96,7 +96,7 @@ class Registry
     }
 
     /**
-     * Save the registry to file
+     * Save the registry to its file
      */
     public function save(): void
     {
@@ -109,7 +109,7 @@ class Registry
     }
 
     /**
-     * Convert the registry to array
+     * Convert the registry to an array
      *
      * @return array<string, mixed>
      */
@@ -120,7 +120,7 @@ class Registry
     }
 
     /**
-     * Load the registry from file
+     * Load the registry from its file
      */
     private function load(): void
     {
