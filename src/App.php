@@ -86,7 +86,7 @@ final class App
     /**
      * Page or item being displayed
      */
-    private Page|Item|null $current = null;
+    private Page|Item|null $currentPage = null;
 
     /**
      * @param string $rootPath Installation root path
@@ -299,13 +299,13 @@ final class App
     }
 
     /**
-     * Get the page, or the item of another content type, being displayed, if any
+     * Get the page being displayed, if any. It can also be an item of another content type with its own route
      *
      * @since 3.0.0
      */
-    public function current(): Page|Item|null
+    public function currentPage(): Page|Item|null
     {
-        return $this->current;
+        return $this->currentPage;
     }
 
     /**
@@ -313,15 +313,15 @@ final class App
      *
      * @template T of Page|Item
      *
-     * @param T $current
+     * @param T $page
      *
      * @return T
      *
      * @since 3.0.0
      */
-    public function setCurrent(Page|Item $current): Page|Item
+    public function setCurrentPage(Page|Item $page): Page|Item
     {
-        return $this->current = $current;
+        return $this->currentPage = $page;
     }
 
     /**
@@ -388,7 +388,7 @@ final class App
     public function unload(): void
     {
         $this->container = new Container();
-        $this->current = null;
+        $this->currentPage = null;
         $this->loaded = false;
     }
 

@@ -37,8 +37,8 @@ final class ItemsControllerTest extends TestCase
         '/site/files/poster.svg'                   => '<svg xmlns="http://www.w3.org/2000/svg"/>',
         '/site/schemes/pages/events.yaml'          => "title: Events page\nextend: pages.page\n",
         '/site/templates/events.php'               => "<?php foreach (\$app->content('events')->all() as \$event): ?>\n<a href=\"<?= \$event->uri() ?>\"><?= \$event->title() ?> <?= \$event->date()->format('D MMMM') ?></a>\n<?php endforeach ?>\n",
-        '/site/templates/event.php'                => "<h1><?= \$item->title() ?></h1><?= \$item->text() ?><?= \$item->poster()?->uri() ?><?= \$app->current() === \$item ? 'current' : '' ?>",
-        '/site/templates/controllers/event.php'    => "<?php\nif (\$item->id() === 'cancelled') {\n    \$app->setCurrent(\$app->pages()->error());\n}\nreturn [];\n",
+        '/site/templates/event.php'                => "<h1><?= \$item->title() ?></h1><?= \$item->text() ?><?= \$item->poster()?->uri() ?><?= \$app->currentPage() === \$item ? 'current' : '' ?>",
+        '/site/templates/controllers/event.php'    => "<?php\nif (\$item->id() === 'cancelled') {\n    \$app->setCurrentPage(\$app->pages()->error());\n}\nreturn [];\n",
     ];
 
     private string $rootPath;
@@ -103,7 +103,7 @@ final class ItemsControllerTest extends TestCase
         $this->assertStringContainsString('<strong>Welcome</strong>', $response->content());
         $this->assertStringContainsString('/files/poster.svg', $response->content());
         $this->assertStringEndsWith('current', $response->content());
-        $this->assertInstanceOf(Item::class, App::instance()->current());
+        $this->assertInstanceOf(Item::class, App::instance()->currentPage());
 
         // The template is not one of those the pages can have
         $this->assertTrue(App::instance()->templates()->has('events'));
@@ -157,7 +157,7 @@ final class ItemsControllerTest extends TestCase
 
         $this->request('/events/');
         $this->request('/events/');
-        $this->assertNull(App::instance()->current());
+        $this->assertNull(App::instance()->currentPage());
 
         FileSystem::write($this->rootPath . '/site/content/events/concert.yaml', "title: Changed\ndate: '2026-12-24'\n");
         // Changes in the same second the page is cached are not detected

@@ -40,10 +40,10 @@ final class SiteMethodCallRector extends AbstractRector
      * Methods of the site and the ones replacing them, called on the app
      */
     public const array APP_METHODS = [
-        'currentPage'    => 'current',
+        'currentPage'    => 'currentPage',
         'languages'      => 'languages',
         'schemes'        => 'schemes',
-        'setCurrentPage' => 'setCurrent',
+        'setCurrentPage' => 'setCurrentPage',
         'templates'      => 'templates',
         'users'          => 'users',
     ];

@@ -52,7 +52,7 @@ final class TestApplication
      */
     public static function resetCurrentPage(): void
     {
-        new ReflectionProperty(App::class, 'current')->setValue(App::instance(), null);
+        new ReflectionProperty(App::class, 'currentPage')->setValue(App::instance(), null);
     }
 
     /**

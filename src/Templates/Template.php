@@ -157,7 +157,7 @@ class Template implements Stringable
         self::$pageChanges++;
 
         try {
-            return $this->app->current()?->render() ?? throw new RenderingException('Invalid current page');
+            return $this->app->currentPage()?->render() ?? throw new RenderingException('Invalid current page');
         } finally {
             self::$pageChanges--;
         }

@@ -31,10 +31,10 @@ final class ItemsController extends AbstractController
 
         $item = $this->items->find($routeParams->get('id')) ?? throw new UnexpectedValueException('The route must match only existing items');
 
-        $output = $this->app->setCurrent($item)->render();
+        $output = $this->app->setCurrentPage($item)->render();
 
         // The template controller may have changed the current item, e.g. to the error page
-        $current = $this->app->current();
+        $current = $this->app->currentPage();
 
         if ($current instanceof Page) {
             $this->events->dispatch(new PageOutputEvent($current, $output));

@@ -81,7 +81,7 @@ final class UpgradeConfigTest extends TestCase
             <a href="<?= $site->uri() ?>"><?= $app->pages()->find('/blog/')->title() ?></a>
             <?php endforeach ?>
             <?php
-            $app->setCurrent($app->pages()->error());
+            $app->setCurrentPage($app->pages()->error());
             $isVisible = fn (\Formwork\Pages\Page $item) => $item->isPublished();
             $all = function () use ($site) {
                 return \Formwork\App::instance()->pages()->all();

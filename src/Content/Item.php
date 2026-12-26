@@ -68,7 +68,7 @@ class Item extends Model
      */
     public function isCurrent(): bool
     {
-        return $this->app()->current() === $this;
+        return $this->app()->currentPage() === $this;
     }
 
     /**

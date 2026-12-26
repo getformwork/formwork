@@ -593,7 +593,7 @@ class Page extends Model implements Stringable
      */
     public function isCurrent(): bool
     {
-        return $this->app()->current() === $this;
+        return $this->app()->currentPage() === $this;
     }
 
     /**

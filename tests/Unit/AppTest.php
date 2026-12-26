@@ -180,17 +180,17 @@ final class AppTest extends TestCase
     public function testCurrentPageIsForgottenAfterUnloading(): void
     {
         $app = App::instance();
-        $this->assertNull($app->current());
+        $this->assertNull($app->currentPage());
 
         try {
             $page = $app->pages()->index();
             $this->assertFalse($page->isCurrent());
-            $this->assertSame($page, $app->setCurrent($page));
-            $this->assertSame($page, $app->current());
+            $this->assertSame($page, $app->setCurrentPage($page));
+            $this->assertSame($page, $app->currentPage());
             $this->assertTrue($page->isCurrent());
 
             $app->unload();
-            $this->assertNull($app->current());
+            $this->assertNull($app->currentPage());
         } finally {
             $this->reload();
         }

@@ -101,7 +101,7 @@ final class TemplateTest extends TestCase
     {
         $newCurrent = $this->createStub(Page::class);
         $newCurrent->method('render')->willReturn('rendered by the new current page');
-        App::instance()->setCurrent($newCurrent);
+        App::instance()->setCurrentPage($newCurrent);
 
         $page = $this->page(current: true);
 
@@ -112,7 +112,7 @@ final class TemplateTest extends TestCase
     {
         $page = $this->createStub(Page::class);
         $page->method('render')->willReturnCallback(fn(): string => $this->template('redirecting')->render(['page' => $this->page(current: true)]));
-        App::instance()->setCurrent($page);
+        App::instance()->setCurrentPage($page);
 
         $this->expectException(RenderingException::class);
         $this->expectExceptionMessageIsOrContains('The current page is changed too many times');

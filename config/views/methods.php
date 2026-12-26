@@ -49,13 +49,13 @@ return function (App $app) {
          * Parses the given Markdown string and returns the HTML output
          */
         'markdown' => static function (string $markdown) use ($app): string {
-            $page = $app->current() ?? $app->pages()->find('/');
+            $page = $app->currentPage() ?? $app->pages()->find('/');
             return Markdown::parse(
                 $markdown,
                 [
                     'site'                 => $app->site(),
                     'files'                => $page?->files(),
-                    'baseRoute'            => $app->current()?->route() ?? '/',
+                    'baseRoute'            => $app->currentPage()?->route() ?? '/',
                     'allowHtml'            => $app->config()->getBool('system.pages.content.allowHtml'),
                     'addHeadingIds'        => $app->config()->getBool('system.pages.content.addHeadingIds'),
                     'commonmarkExtensions' => $app->config()->getArray('system.pages.content.commonmarkExtensions', []),

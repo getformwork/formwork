@@ -49,14 +49,14 @@ final readonly class MarkdownValue implements Stringable
     public function toHTML(): string
     {
         $config = $this->app->config();
-        $page = $this->app->current() ?? $this->app->pages()->find('/');
+        $page = $this->app->currentPage() ?? $this->app->pages()->find('/');
 
         return Markdown::parse(
             $this->markdown,
             [
                 'site'                 => $this->app->site(),
                 'files'                => $page?->files(),
-                'baseRoute'            => $this->app->current()?->route() ?? '/',
+                'baseRoute'            => $this->app->currentPage()?->route() ?? '/',
                 'allowHtml'            => $config->getBool('system.pages.content.allowHtml'),
                 'addHeadingIds'        => $config->getBool('system.pages.content.addHeadingIds'),
                 'useCachedImages'      => $config->getBool('system.pages.content.useCachedImages'),
