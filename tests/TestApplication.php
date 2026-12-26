@@ -42,7 +42,7 @@ final class TestApplication
     public static function replacePages(Pages $pages): void
     {
         self::replaceService(Pages::class, $pages);
-        self::replaceService(ContentTypes::class, new ContentTypes(App::instance()->getService(Container::class)));
+        self::replaceService(ContentTypes::class, App::instance()->getService(Container::class)->build(ContentTypes::class));
 
         App::instance()->contentTypes()->add('pages', static fn(): Pages => $pages);
     }

@@ -648,10 +648,7 @@ final class Pages extends ContentType
      */
     private function defaultValues(?Scheme $scheme): array
     {
-        return $scheme === null ? [] : Arr::filter(Page::defaultValuesFor($scheme), static fn(mixed $value): bool => array_all(
-            is_array($value) ? Arr::flatten($value) : [$value],
-            static fn(mixed $item): bool => $item === null || is_scalar($item),
-        ));
+        return $scheme === null ? [] : $this->withoutObjects(Page::defaultValuesFor($scheme));
     }
 
     /**

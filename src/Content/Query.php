@@ -266,7 +266,7 @@ final class Query implements Countable, IteratorAggregate
     {
         return [
             'criteria' => $this->criteria->toArray(),
-            'sort'     => $this->sort,
+            'sort'     => $this->sort(),
             'limit'    => $this->limit,
             'offset'   => $this->offset,
         ];
@@ -339,15 +339,16 @@ final class Query implements Countable, IteratorAggregate
     private function evaluate(array $items): array
     {
         $matches = [];
+        $sort = $this->sort();
 
         foreach ($items as $id => $item) {
             if ($this->matches($item)) {
-                $matches[$id] = Arr::map(array_keys($this->sort), fn(string $field): mixed => $this->contentType->comparable($item, $field, $this->contentType->value($item, $field)));
+                $matches[$id] = Arr::map(array_keys($sort), fn(string $field): mixed => $this->contentType->comparable($item, $field, $this->contentType->value($item, $field)));
             }
         }
 
-        if ($this->sort !== []) {
-            $directions = array_values($this->sort);
+        if ($sort !== []) {
+            $directions = array_values($sort);
 
             uasort($matches, function (array $a, array $b) use ($directions): int {
                 foreach ($directions as $i => $direction) {
@@ -361,6 +362,16 @@ final class Query implements Countable, IteratorAggregate
 
         // PHP converts the numeric keys of arrays to integers
         return array_values(Arr::map(array_slice(array_keys($matches), $this->offset, $this->limit), static fn(int|string $id): string => (string) $id));
+    }
+
+    /**
+     * Get the order of the items, which is the one of the content type if none is given
+     *
+     * @return array<string, \SORT_ASC|\SORT_DESC>
+     */
+    private function sort(): array
+    {
+        return $this->sort !== [] ? $this->sort : $this->contentType->defaultSort();
     }
 
     /**

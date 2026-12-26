@@ -56,6 +56,18 @@ class Schemes
     }
 
     /**
+     * Get the ids of all the available schemes, without loading them
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function ids(): array
+    {
+        return array_keys($this->data);
+    }
+
+    /**
      * Get a scheme from id
      *
      * @throws InvalidArgumentException If the scheme ID is invalid or not found

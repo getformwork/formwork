@@ -196,6 +196,20 @@ abstract class ContentType
     }
 
     /**
+     * Get the order of the items of a query which does not have its own, with the direction by field
+     *
+     * If empty the items are in the order they are read
+     *
+     * @internal
+     *
+     * @return array<string, \SORT_ASC|\SORT_DESC>
+     */
+    public function defaultSort(): array
+    {
+        return [];
+    }
+
+    /**
      * Get the time from which the values of the given fields may be different from the last ones read, even if the items don't change
      *
      * @internal
@@ -213,4 +227,19 @@ abstract class ContentType
      * @return iterable<string, array<string, mixed>>
      */
     abstract protected function read(): iterable;
+
+    /**
+     * Get only the default values which can be used in queries
+     *
+     * @param array<string, mixed> $values
+     *
+     * @return array<string, mixed>
+     */
+    protected function withoutObjects(array $values): array
+    {
+        return Arr::filter($values, static fn(mixed $value): bool => array_all(
+            is_array($value) ? Arr::flatten($value) : [$value],
+            static fn(mixed $item): bool => $item === null || is_scalar($item),
+        ));
+    }
 }

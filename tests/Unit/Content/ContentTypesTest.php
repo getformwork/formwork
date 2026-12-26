@@ -52,7 +52,7 @@ final class ContentTypesTest extends TestCase
         $container->define(ArrayObject::class, new ArrayObject(['a' => ['n' => 1]]));
         $created = new ArrayObject();
 
-        $contentTypes = new ContentTypes($container);
+        $contentTypes = new ContentTypes($container, App::instance()->schemes());
         $contentTypes->add('test', static function (ArrayObject $data) use ($created): CountingContentType {
             $created->append(true);
             return new CountingContentType($data->getArrayCopy());
@@ -79,7 +79,7 @@ final class ContentTypesTest extends TestCase
 
     public function testOtherObjectsAreRejected(): void
     {
-        $contentTypes = new ContentTypes(new Container());
+        $contentTypes = new ContentTypes(new Container(), App::instance()->schemes());
         $contentTypes->add('test', static fn(): stdClass => new stdClass());
 
         $this->expectException(UnexpectedValueException::class);

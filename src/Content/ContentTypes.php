@@ -4,12 +4,16 @@ namespace Formwork\Content;
 
 use Closure;
 use Formwork\Collections\AbstractCollection;
+use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Utils\Str;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
  * Types of content available, by name
+ *
+ * A type is defined by the scheme `content.<name>`, or added with the function creating it if it has its own class
  *
  * @since 3.0.0
  */
@@ -31,6 +35,7 @@ final class ContentTypes
 
     public function __construct(
         private Container $container,
+        private Schemes $schemes,
     ) {}
 
     /**
@@ -49,7 +54,25 @@ final class ContentTypes
      */
     public function has(string $name): bool
     {
-        return isset($this->factories[$name]);
+        return isset($this->factories[$name]) || $this->schemes->has("content.{$name}");
+    }
+
+    /**
+     * Get the names of the content types
+     *
+     * @return list<string>
+     */
+    public function names(): array
+    {
+        $names = array_keys($this->factories);
+
+        foreach ($this->schemes->ids() as $id) {
+            if (str_starts_with($id, 'content.')) {
+                $names[] = Str::after($id, 'content.');
+            }
+        }
+
+        return array_values(array_unique($names));
     }
 
     /**
@@ -69,7 +92,9 @@ final class ContentTypes
             throw new InvalidArgumentException(sprintf('Content type "%s" does not exist', $name));
         }
 
-        $contentType = $this->container->call($this->factories[$name]);
+        $contentType = isset($this->factories[$name])
+            ? $this->container->call($this->factories[$name])
+            : $this->container->build(Items::class, ['name' => $name]);
 
         if (!$contentType instanceof ContentType) {
             throw new UnexpectedValueException(sprintf('Invalid content type "%s": expected an instance of %s, %s given', $name, ContentType::class, get_debug_type($contentType)));
