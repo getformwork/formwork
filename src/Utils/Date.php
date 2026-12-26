@@ -9,6 +9,9 @@ use Formwork\Translations\Translation;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Utilities to parse and format dates
+ */
 final class Date
 {
     use StaticClass;

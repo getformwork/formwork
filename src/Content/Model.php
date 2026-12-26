@@ -18,6 +18,8 @@ use Formwork\Utils\Constraint;
 use LogicException;
 
 /**
+ * Base class for the objects with data defined by a scheme
+ *
  * @template TData of array<string, mixed> = array<string, mixed>
  */
 abstract class Model implements Arrayable

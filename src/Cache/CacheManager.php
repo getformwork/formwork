@@ -5,6 +5,9 @@ namespace Formwork\Cache;
 use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 
+/**
+ * Cache instances available by name
+ */
 class CacheManager
 {
     /**

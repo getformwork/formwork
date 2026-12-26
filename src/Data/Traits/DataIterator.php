@@ -5,6 +5,8 @@ namespace Formwork\Data\Traits;
 use Iterator;
 
 /**
+ * Implementation of `Iterator` on the data
+ *
  * @phpstan-require-implements Iterator
  *
  * @template TData of array<int|string, mixed> = array<int|string, mixed>

@@ -9,6 +9,9 @@ use Formwork\Images\ImageInfo;
 use Formwork\Images\Transform\TransformCollection;
 use GdImage;
 
+/**
+ * Interface for image format handlers
+ */
 interface HandlerInterface
 {
     /**

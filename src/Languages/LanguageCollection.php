@@ -7,6 +7,8 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
+ * Collection of languages by code
+ *
  * @extends AbstractCollection<Language>
  */
 #[Collection(dataType: Language::class, associative: true)]

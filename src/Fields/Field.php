@@ -17,6 +17,9 @@ use Formwork\Utils\Str;
 use Stringable;
 use UnexpectedValueException;
 
+/**
+ * Field defined by a scheme, with its properties and value
+ */
 abstract class Field implements Arrayable, Stringable
 {
     use DataArrayable;

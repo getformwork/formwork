@@ -10,6 +10,9 @@ use League\CommonMark\Extension\ConfigurableExtensionInterface;
 use League\Config\ConfigurationBuilderInterface;
 use Nette\Schema\Expect;
 
+/**
+ * CommonMark extension with the Markdown features of Formwork
+ */
 class FormworkExtension implements ConfigurableExtensionInterface
 {
     public function configureSchema(ConfigurationBuilderInterface $configurationBuilder): void

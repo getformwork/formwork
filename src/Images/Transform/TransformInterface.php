@@ -6,6 +6,9 @@ use Formwork\Data\Contracts\ArraySerializable;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Interface for image transforms
+ */
 interface TransformInterface extends ArraySerializable
 {
     /**

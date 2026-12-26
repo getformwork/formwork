@@ -6,6 +6,9 @@ use Formwork\Http\Request;
 use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
 
+/**
+ * Generator of URIs from paths and routes
+ */
 class UriGenerator
 {
     public function __construct(

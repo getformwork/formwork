@@ -5,6 +5,9 @@ namespace Formwork\Parsers;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Parser and encoder of CSV data
+ */
 class Csv extends AbstractEncoder
 {
     public const SEPARATOR_COMMA = ',';

@@ -15,6 +15,9 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
 
+/**
+ * Definition of the fields and options of a model
+ */
 class Scheme implements Arrayable
 {
     use DataArrayable;

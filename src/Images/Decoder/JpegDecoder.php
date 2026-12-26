@@ -7,6 +7,9 @@ use Generator;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Decoder of the segments of JPEG images
+ */
 final class JpegDecoder implements DecoderInterface
 {
     public function decode(string &$data): Generator

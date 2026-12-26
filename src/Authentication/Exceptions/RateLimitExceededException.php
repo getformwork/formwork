@@ -6,6 +6,8 @@ use RuntimeException;
 use Throwable;
 
 /**
+ * Thrown when there are too many failed login attempts
+ *
  * @since 2.3.0
  */
 class RateLimitExceededException extends RuntimeException

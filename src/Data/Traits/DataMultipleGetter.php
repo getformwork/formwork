@@ -3,6 +3,8 @@
 namespace Formwork\Data\Traits;
 
 /**
+ * Methods to get data from multiple keys
+ *
  * @template TData of array<string, mixed> = array<string, mixed>
  */
 trait DataMultipleGetter

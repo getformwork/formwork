@@ -7,6 +7,9 @@ use GdImage;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Transform scaling an image by a factor
+ */
 final class Scale extends AbstractTransform
 {
     public function __construct(

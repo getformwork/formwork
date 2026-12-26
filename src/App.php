@@ -37,6 +37,9 @@ use LogicException;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
+/**
+ * Application, which gives access to the services and runs the site
+ */
 final class App
 {
     /**

@@ -8,6 +8,9 @@ use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * ICC color profile
+ */
 class ColorProfile
 {
     /**

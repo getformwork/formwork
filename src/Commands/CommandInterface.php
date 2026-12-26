@@ -2,6 +2,9 @@
 
 namespace Formwork\Commands;
 
+/**
+ * Interface for commands
+ */
 interface CommandInterface
 {
     /**

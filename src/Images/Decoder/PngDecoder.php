@@ -6,6 +6,9 @@ use Formwork\Images\Binary\ByteReader;
 use Generator;
 use InvalidArgumentException;
 
+/**
+ * Decoder of the chunks of PNG images
+ */
 final class PngDecoder implements DecoderInterface
 {
     /**

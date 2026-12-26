@@ -7,6 +7,9 @@ use Formwork\Translations\Translations;
 use InvalidArgumentException;
 use ReflectionMethod;
 
+/**
+ * Factory of fields from their type
+ */
 final class FieldFactory
 {
     /**

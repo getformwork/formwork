@@ -3,6 +3,8 @@
 namespace Formwork\Http\Exceptions;
 
 /**
+ * Thrown when an uploaded file cannot be moved to its destination
+ *
  * @since 3.0.0
  */
 class UploadedFileMoveException extends UploadException

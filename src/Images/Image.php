@@ -41,6 +41,9 @@ use Formwork\Images\Transform\TransformCollection;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\MimeType;
 
+/**
+ * Image file which can be transformed
+ */
 class Image extends File
 {
     protected const string MODEL_IDENTIFIER = 'image';

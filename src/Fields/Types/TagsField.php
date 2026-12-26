@@ -6,6 +6,8 @@ use Formwork\Collections\Collection;
 use Formwork\Utils\Arr;
 
 /**
+ * Field for lists of tags
+ *
  * @since 3.0.0
  */
 class TagsField extends ListField

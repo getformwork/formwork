@@ -8,6 +8,9 @@ use Generator;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Decoder of the blocks of GIF images
+ */
 final class GifDecoder implements DecoderInterface
 {
     /**

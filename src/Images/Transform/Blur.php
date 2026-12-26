@@ -7,6 +7,9 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Transform blurring an image
+ */
 final class Blur extends AbstractTransform
 {
     /**

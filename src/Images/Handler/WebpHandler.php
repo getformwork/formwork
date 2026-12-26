@@ -13,6 +13,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Handler of WebP images
+ */
 final class WebpHandler extends AbstractHandler
 {
     /**

@@ -3,6 +3,8 @@
 namespace Formwork\Http;
 
 /**
+ * Headers of the request
+ *
  * @extends RequestData<array<string, string>>
  */
 class HeadersData extends RequestData

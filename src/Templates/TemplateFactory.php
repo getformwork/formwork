@@ -10,6 +10,9 @@ use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Users\Users;
 
+/**
+ * Factory of templates
+ */
 final class TemplateFactory
 {
     public function __construct(

@@ -6,6 +6,8 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
+ * HTTP response statuses
+ *
  * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
  */
 enum ResponseStatus: string

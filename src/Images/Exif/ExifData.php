@@ -6,6 +6,9 @@ use Formwork\Data\Contracts\Arrayable;
 use Formwork\Utils\Str;
 use Generator;
 
+/**
+ * EXIF data of an image
+ */
 class ExifData implements Arrayable
 {
     protected ExifReader $reader;

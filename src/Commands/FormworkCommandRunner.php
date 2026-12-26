@@ -8,6 +8,8 @@ use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;
 
 /**
+ * Runner of the commands of `vendor/bin/formwork`
+ *
  * @since 2.1.0
  */
 final class FormworkCommandRunner implements CommandInterface

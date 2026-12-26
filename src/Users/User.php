@@ -20,6 +20,9 @@ use LogicException;
 use SensitiveParameter;
 use UnexpectedValueException;
 
+/**
+ * User with an account on the site
+ */
 class User extends Model
 {
     public const int MINIMUM_USERNAME_LENGTH = 3;

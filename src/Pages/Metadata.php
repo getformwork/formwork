@@ -5,6 +5,9 @@ namespace Formwork\Pages;
 use Formwork\Utils\Str;
 use Stringable;
 
+/**
+ * Metadata of a page, displayed as a `<meta>` element
+ */
 class Metadata implements Stringable
 {
     /**

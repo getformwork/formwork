@@ -3,6 +3,8 @@
 namespace Formwork\Collections;
 
 /**
+ * Interface for collections which can be paginated
+ *
  * @template T
  */
 interface Paginable

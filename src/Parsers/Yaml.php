@@ -6,6 +6,9 @@ use Formwork\Utils\FileSystem;
 use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml as SymfonyYaml;
 
+/**
+ * Parser and encoder of YAML data
+ */
 final class Yaml extends AbstractEncoder
 {
     /**

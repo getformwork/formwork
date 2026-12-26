@@ -14,6 +14,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Handler of GIF images
+ */
 final class GifHandler extends AbstractHandler
 {
     /**

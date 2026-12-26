@@ -6,6 +6,9 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Generator of user images with the initials of their name
+ */
 class InitialsImageGenerator
 {
     /**

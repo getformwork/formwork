@@ -5,6 +5,9 @@ namespace Formwork\Http\Session;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 
+/**
+ * Messages kept in the session until they are displayed
+ */
 class Messages implements Arrayable
 {
     use DataArrayable;

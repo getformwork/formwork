@@ -10,6 +10,9 @@ use ReflectionReference;
 use UnexpectedValueException;
 use UnitEnum;
 
+/**
+ * Utilities to dump values
+ */
 final class Debug
 {
     use StaticClass;

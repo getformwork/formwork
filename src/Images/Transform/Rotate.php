@@ -6,6 +6,9 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 use RuntimeException;
 
+/**
+ * Transform rotating an image
+ */
 final class Rotate extends AbstractTransform
 {
     public function __construct(

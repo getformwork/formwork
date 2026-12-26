@@ -9,6 +9,9 @@ use Formwork\Http\Exceptions\UploadedFileMoveException;
 use Formwork\Http\Exceptions\UploadFailedException;
 use Formwork\Utils\FileSystem;
 
+/**
+ * File uploaded with the request
+ */
 class UploadedFile
 {
     /**

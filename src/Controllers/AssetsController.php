@@ -8,6 +8,9 @@ use Formwork\Router\RouteParams;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
+/**
+ * Controller serving assets
+ */
 final class AssetsController extends AbstractController
 {
     /**

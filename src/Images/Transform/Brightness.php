@@ -7,6 +7,9 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Transform changing the brightness of an image
+ */
 final class Brightness extends AbstractTransform
 {
     public function __construct(

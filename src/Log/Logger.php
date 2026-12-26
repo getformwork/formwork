@@ -12,6 +12,8 @@ use Psr\Log\LogLevel;
 use Stringable;
 
 /**
+ * Logger passing the entries to its handlers
+ *
  * @since 2.3.0
  */
 class Logger extends AbstractLogger implements LoggerInterface

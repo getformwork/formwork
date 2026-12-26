@@ -5,6 +5,8 @@ namespace Formwork\Fields\Types\Traits;
 use Formwork\Fields\Exceptions\ValidationException;
 
 /**
+ * Limits on the length of the value of a field
+ *
  * @since 3.0.0
  */
 trait LengthLimits

@@ -13,6 +13,8 @@ use Psr\Log\LogLevel;
 use RuntimeException;
 
 /**
+ * Handler writing the log to a file
+ *
  * @since 2.3.0
  */
 class FileHandler extends AbstractHandler implements ChannelAwareHandlerInterface

@@ -2,6 +2,9 @@
 
 namespace Formwork\Pages;
 
+/**
+ * Factory of page collections
+ */
 final class PageCollectionFactory
 {
     public function __construct(

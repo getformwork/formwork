@@ -4,6 +4,9 @@ namespace Formwork\Images\Decoder;
 
 use Generator;
 
+/**
+ * Interface for decoders splitting image data into their parts
+ */
 interface DecoderInterface
 {
     /**

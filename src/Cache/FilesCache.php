@@ -9,6 +9,9 @@ use Formwork\Utils\FileSystem;
 use Throwable;
 use UnexpectedValueException;
 
+/**
+ * Cache kept in files
+ */
 class FilesCache extends AbstractCache implements CountableCache
 {
     /**

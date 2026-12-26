@@ -2,6 +2,9 @@
 
 namespace Formwork\Users;
 
+/**
+ * Color schemes users can choose
+ */
 enum ColorScheme: string
 {
     case Light = 'light';

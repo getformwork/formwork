@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Files\File;
 
 /**
+ * Dispatched after a file is deleted
+ *
  * @since 2.5.0
  */
 class FileAfterDeleteEvent extends Event

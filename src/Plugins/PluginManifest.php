@@ -7,6 +7,8 @@ use Throwable;
 use UnexpectedValueException;
 
 /**
+ * Information about a plugin, like its title and version
+ *
  * @since 2.3.0
  */
 class PluginManifest implements Arrayable

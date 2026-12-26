@@ -24,6 +24,8 @@ use Throwable;
 use UnexpectedValueException;
 
 /**
+ * Plugins installed on the site
+ *
  * @since 2.3.0
  */
 class Plugins extends PluginCollection

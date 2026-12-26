@@ -7,6 +7,8 @@ use Formwork\Files\File;
 use Formwork\Files\FileCollection;
 
 /**
+ * Field to select multiple files of the model
+ *
  * @since 3.0.0
  */
 class FilesField extends ListField

@@ -5,6 +5,9 @@ namespace Formwork\Data\Traits;
 use BadMethodCallException;
 use Closure;
 
+/**
+ * Support for methods defined at runtime
+ */
 trait Methods
 {
     /**

@@ -9,6 +9,9 @@ use Formwork\Utils\Str;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Methods to get the routes and URIs of a pagination
+ */
 trait PaginationUri
 {
     /**

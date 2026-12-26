@@ -5,6 +5,8 @@ namespace Formwork\Files\Exceptions;
 use Formwork\Http\Exceptions\UploadException;
 
 /**
+ * Thrown when the MIME type of an uploaded file is not allowed
+ *
  * @since 3.0.0
  */
 class MimeTypeNotAllowedException extends UploadException

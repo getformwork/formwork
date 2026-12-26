@@ -8,6 +8,8 @@ use Formwork\Data\Traits\DataGetter;
 use Formwork\Fields\Translations\Translations;
 
 /**
+ * Tab containing layout sections
+ *
  * @since 2.3.0
  */
 class Tab implements Arrayable

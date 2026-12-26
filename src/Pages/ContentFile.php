@@ -9,6 +9,9 @@ use Formwork\Utils\FileSystem;
 use Symfony\Component\Yaml\Exception\ParseException;
 use UnexpectedValueException;
 
+/**
+ * Content file of a page, with its frontmatter and text
+ */
 class ContentFile extends File
 {
     /**

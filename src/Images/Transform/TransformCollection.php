@@ -6,6 +6,8 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Collection of the transforms to apply to an image
+ *
  * @extends AbstractCollection<AbstractTransform>
  */
 #[Collection(dataType: AbstractTransform::class, mutable: true)]

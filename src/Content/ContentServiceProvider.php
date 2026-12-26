@@ -31,6 +31,8 @@ use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
+ * Provider of the content services
+ *
  * @since 3.0.0
  */
 final class ContentServiceProvider implements ServiceProviderInterface

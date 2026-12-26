@@ -6,6 +6,9 @@ use Formwork\Parsers\Json;
 use Formwork\Utils\FileSystem;
 use UnexpectedValueException;
 
+/**
+ * Key-value data kept in a file
+ */
 class Registry
 {
     /**

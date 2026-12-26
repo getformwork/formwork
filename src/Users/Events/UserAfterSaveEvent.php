@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Users\User;
 
 /**
+ * Dispatched after a user is saved
+ *
  * @since 2.5.0
  */
 class UserAfterSaveEvent extends Event

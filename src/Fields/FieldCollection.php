@@ -11,6 +11,8 @@ use Formwork\Utils\Arr;
 use ReflectionClass;
 
 /**
+ * Collection of fields by name
+ *
  * @extends AbstractCollection<Field>
  */
 #[Collection(dataType: Field::class, associative: true, mutable: true)]

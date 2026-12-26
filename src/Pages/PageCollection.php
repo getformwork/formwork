@@ -10,6 +10,8 @@ use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
+ * Ordered collection of pages by route
+ *
  * @extends AbstractCollection<Page>
  *
  * @implements Paginable<Page>

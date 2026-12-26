@@ -5,6 +5,9 @@ namespace Formwork\Http\Transport;
 use Formwork\Http\Exceptions\ConnectionException;
 use RuntimeException;
 
+/**
+ * Transport using PHP streams
+ */
 class StreamHttpTransport implements HttpTransportInterface
 {
     public function __construct()

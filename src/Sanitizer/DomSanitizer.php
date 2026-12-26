@@ -15,6 +15,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Base class for sanitizers of DOM documents
+ */
 class DomSanitizer
 {
     /**

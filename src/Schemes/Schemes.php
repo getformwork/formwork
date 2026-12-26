@@ -7,6 +7,9 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
 
+/**
+ * Schemes available by ID
+ */
 class Schemes
 {
     /**

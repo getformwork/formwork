@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Node for a number
+ */
 class NumberNode extends AbstractNode
 {
     public const string TYPE = 'number';

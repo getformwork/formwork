@@ -8,6 +8,9 @@ use Formwork\Router\RouteParams;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
+/**
+ * Controller serving the files of pages, users and site
+ */
 final class FilesController extends AbstractController
 {
     /**

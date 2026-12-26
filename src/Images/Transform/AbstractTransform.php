@@ -6,6 +6,9 @@ use Formwork\Parsers\Php;
 use Formwork\Utils\Str;
 use ReflectionClass;
 
+/**
+ * Base class for image transforms
+ */
 abstract class AbstractTransform implements TransformInterface
 {
     public function toArray(): array

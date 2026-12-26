@@ -4,6 +4,9 @@ namespace Formwork\Utils;
 
 use InvalidArgumentException;
 
+/**
+ * Utilities to handle paths
+ */
 final class Path
 {
     use StaticClass;

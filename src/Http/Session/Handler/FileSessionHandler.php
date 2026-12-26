@@ -10,6 +10,8 @@ use SessionIdInterface;
 use SessionUpdateTimestampHandlerInterface;
 
 /**
+ * Session handler keeping the data in files
+ *
  * @since 2.3.0
  */
 class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface, SessionUpdateTimestampHandlerInterface

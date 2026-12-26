@@ -4,6 +4,9 @@ namespace Formwork\Utils;
 
 use InvalidArgumentException;
 
+/**
+ * Utilities to generate HTML markup
+ */
 final class Html
 {
     use StaticClass;

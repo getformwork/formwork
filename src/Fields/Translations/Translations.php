@@ -7,6 +7,9 @@ use Formwork\Translations\Translations as TranslationsService;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
 
+/**
+ * Methods to translate the properties of fields and layouts
+ */
 trait Translations
 {
     protected Translation $translation;

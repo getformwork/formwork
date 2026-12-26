@@ -8,6 +8,9 @@ use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
 
+/**
+ * Assets available to templates and views, resolved from their namespaces
+ */
 class Assets
 {
     /**

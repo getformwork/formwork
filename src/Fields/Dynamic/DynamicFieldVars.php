@@ -5,6 +5,9 @@ namespace Formwork\Fields\Dynamic;
 use Closure;
 use Formwork\Services\Container;
 
+/**
+ * Variables available to the expressions of dynamic field values
+ */
 class DynamicFieldVars
 {
     /**

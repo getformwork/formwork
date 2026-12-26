@@ -13,6 +13,8 @@ use Formwork\Utils\Constraint;
 use Formwork\Utils\MimeType;
 
 /**
+ * Field to upload files
+ *
  * @since 3.0.0
  */
 class UploadField extends Field

@@ -5,6 +5,8 @@ namespace Formwork\Users\Exceptions;
 use Formwork\Translations\Exceptions\TranslatedException;
 
 /**
+ * Thrown when the email of a user belongs to another one
+ *
  * @since 3.0.0
  */
 class EmailAlreadyUsedException extends TranslatedException

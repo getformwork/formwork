@@ -7,6 +7,9 @@ use Stringable;
 use Traversable;
 use UnexpectedValueException;
 
+/**
+ * Utilities to handle arrays
+ */
 final class Arr
 {
     use StaticClass;

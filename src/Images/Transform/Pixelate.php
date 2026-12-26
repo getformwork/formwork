@@ -5,6 +5,9 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Transform pixelating an image
+ */
 final class Pixelate extends AbstractTransform
 {
     public function __construct(

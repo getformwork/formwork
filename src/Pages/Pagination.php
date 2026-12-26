@@ -9,6 +9,8 @@ use Formwork\Router\Router;
 use Formwork\Site;
 
 /**
+ * Pagination of a collection of pages, with the routes to each part
+ *
  * @extends BasePagination<mixed>
  */
 class Pagination extends BasePagination

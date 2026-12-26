@@ -8,6 +8,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Transform resizing an image to the given dimensions
+ */
 final class Resize extends AbstractTransform
 {
     public function __construct(

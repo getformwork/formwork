@@ -6,6 +6,9 @@ use Formwork\App;
 use Formwork\Collections\AbstractCollection;
 use Formwork\Router\Router;
 
+/**
+ * Factory of the paginations of pages
+ */
 final class PaginationFactory
 {
     public function __construct(

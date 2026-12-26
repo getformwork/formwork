@@ -4,6 +4,9 @@ namespace Formwork\Http\Session;
 
 use Formwork\Http\Request;
 
+/**
+ * Tokens against cross-site request forgery, kept in the session
+ */
 final class CsrfToken
 {
     /**

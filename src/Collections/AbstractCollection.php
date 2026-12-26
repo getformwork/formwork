@@ -16,6 +16,8 @@ use LogicException;
 use ReflectionClass;
 
 /**
+ * Base class for collections, with the methods to query and transform them
+ *
  * @implements Iterator<int|string, T>
  *
  * @template T

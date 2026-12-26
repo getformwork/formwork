@@ -10,6 +10,8 @@ use Formwork\Data\Traits\DataMultipleGetter;
 use Iterator;
 
 /**
+ * Data of the request, like its query or input
+ *
  * @implements Iterator<array-key, mixed>
  *
  * @template TData of array<string, mixed> = array<string, mixed>

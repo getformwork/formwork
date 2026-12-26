@@ -2,6 +2,9 @@
 
 namespace Formwork\Http;
 
+/**
+ * HTTP request methods
+ */
 enum RequestMethod: string
 {
     case HEAD = 'HEAD';

@@ -12,6 +12,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * HTTP client
+ */
 class Client
 {
     /**

@@ -13,6 +13,8 @@ use League\CLImate\Exceptions\InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 /**
+ * Command to manage the caches
+ *
  * @since 2.1.0
  */
 final class CacheCommand implements CommandInterface

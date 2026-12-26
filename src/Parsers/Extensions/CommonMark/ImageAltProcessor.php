@@ -8,6 +8,9 @@ use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image as CommonMarkImage;
 use League\Config\ConfigurationInterface;
 
+/**
+ * Processor setting the alternative text of images from their files
+ */
 class ImageAltProcessor
 {
     public function __construct(

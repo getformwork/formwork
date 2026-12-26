@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
+ * Dispatched after a page is rendered, with its output
+ *
  * @since 2.3.0
  */
 class PageOutputEvent extends Event

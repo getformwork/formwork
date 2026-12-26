@@ -16,6 +16,8 @@ use InvalidArgumentException;
 use ReflectionMethod;
 
 /**
+ * Base class for plugins
+ *
  * @since 2.3.0
  */
 class Plugin implements Arrayable, ServiceProviderInterface

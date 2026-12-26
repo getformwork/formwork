@@ -9,6 +9,8 @@ use InvalidArgumentException;
 use Psr\Log\LogLevel;
 
 /**
+ * Base class for log handlers
+ *
  * @since 2.3.0
  */
 abstract class AbstractHandler implements HandlerInterface

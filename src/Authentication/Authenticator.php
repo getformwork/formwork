@@ -12,6 +12,8 @@ use SensitiveParameter;
 use Throwable;
 
 /**
+ * Service to log users in and out
+ *
  * @since 2.3.0
  */
 class Authenticator

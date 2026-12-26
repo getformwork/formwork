@@ -5,6 +5,9 @@ namespace Formwork\Services;
 use Closure;
 use Formwork\Utils\Arr;
 
+/**
+ * Definition of a service, with its parameters and callbacks
+ */
 class ServiceDefinition
 {
     /**

@@ -4,6 +4,9 @@ namespace Formwork\Utils;
 
 use InvalidArgumentException;
 
+/**
+ * Utilities to handle URIs
+ */
 final class Uri
 {
     use StaticClass;

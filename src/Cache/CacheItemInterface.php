@@ -4,6 +4,9 @@ namespace Formwork\Cache;
 
 use Formwork\Data\Contracts\ArraySerializable;
 
+/**
+ * Interface for cached items
+ */
 interface CacheItemInterface extends ArraySerializable
 {
     public function __construct(mixed $value, ?int $expirationTime, int $cachedTime);

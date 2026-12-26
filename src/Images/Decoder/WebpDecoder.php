@@ -7,6 +7,9 @@ use Formwork\Images\Binary\Endianness;
 use Generator;
 use InvalidArgumentException;
 
+/**
+ * Decoder of the chunks of WebP images
+ */
 final class WebpDecoder implements DecoderInterface
 {
     /**

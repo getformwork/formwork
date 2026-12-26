@@ -6,6 +6,8 @@ use DateTimeInterface;
 use Formwork\Log\Logger;
 
 /**
+ * Formatter writing each log entry as JSON
+ *
  * @since 2.3.0
  */
 class JsonFormatter extends AbstractFormatter implements ChannelAwareFormatterInterface

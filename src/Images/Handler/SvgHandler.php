@@ -10,6 +10,9 @@ use Formwork\Images\Exif\ExifData;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Handler of SVG images
+ */
 final class SvgHandler extends AbstractHandler
 {
     public function getInfo(): ImageInfo

@@ -14,6 +14,8 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 
 /**
+ * Field for dates, with or without time
+ *
  * @since 3.0.0
  */
 class DateField extends Field

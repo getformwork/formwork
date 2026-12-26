@@ -6,6 +6,9 @@ use Closure;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Utilities to handle strings
+ */
 final class Str
 {
     use StaticClass;

@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Node for a variable, a property or a method
+ */
 class IdentifierNode extends AbstractNode
 {
     public const string TYPE = 'identifier';

@@ -6,6 +6,8 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Collection of assets by key
+ *
  * @extends AbstractCollection<Asset>
  */
 #[Collection(dataType: Asset::class, associative: true, mutable: true)]

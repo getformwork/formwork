@@ -4,6 +4,9 @@ namespace Formwork\Pages;
 
 use Formwork\Services\Container;
 
+/**
+ * Factory of pages
+ */
 final class PageFactory
 {
     public function __construct(

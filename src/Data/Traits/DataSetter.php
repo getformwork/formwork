@@ -6,6 +6,8 @@ use Formwork\Utils\Arr;
 use LogicException;
 
 /**
+ * Methods to set and remove data by key
+ *
  * @template TData of array<string, mixed> = array<string, mixed>
  */
 trait DataSetter

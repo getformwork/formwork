@@ -23,6 +23,8 @@ use Formwork\Utils\Str;
 use ReflectionFunction;
 
 /**
+ * Provider of the user services
+ *
  * @since 3.0.0
  */
 final class UsersServiceProvider implements ServiceProviderInterface

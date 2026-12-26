@@ -8,6 +8,8 @@ use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 
 /**
+ * Provider of the file services
+ *
  * @since 3.0.0
  */
 final class FilesServiceProvider implements ServiceProviderInterface

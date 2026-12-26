@@ -4,6 +4,9 @@ namespace Formwork\Languages;
 
 use Stringable;
 
+/**
+ * Language with its names
+ */
 class Language implements Stringable
 {
     /**

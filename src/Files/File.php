@@ -16,6 +16,9 @@ use Formwork\Utils\MimeType;
 use RuntimeException;
 use Stringable;
 
+/**
+ * File with its metadata, belonging to a page, a user or the site
+ */
 class File extends Model implements Arrayable, Stringable
 {
     /**

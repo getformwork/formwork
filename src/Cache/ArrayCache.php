@@ -5,6 +5,9 @@ namespace Formwork\Cache;
 use DateInterval;
 use Formwork\Cache\Exceptions\InvalidKeyException;
 
+/**
+ * Cache kept in memory for the current request
+ */
 class ArrayCache extends AbstractCache implements CountableCache
 {
     /**

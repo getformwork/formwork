@@ -8,6 +8,8 @@ use Formwork\Files\File;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field to select a file of the model
+ *
  * @since 3.0.0
  */
 class FileField extends Field

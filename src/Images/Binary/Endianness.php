@@ -3,6 +3,8 @@
 namespace Formwork\Images\Binary;
 
 /**
+ * Byte orders
+ *
  * @since 2.4.0
  */
 enum Endianness

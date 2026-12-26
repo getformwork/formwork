@@ -4,6 +4,9 @@ namespace Formwork\Utils;
 
 use RuntimeException;
 
+/**
+ * Utilities to handle readable text
+ */
 final class Text
 {
     use StaticClass;

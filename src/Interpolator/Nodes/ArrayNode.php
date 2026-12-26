@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Node for an array
+ */
 class ArrayNode extends AbstractNode
 {
     public const string TYPE = 'array';

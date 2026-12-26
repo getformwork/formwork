@@ -3,6 +3,8 @@
 namespace Formwork\Collections;
 
 /**
+ * Proxy to get, set and call the members of all the items of a collection at once
+ *
  * @template T
  */
 final class CollectionDataProxy

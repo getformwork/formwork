@@ -5,6 +5,8 @@ namespace Formwork\Fields\Types;
 use Formwork\Fields\Exceptions\ValidationException;
 
 /**
+ * Field for time intervals
+ *
  * @since 3.0.0
  */
 class DurationField extends NumberField

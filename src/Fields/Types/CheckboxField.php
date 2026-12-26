@@ -6,6 +6,8 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field for boolean values
+ *
  * @since 3.0.0
  */
 class CheckboxField extends Field

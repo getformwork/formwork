@@ -4,6 +4,9 @@ namespace Formwork\Services\Attributes;
 
 use Attribute;
 
+/**
+ * Name of the service to inject in a parameter
+ */
 #[Attribute(Attribute::TARGET_PARAMETER)]
 class Service
 {

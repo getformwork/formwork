@@ -3,6 +3,8 @@
 namespace Formwork\Http\Exceptions;
 
 /**
+ * Thrown when the destination path of an uploaded file is too long
+ *
  * @since 3.0.0
  */
 class DestinationPathTooLongException extends UploadException

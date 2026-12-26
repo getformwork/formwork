@@ -5,6 +5,8 @@ namespace Formwork\Users\Exceptions;
 use Formwork\Translations\Exceptions\TranslatedException;
 
 /**
+ * Thrown when a username belongs to another user
+ *
  * @since 3.0.0
  */
 class UsernameAlreadyUsedException extends TranslatedException

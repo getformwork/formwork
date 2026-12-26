@@ -6,6 +6,8 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
+ * Association of an item with a property
+ *
  * @since 2.4.0
  */
 final readonly class PropertyAssociation

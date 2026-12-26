@@ -19,6 +19,8 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
+ * Handler of AVIF images
+ *
  * @since 2.3.0
  */
 final class AvifHandler extends AbstractHandler

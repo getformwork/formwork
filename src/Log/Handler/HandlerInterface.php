@@ -6,6 +6,8 @@ use DateTimeInterface;
 use Psr\Log\LogLevel;
 
 /**
+ * Interface for log handlers
+ *
  * @since 2.3.0
  */
 interface HandlerInterface

@@ -13,6 +13,8 @@ use Formwork\Utils\Arr;
 use LogicException;
 
 /**
+ * Form with fields validated from the request
+ *
  * @since 2.3.0
  */
 class Form

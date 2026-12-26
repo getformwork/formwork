@@ -2,6 +2,9 @@
 
 namespace Formwork\Parsers;
 
+/**
+ * Parser and encoder of JSON data
+ */
 final class Json extends AbstractEncoder
 {
     /**

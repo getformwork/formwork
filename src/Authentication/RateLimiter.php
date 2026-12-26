@@ -7,6 +7,8 @@ use Formwork\Http\Request;
 use Formwork\Log\Registry;
 
 /**
+ * Limiter of the login attempts
+ *
  * @since 2.3.0
  */
 final class RateLimiter

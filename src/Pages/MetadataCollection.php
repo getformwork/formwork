@@ -6,6 +6,8 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Collection of metadata by name
+ *
  * @extends AbstractCollection<Metadata>
  */
 #[Collection(dataType: Metadata::class, associative: true, mutable: true)]

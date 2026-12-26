@@ -14,6 +14,9 @@ use ReflectionFunctionAbstract;
 use ReflectionNamedType;
 use Throwable;
 
+/**
+ * Container of the services
+ */
 class Container implements ContainerInterface
 {
     /**

@@ -5,6 +5,9 @@ namespace Formwork\Http;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Utils\Arr;
 
+/**
+ * Files uploaded with the request by field name
+ */
 class FilesData extends RequestData
 {
     /**

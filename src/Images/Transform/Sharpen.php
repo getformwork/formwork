@@ -5,6 +5,9 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Transform sharpening an image
+ */
 final class Sharpen extends AbstractTransform
 {
     public static function fromArray(array $data): self

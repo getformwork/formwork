@@ -7,6 +7,9 @@ use Formwork\Parsers\Yaml;
 use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 
+/**
+ * Translations available by language code
+ */
 class Translations
 {
     /**

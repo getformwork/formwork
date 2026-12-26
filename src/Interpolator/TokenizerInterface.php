@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator;
 
+/**
+ * Interface for expression tokenizers
+ */
 interface TokenizerInterface
 {
     public function __construct(string $input);

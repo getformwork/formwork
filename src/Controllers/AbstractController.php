@@ -18,6 +18,9 @@ use Formwork\Utils\Str;
 use Formwork\View\ViewFactory;
 use InvalidArgumentException;
 
+/**
+ * Base class for controllers
+ */
 abstract class AbstractController
 {
     /**

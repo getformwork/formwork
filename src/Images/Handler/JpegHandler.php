@@ -13,6 +13,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Handler of JPEG images
+ */
 final class JpegHandler extends AbstractHandler
 {
     /**

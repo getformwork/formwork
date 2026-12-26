@@ -5,6 +5,9 @@ namespace Formwork\Fields\Layout;
 use Formwork\Translations\Translation;
 use Formwork\Translations\Translations;
 
+/**
+ * Arrangement of the fields in sections and tabs
+ */
 class Layout
 {
     /**

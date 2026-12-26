@@ -26,6 +26,9 @@ use Formwork\Utils\Str;
 use LogicException;
 use Stringable;
 
+/**
+ * Page of the site
+ */
 class Page extends Model implements Stringable
 {
     use PageTraversal;

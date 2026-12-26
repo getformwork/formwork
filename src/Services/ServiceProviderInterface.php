@@ -5,6 +5,8 @@ namespace Formwork\Services;
 use Formwork\App;
 
 /**
+ * Interface for the providers of services
+ *
  * @since 3.0.0
  */
 interface ServiceProviderInterface

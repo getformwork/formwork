@@ -13,6 +13,9 @@ use Formwork\View\Renderer;
 use Formwork\View\ViewFactory;
 use Stringable;
 
+/**
+ * View used to render a page
+ */
 class Template implements Stringable
 {
     /**

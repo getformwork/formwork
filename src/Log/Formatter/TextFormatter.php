@@ -6,6 +6,8 @@ use DateTimeInterface;
 use Formwork\Log\Logger;
 
 /**
+ * Formatter writing each log entry as a line of text
+ *
  * @since 2.3.0
  */
 class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterInterface

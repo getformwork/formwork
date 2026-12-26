@@ -5,6 +5,8 @@ namespace Formwork\Images\Binary;
 use UnexpectedValueException;
 
 /**
+ * Utilities to handle binary strings
+ *
  * @since 2.4.0
  */
 final class Bytes

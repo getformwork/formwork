@@ -6,6 +6,9 @@ use Formwork\Http\Request;
 use Formwork\Services\Container;
 use Formwork\Utils\Str;
 
+/**
+ * Factory of the languages from the configuration and the request
+ */
 final class LanguagesFactory
 {
     public function __construct(

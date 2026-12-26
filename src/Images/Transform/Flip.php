@@ -6,6 +6,9 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Transform flipping an image
+ */
 final class Flip extends AbstractTransform
 {
     /**

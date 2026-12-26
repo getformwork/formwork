@@ -11,6 +11,9 @@ use Formwork\View\Exceptions\RenderingException;
 use Formwork\View\Exceptions\ViewResolutionException;
 use Throwable;
 
+/**
+ * PHP file rendered with variables, layouts and blocks
+ */
 class View
 {
     use Methods;

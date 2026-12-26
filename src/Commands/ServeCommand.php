@@ -11,6 +11,9 @@ use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use UnexpectedValueException;
 
+/**
+ * Command to run the development server
+ */
 final class ServeCommand implements CommandInterface
 {
     /**

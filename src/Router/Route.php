@@ -5,6 +5,9 @@ namespace Formwork\Router;
 use Closure;
 use InvalidArgumentException;
 
+/**
+ * Route with its path, methods and action
+ */
 class Route
 {
     /**

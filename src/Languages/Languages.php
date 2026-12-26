@@ -2,6 +2,9 @@
 
 namespace Formwork\Languages;
 
+/**
+ * Languages available on the site
+ */
 class Languages
 {
     /**

@@ -5,6 +5,9 @@ namespace Formwork\Users;
 use Formwork\Translations\Translations;
 use Formwork\Utils\Str;
 
+/**
+ * Role of a user, with its permissions
+ */
 class Role
 {
     public function __construct(

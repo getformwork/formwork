@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator;
 
+/**
+ * Evaluator of the expressions in strings
+ */
 class Interpolator
 {
     /**

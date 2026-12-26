@@ -6,6 +6,8 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field to choose one of the options with buttons
+ *
  * @since 3.0.0
  */
 class TogglegroupField extends Field

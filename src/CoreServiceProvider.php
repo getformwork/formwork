@@ -27,6 +27,8 @@ use Formwork\View\ViewFactory;
 use Throwable;
 
 /**
+ * Provider of the core services
+ *
  * @since 3.0.0
  */
 final class CoreServiceProvider implements ServiceProviderInterface

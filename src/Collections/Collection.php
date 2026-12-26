@@ -7,6 +7,8 @@ use Formwork\Utils\Arr;
 use LogicException;
 
 /**
+ * General purpose collection
+ *
  * @template T
  *
  * @extends AbstractCollection<T>

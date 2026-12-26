@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
+ * Dispatched before a page is rendered, with the variables of its template
+ *
  * @since 2.3.0
  */
 class PageRenderEvent extends Event

@@ -9,6 +9,8 @@ use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
 
 /**
+ * Field for page slugs
+ *
  * @since 3.0.0
  */
 class SlugField extends TextField

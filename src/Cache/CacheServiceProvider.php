@@ -11,6 +11,8 @@ use Formwork\Services\ServiceProviderInterface;
 use InvalidArgumentException;
 
 /**
+ * Provider of the cache services
+ *
  * @since 3.0.0
  */
 final class CacheServiceProvider implements ServiceProviderInterface

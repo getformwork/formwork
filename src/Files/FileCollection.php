@@ -7,6 +7,8 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
+ * Collection of files by name
+ *
  * @extends AbstractCollection<File>
  */
 #[Collection(dataType: File::class, associative: true)]

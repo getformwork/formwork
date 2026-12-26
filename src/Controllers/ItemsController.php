@@ -11,6 +11,9 @@ use Formwork\Router\RouteParams;
 use Formwork\Services\Container;
 use UnexpectedValueException;
 
+/**
+ * Controller displaying the items with their own route
+ */
 final class ItemsController extends AbstractController
 {
     public function __construct(

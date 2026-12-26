@@ -5,6 +5,8 @@ namespace Formwork\Users\Exceptions;
 use Formwork\Translations\Exceptions\TranslatedException;
 
 /**
+ * Thrown when trying to delete the default user image
+ *
  * @since 3.0.0
  */
 class DefaultUserImageDeletionException extends TranslatedException

@@ -5,6 +5,8 @@ namespace Formwork\Files\Exceptions;
 use Formwork\Http\Exceptions\UploadException;
 
 /**
+ * Thrown when the name of an uploaded file is not valid
+ *
  * @since 3.0.0
  */
 class InvalidFileNameException extends UploadException

@@ -6,6 +6,9 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 
+/**
+ * Utilities to send and remove cookies
+ */
 final class Cookie
 {
     use StaticClass;

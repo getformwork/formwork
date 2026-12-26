@@ -17,6 +17,9 @@ use Formwork\Router\RouteParams;
 use Formwork\Services\Container;
 use Formwork\Site;
 
+/**
+ * Controller displaying pages
+ */
 final class PageController extends AbstractController
 {
     public function __construct(

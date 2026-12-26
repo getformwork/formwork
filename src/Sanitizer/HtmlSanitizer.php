@@ -6,6 +6,9 @@ use Dom\Attr;
 use Dom\Element;
 use Formwork\Sanitizer\Reference\HtmlReference;
 
+/**
+ * Sanitizer of HTML markup
+ */
 class HtmlSanitizer extends DomSanitizer
 {
     protected array $allowedElements = HtmlReference::ALLOWED_ELEMENTS;

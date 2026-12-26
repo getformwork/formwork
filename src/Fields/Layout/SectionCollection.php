@@ -7,6 +7,8 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
+ * Collection of layout sections by name
+ *
  * @extends AbstractCollection<Section>
  */
 #[Collection(dataType: Section::class, associative: true)]

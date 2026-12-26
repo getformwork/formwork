@@ -6,6 +6,8 @@ use DateTimeInterface;
 use Psr\Log\LogLevel;
 
 /**
+ * Interface for log formatters
+ *
  * @since 2.3.0
  */
 interface FormatterInterface

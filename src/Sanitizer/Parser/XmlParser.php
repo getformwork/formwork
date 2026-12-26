@@ -10,6 +10,8 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
+ * Parser of XML markup
+ *
  * @since 3.0.0
  */
 class XmlParser implements DomParserInterface

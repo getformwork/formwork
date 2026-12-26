@@ -8,6 +8,9 @@ use Formwork\Fields\Field;
 use Formwork\Interpolator\Interpolator;
 use UnexpectedValueException;
 
+/**
+ * Value of a field property computed from an expression
+ */
 class DynamicFieldValue
 {
     /**

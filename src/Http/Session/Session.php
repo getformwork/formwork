@@ -13,6 +13,9 @@ use Formwork\Http\Utils\Header;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Session associated with the request
+ */
 class Session implements Arrayable
 {
     use DataArrayable;

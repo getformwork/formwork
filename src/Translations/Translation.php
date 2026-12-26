@@ -6,6 +6,9 @@ use Formwork\Utils\Arr;
 use InvalidArgumentException;
 use Stringable;
 
+/**
+ * Language strings of a translation
+ */
 class Translation
 {
     protected ?Translation $fallback = null;

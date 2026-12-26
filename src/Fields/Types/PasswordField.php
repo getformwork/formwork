@@ -5,6 +5,8 @@ namespace Formwork\Fields\Types;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field for passwords
+ *
  * @since 3.0.0
  */
 class PasswordField extends TextField

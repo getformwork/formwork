@@ -9,6 +9,9 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\Config\ConfigurationInterface;
 
+/**
+ * Processor resolving the URIs of links and images from a base route
+ */
 class LinkBaseProcessor
 {
     public function __construct(

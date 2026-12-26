@@ -4,6 +4,9 @@ namespace Formwork\Schemes;
 
 use Formwork\Services\Container;
 
+/**
+ * Factory of schemes
+ */
 final class SchemeFactory
 {
     public function __construct(

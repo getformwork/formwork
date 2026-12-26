@@ -13,6 +13,8 @@ use Throwable;
 use UnitEnum;
 
 /**
+ * Base class for log formatters
+ *
  * @since 2.3.0
  */
 abstract class AbstractFormatter implements FormatterInterface

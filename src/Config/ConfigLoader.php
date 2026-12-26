@@ -8,6 +8,8 @@ use Formwork\Utils\FileSystem;
 use UnexpectedValueException;
 
 /**
+ * Loader of the configuration files
+ *
  * @since 3.0.0
  */
 final class ConfigLoader

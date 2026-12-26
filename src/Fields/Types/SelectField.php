@@ -7,6 +7,8 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field to select one of the options
+ *
  * @since 3.0.0
  */
 class SelectField extends Field

@@ -7,6 +7,9 @@ use Formwork\Utils\StaticClass;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Utilities to parse and format HTTP headers
+ */
 final class Header
 {
     use StaticClass;

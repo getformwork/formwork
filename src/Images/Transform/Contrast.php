@@ -7,6 +7,9 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Transform changing the contrast of an image
+ */
 final class Contrast extends AbstractTransform
 {
     public function __construct(

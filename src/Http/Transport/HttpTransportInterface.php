@@ -2,6 +2,9 @@
 
 namespace Formwork\Http\Transport;
 
+/**
+ * Interface for the connections of the HTTP client
+ */
 interface HttpTransportInterface
 {
     /**

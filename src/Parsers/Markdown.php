@@ -18,6 +18,9 @@ use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\StringContainerHelper;
 use UnexpectedValueException;
 
+/**
+ * Parser of Markdown text to HTML
+ */
 final class Markdown extends AbstractParser
 {
     /**

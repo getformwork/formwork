@@ -12,6 +12,8 @@ use Formwork\Schemes\Schemes;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field to select a page
+ *
  * @since 3.0.0
  */
 class PageField extends Field

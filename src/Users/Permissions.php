@@ -4,6 +4,9 @@ namespace Formwork\Users;
 
 use Formwork\Utils\Str;
 
+/**
+ * Permissions granted to a role
+ */
 class Permissions
 {
     /**

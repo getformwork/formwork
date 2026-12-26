@@ -7,6 +7,9 @@ use DateTimeImmutable;
 use Formwork\Cache\Exceptions\InvalidKeyException;
 use Psr\SimpleCache\CacheInterface;
 
+/**
+ * Base class for caches
+ */
 abstract class AbstractCache implements CacheInterface
 {
     public const string RESERVED_KEY_CHARACTERS = '{}()/\@:';

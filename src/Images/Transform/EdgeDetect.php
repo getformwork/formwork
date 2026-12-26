@@ -5,6 +5,9 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Transform highlighting the edges of an image
+ */
 final class EdgeDetect extends AbstractTransform
 {
     public static function fromArray(array $data): self

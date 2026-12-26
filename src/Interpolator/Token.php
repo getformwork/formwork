@@ -4,6 +4,9 @@ namespace Formwork\Interpolator;
 
 use Stringable;
 
+/**
+ * Token of an expression
+ */
 class Token implements Stringable
 {
     /**

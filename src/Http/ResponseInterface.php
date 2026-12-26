@@ -4,6 +4,9 @@ namespace Formwork\Http;
 
 use Formwork\Data\Contracts\ArraySerializable;
 
+/**
+ * Interface for responses
+ */
 interface ResponseInterface extends ArraySerializable
 {
     /**

@@ -6,6 +6,9 @@ use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use SensitiveParameter;
 
+/**
+ * Utilities to hash and verify passwords
+ */
 final class Password
 {
     use StaticClass;

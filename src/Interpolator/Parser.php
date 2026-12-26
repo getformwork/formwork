@@ -12,6 +12,9 @@ use Formwork\Interpolator\Nodes\ImplicitArrayKeyNode;
 use Formwork\Interpolator\Nodes\NumberNode;
 use Formwork\Interpolator\Nodes\StringNode;
 
+/**
+ * Parser of expressions into nodes
+ */
 class Parser implements ParserInterface
 {
     public function __construct(

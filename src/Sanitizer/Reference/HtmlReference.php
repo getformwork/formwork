@@ -2,6 +2,9 @@
 
 namespace Formwork\Sanitizer\Reference;
 
+/**
+ * Elements and attributes allowed in HTML
+ */
 class HtmlReference
 {
     /**

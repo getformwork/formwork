@@ -6,6 +6,9 @@ use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataGetter;
 
+/**
+ * Options of a scheme
+ */
 class SchemeOptions implements Arrayable
 {
     use DataArrayable;

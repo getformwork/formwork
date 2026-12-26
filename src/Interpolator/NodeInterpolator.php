@@ -14,6 +14,9 @@ use Formwork\Interpolator\Nodes\NumberNode;
 use Formwork\Interpolator\Nodes\StringNode;
 use InvalidArgumentException;
 
+/**
+ * Evaluator of a parsed expression
+ */
 class NodeInterpolator
 {
     /**

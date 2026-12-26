@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
+ * Dispatched after a page is duplicated
+ *
  * @since 2.3.0
  */
 class PageAfterDuplicateEvent extends Event

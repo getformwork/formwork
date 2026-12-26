@@ -2,6 +2,9 @@
 
 namespace Formwork\Cache;
 
+/**
+ * Cached value with its caching and expiration times
+ */
 class CacheItem implements CacheItemInterface
 {
     public function __construct(

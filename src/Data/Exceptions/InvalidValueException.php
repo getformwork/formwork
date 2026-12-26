@@ -5,6 +5,9 @@ namespace Formwork\Data\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * Thrown when a value is not valid
+ */
 class InvalidValueException extends RuntimeException
 {
     /**

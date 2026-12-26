@@ -6,6 +6,9 @@ use Closure;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Reader of EXIF data
+ */
 class ExifReader
 {
     /**

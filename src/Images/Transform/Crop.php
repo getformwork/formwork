@@ -8,6 +8,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Transform cropping an image
+ */
 final class Crop extends AbstractTransform
 {
     public function __construct(

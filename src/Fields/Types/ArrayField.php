@@ -11,6 +11,8 @@ use Formwork\Utils\Constraint;
 use Formwork\Utils\Str;
 
 /**
+ * Field for lists and associative arrays
+ *
  * @since 3.0.0
  */
 class ArrayField extends Field

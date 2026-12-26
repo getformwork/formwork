@@ -4,6 +4,9 @@ namespace Formwork\Users;
 
 use Formwork\Services\Container;
 
+/**
+ * Factory of users
+ */
 final class UserFactory
 {
     public function __construct(

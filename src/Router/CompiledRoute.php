@@ -2,6 +2,9 @@
 
 namespace Formwork\Router;
 
+/**
+ * Route converted to a regular expression
+ */
 class CompiledRoute
 {
     /**

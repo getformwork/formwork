@@ -9,6 +9,9 @@ use Formwork\Services\Container;
 use Formwork\Utils\FileSystem;
 use RuntimeException;
 
+/**
+ * Factory of files from their MIME type
+ */
 final class FileFactory
 {
     /**

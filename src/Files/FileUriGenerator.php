@@ -11,6 +11,9 @@ use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
 use RuntimeException;
 
+/**
+ * Generator of the URIs of files
+ */
 class FileUriGenerator
 {
     /**

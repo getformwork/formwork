@@ -5,6 +5,9 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Transform inverting the colors of an image
+ */
 final class Invert extends AbstractTransform
 {
     public static function fromArray(array $data): self

@@ -11,6 +11,9 @@ use Formwork\Utils\Uri;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * HTTP request
+ */
 class Request
 {
     /**

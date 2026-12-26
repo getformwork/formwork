@@ -11,6 +11,8 @@ use Formwork\Data\Traits\DataMultipleSetter;
 use Iterator;
 
 /**
+ * Headers of the response
+ *
  * @implements Iterator<string, string>
  */
 class ResponseHeaders implements Arrayable, Countable, Iterator

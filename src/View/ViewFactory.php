@@ -5,6 +5,9 @@ namespace Formwork\View;
 use Closure;
 use Formwork\App;
 
+/**
+ * Factory of views
+ */
 class ViewFactory
 {
     /**

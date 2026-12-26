@@ -9,6 +9,8 @@ use Formwork\Templates\Templates;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field to select a page template
+ *
  * @since 3.0.0
  */
 class TemplateField extends Field

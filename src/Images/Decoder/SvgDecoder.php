@@ -8,6 +8,9 @@ use Generator;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Decoder of SVG images
+ */
 final class SvgDecoder implements DecoderInterface
 {
     public function __construct()

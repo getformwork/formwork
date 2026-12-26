@@ -7,6 +7,9 @@ use Formwork\Data\Attributes\Setter;
 use Formwork\Events\Event;
 use Formwork\Router\Route;
 
+/**
+ * Dispatched when the action of the matching route is resolved
+ */
 class RouteActionResolvedEvent extends Event
 {
     public function __construct(Route $route, Closure $action)

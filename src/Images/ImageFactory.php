@@ -4,6 +4,9 @@ namespace Formwork\Images;
 
 use Formwork\Config\Config;
 
+/**
+ * Factory of images
+ */
 final class ImageFactory
 {
     public function __construct(

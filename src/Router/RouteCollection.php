@@ -6,6 +6,8 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Collection of routes by name
+ *
  * @extends AbstractCollection<Route>
  */
 #[Collection(dataType: Route::class, associative: true, mutable: true)]

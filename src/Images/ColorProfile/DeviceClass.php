@@ -2,6 +2,9 @@
 
 namespace Formwork\Images\ColorProfile;
 
+/**
+ * Device classes of ICC profiles
+ */
 enum DeviceClass
 {
     case Input;

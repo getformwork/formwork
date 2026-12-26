@@ -11,6 +11,9 @@ use Formwork\Pages\Pages;
 use Formwork\Utils\Path;
 use RuntimeException;
 
+/**
+ * Methods to navigate the page tree
+ */
 trait PageTraversal
 {
     /**

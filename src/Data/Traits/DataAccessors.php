@@ -10,6 +10,8 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
+ * Methods to find the getters and setters of the data
+ *
  * @internal
  */
 trait DataAccessors

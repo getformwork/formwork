@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Files\File;
 
 /**
+ * Dispatched after a file is replaced
+ *
  * @since 2.5.0
  */
 class FileAfterReplaceEvent extends Event

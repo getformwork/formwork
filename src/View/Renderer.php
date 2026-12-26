@@ -5,6 +5,9 @@ namespace Formwork\View;
 use Closure;
 use Formwork\Utils\StaticClass;
 
+/**
+ * Loader of PHP files with the given variables
+ */
 class Renderer
 {
     use StaticClass;

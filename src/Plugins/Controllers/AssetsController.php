@@ -13,6 +13,8 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
 /**
+ * Controller serving the assets of plugins
+ *
  * @since 2.3.0
  */
 final class AssetsController extends AbstractController

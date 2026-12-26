@@ -14,6 +14,9 @@ use Formwork\Sanitizer\Parser\XmlParser;
 use Formwork\Sanitizer\Reference\SvgReference;
 use UnexpectedValueException;
 
+/**
+ * Sanitizer of SVG images
+ */
 class SvgSanitizer extends DomSanitizer
 {
     protected array $allowedElements = SvgReference::ALLOWED_ELEMENTS;

@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Router\Router;
 
 /**
+ * Dispatched before the routes are loaded
+ *
  * @since 2.3.0
  */
 class RoutesBeforeLoadEvent extends Event

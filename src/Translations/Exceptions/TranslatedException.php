@@ -5,6 +5,9 @@ namespace Formwork\Translations\Exceptions;
 use Exception;
 use Throwable;
 
+/**
+ * Base class for exceptions with a translated message
+ */
 abstract class TranslatedException extends Exception
 {
     /**

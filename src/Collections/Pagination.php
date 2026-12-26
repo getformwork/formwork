@@ -6,6 +6,8 @@ use Formwork\Utils\Constraint;
 use InvalidArgumentException;
 
 /**
+ * Division of a collection into pages of the same length
+ *
  * @template T
  */
 class Pagination

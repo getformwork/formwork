@@ -7,6 +7,9 @@ use Formwork\Utils\Str;
 use LogicException;
 use RuntimeException;
 
+/**
+ * Response with the content of a file
+ */
 class FileResponse extends Response
 {
     /**

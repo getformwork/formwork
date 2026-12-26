@@ -3,6 +3,8 @@
 namespace Formwork\Images\Isobmff;
 
 /**
+ * Position of the data of an item
+ *
  * @since 2.4.0
  */
 final readonly class ItemLocation

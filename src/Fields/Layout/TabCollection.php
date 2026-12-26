@@ -7,6 +7,8 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
+ * Collection of layout tabs by name
+ *
  * @extends AbstractCollection<Tab>
  */
 #[Collection(dataType: Tab::class, associative: true)]

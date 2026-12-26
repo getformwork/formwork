@@ -7,6 +7,9 @@ use Formwork\Utils\Exceptions\FileSystemException;
 use Generator;
 use InvalidArgumentException;
 
+/**
+ * Utilities to handle files and directories
+ */
 final class FileSystem
 {
     use StaticClass;

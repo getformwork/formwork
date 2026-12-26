@@ -8,6 +8,9 @@ use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Utilities to send HTTP headers
+ */
 final class Header
 {
     use StaticClass;

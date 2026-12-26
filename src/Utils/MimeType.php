@@ -7,6 +7,9 @@ use DOMElement;
 use finfo;
 use RuntimeException;
 
+/**
+ * Utilities to detect and convert MIME types
+ */
 final class MimeType
 {
     use StaticClass;

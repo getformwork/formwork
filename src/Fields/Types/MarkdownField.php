@@ -7,6 +7,8 @@ use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Values\MarkdownValue;
 
 /**
+ * Field for Markdown text
+ *
  * @since 3.0.0
  */
 class MarkdownField extends TextareaField

@@ -10,6 +10,9 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Throwable;
 
+/**
+ * Controller of the error responses
+ */
 final class ErrorsController extends AbstractController implements ErrorsControllerInterface
 {
     /**

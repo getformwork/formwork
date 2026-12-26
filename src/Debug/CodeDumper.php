@@ -13,6 +13,9 @@ use RuntimeException;
 use SensitiveParameter;
 use SensitiveParameterValue;
 
+/**
+ * Renderer of highlighted source code
+ */
 final class CodeDumper
 {
     use StaticClass;

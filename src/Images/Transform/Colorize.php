@@ -7,6 +7,9 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Transform tinting an image with a color
+ */
 final class Colorize extends AbstractTransform
 {
     public function __construct(

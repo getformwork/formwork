@@ -9,6 +9,9 @@ use LogicException;
 use UnexpectedValueException;
 use UnitEnum;
 
+/**
+ * Parser and encoder of data in PHP files
+ */
 final class Php extends AbstractEncoder
 {
     /**

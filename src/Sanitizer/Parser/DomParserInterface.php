@@ -5,6 +5,9 @@ namespace Formwork\Sanitizer\Parser;
 use Dom\DocumentFragment;
 use Dom\Node;
 
+/**
+ * Interface for the parsers used by sanitizers
+ */
 interface DomParserInterface
 {
     /**

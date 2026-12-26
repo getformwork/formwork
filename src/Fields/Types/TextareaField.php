@@ -8,6 +8,8 @@ use Formwork\Utils\Constraint;
 use Stringable;
 
 /**
+ * Field for multiple lines of text
+ *
  * @since 3.0.0
  */
 class TextareaField extends Field

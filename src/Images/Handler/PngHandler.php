@@ -13,6 +13,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Handler of PNG images
+ */
 final class PngHandler extends AbstractHandler
 {
     /**

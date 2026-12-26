@@ -6,6 +6,8 @@ use Formwork\Http\Request;
 use Throwable;
 
 /**
+ * Dispatched when an exception is not caught
+ *
  * @since 2.3.0
  */
 class ExceptionThrownEvent extends Event

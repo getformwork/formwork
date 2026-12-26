@@ -12,6 +12,9 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use UnexpectedValueException;
 
+/**
+ * Configuration values, with support for interpolated ones
+ */
 class Config implements ArraySerializable
 {
     /**

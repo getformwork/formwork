@@ -9,6 +9,8 @@ use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
+ * Factory of plugins from their folder
+ *
  * @since 2.3.0
  */
 class PluginFactory

@@ -5,6 +5,9 @@ namespace Formwork\Http;
 use Formwork\Http\Header as HttpHeader;
 use Formwork\Http\Utils\Header;
 
+/**
+ * HTTP response
+ */
 class Response implements ResponseInterface
 {
     /**

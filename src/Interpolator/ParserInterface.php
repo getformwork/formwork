@@ -4,6 +4,9 @@ namespace Formwork\Interpolator;
 
 use Formwork\Interpolator\Nodes\AbstractNode;
 
+/**
+ * Interface for expression parsers
+ */
 interface ParserInterface
 {
     public function __construct(TokenStream $tokenStream);

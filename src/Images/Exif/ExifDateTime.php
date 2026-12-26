@@ -5,6 +5,9 @@ namespace Formwork\Images\Exif;
 use DateTimeImmutable;
 use Stringable;
 
+/**
+ * Date and time read from EXIF data
+ */
 class ExifDateTime extends DateTimeImmutable implements Stringable
 {
     /**

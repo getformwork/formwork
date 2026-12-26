@@ -23,6 +23,9 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Service to upload and replace files
+ */
 class FileUploader
 {
     /**

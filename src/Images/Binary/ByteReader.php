@@ -5,6 +5,8 @@ namespace Formwork\Images\Binary;
 use UnexpectedValueException;
 
 /**
+ * Reader of values from a binary string
+ *
  * @since 2.4.0
  */
 final class ByteReader

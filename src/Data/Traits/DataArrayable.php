@@ -5,6 +5,8 @@ namespace Formwork\Data\Traits;
 use Formwork\Data\Contracts\Arrayable;
 
 /**
+ * Conversion of the data to an array
+ *
  * @phpstan-require-implements Arrayable
  */
 trait DataArrayable

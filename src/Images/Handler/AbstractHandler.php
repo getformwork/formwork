@@ -11,6 +11,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Base class for image format handlers
+ */
 abstract class AbstractHandler implements HandlerInterface
 {
     protected DecoderInterface $decoder;

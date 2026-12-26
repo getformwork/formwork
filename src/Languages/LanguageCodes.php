@@ -5,6 +5,9 @@ namespace Formwork\Languages;
 use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 
+/**
+ * Language codes with their names
+ */
 final class LanguageCodes
 {
     use StaticClass;

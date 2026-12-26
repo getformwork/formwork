@@ -7,6 +7,8 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
+ * Field for integer and decimal numbers
+ *
  * @since 3.0.0
  */
 class NumberField extends Field

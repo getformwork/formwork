@@ -5,6 +5,9 @@ namespace Formwork\Utils;
 use Error;
 use InvalidArgumentException;
 
+/**
+ * Utilities to check values
+ */
 final class Constraint
 {
     use StaticClass;

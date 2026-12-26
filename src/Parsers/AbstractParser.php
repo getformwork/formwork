@@ -5,6 +5,9 @@ namespace Formwork\Parsers;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\StaticClass;
 
+/**
+ * Base class for parsers
+ */
 abstract class AbstractParser
 {
     use StaticClass;
