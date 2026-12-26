@@ -16,6 +16,7 @@ use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Users\User;
 use Formwork\Users\UserFactory;
+use Formwork\Users\UserPolicy;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
@@ -25,6 +26,7 @@ final class UsersController extends AbstractController
     public function __construct(
         private Container $container,
         private Users $users,
+        private UserPolicy $userPolicy,
     ) {
         $this->container->call(parent::__construct(...));
     }
@@ -37,7 +39,7 @@ final class UsersController extends AbstractController
     {
         return new Response($this->view('@panel.users.index', [
             'title' => $this->translate('panel.users.users'),
-            'users' => $this->users->sortBy('username'),
+            'users' => $this->users->all()->sortBy('username'),
         ]));
     }
 
@@ -57,14 +59,6 @@ final class UsersController extends AbstractController
             return $this->redirect($this->generateRoute('panel.users'));
         }
 
-        $username = (string) $form->data()->get('username');
-
-        // Ensure there isn't a user with the same username, also with a different case, as accounts are stored in files named after them
-        if ($this->users->some(fn(User $user) => strcasecmp((string) $user->username(), $username) === 0)) {
-            $this->panel->notify($this->translate('panel.users.user.cannotCreate.alreadyExists'), 'error');
-            return $this->redirect($this->generateRoute('panel.users'));
-        }
-
         $currentUser = $this->panel->user();
 
         // Prevent non-admins from escalating privileges by assigning a role different from their own
@@ -79,7 +73,7 @@ final class UsersController extends AbstractController
 
         try {
             $user->setMultiple([...$form->data()->toArray(), 'role' => $role]);
-            $user->save();
+            $this->users->save($user);
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate($e->getLanguageString()), 'error');
             return $this->redirectToReferer(default: $this->generateRoute('panel.users'));
@@ -99,20 +93,20 @@ final class UsersController extends AbstractController
     #[Permission('panel.users.delete')]
     public function delete(RouteParams $routeParams): RedirectResponse
     {
-        $user = $this->users->get($routeParams->get('user'));
+        $user = $this->users->find($routeParams->get('user'));
 
         try {
             if (!$user) {
                 throw new TranslatedException(sprintf('User "%s" not found', $routeParams->get('user')), 'panel.users.user.notFound');
             }
-            if (!$this->panel->user()->canDeleteUser($user)) {
+            if (!$this->userPolicy->canDelete($user, by: $this->panel->user())) {
                 throw new TranslatedException(
                     sprintf('Cannot delete user "%s", you must be an administrator and the user must not be logged in', $user->username()),
                     'panel.users.user.cannotDelete',
                 );
             }
 
-            $user->delete();
+            $this->users->delete($user);
         } catch (TranslatedException $e) {
             $this->panel->notify($this->translate($e->getLanguageString()), 'error');
             return $this->redirectToReferer(default: $this->generateRoute('panel.users'));
@@ -128,16 +122,16 @@ final class UsersController extends AbstractController
     #[Permission('panel.users.deleteImage')]
     public function deleteImage(RouteParams $routeParams): RedirectResponse
     {
-        $user = $this->users->get($routeParams->get('user'));
+        $user = $this->users->find($routeParams->get('user'));
 
         if ($user === null) {
             $this->panel->notify($this->translate('panel.users.user.notFound'), 'error');
             return $this->redirectToReferer(default: $this->generateRoute('panel.users'));
         }
 
-        if ($this->panel->user()->canChangeOptionsOf($user)) {
+        if ($this->userPolicy->canEdit($user, by: $this->panel->user())) {
             try {
-                $user->deleteImage();
+                $this->users->deleteImage($user);
                 $this->panel->notify($this->translate('panel.user.image.deleted'), 'success');
             } catch (TranslatedException $e) {
                 $this->panel->notify($this->translate($e->getLanguageString()), 'error');
@@ -155,7 +149,7 @@ final class UsersController extends AbstractController
     #[Permission('panel.users.profile')]
     public function profile(RouteParams $routeParams, FileUploader $fileUploader): Response
     {
-        $user = $this->users->get($routeParams->get('user'));
+        $user = $this->users->find($routeParams->get('user'));
 
         if ($user === null) {
             $this->panel->notify($this->translate('panel.users.user.notFound'), 'error');
@@ -165,17 +159,17 @@ final class UsersController extends AbstractController
         $fields = $user->fields();
 
         // Hide password field if the user cannot change it
-        $fields->get('password')?->set('visible', $this->panel->user()->canChangePasswordOf($user));
+        $fields->get('password')?->set('visible', $this->userPolicy->canChangePassword($user, by: $this->panel->user()));
 
         // Disable role field if it cannot be changed
-        $fields->get('role')?->set('disabled', !$this->panel->user()->canChangeRoleOf($user));
+        $fields->get('role')?->set('disabled', !$this->userPolicy->canChangeRole($user, by: $this->panel->user()));
 
         $form = $this->form('user-profile', $fields)
             ->processRequest($this->request, uploadFiles: false, preserveEmpty: false);
 
         if ($form->isSubmitted()) {
             // Ensure that options can be changed
-            if (!$this->panel->user()->canChangeOptionsOf($user)) {
+            if (!$this->userPolicy->canEdit($user, by: $this->panel->user())) {
                 $this->panel->notify($this->translate('panel.users.user.cannotEdit', $user->username()), 'error');
             } elseif (!$form->isValid()) {
                 $this->panel->notify($this->translate('panel.users.user.cannotEdit.invalidFields'), 'error');
@@ -202,9 +196,10 @@ final class UsersController extends AbstractController
         }
 
         return new Response($this->view('@panel.users.profile', [
-            'title'  => $this->translate('panel.users.userProfile', $user->username()),
-            'user'   => $user,
-            'fields' => $form->fields(),
+            'title'   => $this->translate('panel.users.userProfile', $user->username()),
+            'user'    => $user,
+            'canEdit' => $this->userPolicy->canEdit($user, by: $this->panel->user()),
+            'fields'  => $form->fields(),
             ...$this->getPreviousAndNextUser($user),
         ]), $form->getResponseStatus());
     }
@@ -265,12 +260,12 @@ final class UsersController extends AbstractController
     private function updateUser(User $user, FormData $formData, ?Image $image = null): void
     {
         // Ensure that password can be changed
-        if ($formData->has('password') && !$this->panel->user()->canChangePasswordOf($user)) {
+        if ($formData->has('password') && !$this->userPolicy->canChangePassword($user, by: $this->panel->user())) {
             throw new TranslatedException(sprintf('Cannot change the password of %s', $user->username()), 'panel.users.user.cannotChangePassword');
         }
 
         // Ensure that user role can be changed
-        if ($formData->has('role') && $formData->get('role') !== $user->role()->id() && !$this->panel->user()->canChangeRoleOf($user)) {
+        if ($formData->has('role') && $formData->get('role') !== $user->role()->id() && !$this->userPolicy->canChangeRole($user, by: $this->panel->user())) {
             throw new TranslatedException(sprintf('Cannot change the role of %s', $user->username()), 'panel.users.user.cannotChangeRole');
         }
 
@@ -282,7 +277,7 @@ final class UsersController extends AbstractController
 
         $user->setMultiple($data);
 
-        $user->save();
+        $this->users->save($user);
     }
 
     /**
@@ -292,7 +287,7 @@ final class UsersController extends AbstractController
      */
     private function getPreviousAndNextUser(User $user): array
     {
-        $users = $this->users->sortBy('username');
+        $users = $this->users->all()->sortBy('username');
 
         $userIndex = $users->indexOf($user);
 

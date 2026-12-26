@@ -104,13 +104,13 @@ final class AuthenticationController extends AbstractController
     /**
      * Authentication@logout action
      */
-    public function logout(PendingLogin $pendingLogin): RedirectResponse
+    public function logout(Authenticator $authenticator, PendingLogin $pendingLogin): RedirectResponse
     {
         $pendingLogin->cancel();
 
         try {
             $user = $this->panel->user();
-            $user->logout();
+            $authenticator->logout();
             $this->csrfToken->destroy($this->panel->csrfTokenName());
 
             $this->events->dispatch(new PanelLoggedOutEvent($user));

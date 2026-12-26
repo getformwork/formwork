@@ -3,34 +3,28 @@
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\App;
-use Formwork\Config\Config;
+use Formwork\Authentication\Authenticator;
 use Formwork\Content\Model;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Files\FileFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Forms\FormData;
-use Formwork\Http\Request;
 use Formwork\Http\Response;
-use Formwork\Panel\Controllers\AbstractController;
 use Formwork\Panel\Controllers\UsersController;
 use Formwork\Panel\Modals\Modal;
 use Formwork\Panel\Modals\Modals;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
-use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
 use Formwork\Tests\Unit\Panel\ProvidesFormSaveCases;
+use Formwork\Tests\Unit\Users\BuildsUsers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
-use Formwork\Users\Permissions;
-use Formwork\Users\Role;
-use Formwork\Users\RoleCollection;
-use Formwork\Users\User;
-use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -44,17 +38,15 @@ use ReflectionProperty;
 final class UsersControllerTest extends TestCase
 {
     use BuildsPanelControllers;
+    use BuildsUsers;
     use ProvidesFormSaveCases;
-
-    private string $accountsPath;
 
     private UsersController $controller;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->accountsPath = FileSystem::joinPaths(TESTS_TMP_PATH, 'accounts');
-        FileSystem::createDirectory($this->accountsPath);
+        $this->setUpUsers();
 
         // `FieldFactory` is registered lazily by the schemes service loader
         App::instance()->getService(Schemes::class);
@@ -127,7 +119,7 @@ final class UsersControllerTest extends TestCase
     {
         FileSystem::write(FileSystem::joinPaths($this->accountsPath, 'existing.yaml'), "username: existing\nrole: admin\n");
 
-        $response = $this->create('admin', $this->newUser(role: 'editor', username: 'existing'), existing: ['existing']);
+        $response = $this->create('admin', $this->newUser(role: 'editor', username: 'existing'));
 
         $this->assertOutcome(['notices' => ['error']], $response);
         $this->assertSame('admin', $this->savedUser('existing')['role']);
@@ -137,7 +129,7 @@ final class UsersControllerTest extends TestCase
     {
         FileSystem::write(FileSystem::joinPaths($this->accountsPath, 'existing.yaml'), "username: existing\nrole: admin\n");
 
-        $response = $this->create('admin', $this->newUser(role: 'editor', username: 'Existing'), existing: ['existing']);
+        $response = $this->create('admin', $this->newUser(role: 'editor', username: 'Existing'));
 
         $this->assertOutcome(['notices' => ['error']], $response);
         // On case-insensitive file systems the account of the existing user would be overwritten
@@ -153,7 +145,7 @@ final class UsersControllerTest extends TestCase
         $response = $this->create('admin', [...$this->newUser(role: 'editor'), ...$overrides]);
 
         $this->assertOutcome(['notices' => ['error']], $response);
-        $this->assertSame([], iterator_to_array(FileSystem::listFiles($this->accountsPath), false));
+        $this->assertSame(['current.yaml'], iterator_to_array(FileSystem::listFiles($this->accountsPath), false));
     }
 
     /**
@@ -175,7 +167,7 @@ final class UsersControllerTest extends TestCase
     {
         $this->create('admin', $this->newUser(role: 'editor', username: '../escape'));
 
-        $this->assertFileDoesNotExist(FileSystem::joinPaths(TESTS_TMP_PATH, 'escape.yaml'));
+        $this->assertFileDoesNotExist(FileSystem::joinPaths(dirname($this->accountsPath), 'escape.yaml'));
     }
 
     /**
@@ -190,15 +182,7 @@ final class UsersControllerTest extends TestCase
     public function testUpdatingUsersReplacesArraysAndSavesTheSubmittedDefaultsToo(array $existing, array $submitted, array $expected): void
     {
         $app = App::instance();
-        $config = new Config(['system' => ['users' => ['paths' => ['accounts' => $this->accountsPath, 'images' => $this->accountsPath]]]], resolved: true);
-
-        $user = new User(
-            ['username' => 'subject', 'fullname' => 'Subject', ...$existing],
-            $config,
-            new Request(server: ['REQUEST_METHOD' => 'POST']),
-            $app->getService(FileFactory::class),
-            $this->createStub(Users::class),
-        );
+        $user = $this->makeUser(['username' => 'subject', 'fullname' => 'Subject', ...$existing]);
         $scheme = new Scheme(
             'users.test',
             ['fields' => self::formSaveFields()],
@@ -207,14 +191,10 @@ final class UsersControllerTest extends TestCase
             $app->getService(FieldFactory::class),
         );
         new ReflectionProperty(Model::class, 'scheme')->setValue($user, $scheme);
-        $user->save();
+        $users = $this->usersLoggedInAs('admin');
+        $users->save($user);
 
-        $current = $this->createStub(User::class);
-        $current->method('permissions')->willReturn(new Permissions([]));
-        $current->method('canChangePasswordOf')->willReturn(true);
-        $current->method('canChangeRoleOf')->willReturn(true);
-
-        $this->controller = $this->makeController(UsersController::class, user: $current);
+        $this->controller = $this->makeController(UsersController::class, users: $users);
 
         $fields = $user->fields();
         $fields->setValues(['title' => 'untitled', ...$submitted], null);
@@ -267,32 +247,10 @@ final class UsersControllerTest extends TestCase
 
     /**
      * @param array<string, mixed> $input
-     * @param array<string, bool>  $permissions
-     * @param list<string>         $existing
      */
-    private function create(string $currentRole, array $input, array $permissions = ['panel.users' => true], array $existing = []): Response
+    private function create(string $currentRole, array $input): Response
     {
         $app = App::instance();
-
-        $translations = new Translations($app->config());
-        $roleCollection = new RoleCollection([
-            'admin'  => new Role('admin', 'Administrator', new Permissions(['panel.users' => true]), $translations),
-            'editor' => new Role('editor', 'Editor', new Permissions(['panel.users' => true]), $translations),
-        ]);
-
-        $current = $this->createStub(User::class);
-        $current->method('permissions')->willReturn(new Permissions($permissions));
-        $current->method('isLoggedIn')->willReturn(true);
-        $current->method('isAdmin')->willReturn($currentRole === 'admin');
-        $current->method('role')->willReturn($roleCollection->get($currentRole));
-
-        $users = $this->createStub(Users::class);
-        $users->method('loggedIn')->willReturn($current);
-        $users->method('roles')->willReturn($roleCollection);
-        $users->method('has')->willReturnCallback(static fn(string $username): bool => in_array($username, $existing, true));
-
-        $existingUsers = array_map(static fn(string $username): User => $app->getService(UserFactory::class)->make(['username' => $username]), $existing);
-        $users->method('some')->willReturnCallback(static fn(callable $callback): bool => array_any($existingUsers, $callback));
 
         $fields = $this->fields();
         $modal = $this->createStub(Modal::class);
@@ -302,7 +260,6 @@ final class UsersControllerTest extends TestCase
 
         $this->controller = $this->makeController(
             UsersController::class,
-            system: ['users' => ['paths' => ['accounts' => $this->accountsPath]]],
             // Modal fields are named after the modal, so their values are submitted as `newUser[field]`
             input: ['newUser' => $input],
             services: [
@@ -310,11 +267,10 @@ final class UsersControllerTest extends TestCase
                 FileUploader::class => $this->createStub(FileUploader::class),
                 FileFactory::class  => $app->getService(FileFactory::class),
             ],
-            user: $current,
-            users: $users,
+            users: $this->usersLoggedInAs($currentRole),
         );
 
-        return $this->controller->create(new UserFactory($this->containerOf($this->controller)));
+        return $this->controller->create($this->userFactory());
     }
 
     private function fields(): FieldCollection
@@ -337,11 +293,17 @@ final class UsersControllerTest extends TestCase
         ]);
     }
 
-    private function containerOf(UsersController $usersController): Container
+    /**
+     * Get the users with a logged in one, who has the given role
+     */
+    private function usersLoggedInAs(string $role): Users
     {
-        $reflectionProperty = new ReflectionProperty(AbstractController::class, 'container');
+        $this->writeAccount(['username' => 'current', 'fullname' => 'Current User', 'role' => $role]);
 
-        return $reflectionProperty->getValue($usersController);
+        $session = new InMemorySessionFixture();
+        $session->set(Authenticator::SESSION_LOGGED_USER_KEY, 'current');
+
+        return $this->users($session);
     }
 
     /**

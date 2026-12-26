@@ -2,25 +2,14 @@
 
 namespace Formwork\Users;
 
-use Formwork\Authentication\Authenticator;
-use Formwork\Authentication\Exceptions\AuthenticationFailedException;
-use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Config\Config;
 use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\FileFactory;
-use Formwork\Http\Request;
 use Formwork\Images\Image;
-use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
-use Formwork\Translations\Exceptions\TranslatedException;
-use Formwork\Users\Events\UserAfterDeleteEvent;
-use Formwork\Users\Events\UserAfterSaveEvent;
-use Formwork\Users\Events\UserBeforeDeleteEvent;
-use Formwork\Users\Events\UserBeforeSaveEvent;
 use Formwork\Users\Exceptions\UserImageNotFoundException;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
@@ -66,9 +55,8 @@ class User extends Model
     public function __construct(
         array $data,
         protected Config $config,
-        protected Request $request,
         protected FileFactory $fileFactory,
-        protected Users $users,
+        protected RoleCollection $roleCollection,
     ) {
         $this->data = Arr::undot($data);
     }
@@ -85,6 +73,26 @@ class User extends Model
     public function scheme(): Scheme
     {
         return $this->scheme ??= $this->app()->schemes()->get('users.user');
+    }
+
+    /**
+     * Save the user
+     *
+     * @see Users::save()
+     */
+    public function save(): void
+    {
+        $this->app()->users()->save($this);
+    }
+
+    /**
+     * Delete the user with their image
+     *
+     * @see Users::delete()
+     */
+    public function delete(): void
+    {
+        $this->app()->users()->delete($this);
     }
 
     /**
@@ -125,12 +133,12 @@ class User extends Model
             throw new LogicException(sprintf('User "%s" has no role assigned', $this->username()));
         }
 
-        if (!$this->users->roles()->has($role)) {
+        if (!$this->roleCollection->has($role)) {
             throw new LogicException(sprintf('User "%s" has an invalid role assigned: "%s"', $this->username(), $role));
         }
 
         /** @var Role */
-        return $this->users->roles()->get($role);
+        return $this->roleCollection->get($role);
     }
 
     /**
@@ -150,18 +158,6 @@ class User extends Model
     }
 
     /**
-     * Authenticate the user
-     *
-     * @throws AuthenticationFailedException If the password verification fails
-     */
-    public function authenticate(
-        #[SensitiveParameter]
-        string $password,
-    ): void {
-        $this->getAuthenticator()->login($this->username(), $password);
-    }
-
-    /**
      * Return whether a given password authenticates the user
      */
     public function verifyPassword(
@@ -172,124 +168,11 @@ class User extends Model
     }
 
     /**
-     * Log out the user
-     *
-     * @throws UserNotLoggedException If the user is not currently logged in
-     */
-    public function logout(): void
-    {
-        if ($this->getAuthenticator()->getUser()?->username() !== $this->username()) {
-            throw new UserNotLoggedException(sprintf('Cannot logout user "%s": user not logged', $this->username()));
-        }
-        $this->getAuthenticator()->logout();
-    }
-
-    /**
-     * Return whether the user is logged or not
-     */
-    public function isLoggedIn(): bool
-    {
-        return $this->getAuthenticator()->getUser()?->username() === $this->username();
-    }
-
-    /**
      * Return whether the user has 'admin' role
      */
     public function isAdmin(): bool
     {
         return $this->role()->id() === 'admin';
-    }
-
-    /**
-     * Return whether the user can delete a given user
-     */
-    public function canDeleteUser(User $user): bool
-    {
-        return $this->isAdmin() && $this->username() !== $user->username();
-    }
-
-    /**
-     * Return whether the user can change options of a given user
-     */
-    public function canChangeOptionsOf(User $user): bool
-    {
-        return $this->isAdmin() || $this->username() === $user->username();
-    }
-
-    /**
-     * Return whether the user can change the password of a given user
-     */
-    public function canChangePasswordOf(User $user): bool
-    {
-        return $this->username() === $user->username();
-    }
-
-    /**
-     * Return whether the user can change the role of a given user
-     */
-    public function canChangeRoleOf(User $user): bool
-    {
-        return $this->isAdmin() && $this->username() !== $user->username();
-    }
-
-    /**
-     * Save user data to file
-     *
-     * @throws LogicException      If the user has no username
-     * @throws ValidationException If a modified value, or any value if the user is new, is not valid
-     *
-     * @since 2.3.0
-     */
-    public function save(): void
-    {
-        if ($this->username() === null) {
-            throw new LogicException('Cannot save a user with no username assigned');
-        }
-
-        $this->app()->events()->dispatch(new UserBeforeSaveEvent($this));
-
-        $path = FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml');
-
-        Yaml::encodeToFile($this->dataToSave(isNew: !FileSystem::exists($path)), $path);
-
-        $this->markAsSaved();
-
-        $this->app()->events()->dispatch(new UserAfterSaveEvent($this));
-    }
-
-    /**
-     * Delete the user account file and image
-     */
-    public function delete(): void
-    {
-        if ($this->username() === null) {
-            throw new LogicException('Cannot delete a user with no username assigned');
-        }
-
-        $this->app()->events()->dispatch(new UserBeforeDeleteEvent($this));
-
-        // Delete user file
-        FileSystem::delete(FileSystem::joinPaths($this->config->getString('system.users.paths.accounts'), $this->username() . '.yaml'));
-
-        // Delete user image if exists
-        if ($this->image() !== null) {
-            $this->deleteImageFile();
-        }
-
-        $this->app()->events()->dispatch(new UserAfterDeleteEvent($this));
-    }
-
-    /**
-     * Delete the user image
-     *
-     * @throws TranslatedException If the user has no image
-     */
-    public function deleteImage(): void
-    {
-        $this->deleteImageFile();
-
-        Arr::remove($this->data, 'image');
-        $this->save();
     }
 
     #[Getter(export: false)]
@@ -356,9 +239,8 @@ class User extends Model
     }
 
     /**
-     * Set user email
+     * Set user email, which is checked not to be used by another user when saving
      *
-     * @throws TranslatedException   If email is already used by another user
      * @throws InvalidValueException If the e-mail address is not valid
      */
     #[Setter]
@@ -366,13 +248,6 @@ class User extends Model
     {
         if (!Constraint::isEmail($email)) {
             throw new InvalidValueException(sprintf('Invalid e-mail address "%s"', $email));
-        }
-
-        if ($email !== $this->email() && $this->users->some(
-            // The user itself is excluded, so that only the case of its address can be changed
-            fn(User $user) => $user->username() !== $this->username() && strcasecmp((string) $user->email(), $email) === 0,
-        )) {
-            throw new TranslatedException(sprintf('Cannot change the email of the user "%s", the address is already used', $this->username()), 'panel.users.user.cannotChangeEmail.alreadyUsed');
         }
 
         $this->data['email'] = $email;
@@ -386,7 +261,7 @@ class User extends Model
     #[Setter]
     protected function setRole(string $role): void
     {
-        if (!$this->users->roles()->has($role)) {
+        if (!$this->roleCollection->has($role)) {
             throw new InvalidValueException(sprintf('Role "%s" does not exist', $role));
         }
 
@@ -394,7 +269,7 @@ class User extends Model
     }
 
     /**
-     * Set user image
+     * Set user image. The file of the previous one is deleted when saving
      */
     #[Setter]
     protected function setImage(string|Image|null $image): void
@@ -409,37 +284,9 @@ class User extends Model
             $image = $image->name();
         }
 
-        // Delete old image if exists
-        if ($this->image() !== null && ($image === null || $image !== $this->image()->name())) {
-            $this->deleteImageFile();
-        }
-
         Arr::set($this->data, 'image', $image);
-    }
 
-    /**
-     * Delete the user image file
-     *
-     * @throws TranslatedException If the user has no image
-     */
-    protected function deleteImageFile(): void
-    {
-        if ($this->image() === null) {
-            throw new TranslatedException('Cannot delete default user image', 'panel.user.image.cannotDelete.defaultImage');
-        }
-
-        $path = $this->image()->path();
-
-        if (FileSystem::isFile($path, assertExists: false)) {
-            FileSystem::delete($path);
-        }
-    }
-
-    /**
-     * Get the authenticator service
-     */
-    protected function getAuthenticator(): Authenticator
-    {
-        return $this->app()->getService(Authenticator::class);
+        // The image is loaded again when needed
+        $this->image = null;
     }
 }

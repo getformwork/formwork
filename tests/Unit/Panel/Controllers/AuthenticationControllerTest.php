@@ -150,7 +150,7 @@ final class AuthenticationControllerTest extends TestCase
         $pendingLogin = $this->pendingLogin($user);
         $pendingLogin->start($user, ['panel.pages']);
 
-        $controller->logout($pendingLogin);
+        $controller->logout($this->createStub(Authenticator::class), $pendingLogin);
 
         $this->assertFalse($this->panelRequest?->session()->has(PendingLogin::SESSION_PENDING_LOGIN_KEY));
     }
@@ -246,17 +246,17 @@ final class AuthenticationControllerTest extends TestCase
         $csrfToken = new CsrfToken($this->panelRequest);
         $csrfToken->generate('panel');
 
-        $controller->logout($this->pendingLogin());
+        $controller->logout($this->createStub(Authenticator::class), $this->pendingLogin());
 
         $this->assertFalse($csrfToken->has('panel'));
     }
 
     public function testLogoutLogsTheUserOutAndRedirectsToThePanel(): void
     {
-        $user = $this->createMock(User::class);
-        $user->expects($this->once())->method('logout');
+        $authenticator = $this->createMock(Authenticator::class);
+        $authenticator->expects($this->once())->method('logout');
 
-        $response = $this->controller($user)->logout($this->pendingLogin());
+        $response = $this->controller()->logout($authenticator, $this->pendingLogin());
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertSame(ResponseStatus::Found, $response->status());
@@ -267,7 +267,7 @@ final class AuthenticationControllerTest extends TestCase
     {
         $controller = $this->controller();
 
-        $controller->logout($this->pendingLogin());
+        $controller->logout($this->createStub(Authenticator::class), $this->pendingLogin());
 
         $notifications = $this->panelRequest?->session()->messages()->getAll() ?? [];
 
@@ -283,14 +283,14 @@ final class AuthenticationControllerTest extends TestCase
             $dispatched[] = $event->user();
         });
 
-        $this->controller($user, services: [EventDispatcher::class => $events])->logout($this->pendingLogin());
+        $this->controller($user, services: [EventDispatcher::class => $events])->logout($this->createStub(Authenticator::class), $this->pendingLogin());
 
         $this->assertSame([$user], $dispatched);
     }
 
     public function testLogoutCanRedirectToTheHomePage(): void
     {
-        $response = $this->controller(system: ['panel' => ['logoutRedirect' => 'home']])->logout($this->pendingLogin());
+        $response = $this->controller(system: ['panel' => ['logoutRedirect' => 'home']])->logout($this->createStub(Authenticator::class), $this->pendingLogin());
 
         $this->assertInstanceOf(RedirectResponse::class, $response);
         $this->assertStringEndsWith('/', $response->headers()->get('Location', ''));
@@ -302,32 +302,32 @@ final class AuthenticationControllerTest extends TestCase
         $users = $this->createStub(Users::class);
         $users->method('loggedIn')->willReturn(null);
 
-        $response = $this->makeController(AuthenticationController::class, users: $users)->logout($this->pendingLogin());
+        $response = $this->makeController(AuthenticationController::class, users: $users)->logout($this->createStub(Authenticator::class), $this->pendingLogin());
 
         $this->assertOutcome(['to' => 'panel.index'], $response);
     }
 
     public function testLogoutOfAUserThatIsNotLoggedInIsIgnored(): void
     {
-        $user = $this->createStub(User::class);
-        $user->method('logout')->willThrowException(new UserNotLoggedException('Not logged'));
+        $authenticator = $this->createStub(Authenticator::class);
+        $authenticator->method('logout')->willThrowException(new UserNotLoggedException('Not logged'));
 
-        $response = $this->controller($user)->logout($this->pendingLogin());
+        $response = $this->controller()->logout($authenticator, $this->pendingLogin());
 
         $this->assertOutcome(['to' => 'panel.index'], $response);
     }
 
     public function testLogoutDoesNotDispatchAnEventWhenTheUserIsNotLoggedIn(): void
     {
-        $user = $this->createStub(User::class);
-        $user->method('logout')->willThrowException(new UserNotLoggedException('Not logged'));
+        $authenticator = $this->createStub(Authenticator::class);
+        $authenticator->method('logout')->willThrowException(new UserNotLoggedException('Not logged'));
         $events = new EventDispatcher();
         $dispatched = 0;
         $events->on('panelLoggedOut', function () use (&$dispatched): void {
             ++$dispatched;
         });
 
-        $this->controller($user, services: [EventDispatcher::class => $events])->logout($this->pendingLogin());
+        $this->controller(services: [EventDispatcher::class => $events])->logout($authenticator, $this->pendingLogin());
 
         $this->assertSame(0, $dispatched);
     }
@@ -382,7 +382,7 @@ final class AuthenticationControllerTest extends TestCase
         $this->assertInstanceOf(Request::class, $this->panelRequest);
 
         $users = $this->createStub(Users::class);
-        $users->method('get')->willReturn($user);
+        $users->method('find')->willReturn($user);
 
         return new PendingLogin($this->panelRequest->session(), $users, 600);
     }

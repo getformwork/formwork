@@ -50,9 +50,7 @@ final class PendingLogin
             return null;
         }
 
-        $user = $this->users->get($data['username']);
-
-        return $user instanceof User ? $user : null;
+        return $this->users->find($data['username']);
     }
 
     /**

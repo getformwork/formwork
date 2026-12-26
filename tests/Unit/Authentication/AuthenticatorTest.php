@@ -9,13 +9,11 @@ use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Authentication\RateLimiter;
 use Formwork\Http\Request;
 use Formwork\Log\Registry;
-use Formwork\Parsers\Yaml;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\Unit\Authentication\Fixtures\NativeFunctionsFixture;
 use Formwork\Tests\Unit\Users\BuildsPasswordHashes;
 use Formwork\Tests\Unit\Users\BuildsUsers;
-use Formwork\Tests\Unit\Users\Fixtures\TestableUserFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\Users;
@@ -36,11 +34,6 @@ final class AuthenticatorTest extends TestCase
     private Users $users;
 
     /**
-     * @var array<string, TestableUserFixture>
-     */
-    private array $testUsers = [];
-
-    /**
      * @var list<Registry>
      */
     private array $registries = [];
@@ -57,11 +50,9 @@ final class AuthenticatorTest extends TestCase
         parent::setUp();
         $this->setUpUsers();
         $this->session = new InMemorySessionFixture();
-        $this->users = $this->users();
-        $this->testUsers = array_map(fn(array $data): TestableUserFixture => $this->makeUser($data, $this->users), [
-            'user'         => ['username' => 'user', 'fullname' => 'Test User', 'email' => 'user@example.test', 'role' => 'admin', 'hash' => self::hashPassword('correct-password')],
-            'another-user' => ['username' => 'another-user', 'fullname' => 'Another User', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')],
-        ]);
+        $this->writeAccount(['username' => 'user', 'fullname' => 'Test User', 'email' => 'user@example.test', 'role' => 'admin', 'hash' => self::hashPassword('correct-password')]);
+        $this->writeAccount(['username' => 'another-user', 'fullname' => 'Another User', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')]);
+        $this->users = $this->users($this->session);
     }
 
     protected function tearDown(): void
@@ -74,14 +65,14 @@ final class AuthenticatorTest extends TestCase
     {
         $user = $this->authenticator()->login('user', 'correct-password');
 
-        $this->assertSame($this->testUsers['user'], $user);
+        $this->assertSame($this->users->find('user'), $user);
     }
 
     public function testUsersCanLogInWithTheirEmail(): void
     {
         $user = $this->authenticator()->login('user@example.test', 'correct-password');
 
-        $this->assertSame($this->testUsers['user'], $user);
+        $this->assertSame($this->users->find('user'), $user);
     }
 
     public function testLoginStoresTheUsernameInTheSession(): void
@@ -123,8 +114,8 @@ final class AuthenticatorTest extends TestCase
 
         $this->authenticator()->login('user', 'correct-password');
 
-        $this->assertGreaterThanOrEqual($before, $this->testUsers['user']->data()['lastAccess']);
-        $this->assertGreaterThanOrEqual($before, Yaml::parseFile($this->accountsPath . '/user.yaml')['lastAccess'] ?? 0);
+        $this->assertGreaterThanOrEqual($before, ($this->users->find('user')?->data() ?? [])['lastAccess']);
+        $this->assertGreaterThanOrEqual($before, $this->readAccount('user')['lastAccess'] ?? 0);
     }
 
     public function testLoginResetsTheFailedAttempts(): void
@@ -182,7 +173,7 @@ final class AuthenticatorTest extends TestCase
 
     public function testUsersWithoutAPasswordCannotLogIn(): void
     {
-        $this->makeUser(['username' => 'editor', 'email' => 'editor@example.test', 'role' => 'editor'], $this->users);
+        $this->writeAccount(['username' => 'editor', 'email' => 'editor@example.test', 'role' => 'editor']);
 
         $this->expectException(AuthenticationFailedException::class);
         $this->authenticator()->login('editor', 'anything');
@@ -223,7 +214,7 @@ final class AuthenticatorTest extends TestCase
         $authenticator->login('user', 'correct-password');
 
         $this->assertTrue($authenticator->isLoggedIn());
-        $this->assertSame($this->testUsers['user'], $authenticator->getUser());
+        $this->assertSame($this->users->find('user'), $authenticator->getUser());
     }
 
     public function testLoggedInStateComesFromTheSession(): void

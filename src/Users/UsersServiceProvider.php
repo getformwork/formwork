@@ -6,12 +6,12 @@ use Formwork\App;
 use Formwork\Authentication\Authenticator;
 use Formwork\Authentication\RateLimiter;
 use Formwork\Config\Config;
+use Formwork\Content\YamlStore;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Log\Registry;
-use Formwork\Parsers\Yaml;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
@@ -29,10 +29,12 @@ final class UsersServiceProvider implements ServiceProviderInterface
     {
         $container->define(UserFactory::class);
 
-        // Users need the service they belong to, so they are loaded only after it is resolved
-        $container->define(Users::class, static fn() => new Users([], new RoleCollection()))
-            ->onResolved($this->loadRoles(...))
-            ->onResolved($this->loadUsers(...));
+        $container->define(RoleCollection::class, $this->roles(...));
+
+        $container->define(Users::class)
+            ->parameter('name', 'users');
+
+        $container->define(UserPolicy::class);
 
         $container->define(RateLimiter::class)
             ->parameter('registry', static fn(Config $config) => new Registry(FileSystem::joinPaths($config->getString('system.authentication.registryPath'), 'accessAttempts.json')))
@@ -52,34 +54,15 @@ final class UsersServiceProvider implements ServiceProviderInterface
         $eventDispatcher->on('routeActionResolved', fn(RouteActionResolvedEvent $routeActionResolvedEvent) => $this->checkPermission($routeActionResolvedEvent, $container));
     }
 
-    private function loadRoles(Users $users, Config $config, Translations $translations): void
+    private function roles(Config $config, Translations $translations): RoleCollection
     {
-        foreach (FileSystem::listFiles($path = $config->getString('system.users.paths.roles')) as $file) {
-            if (FileSystem::extension($file) !== 'yaml') {
-                continue;
-            }
-            /**
-             * @var array{title: string, permissions?: array<string, bool>}
-             */
-            $data = Yaml::parseFile(FileSystem::joinPaths($path, $file));
-            $id = FileSystem::name($file);
-            $permissions = new Permissions($data['permissions'] ?? []);
-            $users->roles()->set($id, new Role($id, $data['title'], $permissions, $translations));
-        }
-    }
+        $roles = [];
 
-    private function loadUsers(Users $users, Config $config, UserFactory $userFactory): void
-    {
-        foreach (FileSystem::listFiles($path = $config->getString('system.users.paths.accounts')) as $file) {
-            if (FileSystem::extension($file) !== 'yaml') {
-                continue;
-            }
-            /**
-             * @var array{username: string, fullname: string, hash: string, email: string, language: string, role?: string, image?: string, colorScheme?: string}
-             */
-            $data = Yaml::parseFile(FileSystem::joinPaths($path, $file));
-            $users->set($data['username'], $userFactory->make($data));
+        foreach (new YamlStore($config->getString('system.users.paths.roles'))->all() as $id => $data) {
+            $roles[$id] = new Role($id, $data['title'], new Permissions($data['permissions'] ?? []), $translations);
         }
+
+        return new RoleCollection($roles);
     }
 
     /**

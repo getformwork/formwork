@@ -28,6 +28,7 @@ use Formwork\Tests\Unit\Panel\Fixtures\PanelRequestFixture;
 use Formwork\Translations\Translations;
 use Formwork\Users\Permissions;
 use Formwork\Users\User;
+use Formwork\Users\UserPolicy;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\View\View;
@@ -168,6 +169,7 @@ trait BuildsPanelControllers
             Translations::class    => $this->panelTranslations($config),
             Site::class            => $this->createStub(Site::class),
             Users::class           => $users,
+            UserPolicy::class      => new UserPolicy(),
             Modals::class          => $this->createStub(Modals::class),
             Assets::class          => $this->createStub(Assets::class),
             FileUploader::class    => $this->createStub(FileUploader::class),

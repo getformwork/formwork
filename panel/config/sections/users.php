@@ -2,6 +2,7 @@
 
 use Formwork\Panel\Panel;
 use Formwork\Users\User;
+use Formwork\Users\UserPolicy;
 
 return fn() => [
     'users.index' => [
@@ -18,7 +19,7 @@ return fn() => [
         'fields' => [
             'view'    => '@panel.fields',
             'wrap'    => false,
-            'visible' => fn(Panel $panel, User $user) => $panel->user()->canChangeOptionsOf($user),
+            'visible' => fn(Panel $panel, User $user, UserPolicy $userPolicy) => $userPolicy->canEdit($user, by: $panel->user()),
         ],
     ],
 ];

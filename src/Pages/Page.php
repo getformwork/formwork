@@ -198,6 +198,43 @@ class Page extends Model implements Stringable
     }
 
     /**
+     * Save the page, moving its files if needed
+     *
+     * @param string|null $language Code of the language to save the page in, or `null` for the one of the page
+     *
+     * @see Pages::save()
+     */
+    public function save(?string $language = null): void
+    {
+        $this->pages()->save($this, $language);
+    }
+
+    /**
+     * Duplicate the page with its files, only in the language it is saved in
+     *
+     * @param array<string, mixed> $with     Data to override in the duplicated page
+     * @param string|null          $language Code of the language to save the page in, or `null` for the one of the page
+     *
+     * @see Pages::duplicate()
+     */
+    public function duplicate(array $with = [], ?string $language = null): self
+    {
+        return $this->pages()->duplicate($this, $with, $language);
+    }
+
+    /**
+     * Delete the page with its files
+     *
+     * @param bool $allLanguages Whether to delete the page in all the languages, instead of only in its own if there are more
+     *
+     * @see Pages::delete()
+     */
+    public function delete(bool $allLanguages = false): void
+    {
+        $this->pages()->delete($this, $allLanguages);
+    }
+
+    /**
      * Render page to string
      */
     public function render(): string

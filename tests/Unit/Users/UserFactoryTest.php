@@ -2,16 +2,10 @@
 
 namespace Formwork\Tests\Unit\Users;
 
-use Formwork\App;
-use Formwork\Config\Config;
-use Formwork\Files\FileFactory;
-use Formwork\Http\Request;
-use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\UserFactory;
-use Formwork\Users\Users;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(UserFactory::class)]
@@ -29,7 +23,7 @@ final class UserFactoryTest extends TestCase
 
     public function testFactoryBuildsUsersWithTheGivenData(): void
     {
-        $user = $this->factory()->make(['username' => 'user', 'fullname' => 'Test User']);
+        $user = $this->userFactory()->make(['username' => 'user', 'fullname' => 'Test User']);
 
         $this->assertSame('user', $user->username());
         $this->assertSame('Test User', $user->fullname());
@@ -37,7 +31,7 @@ final class UserFactoryTest extends TestCase
 
     public function testFactoryBuildsEmptyUsers(): void
     {
-        $user = $this->factory()->make([]);
+        $user = $this->userFactory()->make([]);
 
         $this->assertNull($user->username());
         $this->assertSame('en', $user->language());
@@ -45,28 +39,16 @@ final class UserFactoryTest extends TestCase
 
     public function testEveryCallBuildsANewUser(): void
     {
-        $factory = $this->factory();
+        $factory = $this->userFactory();
 
         $this->assertNotSame($factory->make(['username' => 'user']), $factory->make(['username' => 'user']));
     }
 
-    public function testUsersShareTheCollectionOfTheContainer(): void
+    public function testUsersGetTheirRoleFromTheContainer(): void
     {
-        $users = $this->users();
-        $user = $this->factory($users)->make(['username' => 'user', 'role' => 'admin']);
+        $user = $this->userFactory()->make(['username' => 'user', 'role' => 'admin']);
 
         $this->assertSame('admin', $user->role()->id());
         $this->assertTrue($user->isAdmin());
-    }
-
-    private function factory(?Users $users = null): UserFactory
-    {
-        $container = new Container();
-        $container->define(Users::class, $users ?? $this->users());
-        $container->define(Config::class, new Config(['system' => ['users' => ['paths' => ['accounts' => $this->accountsPath, 'images' => $this->imagesPath]]]], resolved: true));
-        $container->define(Request::class, new Request(server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
-        $container->define(FileFactory::class, App::instance()->getService(FileFactory::class));
-
-        return new UserFactory($container);
     }
 }

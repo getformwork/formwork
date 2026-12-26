@@ -2,6 +2,7 @@
 
 namespace Formwork\Panel\Controllers;
 
+use Formwork\Authentication\Authenticator;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
@@ -16,9 +17,9 @@ final class RegisterController extends AbstractController
     /**
      * Register@register action
      */
-    public function register(Schemes $schemes, UserFactory $userFactory, Users $users): Response
+    public function register(Schemes $schemes, UserFactory $userFactory, Users $users, Authenticator $authenticator): Response
     {
-        if (!$users->isEmpty()) {
+        if ($users->count() > 0) {
             return $this->redirectToReferer(default: $this->generateRoute('panel.index'));
         }
 
@@ -47,7 +48,7 @@ final class RegisterController extends AbstractController
 
         try {
             $user->setMultiple([...$form->data()->toArray(), 'role' => 'admin']);
-            $user->save();
+            $users->save($user);
         } catch (TranslatedException $e) {
             return $this->error($this->translate($e->getLanguageString()), ['fields' => $form->fields()]);
         } catch (InvalidValueException $e) {
@@ -55,10 +56,7 @@ final class RegisterController extends AbstractController
             return $this->error($this->translate('panel.users.user.cannotCreate.' . $identifier), ['fields' => $form->fields()]);
         }
 
-        // Add the new user to the `Users` collection in order to authenticate them
-        $users->set($user->username(), $user);
-
-        $user->authenticate($form->data()->get('password'));
+        $authenticator->login($user->username(), $form->data()->get('password'));
         $this->events->dispatch(new PanelLoggedInEvent($user, $this->request));
 
         return $this->redirect($this->generateRoute('panel.index'));

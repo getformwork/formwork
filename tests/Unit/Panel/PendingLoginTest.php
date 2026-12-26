@@ -124,7 +124,7 @@ final class PendingLoginTest extends TestCase
     private function pendingLogin(int $duration = 600): PendingLogin
     {
         $users = $this->createStub(Users::class);
-        $users->method('get')->willReturnCallback(fn(string $username): mixed => $username === 'admin' ? $this->user : null);
+        $users->method('find')->willReturnCallback(fn(string $username): ?User => $username === 'admin' ? $this->user : null);
 
         return new PendingLogin($this->session, $users, $duration);
     }

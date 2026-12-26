@@ -221,12 +221,12 @@ final class AccessGuardTest extends TestCase
         $request = new PanelRequestFixture(server: ['REMOTE_ADDR' => $localhost ? '127.0.0.1' : '203.0.113.7', 'REQUEST_METHOD' => 'GET']);
 
         $users = $this->createStub(Users::class);
-        $users->method('isEmpty')->willReturn($usernames === []);
+        $users->method('count')->willReturn(count($usernames));
         $users->method('loggedIn')->willReturn($loggedIn ? $this->createStub(User::class) : null);
 
         if ($this->pendingSteps !== []) {
             $user = $this->user('en');
-            $users->method('get')->willReturn($user);
+            $users->method('find')->willReturn($user);
             $request->previousSession = true;
             $request->session()->setPath(TESTS_TMP_PATH);
             $this->pendingRequest = $request;

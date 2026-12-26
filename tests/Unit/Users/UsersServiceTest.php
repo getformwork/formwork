@@ -8,13 +8,15 @@ use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Files\FileFactory;
-use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Session\Session;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Route;
+use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\Unit\Users\Fixtures\PermissionActionsFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -22,7 +24,6 @@ use Formwork\Translations\Translations;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Users\Permissions;
 use Formwork\Users\User;
-use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
 use Formwork\Users\UsersServiceProvider;
 use Formwork\Utils\FileSystem;
@@ -76,25 +77,26 @@ final class UsersServiceTest extends TestCase
 
         $users = $this->resolve();
 
-        $this->assertEqualsCanonicalizing(['user', 'another-user'], $users->keys());
-        $this->assertSame('user@example.test', $users->get('user')?->email());
+        $this->assertSame(['another-user', 'user'], $users->all()->keys());
+        $this->assertSame('user@example.test', $users->find('user')?->email());
     }
 
-    public function testAccountsAreIndexedByTheUsernameStoredInsideTheFile(): void
+    public function testTheUsernameIsTheNameOfTheAccountFile(): void
     {
         $this->writeAccount('renamed', 'original');
 
         $users = $this->resolve();
 
-        $this->assertTrue($users->has('original'));
-        $this->assertFalse($users->has('renamed'));
+        $this->assertFalse($users->has('original'));
+        $this->assertSame('renamed', $users->find('renamed')?->username());
     }
 
-    public function testEmptyDirectoriesProduceAnEmptyCollection(): void
+    public function testThereAreNoUsersWithoutAccounts(): void
     {
         $users = $this->resolve();
 
-        $this->assertCount(0, $users);
+        $this->assertSame(0, $users->count());
+        $this->assertTrue($users->all()->isEmpty());
     }
 
     public function testNonYamlFilesInTheAccountsDirectoryAreIgnored(): void
@@ -103,7 +105,7 @@ final class UsersServiceTest extends TestCase
         FileSystem::write($this->accountsPath . '/.gitkeep', '');
         FileSystem::write($this->accountsPath . '/notes.txt', 'not an account');
 
-        $this->assertSame(['user'], array_keys($this->resolve()->toArray()));
+        $this->assertSame(['user'], $this->resolve()->all()->keys());
     }
 
     public function testNonYamlFilesInTheRolesDirectoryAreIgnored(): void
@@ -225,10 +227,10 @@ final class UsersServiceTest extends TestCase
         $container->define(Container::class, $container);
         $container->define(EventDispatcher::class);
         $container->define(Config::class, $config);
-        $container->define(Request::class, new Request(server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
+        $container->define(Session::class, new InMemorySessionFixture());
+        $container->define(Schemes::class, App::instance()->schemes());
         $container->define(Translations::class, new Translations($config));
         $container->define(FileFactory::class, App::instance()->getService(FileFactory::class));
-        $container->define(UserFactory::class);
 
         return $container;
     }

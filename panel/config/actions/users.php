@@ -3,8 +3,9 @@
 use Formwork\Panel\Panel;
 use Formwork\Translations\Translation;
 use Formwork\Users\User;
+use Formwork\Users\UserPolicy;
 
-return function (Panel $panel, Translation $translation) {
+return function (Panel $panel, Translation $translation, UserPolicy $userPolicy) {
     $save = [
         'label'   => $translation->translate('panel.modal.action.save'),
         'icon'    => 'check-circle',
@@ -32,7 +33,7 @@ return function (Panel $panel, Translation $translation) {
                 'class'    => 'show-from-md',
                 'uri'      => fn(?User $previousUser) => $previousUser ? $panel->uri("/users/{$previousUser->username()}/profile/") : null,
                 'disabled' => fn(?User $previousUser) => $previousUser === null,
-                'visible'  => fn(User $user) => $panel->user()->canChangeOptionsOf($user),
+                'visible'  => fn(User $user) => $userPolicy->canEdit($user, by: $panel->user()),
             ],
             'next' => [
                 'label'    => $translation->translate('panel.users.nextUser'),
@@ -41,7 +42,7 @@ return function (Panel $panel, Translation $translation) {
                 'class'    => 'show-from-md',
                 'uri'      => fn(?User $nextUser) => $nextUser ? $panel->uri("/users/{$nextUser->username()}/profile/") : null,
                 'disabled' => fn(?User $nextUser) => $nextUser === null,
-                'visible'  => fn(User $user) => $panel->user()->canChangeOptionsOf($user),
+                'visible'  => fn(User $user) => $userPolicy->canEdit($user, by: $panel->user()),
             ],
             'delete' => [
                 'label'    => $translation->translate('panel.users.deleteUser'),
@@ -49,12 +50,12 @@ return function (Panel $panel, Translation $translation) {
                 'iconOnly' => true,
                 'command'  => 'deleteUser',
                 'data'     => fn(User $user) => ['action' => $panel->uri("/users/{$user->username()}/delete/")],
-                'disabled' => fn(User $user) => !$panel->user()->canDeleteUser($user),
-                'visible'  => fn(User $user) => $panel->user()->canChangeOptionsOf($user),
+                'disabled' => fn(User $user) => !$userPolicy->canDelete($user, by: $panel->user()),
+                'visible'  => fn(User $user) => $userPolicy->canEdit($user, by: $panel->user()),
             ],
             'save' => [
                 ...$save,
-                'visible' => fn(User $user) => $panel->user()->canChangeOptionsOf($user),
+                'visible' => fn(User $user) => $userPolicy->canEdit($user, by: $panel->user()),
             ],
         ],
 
@@ -70,7 +71,7 @@ return function (Panel $panel, Translation $translation) {
                         'icon'     => 'trash',
                         'command'  => 'deleteUser',
                         'data'     => fn(User $user) => ['action' => $panel->uri("/users/{$user->username()}/delete/")],
-                        'disabled' => fn(User $user) => !$panel->user()->canDeleteUser($user),
+                        'disabled' => fn(User $user) => !$userPolicy->canDelete($user, by: $panel->user()),
                     ],
                 ],
             ],
@@ -82,7 +83,7 @@ return function (Panel $panel, Translation $translation) {
                 'label'    => $translation->translate('panel.user.image.actions'),
                 'icon'     => 'ellipsis-v',
                 'iconOnly' => true,
-                'visible'  => fn(User $user) => $panel->user()->canChangeOptionsOf($user) && $user->image() !== null,
+                'visible'  => fn(User $user) => $userPolicy->canEdit($user, by: $panel->user()) && $user->image() !== null,
                 'children' => [
                     'delete' => [
                         'label'   => $translation->translate('panel.user.image.delete'),

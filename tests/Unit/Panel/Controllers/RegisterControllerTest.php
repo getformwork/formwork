@@ -3,23 +3,24 @@
 namespace Formwork\Tests\Unit\Panel\Controllers;
 
 use Formwork\App;
+use Formwork\Authentication\Authenticator;
+use Formwork\Authentication\RateLimiter;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\Session\CsrfToken;
+use Formwork\Log\Registry;
 use Formwork\Panel\Controllers\RegisterController;
 use Formwork\Panel\Events\PanelLoggedInEvent;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
+use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\Unit\Panel\BuildsPanelControllers;
+use Formwork\Tests\Unit\Users\BuildsUsers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Users\User;
-use Formwork\Users\UserFactory;
-use Formwork\Users\Users;
-use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -29,6 +30,13 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class RegisterControllerTest extends TestCase
 {
     use BuildsPanelControllers;
+    use BuildsUsers;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->setUpUsers();
+    }
 
     protected function tearDown(): void
     {
@@ -45,13 +53,9 @@ final class RegisterControllerTest extends TestCase
 
     public function testUsersAreNotCreatedWhenUsersExist(): void
     {
-        $users = $this->createMock(Users::class);
-        $users->expects($this->never())->method('set');
+        $this->register(self::validInput(), usersExist: true);
 
-        $this->register(self::validInput(), usersExist: true, users: $users);
-
-        $this->assertDirectoryDoesNotExist($this->accountsPath() . '/newadmin.yaml');
-        $this->assertFileDoesNotExist($this->accountsPath() . '/newadmin.yaml');
+        $this->assertFileDoesNotExist($this->accountsPath . '/newadmin.yaml');
     }
 
     public function testRegistrationFormGeneratesACsrfToken(): void
@@ -71,7 +75,7 @@ final class RegisterControllerTest extends TestCase
         $response = $this->register($input);
 
         $this->assertSame(ResponseStatus::UnprocessableEntity, $response->status());
-        $this->assertFileDoesNotExist($this->accountsPath() . '/newadmin.yaml');
+        $this->assertFileDoesNotExist($this->accountsPath . '/newadmin.yaml');
     }
 
     /**
@@ -95,24 +99,15 @@ final class RegisterControllerTest extends TestCase
             $loggedIn[] = $event->user();
         });
 
-        // The user is authenticated by the application, which must find the new user in its own collection
-        $users = App::instance()->getService(Users::class);
+        $session = new InMemorySessionFixture();
 
-        try {
-            $response = $this->register(self::validInput(), users: $users, services: [EventDispatcher::class => $events]);
+        $response = $this->register(self::validInput(), session: $session, services: [EventDispatcher::class => $events]);
 
-            $this->assertOutcome(['to' => 'panel.index'], $response);
-            $this->assertFileExists($this->accountsPath() . '/newadmin.yaml');
-            $this->assertSame('admin', $users->get('newadmin')?->role()->id());
-            $this->assertCount(1, $loggedIn);
-            $this->assertSame('newadmin', $loggedIn[0]->username());
-        } finally {
-            $users->remove('newadmin');
-
-            if (FileSystem::exists($this->accountsPath() . '/newadmin.yaml')) {
-                FileSystem::delete($this->accountsPath() . '/newadmin.yaml');
-            }
-        }
+        $this->assertOutcome(['to' => 'panel.index'], $response);
+        $this->assertSame('admin', $this->readAccount('newadmin')['role']);
+        $this->assertSame('newadmin', $session->get(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertCount(1, $loggedIn);
+        $this->assertSame('newadmin', $loggedIn[0]->username());
     }
 
     public function testRegistrationFormIsDisplayed(): void
@@ -128,22 +123,16 @@ final class RegisterControllerTest extends TestCase
         return ['fullname' => 'New Admin', 'username' => 'newadmin', 'password' => 'a-long-password', 'email' => 'admin@example.test', 'language' => 'en'];
     }
 
-    private function siteUsers(bool $exist): Users
-    {
-        return new Users($exist ? ['user' => $this->createStub(User::class)] : [], App::instance()->users()->roles());
-    }
-
-    private function accountsPath(): string
-    {
-        return App::instance()->rootPath() . '/site/users/accounts';
-    }
-
     /**
      * @param array<string, string> $input
      * @param array<string, object> $services
      */
-    private function register(array $input = [], string $method = 'POST', bool $usersExist = false, ?Users $users = null, array $services = []): Response
+    private function register(array $input = [], string $method = 'POST', bool $usersExist = false, ?InMemorySessionFixture $session = null, array $services = []): Response
     {
+        if ($usersExist) {
+            $this->writeAccount(['username' => 'user']);
+        }
+
         $app = App::instance();
         $schemes = $app->getService(Schemes::class);
 
@@ -158,6 +147,10 @@ final class RegisterControllerTest extends TestCase
             server: ['REQUEST_METHOD' => $method],
         );
 
-        return $controller->register($schemes, $app->getService(UserFactory::class), $users ?? $this->siteUsers($usersExist));
+        $session ??= new InMemorySessionFixture();
+        $users = $this->users($session);
+        $rateLimiter = new RateLimiter(new Registry(TESTS_TMP_PATH . '/attempts.json'), 10, 300, TESTS_TMP_PATH, $this->panelRequest ?? new Request());
+
+        return $controller->register($schemes, $this->userFactory(), $users, new Authenticator($users, $session, $rateLimiter));
     }
 }

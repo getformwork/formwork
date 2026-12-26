@@ -34,7 +34,11 @@ final class AccessGuard
             return;
         }
 
-        if ($this->users->isEmpty()) {
+        if ($this->users->loggedIn() !== null) {
+            return;
+        }
+
+        if ($this->users->count() === 0) {
             // Register panel if no user exists
 
             if (!$this->request->isLocalhost()) {
@@ -45,7 +49,7 @@ final class AccessGuard
             if (!in_array($route->getName(), ['panel.register', 'panel.assets'], true)) {
                 $routeActionResolvedEvent->setAction(fn() => new RedirectResponse($this->app->uri()->route('panel.register')));
             }
-        } elseif (!$this->users->loggedIn()) {
+        } else {
             // Redirect to login if user is not logged in
 
             if (in_array($route->getName(), ['panel.login', 'panel.logout', 'panel.assets'], true)) {

@@ -58,8 +58,7 @@ class Authenticator
         try {
             $this->rateLimiter->assertAllowed();
 
-            /** @var ?User */
-            $user = $this->users->find(fn(User $user) => $user->username() === $login || $user->email() === $login);
+            $user = $this->users->find($login) ?? $this->users->where('email', $login)->first();
 
             if (!$user?->verifyPassword($password)) {
                 throw new AuthenticationFailedException(sprintf('Authentication failed for "%s"', $login));
@@ -90,7 +89,7 @@ class Authenticator
         $this->session->set(self::SESSION_LOGGED_USER_KEY, $user->username());
 
         $user->set('lastAccess', time());
-        $user->save();
+        $this->users->save($user);
     }
 
     /**
@@ -115,16 +114,9 @@ class Authenticator
 
     /**
      * Get currently logged in user if any
-     *
-     * No session is started for visitors who have none.
      */
     public function getUser(): ?User
     {
-        if (!$this->session->isStarted() && !$this->session->hasPrevious()) {
-            return null;
-        }
-
-        $username = $this->session->get(self::SESSION_LOGGED_USER_KEY);
-        return $this->users->find(fn(User $user) => $user->username() === $username);
+        return $this->users->loggedIn();
     }
 }

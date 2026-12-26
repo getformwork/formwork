@@ -964,6 +964,34 @@ final class PageTest extends TestCase
         $this->assertDirectoryDoesNotExist($path);
     }
 
+    public function testPagesCanBeSavedDuplicatedAndDeletedFromThemselves(): void
+    {
+        $pages = $this->pagesFromFixture();
+        $page = $this->temporaryPage('original', pages: $pages);
+
+        $page->set('title', 'Changed');
+        $page->save('en');
+        $duplicate = $page->duplicate(['title' => 'Copy'], 'en');
+
+        $this->assertSame('Changed', $this->pageAt($this->pagesFromPath($pages->path()), '/original/')->title());
+        $this->assertSame('Copy', $this->pageAt($this->pagesFromPath($pages->path()), '/original-copy/')->title());
+
+        $duplicate->delete(allLanguages: true);
+
+        $this->assertNull($pages->find('/original-copy/'));
+        $this->assertDirectoryDoesNotExist((string) $duplicate->path());
+    }
+
+    public function testCollectionsCannotSaveOrDeletePagesByReadingTheirValues(): void
+    {
+        $pages = $this->pagesFromFixture();
+        $count = $pages->count();
+
+        $this->assertCount(0, $pages->all()->filterBy('delete'));
+        $this->assertCount(0, $pages->all()->filterBy('duplicate'));
+        $this->assertCount($count, $this->pagesFromPath($pages->path())->all());
+    }
+
     public function testPageWithChildrenCannotBeDuplicatedOrDeleted(): void
     {
         $pages = $this->pagesFromFixture();

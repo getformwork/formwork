@@ -4,14 +4,19 @@ namespace Formwork\Tests\Unit\Users;
 
 use Formwork\App;
 use Formwork\Config\Config;
+use Formwork\Events\EventDispatcher;
 use Formwork\Files\FileFactory;
-use Formwork\Http\Request;
+use Formwork\Http\Session\Session;
+use Formwork\Parsers\Yaml;
+use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Users\Fixtures\TestableUserFixture;
+use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Translations\Translations;
 use Formwork\Users\Permissions;
 use Formwork\Users\Role;
 use Formwork\Users\RoleCollection;
+use Formwork\Users\User;
+use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 
@@ -43,27 +48,72 @@ trait BuildsUsers
         ]);
     }
 
-    protected function users(): Users
+    /**
+     * Get the users with the accounts in the sandbox
+     */
+    protected function users(?Session $session = null, ?EventDispatcher $eventDispatcher = null, ?RoleCollection $roleCollection = null): Users
     {
-        return new Users([], $this->roles());
+        $roleCollection ??= $this->roles();
+
+        return new Users(
+            'users',
+            $this->usersConfig(),
+            $roleCollection,
+            App::instance()->schemes(),
+            $this->userFactory($roleCollection),
+            $session ?? new InMemorySessionFixture(),
+            $eventDispatcher ?? new EventDispatcher(),
+        );
+    }
+
+    protected function userFactory(?RoleCollection $roleCollection = null): UserFactory
+    {
+        $container = new Container();
+        $container->define(Config::class, $this->usersConfig());
+        $container->define(RoleCollection::class, $roleCollection ?? $this->roles());
+        $container->define(FileFactory::class, App::instance()->getService(FileFactory::class));
+
+        return new UserFactory($container);
     }
 
     /**
+     * Create a user without an account
+     *
      * @param array<string, mixed> $data
      */
-    protected function makeUser(array $data, ?Users $users = null): TestableUserFixture
+    protected function makeUser(array $data): User
     {
-        $users ??= $this->users();
+        return $this->userFactory()->make($data);
+    }
 
-        $config = new Config(['system' => ['users' => ['paths' => ['accounts' => $this->accountsPath, 'images' => $this->imagesPath]]]], resolved: true);
-        $request = new Request(server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']);
+    /**
+     * Write the account of a user
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function writeAccount(array $data): void
+    {
+        Yaml::encodeToFile($data, FileSystem::joinPaths($this->accountsPath, "{$data['username']}.yaml"));
+    }
 
-        $user = new TestableUserFixture($data, $config, $request, App::instance()->getService(FileFactory::class), $users);
+    /**
+     * Read the account of a user
+     *
+     * @return array<string, mixed>
+     */
+    protected function readAccount(string $username): array
+    {
+        return Yaml::parseFile(FileSystem::joinPaths($this->accountsPath, "{$username}.yaml"));
+    }
 
-        if (isset($data['username'])) {
-            $users->set($data['username'], $user);
-        }
+    protected function createImage(string $name, ?string $directory = null): void
+    {
+        $image = imagecreatetruecolor(4, 4);
+        imagepng($image, ($directory ?? $this->imagesPath) . '/' . $name);
+    }
 
-        return $user;
+    private function usersConfig(): Config
+    {
+        return new Config(['system' => ['users' => ['paths' => ['accounts' => $this->accountsPath, 'images' => $this->imagesPath]]]], resolved: true);
     }
 }

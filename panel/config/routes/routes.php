@@ -1,6 +1,7 @@
 <?php
 
 use Formwork\App;
+use Formwork\Authentication\Authenticator;
 use Formwork\Config\Config;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\RedirectResponse;
@@ -359,7 +360,7 @@ return [
         ],
 
         'panel.request.validateCsrf' => [
-            'action' => static function (App $app, Request $request, Translations $translations, Panel $panel, CsrfToken $csrfToken) {
+            'action' => static function (App $app, Request $request, Translations $translations, Panel $panel, Authenticator $authenticator, CsrfToken $csrfToken) {
                 $tokenName = $panel->csrfTokenName();
                 $token = (string) $request->input()->get('csrf-token');
 
@@ -367,7 +368,7 @@ return [
                     $csrfToken->destroy($tokenName);
 
                     if ($panel->isLoggedIn()) {
-                        $panel->user()->logout();
+                        $authenticator->logout();
                     }
 
                     $panel->notify(

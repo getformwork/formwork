@@ -2,6 +2,7 @@
 
 namespace Formwork\Tests\Unit\Panel;
 
+use Formwork\App;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
@@ -13,6 +14,7 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\TestInstallation;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Users\User;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -66,6 +68,8 @@ final class PanelRoutesTest extends TestCase
         yield 'the dashboard' => ['user', 'GET', '/panel/dashboard/', ['status' => 200, 'title' => 'Dashboard | Formwork']];
         yield 'the pages redirect to the tree' => ['user', 'GET', '/panel/pages/', ['status' => 302, 'to' => '/panel/pages/tree/']];
         yield 'the users' => ['user', 'GET', '/panel/users/', ['status' => 200, 'title' => 'Users | Formwork']];
+        yield 'the profile of another user' => ['user', 'GET', '/panel/users/another-user/profile/', ['status' => 200, 'title' => 'another-user user profile | Formwork']];
+        yield 'editors can open their own profile' => ['another-user', 'GET', '/panel/users/another-user/profile/', ['status' => 200]];
         yield 'logged in users are sent away from the login' => ['user', 'GET', '/panel/login/', ['status' => 302, 'to' => '/panel/']];
         yield 'unknown pages' => ['user', 'GET', '/panel/nope/', ['status' => 404]];
         yield 'editors can open the dashboard' => ['another-user', 'GET', '/panel/dashboard/', ['status' => 200]];
@@ -94,6 +98,30 @@ final class PanelRoutesTest extends TestCase
         $this->send('GET', '/panel/logout/');
 
         $this->assertSame('/panel/login/', $this->describe($this->send('GET', '/panel/dashboard/'))['to'] ?? null);
+    }
+
+    public function testRequestsWithoutAValidTokenEndTheSession(): void
+    {
+        $this->logIn('user');
+
+        $this->assertSame('/panel/login/', $this->describe($this->send('POST', '/panel/users/another-user/delete/', ['csrf-token' => 'wrong']))['to'] ?? null);
+        $this->assertSame('/panel/login/', $this->describe($this->send('GET', '/panel/dashboard/'))['to'] ?? null);
+        $this->assertInstanceOf(User::class, App::instance()->users()->find('another-user'));
+    }
+
+    public function testUsersAreCreatedEditedAndDeleted(): void
+    {
+        $this->logIn('user');
+
+        $this->submit('/panel/users/new/', ['newUserModal' => ['fullname' => 'New User', 'username' => 'newuser', 'password' => 'a-long-password', 'email' => 'new@example.test', 'language' => 'en', 'role' => 'editor']]);
+        $this->assertSame('New User', App::instance()->users()->find('newuser')?->fullname());
+
+        $this->submit('/panel/users/newuser/profile/', ['fullname' => 'Changed User', 'email' => 'new@example.test', 'language' => 'en', 'role' => 'admin', 'colorScheme' => 'dark']);
+        $user = App::instance()->users()->all()->get('newuser');
+        $this->assertSame(['Changed User', 'admin'], [$user?->fullname(), $user?->role()->id()]);
+
+        $this->submit('/panel/users/newuser/delete/', []);
+        $this->assertNull(App::instance()->users()->find('newuser'));
     }
 
     public function testTooLargeRequestsAreRejected(): void
@@ -151,6 +179,18 @@ final class PanelRoutesTest extends TestCase
         yield 'uploads to child pages in a language' => ['/panel/pages/blog/first/edit/language/it/', true, 'upload'];
         yield 'saving pages' => ['/panel/pages/about/edit/', false, 'edit'];
         yield 'saving pages in a language' => ['/panel/pages/about/edit/language/it/', false, 'edit'];
+    }
+
+    /**
+     * Submit a form with the token of the page of the users
+     *
+     * @param array<string, mixed> $input
+     */
+    private function submit(string $uri, array $input): void
+    {
+        preg_match('/name="csrf-token" (?:value|content)="([^"]+)"/', $this->send('GET', '/panel/users/')->content(), $matches);
+
+        $this->assertSame(302, $this->send('POST', $uri, [...$input, 'csrf-token' => $matches[1] ?? ''])->status()->code());
     }
 
     /**

@@ -12,7 +12,6 @@ use Formwork\Log\Registry;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Users\RoleCollection;
 use Formwork\Users\Users;
 use Formwork\Users\UsersServiceProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -60,7 +59,7 @@ final class AuthenticationServiceTest extends TestCase
         $container->define(App::class, App::instance());
         $container->define(Request::class, $request);
         $container->define(Session::class, $request->session());
-        $container->define(Users::class, new Users([], new RoleCollection()));
+        $container->define(Users::class, $this->createStub(Users::class));
 
         return $container;
     }
