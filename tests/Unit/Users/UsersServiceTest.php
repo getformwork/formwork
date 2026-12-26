@@ -16,6 +16,7 @@ use Formwork\Router\Route;
 use Formwork\Router\RouteParams;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\Unit\Users\Fixtures\PermissionActionsFixture;
@@ -37,6 +38,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesTempDirectory]
 final class UsersServiceTest extends TestCase
 {
+    use BuildsTranslations;
+
     private string $rolesPath;
 
     private string $accountsPath;
@@ -229,8 +232,7 @@ final class UsersServiceTest extends TestCase
     private function container(): Container
     {
         $config = new Config(['system' => [
-            'translations' => ['fallback' => 'en'],
-            'users'        => ['paths' => ['roles' => $this->rolesPath, 'accounts' => $this->accountsPath, 'images' => TESTS_TMP_PATH . '/users/images']],
+            'users' => ['paths' => ['roles' => $this->rolesPath, 'accounts' => $this->accountsPath, 'images' => TESTS_TMP_PATH . '/users/images']],
         ]], resolved: true);
 
         $container = new Container();
@@ -240,7 +242,7 @@ final class UsersServiceTest extends TestCase
         $container->define(Config::class, $config);
         $container->define(Session::class, new InMemorySessionFixture());
         $container->define(Schemes::class, App::instance()->schemes());
-        $container->define(Translations::class, new Translations($config));
+        $container->define(Translations::class, $this->translationsWith([]));
         $container->define(FileFactory::class, App::instance()->getService(FileFactory::class));
 
         return $container;

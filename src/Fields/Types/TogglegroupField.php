@@ -49,14 +49,6 @@ class TogglegroupField extends Field
         return $this->castOption($value);
     }
 
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion', 'options'],
-        ];
-    }
-
     /**
      * Cast the key of an option to boolean or number if possible
      */

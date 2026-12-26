@@ -25,6 +25,6 @@ final class CountedFieldFixture extends Field
 
     protected function defaults(): array
     {
-        return [...parent::defaults(), 'default' => 'Counted', 'translate' => ['label']];
+        return [...parent::defaults(), 'default' => 'Counted'];
     }
 }

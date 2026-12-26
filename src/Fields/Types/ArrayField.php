@@ -161,8 +161,7 @@ class ArrayField extends Field
     {
         return [
             ...parent::defaults(),
-            'default'   => [],
-            'translate' => ['label', 'description', 'suggestion', 'placeholderKey', 'placeholderValue'],
+            'default' => [],
         ];
     }
 }

@@ -10,7 +10,7 @@ use Formwork\Data\Traits\DataMultipleSetter;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
 use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Exceptions\ValidationException;
-use Formwork\Fields\Translations\Translations;
+use Formwork\Translations\Translations;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 use Formwork\Utils\Str;
@@ -30,14 +30,18 @@ abstract class Field implements Arrayable, Stringable
         set as protected baseSet;
         remove as protected baseRemove;
     }
-    use Translations;
 
     /**
      * Keys that should not be translated
      *
      * @var list<string>
      */
-    protected const array UNTRANSLATABLE_KEYS = ['name', 'type', 'value', 'default', 'translate'];
+    protected const array UNTRANSLATABLE_KEYS = ['name', 'type', 'value', 'default', 'items'];
+
+    /**
+     * Translations whose current translation is used
+     */
+    protected Translations $translations;
 
     /**
      * Field validation status
@@ -80,6 +84,16 @@ abstract class Field implements Arrayable, Stringable
     public function name(): string
     {
         return $this->name;
+    }
+
+    /**
+     * Set the translations whose current translation is used, also when it changes after
+     *
+     * @since 2.5.0
+     */
+    public function setTranslations(Translations $translations): void
+    {
+        $this->translations = $translations;
     }
 
     /**
@@ -287,7 +301,9 @@ abstract class Field implements Arrayable, Stringable
             $this->validate();
             return null;
         } catch (ValidationException $e) {
-            return $this->translation()?->translate('fields.error.' . ($e->getIdentifier() ?? 'invalidValue'), ...array_values($e->getContext() ?? []));
+            return isset($this->translations)
+                ? $this->translations->getCurrent()->translate('fields.error.' . ($e->getIdentifier() ?? 'invalidValue'), ...array_values($e->getContext() ?? []))
+                : null;
         }
     }
 
@@ -321,11 +337,9 @@ abstract class Field implements Arrayable, Stringable
             $value = $value->value();
         }
 
-        if ($this->isTranslatable($key)) {
-            return $this->translate($value);
-        }
-
-        return $value;
+        return isset($this->translations) && !in_array($key, self::UNTRANSLATABLE_KEYS, true)
+            ? $this->translate($value)
+            : $value;
     }
 
     public function set(string $key, mixed $value): void
@@ -410,24 +424,6 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Check if a field key is translatable
-     */
-    protected function isTranslatable(string $key): bool
-    {
-        if (in_array($key, self::UNTRANSLATABLE_KEYS, true)) {
-            return false;
-        }
-
-        $translatable = $this->baseGet('translate', true);
-
-        if (is_array($translatable)) {
-            return in_array($key, $translatable, true);
-        }
-
-        return $translatable;
-    }
-
-    /**
      * Get the default field data
      *
      * @return array<string, mixed>
@@ -441,5 +437,17 @@ abstract class Field implements Arrayable, Stringable
             'visible'  => true,
             'readonly' => false,
         ];
+    }
+
+    /**
+     * Translate the strings of a value, also when they are nested
+     */
+    private function translate(mixed $value): mixed
+    {
+        return match (true) {
+            is_string($value) => $this->translations->getCurrent()->interpolate($value),
+            is_array($value)  => Arr::map($value, $this->translate(...)),
+            default           => $value,
+        };
     }
 }

@@ -59,40 +59,9 @@ final class SchemeTest extends TestCase
         $this->assertSame('English only', $this->makeScheme('post', ['title' => '{{only.english}}'])->title());
     }
 
-    public function testTitleCanBeDefinedPerLanguage(): void
-    {
-        $scheme = $this->makeScheme('post', ['title' => ['en' => 'Post', 'it' => 'Articolo']]);
-        $this->translations->setCurrent('it');
-
-        $this->assertSame('Articolo', $scheme->title());
-    }
-
     public function testTitleWithUnknownTranslationKeyIsPreservedVerbatim(): void
     {
         $this->assertSame('{{no.such.key}}', $this->makeScheme('post', ['title' => '{{no.such.key}}'])->title());
-    }
-
-    public function testPerLanguageTitleWithUnknownTranslationKeyIsHandled(): void
-    {
-        $scheme = $this->makeScheme('post', ['title' => ['en' => '{{no.such.key}}']]);
-
-        $this->assertSame('{{no.such.key}}', $scheme->title());
-    }
-
-    public function testPerLanguageTitleWithoutTheCurrentLanguageUsesTheFallbackLanguage(): void
-    {
-        $this->setUpSchemes('it');
-
-        $scheme = $this->makeScheme('post', ['title' => ['de' => 'Artikel', 'en' => 'Post']]);
-
-        $this->assertSame('Post', $scheme->title());
-    }
-
-    public function testPerLanguageTitleWithoutTheCurrentAndTheFallbackLanguagesUsesTheFirstOne(): void
-    {
-        $scheme = $this->makeScheme('post', ['title' => ['it' => 'Articolo', 'de' => 'Artikel']]);
-
-        $this->assertSame('Articolo', $scheme->title());
     }
 
     public function testTitlesThatAreNotStringsAreNotTranslated(): void
@@ -104,13 +73,15 @@ final class SchemeTest extends TestCase
         $this->assertSame('2024', $scheme->title());
     }
 
-    public function testTitleIsComputedOnce(): void
+    public function testTitleFollowsTheCurrentLanguageAfterItIsRead(): void
     {
         $scheme = $this->makeScheme('post', ['title' => '{{greeting}}']);
-        $first = $scheme->title();
+
+        $this->assertSame('Hello', $scheme->title());
+
         $this->translations->setCurrent('it');
 
-        $this->assertSame($first, $scheme->title());
+        $this->assertSame('Ciao', $scheme->title());
     }
 
     public function testOptionsAreExposed(): void

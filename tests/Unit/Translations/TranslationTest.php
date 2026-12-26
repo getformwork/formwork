@@ -37,6 +37,16 @@ final class TranslationTest extends TestCase
         $translation->translate('missing');
     }
 
+    public function testKeysInStringsAreInterpolated(): void
+    {
+        $translation = new Translation('it', ['hello' => 'Ciao', 'days' => ['Lun', 'Mar']]);
+        $translation->setFallback(new Translation('en', ['hello' => 'Hello', 'world' => 'World']));
+
+        $this->assertSame('Ciao, World!', $translation->interpolate('{{hello}}, {{world}}!'));
+        $this->assertSame('{{hello}}', $translation->interpolate('\{{hello}}'));
+        $this->assertSame('{{missing}} {{days}}', $translation->interpolate('{{missing}} {{days}}'));
+    }
+
     public function testArgumentsAreFormattedWithSprintf(): void
     {
         $translation = new Translation('en', [

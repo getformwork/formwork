@@ -14,7 +14,7 @@ final class SectionCollectionTest extends TestCase
 
     protected function layoutCollection(array $data): SectionCollection
     {
-        return new SectionCollection($data);
+        return new SectionCollection($data, $this->translationsWith([]));
     }
 
     protected function layoutItemClass(): string

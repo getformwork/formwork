@@ -14,7 +14,7 @@ final class TabCollectionTest extends TestCase
 
     protected function layoutCollection(array $data): TabCollection
     {
-        return new TabCollection($data);
+        return new TabCollection($data, $this->translationsWith([]));
     }
 
     protected function layoutItemClass(): string

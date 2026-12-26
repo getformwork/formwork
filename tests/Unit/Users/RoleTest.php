@@ -49,6 +49,11 @@ final class RoleTest extends TestCase
         $this->assertSame('Role: Editor!', $role->title());
     }
 
+    public function testTitlesWithUnknownKeysAreReturnedAsTheyAre(): void
+    {
+        $this->assertSame('{{role.missing}}', new Role('editor', '{{role.missing}}', new Permissions([]), $this->translations())->title());
+    }
+
     private function translations(): Translations
     {
         FileSystem::write(TESTS_TMP_PATH . '/en.yaml', "role.editor: Editor\n");

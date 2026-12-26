@@ -115,12 +115,4 @@ class PageField extends Field
 
         return Constraint::isEmpty($value) ? null : $value;
     }
-
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion'],
-        ];
-    }
 }

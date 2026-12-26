@@ -3,6 +3,7 @@
 namespace Formwork\Translations;
 
 use Formwork\Utils\Arr;
+use Formwork\Utils\Str;
 use InvalidArgumentException;
 use Stringable;
 
@@ -67,6 +68,24 @@ class Translation
         }
 
         throw new InvalidArgumentException(sprintf('Invalid language string "%s"', $key));
+    }
+
+    /**
+     * Return a string with the keys between `{{` and `}}` replaced by their language strings
+     *
+     * Invalid keys are left as they are
+     *
+     * @since 3.0.0
+     */
+    public function interpolate(string $string): string
+    {
+        return Str::interpolate($string, function (string $key): string {
+            try {
+                return $this->translate($key);
+            } catch (InvalidArgumentException) {
+                return '{{' . $key . '}}';
+            }
+        });
     }
 
     /**

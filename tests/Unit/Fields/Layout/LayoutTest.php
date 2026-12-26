@@ -5,13 +5,15 @@ namespace Formwork\Tests\Unit\Fields\Layout;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Fields\Layout\Section;
 use Formwork\Fields\Layout\Tab;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
-use Formwork\Translations\Translation;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Layout::class)]
 final class LayoutTest extends TestCase
 {
+    use BuildsTranslations;
+
     public function testEmptyLayoutHasNoSectionsOrTabs(): void
     {
         $layout = $this->layout([]);
@@ -93,6 +95,6 @@ final class LayoutTest extends TestCase
      */
     private function layout(array $data): Layout
     {
-        return new Layout($data, new Translation('en', ['greeting' => 'Hello']));
+        return new Layout($data, $this->translationsWith(['greeting' => 'Hello']));
     }
 }

@@ -91,12 +91,4 @@ class NumberField extends Field
 
         return $value;
     }
-
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion', 'placeholder'],
-        ];
-    }
 }

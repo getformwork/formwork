@@ -52,12 +52,4 @@ class DurationField extends NumberField
 
         return $value;
     }
-
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion'],
-        ];
-    }
 }

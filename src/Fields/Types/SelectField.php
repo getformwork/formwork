@@ -56,8 +56,7 @@ class SelectField extends Field
     {
         return [
             ...parent::defaults(),
-            'default'   => '',
-            'translate' => ['label', 'description', 'suggestion', 'options'],
+            'default' => '',
         ];
     }
 }

@@ -82,7 +82,7 @@ trait BuildsSchemes
 
     /**
      * @param array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,

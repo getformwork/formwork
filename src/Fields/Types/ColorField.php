@@ -29,12 +29,4 @@ class ColorField extends Field
 
         return strtolower($value);
     }
-
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion', 'placeholder'],
-        ];
-    }
 }

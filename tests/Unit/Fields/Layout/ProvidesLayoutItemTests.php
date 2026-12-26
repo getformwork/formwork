@@ -4,7 +4,8 @@ namespace Formwork\Tests\Unit\Fields\Layout;
 
 use Formwork\Fields\Layout\Section;
 use Formwork\Fields\Layout\Tab;
-use Formwork\Translations\Translation;
+use Formwork\Tests\BuildsTranslations;
+use Formwork\Translations\Translations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -15,6 +16,8 @@ use PHPUnit\Framework\TestCase;
  */
 trait ProvidesLayoutItemTests
 {
+    use BuildsTranslations;
+
     public function testNameIsReturned(): void
     {
         $this->assertSame('main', ($this->layoutItem(['name' => 'main']))->name());
@@ -63,53 +66,16 @@ trait ProvidesLayoutItemTests
         $this->assertNull(($this->layoutItem([]))->label());
     }
 
-    public function testLabelIsReturnedVerbatimWithoutTranslation(): void
-    {
-        $this->assertSame('{{greeting}}', ($this->layoutItem(['label' => '{{greeting}}']))->label());
-    }
-
     public function testLabelInterpolatesTranslationStrings(): void
     {
         $item = $this->layoutItem(['label' => '{{greeting}} there']);
-        $item->setTranslation($this->translation('en'));
 
         $this->assertSame('Hello there', $item->label());
-    }
-
-    public function testLabelUsesTheLanguageSpecificValue(): void
-    {
-        $item = $this->layoutItem(['label' => ['en' => 'Main', 'it' => 'Principale']]);
-        $item->setTranslation($this->translation('it'));
-
-        $this->assertSame('Principale', $item->label());
-    }
-
-    public function testLabelDoesNotChangeBetweenLanguagesOnceTranslationIsReplaced(): void
-    {
-        $item = $this->layoutItem(['label' => '{{greeting}}']);
-        $item->setTranslation($this->translation('en'));
-        $this->assertSame('Hello', $item->label());
-
-        $item->setTranslation($this->translation('it'));
-        $this->assertSame('Ciao', $item->label());
-    }
-
-    public function testLabelDefinedOnlyForOtherLanguagesDoesNotBreak(): void
-    {
-        /** @todo */
-        $this->markTestSkipped('This fallback behavior is not yet implemented since it is a breaking change.');
-
-        // @phpstan-ignore deadCode.unreachable
-        $item = $this->layoutItem(['name' => 'main', 'label' => ['it' => 'Principale']]);
-        $item->setTranslation($this->translation('en'));
-
-        $this->assertIsString($item->label());
     }
 
     public function testLabelWithUnknownTranslationKeyDoesNotBreak(): void
     {
         $item = $this->layoutItem(['label' => '{{no.such.key}}']);
-        $item->setTranslation($this->translation('en'));
 
         $this->assertSame('{{no.such.key}}', $item->label());
     }
@@ -117,7 +83,6 @@ trait ProvidesLayoutItemTests
     public function testEscapedInterpolationSequencesAreNotTranslated(): void
     {
         $item = $this->layoutItem(['label' => '\{{greeting}}']);
-        $item->setTranslation($this->translation('en'));
 
         $this->assertSame('{{greeting}}', $item->label());
     }
@@ -126,7 +91,6 @@ trait ProvidesLayoutItemTests
     public function testNonStringLabelsAreReturnedUntouched(mixed $label): void
     {
         $item = $this->layoutItem(['label' => $label]);
-        $item->setTranslation($this->translation('en'));
 
         $this->assertSame($label, $item->get('label'));
     }
@@ -144,10 +108,13 @@ trait ProvidesLayoutItemTests
     /**
      * @param array<string, mixed> $data
      */
-    abstract protected function layoutItem(array $data): Section|Tab;
+    abstract protected function createItem(array $data, Translations $translations): Section|Tab;
 
-    private function translation(string $code): Translation
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function layoutItem(array $data): Section|Tab
     {
-        return new Translation($code, $code === 'it' ? ['greeting' => 'Ciao'] : ['greeting' => 'Hello']);
+        return $this->createItem($data, $this->translationsWith(['greeting' => 'Hello']));
     }
 }

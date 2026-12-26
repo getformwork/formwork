@@ -39,8 +39,7 @@ class CheckboxField extends Field
     {
         return [
             ...parent::defaults(),
-            'default'   => false,
-            'translate' => ['label', 'description', 'suggestion'],
+            'default' => false,
         ];
     }
 }

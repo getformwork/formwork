@@ -122,12 +122,4 @@ class DateField extends Field
     {
         return $this->hasTime() ? 'Y-m-d H:i:s' : 'Y-m-d';
     }
-
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion', 'placeholder'],
-        ];
-    }
 }

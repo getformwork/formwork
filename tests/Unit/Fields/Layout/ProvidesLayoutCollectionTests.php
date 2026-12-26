@@ -6,6 +6,7 @@ use Formwork\Fields\Layout\Section;
 use Formwork\Fields\Layout\SectionCollection;
 use Formwork\Fields\Layout\Tab;
 use Formwork\Fields\Layout\TabCollection;
+use Formwork\Tests\BuildsTranslations;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
@@ -16,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  */
 trait ProvidesLayoutCollectionTests
 {
+    use BuildsTranslations;
+
     public function testItemsAreKeyedAndNamedByTheirKey(): void
     {
         $collection = $this->layoutCollection(['main' => ['fields' => ['a']], 'side' => []]);

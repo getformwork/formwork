@@ -11,6 +11,7 @@ use Formwork\Fields\FieldFactory;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
@@ -23,6 +24,8 @@ use stdClass;
 #[UsesTempDirectory]
 final class SchemesServiceTest extends TestCase
 {
+    use BuildsTranslations;
+
     private ?Closure $originalLoader = null;
 
     protected function setUp(): void
@@ -102,15 +105,14 @@ final class SchemesServiceTest extends TestCase
     private function container(): Container
     {
         $config = new Config(['system' => [
-            'schemes'      => ['paths' => ['system' => TESTS_TMP_PATH . '/schemes/system', 'site' => TESTS_TMP_PATH . '/schemes/site']],
-            'translations' => ['fallback' => 'en'],
+            'schemes' => ['paths' => ['system' => TESTS_TMP_PATH . '/schemes/system', 'site' => TESTS_TMP_PATH . '/schemes/site']],
         ]], resolved: true);
 
         $container = new Container();
         new ContentServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Config::class, $config);
-        $container->define(Translations::class, new Translations($config));
+        $container->define(Translations::class, $this->translationsWith([]));
         $container->define(DynamicFieldVars::class, new DynamicFieldVars($container, [fn(): array => ['answer' => 42, 'object' => new stdClass()]]));
 
         return $container;

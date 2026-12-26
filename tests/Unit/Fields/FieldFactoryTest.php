@@ -78,17 +78,6 @@ final class FieldFactoryTest extends TestCase
         $this->assertNull($field->value());
     }
 
-    public function testTranslatableKeysComeFromTheTypeUnlessGiven(): void
-    {
-        $data = ['type' => 'counted', 'label' => '{{greeting}}', 'placeholder' => '{{greeting}}'];
-
-        $field = $this->fieldFactory->make('t', $data);
-        $given = $this->fieldFactory->make('t', [...$data, 'translate' => ['placeholder']]);
-
-        $this->assertSame(['Hello', '{{greeting}}'], [$field->label(), $field->placeholder()]);
-        $this->assertSame(['{{greeting}}', 'Hello'], [$given->label(), $given->placeholder()]);
-    }
-
     public function testFieldsAreInstancesOfTheClassOfTheirType(): void
     {
         $this->assertInstanceOf(TextField::class, $this->fieldFactory->make('t', ['type' => 'text']));

@@ -2,20 +2,20 @@
 
 namespace Formwork\Tests\Unit\Fields\Layout;
 
+use Formwork\Fields\Layout\LayoutItem;
 use Formwork\Fields\Layout\Tab;
-use Formwork\Fields\Translations\Translations;
 use Formwork\Tests\TestCase;
+use Formwork\Translations\Translations;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversTrait;
 
 #[CoversClass(Tab::class)]
-#[CoversTrait(Translations::class)]
+#[CoversClass(LayoutItem::class)]
 final class TabTest extends TestCase
 {
     use ProvidesLayoutItemTests;
 
-    protected function layoutItem(array $data): Tab
+    protected function createItem(array $data, Translations $translations): Tab
     {
-        return new Tab($data);
+        return new Tab($data, $translations);
     }
 }

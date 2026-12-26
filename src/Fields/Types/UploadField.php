@@ -148,14 +148,6 @@ class UploadField extends Field
         return $value === [] ? $this->withoutFiles() : $value;
     }
 
-    protected function defaults(): array
-    {
-        return [
-            ...parent::defaults(),
-            'translate' => ['label', 'description', 'suggestion'],
-        ];
-    }
-
     /**
      * Get the value of the field when no file has been uploaded
      *

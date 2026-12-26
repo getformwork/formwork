@@ -105,8 +105,7 @@ abstract class ListField extends Field
     {
         return [
             ...parent::defaults(),
-            'default'   => [],
-            'translate' => ['label', 'description', 'suggestion', 'placeholder'],
+            'default' => [],
         ];
     }
 }

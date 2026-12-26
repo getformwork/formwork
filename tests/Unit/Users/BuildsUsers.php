@@ -9,9 +9,9 @@ use Formwork\Files\FileFactory;
 use Formwork\Http\Session\Session;
 use Formwork\Parsers\Yaml;
 use Formwork\Services\Container;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
-use Formwork\Translations\Translations;
 use Formwork\Users\Permissions;
 use Formwork\Users\Role;
 use Formwork\Users\RoleCollection;
@@ -25,6 +25,8 @@ use Formwork\Utils\FileSystem;
  */
 trait BuildsUsers
 {
+    use BuildsTranslations;
+
     protected string $accountsPath;
 
     protected string $imagesPath;
@@ -39,7 +41,7 @@ trait BuildsUsers
 
     protected function roles(): RoleCollection
     {
-        $translations = new Translations(new Config(['system' => ['translations' => ['fallback' => 'en']]], resolved: true));
+        $translations = $this->translationsWith([]);
 
         return new RoleCollection([
             'admin'  => new Role('admin', 'Administrator', new Permissions(['panel' => true]), $translations),

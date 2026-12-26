@@ -9,10 +9,8 @@ use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Fields\Layout\Layout;
-use Formwork\Translations\Translation;
 use Formwork\Translations\Translations;
 use Formwork\Utils\Arr;
-use Formwork\Utils\Str;
 use InvalidArgumentException;
 
 /**
@@ -24,7 +22,7 @@ class Scheme implements Arrayable
 
     /**
      * @var array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,
@@ -66,18 +64,13 @@ class Scheme implements Arrayable
     protected string $path;
 
     /**
-     * Scheme title
-     */
-    protected string $title;
-
-    /**
      * Scheme options
      */
     protected SchemeOptions $options;
 
     /**
      * @param array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,
@@ -125,26 +118,7 @@ class Scheme implements Arrayable
      */
     public function title(): string
     {
-        if (isset($this->title)) {
-            return $this->title;
-        }
-
-        if (!isset($this->data['title'])) {
-            return $this->title = $this->id;
-        }
-
-        $title = $this->data['title'];
-
-        try {
-            $title = $this->translate($title, $this->translations->getCurrent());
-        } catch (InvalidArgumentException) {
-            // Fall back to the first title available if the translation cannot be resolved
-            if (is_array($title)) {
-                $title = reset($title) ?: $this->id;
-            }
-        }
-
-        return $this->title = $title;
+        return $this->translations->getCurrent()->interpolate($this->data['title'] ?? $this->id);
     }
 
     /**
@@ -280,7 +254,7 @@ class Scheme implements Arrayable
      * Extend the scheme with an array of data
      *
      * @param array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,
@@ -353,41 +327,5 @@ class Scheme implements Arrayable
             $this->data['fields'] ?? [],
             fn($data, $name) => $this->fieldFactory->supports($name, $data),
         );
-    }
-
-    /**
-     * Translate a value
-     */
-    protected function translate(mixed $value, Translation $translation): mixed
-    {
-        $language = $translation->code();
-
-        if (is_array($value)) {
-            if (isset($value[$language])) {
-                $value = $value[$language];
-            } elseif ($value !== []) {
-                // Fall back to the value of the fallback language, or to the first value available
-                $value = $value[$this->translations->getFallback()->code()] ?? reset($value);
-            }
-        } elseif (!is_string($value)) {
-            return $value;
-        }
-
-        // Safe interpolation (returns the placeholder if translation is not found)
-        $interpolate = fn($value) => is_string($value)
-            ? Str::interpolate($value, function (string $key) use ($translation): string {
-                try {
-                    return $translation->translate($key);
-                } catch (InvalidArgumentException) {
-                    return '{{' . $key . '}}';
-                }
-            })
-            : $value;
-
-        if (is_array($value)) {
-            return Arr::map($value, $interpolate);
-        }
-
-        return $interpolate($value);
     }
 }

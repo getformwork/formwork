@@ -25,7 +25,6 @@ fields:
         type: select
         label: Language
         required: true
-        translate: [label]
         options@: translations.available()
 
     role:
