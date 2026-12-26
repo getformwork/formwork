@@ -28,8 +28,7 @@ class DynamicFieldVars
     /**
      * Add the variables returned by a closure
      *
-     * The closure is called once, when the variables are first needed, and gets the services it requires as arguments.
-     * Its variables take precedence over those with the same name added before.
+     * The closure is called only once, when the variables are needed, with the services it requires as arguments
      */
     public function add(Closure $loader): void
     {

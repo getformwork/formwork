@@ -17,14 +17,7 @@ use UnexpectedValueException;
 /**
  * Finds, sorts and counts the items of a content type which match some conditions
  *
- * Values are compared after being converted by the corresponding fields, so dates can be given in any format
- * accepted by their field and `true` corresponds to any value which means it.
- *
- * Queries are immutable: each method returns a new one, so they can be reused.
- * They can be iterated without calling `get()`, but the items are found again each time.
- *
- * Only what is requested is cached: the IDs of the items, the fields given to `select()` or their number,
- * within limit and offset.
+ * Values are compared after being converted by their fields. Queries are immutable: each method returns a new one
  *
  * @since 3.0.0
  *
@@ -135,7 +128,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Sort the items by a field, after the ones already given. By default items have the order of the content type
+     * Sort the items by a field, after the ones already given
      *
      * @param \SORT_ASC|\SORT_DESC $direction
      */
@@ -200,8 +193,7 @@ class Query implements Countable, IteratorAggregate
     /**
      * Get only some fields of the matching items, by ID
      *
-     * Unlike `get()`, values are cached too, so the items are not read again. They are the ones in the data, not converted
-     * by the fields. Missing fields are `null`
+     * Values are the ones in the data, not converted by the fields
      *
      * @return Collection<array<string, mixed>>
      */
@@ -395,7 +387,7 @@ class Query implements Countable, IteratorAggregate
     }
 
     /**
-     * Compare two values of any type: different types are sorted as `null`, booleans, numbers, strings and arrays
+     * Compare two values, also of different types
      */
     private function compare(mixed $a, mixed $b): int
     {

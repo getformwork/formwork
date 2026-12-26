@@ -256,8 +256,7 @@ class Container implements ContainerInterface
     /**
      * Run a callback after a service is resolved, or immediately if it already is
      *
-     * The arguments of the callback are resolved from the container. The service is not resolved if nothing else needs it,
-     * and the callback is kept if the service is defined again
+     * The arguments of the callback are resolved from the container
      *
      * @since 3.0.0
      */

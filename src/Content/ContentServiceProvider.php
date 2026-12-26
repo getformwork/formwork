@@ -87,8 +87,6 @@ final class ContentServiceProvider implements ServiceProviderInterface
 
     /**
      * Get the path of the pages, checking that they are not still in the folder used before Formwork 3.0
-     *
-     * Otherwise the site would be displayed as empty
      */
     private function pagesPath(Config $config, App $app): string
     {

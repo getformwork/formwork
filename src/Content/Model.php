@@ -40,7 +40,7 @@ abstract class Model implements Arrayable
     protected const string MODEL_IDENTIFIER = 'model';
 
     /**
-     * Values of the keys missing from the data, unless the corresponding scheme field has a default value which is not empty
+     * Values of the keys missing from the data
      *
      * @var array<string, mixed>
      */
@@ -65,6 +65,8 @@ abstract class Model implements Arrayable
 
     /**
      * Model fields
+     *
+     * To read a single value use `get()`, which creates only the field needed
      *
      * @final
      */
@@ -186,8 +188,7 @@ abstract class Model implements Arrayable
     /**
      * Set a value by key
      *
-     * The corresponding field, if any, converts the value to the one to store (for example a page to its route),
-     * but does not validate it. Values are validated by `validate()` and before saving the model
+     * The value is converted by the corresponding field, if any, but it is not validated
      */
     public function set(string $key, mixed $value): void
     {
@@ -216,7 +217,7 @@ abstract class Model implements Arrayable
     /**
      * Fill the model with the data it is loaded from
      *
-     * Unlike the ones given to `setMultiple()`, values are not converted by the fields and are not considered modified
+     * Values are not converted by the fields and are not considered modified
      *
      * @param array<string, mixed> $data
      *
@@ -237,8 +238,6 @@ abstract class Model implements Arrayable
 
     /**
      * Get the values of the keys missing from the data of the models with the given scheme
-     *
-     * They are the default values of the scheme fields, unless these are empty, and the ones defined by the model
      *
      * @return array<string, mixed>
      *
@@ -421,8 +420,6 @@ abstract class Model implements Arrayable
     /**
      * Validate the values set since the model was loaded or saved
      *
-     * The other ones are not checked, so that a wrong value already present does not prevent the model from being saved
-     *
      * @throws ValidationException If a value is not valid
      */
     protected function validateModified(): void
@@ -431,7 +428,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Compute the initial values of a new model which have not been set, so that they are saved with it
+     * Set the initial values of a new model which are missing
      */
     protected function setInitialValues(): void
     {
@@ -443,7 +440,7 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Check if the value of a field, or a part of it, has been set since the model was loaded or saved
+     * Check if the value of a field has been modified since the model was loaded or saved
      */
     protected function isModified(string $name): bool
     {

@@ -146,7 +146,7 @@ class RouteFilter
     }
 
     /**
-     * Do not apply the filter to the requests with the given prefix, e.g. because they have their own checks
+     * Exclude the requests with the given prefix from the filter
      *
      * @since 3.0.0
      */

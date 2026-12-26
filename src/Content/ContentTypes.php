@@ -80,7 +80,7 @@ final class ContentTypes
     /**
      * Add the routes of the content types whose items have their own pages
      *
-     * If an item does not exist the route does not match, so that the request can reach the pages and their files
+     * If an item does not exist the route does not match
      *
      * @internal
      */

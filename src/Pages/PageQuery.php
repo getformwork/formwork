@@ -12,8 +12,6 @@ use UnexpectedValueException;
 /**
  * Finds pages using conditions which depend on their schemes and taxonomies
  *
- * Its methods correspond to the ones of the pages and their collections, but only the requested pages are created.
- *
  * @since 3.0.0
  *
  * @extends Query<Page, PageCollection>
@@ -29,7 +27,7 @@ final class PageQuery extends Query
     }
 
     /**
-     * Get only the children of a page, or the pages of the first level if it is `null`, sorted as defined by the respective scheme
+     * Get only the children of a page, or the pages of the first level if it is `null`
      *
      * @see Page::children()
      * @see Pages::children()
@@ -106,8 +104,6 @@ final class PageQuery extends Query
     /**
      * Get the taxonomy terms used by the pages which correspond to the given slugs
      *
-     * All the terms are requested at once, so that wrong slugs do not fill the cache
-     *
      * @param list<string> $slugs
      *
      * @return list<string>
@@ -116,6 +112,7 @@ final class PageQuery extends Query
     {
         $terms = [];
 
+        // All the terms are requested at once, so that wrong slugs do not fill the cache
         foreach ($this->pages->query()->select('template', 'taxonomy') as $page) {
             foreach ((array) $this->pages->comparable($page, "taxonomy.{$taxonomy}", $page['taxonomy'][$taxonomy] ?? []) as $term) {
                 if (is_string($term) && !isset($terms[$term]) && in_array(Str::slug($term), $slugs, true)) {

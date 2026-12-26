@@ -107,7 +107,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get the name of the view used to display the field, or `null` to use the default one for its type
+     * Get the name of the view used to display the field, or `null` for the default one
      *
      * @since 3.0.0
      */
@@ -141,10 +141,9 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get the value returned when the field is read from its model, for example in templates
+     * Get the value returned when the field is read from its model
      *
-     * The type of the result depends only on the type of the field. Values read from files may not be valid,
-     * so the ones that cannot be converted are treated as empty instead of throwing an exception
+     * Values which cannot be converted are treated as empty
      *
      * @since 3.0.0
      */
@@ -154,9 +153,7 @@ abstract class Field implements Arrayable, Stringable
     }
 
     /**
-     * Convert a value of the field to the one used to compare and sort it in queries, which is a scalar, an array or `null`
-     *
-     * The value is the one written in a file or used in a condition, not the one of the field
+     * Convert a value to the one used to compare and sort it in queries
      *
      * @internal
      *
@@ -360,8 +357,6 @@ abstract class Field implements Arrayable, Stringable
 
     /**
      * Validate a value and return it as it should be saved
-     *
-     * The value may be empty, in which case the field is not required
      *
      * @throws ValidationException If the value is not valid
      *

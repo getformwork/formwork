@@ -22,10 +22,8 @@ use UnexpectedValueException;
 /**
  * Represents a content type defined only by the scheme `content.<name>`, without any code
  *
- * Each item is a file of the folder with the name of the content type. The scheme has the options `store`, which is the
- * format of the files, and `sort`, which are the fields the items are sorted by with their direction.
- *
- * With the option `route`, e.g. `/events/{id}/`, items have their own pages, rendered with the option `template`.
+ * The scheme defines the format of the files with `store`, the order of the items with `sort` and their pages
+ * with `route` and `template`
  *
  * @since 3.0.0
  *

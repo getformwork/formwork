@@ -14,8 +14,7 @@ use UnexpectedValueException;
 /**
  * Reads and writes the files of the pages in a content directory
  *
- * The store only knows where the files are and what they contain: what the data mean is up to `Pages` and `Page`.
- * Paths are relative to the content directory, start and end with a separator, e.g. `/2-blog/hello-world/`.
+ * Paths are relative to the content directory and start and end with a separator, e.g. `/2-blog/hello-world/`
  *
  * @internal
  *
@@ -31,7 +30,7 @@ final class PagesStore
     private array $directories = [];
 
     /**
-     * Content files already read by absolute path, used until they change
+     * Get the content files of a page by language, or by an empty string if without a language
      *
      * @var array<string, array{status: string, contentFile: ContentFile|null}>
      */
@@ -62,8 +61,6 @@ final class PagesStore
 
     /**
      * Find the path of a page from its route, or return `null` if it does not exist
-     *
-     * Only the directories which lead to the page are read
      */
     public function find(string $route): ?string
     {
@@ -166,8 +163,6 @@ final class PagesStore
     /**
      * Get a string which changes every time the pages do, or `null` if the changes cannot be detected at the moment
      *
-     * It is based on the status of all the content files, so that the ones edited in place by other programs are detected too
-     *
      * @phpstan-impure
      */
     public function revision(): ?string
@@ -193,7 +188,7 @@ final class PagesStore
     /**
      * Write the content of a page, moving its directory if the path changes
      *
-     * The content file in the same language is replaced, also if it has another template. The other ones are left as they are
+     * The content file in the same language is replaced, the other ones are left as they are
      *
      * @param array<string, mixed> $frontmatter
      * @param string|null          $from        Current path of the page, or `null` if it is new
@@ -295,7 +290,7 @@ final class PagesStore
     }
 
     /**
-     * List the content files and the subdirectories of a directory, reading it only if it has changed since the last time
+     * List the content files and the subdirectories of a directory
      *
      * @return array{status: string, files: list<string>, directories: list<string>}
      */

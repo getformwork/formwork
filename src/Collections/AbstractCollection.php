@@ -844,8 +844,6 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     /**
      * Get the definition from the attributes of the given class and of its parents
      *
-     * Each option is taken from the closest class which gives it
-     *
      * @param class-string<self<mixed>> $class
      */
     private static function resolveClassDefinition(string $class): CollectionAttribute

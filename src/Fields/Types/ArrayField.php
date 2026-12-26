@@ -45,8 +45,6 @@ class ArrayField extends Field
     /**
      * Return the fields for each item in the array
      *
-     * All the items are validated, so that their errors can be displayed
-     *
      * @param array<array-key, mixed> $default
      */
     public function items(array $default = []): FieldCollection

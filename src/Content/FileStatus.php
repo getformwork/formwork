@@ -5,7 +5,7 @@ namespace Formwork\Content;
 /**
  * Holds the status of a file or a directory, to know whether it has changed since the last time it was read
  *
- * It must be read before the content: if this changes in the meantime, the status is already outdated
+ * It must be read before the content of the file
  *
  * @internal
  *

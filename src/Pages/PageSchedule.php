@@ -76,7 +76,7 @@ final readonly class PageSchedule
     }
 
     /**
-     * Get the first time after the given one from which the page is published or no longer published, if any
+     * Get the time of the next change of the published state, if any
      */
     public function nextChange(int $time): ?int
     {

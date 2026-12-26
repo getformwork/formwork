@@ -226,8 +226,6 @@ class DomSanitizer
 
     /**
      * Get the name of an element with its prefix, as it is written in the markup
-     *
-     * `nodeName` is uppercase for the HTML elements
      */
     protected function getElementName(Element $element): string
     {

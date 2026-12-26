@@ -36,6 +36,8 @@ class Scheme implements Arrayable
     /**
      * Cached definitions of the scheme fields whose type exists
      *
+     * Fields whose type does not exist are skipped
+     *
      * @var array<string, array<string, mixed>>
      *
      * @final

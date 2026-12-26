@@ -31,10 +31,8 @@ use UnexpectedValueException;
 /**
  * Finds, saves, duplicates and deletes the pages in a content directory
  *
- * The ID of a page is its route, e.g. `/blog/hello-world/`, so it changes when the page is moved.
- *
- * Queries work on the frontmatter of the content files in the current language, with the default values of the pages in
- * place of the missing ones, along with `content` and the keys in `Pages::PAGE_KEYS`.
+ * The ID of a page is its route, so it changes when the page is moved. Queries work on the content files in the
+ * current language
  *
  * @since 3.0.0
  *
@@ -70,7 +68,7 @@ final class Pages extends ContentType
     private array $pages = [];
 
     /**
-     * Fields used to compare the values by template and name, or `null` if the scheme does not have them
+     * Fields used to compare the values by template and name
      *
      * @var array<string, array<string, Field|null>>
      */
@@ -118,8 +116,7 @@ final class Pages extends ContentType
     /**
      * Get a page by route, or return `null` if it does not exist
      *
-     * The route `/` is the one of the index page. Pages in directories starting with `_` or without a content file
-     * are found, even if they are not listed
+     * Pages which are not listed are found too
      */
     public function find(string $id): ?Page
     {
@@ -131,8 +128,7 @@ final class Pages extends ContentType
     /**
      * Get the page which responds to a route, or `null` if there is none
      *
-     * It can be the route of the page, or one of those defined by the page with `routes.canonical` and `routes.aliases`.
-     * If more pages have the same one, actual routes come first, then the canonical ones
+     * If more pages have the same route, their own ones come first, then the canonical ones
      *
      * @since 3.0.0
      */
@@ -176,7 +172,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the scheme with the options of the first level, which are the same a page has for its children
+     * Get the scheme with the options of the first level
      */
     public function scheme(): Scheme
     {
@@ -204,7 +200,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the last modified time of the content directory, which is updated every time a page is saved
+     * Get the last modified time of the content directory
      */
     public function lastModifiedTime(): int
     {
@@ -311,9 +307,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the page with the given path relative to the content directory, always returning the same instance
-     *
-     * A page has the content of a single language, so it takes the place of the one already created in another language
+     * Get the page with the given path, always returning the same instance
      *
      * @internal
      *
@@ -332,7 +326,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the pages under the given path relative to the content directory, reading only its subdirectories
+     * Get the pages under the given path
      *
      * @param bool $recursive Whether to get also the pages at the lower levels
      *
@@ -431,7 +425,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * The position of the pages is the same in all the languages, while the other values depend on the schemes too
+     * Get the data the given fields depend on, including the language and the schemes
      *
      * @internal
      */
@@ -491,7 +485,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * The values given by the methods of the pages are asked to the pages themselves, creating only the needed ones
+     * Get the value of a field of a page
      *
      * @internal
      */
@@ -593,7 +587,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the default values of the pages with the given scheme, without the ones which cannot be used in queries
+     * Get the default values of the pages with the given scheme which can be used in queries
      *
      * @return array<string, mixed>
      */
@@ -708,11 +702,10 @@ final class Pages extends ContentType
 
     /**
      * Get the pages with the same parent as the given one, which may be included
-     *
-     * They are always listed again, as the children of the parent may not include the ones added recently
      */
     private function siblingsOf(Page $page): PageCollection
     {
+        // The children of the parent may not include the pages added recently, so they are listed again
         return $this->under($page->parent()?->relativePath() ?? DIRECTORY_SEPARATOR);
     }
 
@@ -743,9 +736,7 @@ final class Pages extends ContentType
     }
 
     /**
-     * Get the time used to sort a page by its publish date, which is the last modified one if the date is missing or not valid
-     *
-     * The date is read without loading the fields of the page, as they are not needed to sort many pages
+     * Get the publish date used to sort a page, or its last modified time if missing
      */
     private function publishTimeOf(Page $page): int
     {

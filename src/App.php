@@ -82,7 +82,7 @@ final class App
     private bool $loaded = false;
 
     /**
-     * Page or item being displayed
+     * Get the page or the item being displayed, if any
      */
     private Page|Item|null $currentPage = null;
 
@@ -273,7 +273,7 @@ final class App
     }
 
     /**
-     * Set the page or the item being displayed, e.g. to show the error page instead of the requested one
+     * Set the page or the item being displayed
      *
      * @template T of Page|Item
      *
@@ -358,8 +358,6 @@ final class App
 
     /**
      * Handle a request and get the response, without sending it
-     *
-     * The request is handled by a fresh load of the app.
      *
      * @since 2.4.0
      */

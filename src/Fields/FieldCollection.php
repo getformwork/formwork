@@ -31,8 +31,6 @@ class FieldCollection extends AbstractCollection
     /**
      * Create a collection of the fields of a model which are loaded only when they are accessed
      *
-     * The model is available without loading the fields
-     *
      * @since 3.0.0
      */
     public static function lazy(Model $model): self

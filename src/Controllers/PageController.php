@@ -132,7 +132,7 @@ final class PageController extends AbstractController
     }
 
     /**
-     * Get the response given by the status in place of the page or of its files, or `null` if they can be opened
+     * Get the response given by the page status, if any
      */
     private function getStatusResponse(Page $page): ?Response
     {

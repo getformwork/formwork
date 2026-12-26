@@ -38,7 +38,7 @@ final readonly class PageRoutes
     }
 
     /**
-     * Get the IDs of the pages by the routes they define. If more pages have the same one, canonical routes come first
+     * Get the IDs of the pages by the routes they define
      *
      * @return array<string, string>
      */

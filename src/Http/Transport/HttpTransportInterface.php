@@ -10,9 +10,7 @@ interface HttpTransportInterface
     /**
      * Send a request and return the response stream with its raw header lines
      *
-     * The header lines of every response received while following redirects are returned
-     * in order, each response starting with its HTTP status line. The context options
-     * use the same format of `stream_context_create()`.
+     * The header lines include the ones of the redirects, each response starting with its HTTP status line
      *
      * @param array<string, array<string, mixed>> $contextOptions
      *

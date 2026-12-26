@@ -45,7 +45,7 @@ class Item extends Model
     }
 
     /**
-     * Get the route of the item, or `null` if the items do not have their own pages or it has not been saved yet
+     * Get the route of the item, or `null` if it does not have its own page
      */
     #[Getter]
     public function route(): ?string

@@ -220,8 +220,7 @@ final class JpegHandler extends AbstractHandler
     /**
      * Replace all the segments of a given type and header with new ones
      *
-     * New segments are placed right after the start of image marker, or after the JFIF
-     * segment if present, since it is required to immediately follow the former.
+     * New segments are placed after the start of image marker, or after the JFIF segment if present
      */
     private function replaceSegments(int $type, string $header, ?string $replacement = null): void
     {

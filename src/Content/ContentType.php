@@ -71,16 +71,14 @@ abstract class ContentType implements IteratorAggregate
     /**
      * Get a string which changes every time the items do
      *
-     * If `null` is returned the changes cannot be detected reliably at the moment, so nothing is cached
+     * @return string|null String, or `null` if the changes cannot be detected at the moment
      *
      * @internal
      */
     abstract public function revision(): ?string;
 
     /**
-     * Get the data the given fields depend on, other than the ones of the items, e.g. a language or a path
-     *
-     * The results of a query are cached apart if these data are different
+     * Get the data the given fields depend on, such as the language or the path
      *
      * @internal
      *
@@ -150,7 +148,7 @@ abstract class ContentType implements IteratorAggregate
     }
 
     /**
-     * Content types are not collections: without this method iterating them would give no items without any error
+     * Prevent iterating content types, which are not collections
      *
      * @throws LogicException Always
      */
@@ -222,9 +220,7 @@ abstract class ContentType implements IteratorAggregate
     }
 
     /**
-     * Get the order of the items of a query which does not have its own, with the direction by field
-     *
-     * If empty the items are in the order they are read
+     * Get the default order of the items, with the direction by field
      *
      * @internal
      *
@@ -236,7 +232,7 @@ abstract class ContentType implements IteratorAggregate
     }
 
     /**
-     * Get the time from which the values of the given fields may be different from the last ones read, even if the items don't change
+     * Get the time from which the values of the given fields may change
      *
      * @internal
      *

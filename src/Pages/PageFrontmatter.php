@@ -23,8 +23,7 @@ final readonly class PageFrontmatter
     /**
      * Get the frontmatter of a content file, with the keys used before Formwork 3.0 replaced by the current ones
      *
-     * It always has a status. When this is missing it depends on `published` and on the dates as it did before, so that
-     * no draft or scheduled page is published by mistake
+     * If the status is missing, it is obtained from `published` and the dates
      *
      * @return array<string, mixed>
      */

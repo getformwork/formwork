@@ -248,7 +248,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Resolve the values that are not in the config, like the defaults of a plugin, with its keys and the given variables
+     * Resolve values which are not in the config, like the defaults of a plugin
      *
      * @param array<array-key, mixed> $values
      * @param array<string, string>   $vars

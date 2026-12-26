@@ -65,8 +65,7 @@ final class Bytes
     /**
      * Apply a list of replacements to the given data
      *
-     * Every replacement is a triple of offset, length of the replaced range and replacement.
-     * Offsets always refer to the original data, so that replacements do not shift each other.
+     * Every replacement is a triple of offset, length and replacement. Offsets refer to the original data
      *
      * @param list<array{int, int, string}> $replacements
      *

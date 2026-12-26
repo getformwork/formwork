@@ -278,7 +278,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get the route given to the page with `routes.canonical` in place of its own, or `null` if not available
+     * Get the page canonical route, or `null` if it is not set
      */
     #[Getter]
     public function canonicalRoute(): ?string
@@ -557,7 +557,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page is locked
      *
-     * The index and error pages are found by their route, so they cannot be renamed, moved or deleted
+     * Only the index and error pages are locked
      *
      * @since 3.0.0
      */
@@ -587,8 +587,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page can be reordered among its siblings
      *
-     * Pages without a num don't have a position, others can be reordered if allowed by both their scheme and the parent one,
-     * or the one of the content type for the pages of the first level
+     * Only pages with a number can be reordered, if allowed by both their scheme and the parent one
      *
      * @since 3.0.0
      */

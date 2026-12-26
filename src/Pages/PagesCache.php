@@ -26,7 +26,7 @@ use Formwork\Utils\Str;
 final readonly class PagesCache
 {
     /**
-     * Key of the next scheduled change, which cannot be the one of a request as these start with an encoded slash
+     * Key of the next scheduled change
      */
     private const string NEXT_SCHEDULED_CHANGE_KEY = 'next-scheduled-change';
 
@@ -105,7 +105,7 @@ final readonly class PagesCache
     /**
      * Check if the cache can be used for the current request
      *
-     * What logged in users see may depend on them, so it must neither be served from nor saved to the cache
+     * The cache is never used for logged in users
      */
     private function isAvailable(): bool
     {
@@ -117,9 +117,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Check if any content has been modified since the given time, as pages can display also the other ones
-     *
-     * The date of the folders alone is enough for the changes made with Formwork, which always update it
+     * Check if any content has been modified since the given time
      */
     private function isContentModifiedSince(int $time): bool
     {
@@ -129,7 +127,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Check if changes are detected from the date of the content folders, without checking all their files
+     * Check if only the content folders are checked for changes
      */
     private function checksOnlyFolders(): bool
     {
@@ -157,9 +155,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Get the key of the current request, which includes parameters like pagination and tags
-     *
-     * The current language is added when there are multiple ones, since it is removed from the route
+     * Get the key of the current request
      *
      * @return non-empty-string
      */
@@ -171,7 +167,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Get the seconds a response can be kept, at most until a scheduled page is published or no longer published
+     * Get the lifetime of a response in seconds
      */
     private function ttl(Page $page): ?int
     {
@@ -184,9 +180,7 @@ final readonly class PagesCache
     }
 
     /**
-     * Get the first time from which a scheduled page is published or no longer published, if any
-     *
-     * Finding it requires checking all the pages, so it is remembered when only the folders have to be checked
+     * Get the time of the next scheduled change, if any
      */
     private function nextScheduledChange(): ?int
     {

@@ -29,7 +29,7 @@ class PageField extends Field
     }
 
     /**
-     * Check if the field should allow selecting the site instead of a page, which corresponds to an empty value
+     * Check if the field allows selecting the site
      */
     public function allowSite(): bool
     {
@@ -45,9 +45,7 @@ class PageField extends Field
     }
 
     /**
-     * Get what is needed to choose among the pages associated with the field, by route
-     *
-     * If the field does not have its own collection all the pages are listed, but none of them is created
+     * Get the pages which can be selected, by route
      *
      * @return array<string, array{title: string, level: int, icon: string, childrenTemplates: list<string>|null}>
      */

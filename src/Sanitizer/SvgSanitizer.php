@@ -120,12 +120,11 @@ class SvgSanitizer extends DomSanitizer
 
     /**
      * Check if a comment is read by browsers as it is by XML parsers
-     *
-     * Browsers end comments in foreign content early at `<!-->` and `<!--->`, and at `--!>`,
-     * so the markup that follows would be parsed. Processing instructions are always removed.
      */
     private function isSafeComment(string $data): bool
     {
+        // Browsers end comments in foreign content early at `<!-->`, `<!--->` and `--!>`, so the markup that follows
+        // would be parsed
         return !str_starts_with($data, '>')
             && !str_starts_with($data, '->')
             && !str_contains($data, '--')

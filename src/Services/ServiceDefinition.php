@@ -68,7 +68,7 @@ class ServiceDefinition
     /**
      * Run a callback after the service is resolved, to complete it
      *
-     * The arguments of the callback are resolved from the container. The callback is dropped if the service is defined again
+     * The arguments of the callback are resolved from the container
      *
      * @since 3.0.0
      */

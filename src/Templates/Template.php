@@ -19,7 +19,7 @@ use Stringable;
 class Template implements Stringable
 {
     /**
-     * Times the current page can be changed while rendering, so that controllers cannot send to each other forever
+     * Maximum number of changes of the current page while rendering
      */
     private const int MAX_PAGE_CHANGES = 10;
 

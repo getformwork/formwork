@@ -119,8 +119,7 @@ class ContentFile extends File
     /**
      * Split the contents of the file into the frontmatter and the content after it
      *
-     * The frontmatter is between the first two `---` delimiters at the beginning of a line. Regular expressions are avoided
-     * as they are slow with large files
+     * The frontmatter is between the first two `---` delimiters at the beginning of a line
      *
      * @return array{string, int, string}|null Frontmatter with its offset and content, or `null` if there is no frontmatter
      */

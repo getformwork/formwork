@@ -26,10 +26,7 @@ use LogicException;
 /**
  * Finds, saves and deletes the users with an account on the site
  *
- * The ID of a user is the username, which is also the name of the account file.
- *
- * Queries work on the data of the accounts, with the default values in place of the missing ones and without the password
- * hashes. Their results are not cached, so that these data are kept only in the account files.
+ * The ID of a user is the username. Password hashes are not available in queries
  *
  * @since 3.0.0
  *
@@ -270,7 +267,7 @@ class Users extends ContentType
     }
 
     /**
-     * Ensure that no other user has the same username, also with a different case as files may not be distinguished by it
+     * Ensure that no other user has the same username, ignoring the case
      *
      * @throws UsernameAlreadyUsedException If the username is already used
      */

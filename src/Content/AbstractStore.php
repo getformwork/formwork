@@ -10,8 +10,7 @@ use UnexpectedValueException;
 /**
  * Reads and writes documents kept in a folder, one for each file of the same format
  *
- * The ID of a document is the name of its file without the extension, and it is up to the caller to choose it.
- * The folder and the files are read only once until they change.
+ * The ID of a document is the name of its file without the extension
  *
  * @internal
  *
@@ -86,14 +85,13 @@ abstract class AbstractStore
     /**
      * Get the data of a document, or return `null` if it does not exist
      *
-     * The ID is searched among the existing ones, so that it is case-sensitive on every file system and never leads outside the folder
-     *
      * @return array<string, mixed>|null
      *
      * @phpstan-impure
      */
     public function find(string $id): ?array
     {
+        // Searching among the existing IDs is case-sensitive on every file system and never leads outside the folder
         return in_array($id, $this->ids(), true) ? $this->read($id) : null;
     }
 
@@ -145,8 +143,6 @@ abstract class AbstractStore
 
     /**
      * Get a string which changes every time the documents do, or `null` if the changes cannot be detected at the moment
-     *
-     * It is based on the status of all the files, so that the ones edited by other programs are detected too
      *
      * @phpstan-impure
      */

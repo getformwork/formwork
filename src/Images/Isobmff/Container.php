@@ -9,10 +9,7 @@ use UnexpectedValueException;
 /**
  * Represents an ISO base media file containing items, such as AVIF and HEIF images
  *
- * The container keeps the boxes of the file (except the media data ones) and lets
- * items be added or removed. The file is rebuilt in a single step by {@see self::toString()},
- * which lays out item data in a single media data box and recomputes all the offsets, so
- * the changes never leave dangling offsets or unreferenced data behind.
+ * The file is rebuilt by `toString()`, which recomputes all the offsets
  *
  * @since 2.4.0
  */
