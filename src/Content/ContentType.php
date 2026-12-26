@@ -62,7 +62,7 @@ abstract class ContentType implements IteratorAggregate
      *
      * @internal
      *
-     * @param array<string> $references Ids of the items, unless the query has its own references to them
+     * @param array<string> $references IDs of the items, unless the query has its own references to them
      *
      * @return TCollection
      */

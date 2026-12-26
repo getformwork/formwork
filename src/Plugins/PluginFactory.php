@@ -20,7 +20,7 @@ class PluginFactory
     /**
      * Create a new Plugin instance
      *
-     * @throws RuntimeException if the plugin class file or class is not found
+     * @throws RuntimeException If the plugin class file or class is not found
      */
     public function make(string $path): Plugin
     {

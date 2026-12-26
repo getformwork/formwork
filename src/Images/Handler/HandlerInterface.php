@@ -57,6 +57,8 @@ interface HandlerInterface
      * Get the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profile
+     *
+     * @return ColorProfile|null Color profile, or `null` if the image does not have one
      */
     public function getColorProfile(): ?ColorProfile;
 
@@ -88,6 +90,8 @@ interface HandlerInterface
      * Get the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
+     *
+     * @return ExifData|null EXIF data, or `null` if the image does not have them
      */
     public function getExifData(): ?ExifData;
 

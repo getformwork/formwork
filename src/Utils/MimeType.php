@@ -1383,6 +1383,8 @@ final class MimeType
 
     /**
      * Get the extension associated with a MIME type
+     *
+     * @return string|null Extension, or `null` if the MIME type is unknown
      */
     public static function toExtension(string $mimeType): ?string
     {

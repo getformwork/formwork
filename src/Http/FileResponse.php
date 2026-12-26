@@ -32,6 +32,12 @@ class FileResponse extends Response
      */
     protected int $length;
 
+    /**
+     * @param bool $download         Whether to download the file instead of displaying it
+     * @param bool $autoEtag         Whether to send an `ETag` header obtained from the file
+     * @param bool $autoLastModified Whether to send the last modified time of the file
+     * @param bool $deleteAfterSend  Whether to delete the file after sending it
+     */
     public function __construct(
         protected string $path,
         ResponseStatus $responseStatus = ResponseStatus::OK,

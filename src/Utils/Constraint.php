@@ -59,6 +59,8 @@ final class Constraint
 
     /**
      * Check if a value is equal to another
+     *
+     * @param bool $strict Whether to compare also the types
      */
     public static function isEqualTo(mixed $value, mixed $comparison, bool $strict = true): bool
     {
@@ -67,6 +69,8 @@ final class Constraint
 
     /**
      * Check if a value is not equal to another
+     *
+     * @param bool $strict Whether to compare also the types
      */
     public static function isNotEqualTo(mixed $value, mixed $comparison, bool $strict = true): bool
     {
@@ -110,7 +114,7 @@ final class Constraint
      *
      * Regexes enclosed in slashes, like `/^[a-z]+$/`, are accepted too
      *
-     * @param bool $entireMatch Whether to match the entire string or allow partial matches
+     * @param bool $entireMatch Whether to match the entire string
      *
      * @throws InvalidArgumentException If the regex is invalid
      */
@@ -146,8 +150,8 @@ final class Constraint
     /**
      * Check if a value is in the given range
      *
-     * @param float|int $start      The minimum value of the range
-     * @param float|int $end        The maximum value of the range
+     * @param float|int $start      Minimum value of the range
+     * @param float|int $end        Maximum value of the range
      * @param bool      $includeMin Whether to include the minimum value in the range
      * @param bool      $includeMax Whether to include the maximum value in the range
      */
@@ -168,9 +172,9 @@ final class Constraint
     /**
      * Check if an integer value is in the given range
      *
-     * @param int  $start      The minimum value of the range
-     * @param int  $end        The maximum value of the range
-     * @param int  $step       The step interval for valid values within the range
+     * @param int  $start      Minimum value of the range
+     * @param int  $end        Maximum value of the range
+     * @param int  $step       Step interval for valid values within the range
      * @param bool $includeMin Whether to include the minimum value in the range
      * @param bool $includeMax Whether to include the maximum value in the range
      */
@@ -189,7 +193,7 @@ final class Constraint
     /**
      * Check if a value is of the given type
      *
-     * @param string $type       The type name or class name to check against
+     * @param string $type       Type name or class name to check against
      * @param bool   $unionTypes Whether to support union types separated by `|`
      *
      * @throws Error If the type parameter contains an invalid class name when checking instanceof

@@ -187,6 +187,8 @@ trait PageTraversal
 
     /**
      * Get the previous sibling of the page
+     *
+     * @return Page|null Previous page, or `null` if the page is the first
      */
     public function previousSibling(): ?Page
     {
@@ -196,6 +198,8 @@ trait PageTraversal
 
     /**
      * Get the next sibling of the page
+     *
+     * @return Page|null Next page, or `null` if the page is the last
      */
     public function nextSibling(): ?Page
     {

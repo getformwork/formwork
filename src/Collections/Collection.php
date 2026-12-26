@@ -79,8 +79,8 @@ final class Collection extends AbstractCollection
     /**
      * Convert an arrayable object to a collection trying to guess its data type
      *
-     * @param mixed     $object  The object to convert to a collection
-     * @param bool|null $typed   Whether to enforce typing (null for auto-detection)
+     * @param mixed     $object  Object to convert to a collection
+     * @param bool|null $typed   Whether to enforce typing (`null` for auto-detection)
      * @param bool      $mutable Whether the collection should be mutable
      *
      * @throws LogicException If creating a typed collection with data of different types

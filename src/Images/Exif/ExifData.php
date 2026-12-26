@@ -206,6 +206,8 @@ class ExifData implements Arrayable
 
     /**
      * Check if the photo is captured with auto white balance
+     *
+     * @return bool|null `null` if the information is not available
      */
     public function hasAutoWhiteBalance(): ?bool
     {
@@ -214,6 +216,8 @@ class ExifData implements Arrayable
 
     /**
      * Check if the flash has fired
+     *
+     * @return bool|null `null` if the information is not available
      */
     public function hasFlashFired(): ?bool
     {

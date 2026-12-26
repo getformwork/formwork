@@ -35,6 +35,8 @@ class Section implements Arrayable
 
     /**
      * Check if the value of a key is equal to boolean `true`
+     *
+     * @param bool $default Value used if the key is not present
      */
     public function is(string $key, bool $default = false): bool
     {

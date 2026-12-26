@@ -288,6 +288,8 @@ final class Debug
     /**
      * Dump data to a string
      *
+     * @param bool $dumpStylesIfNeeded Whether to output the styles, if they have not been already
+     *
      * @throws UnexpectedValueException If an unexpected value type is encountered during debugging
      */
     public static function dumpToString(mixed $data, bool $dumpStylesIfNeeded = false): string

@@ -61,6 +61,8 @@ class Asset
 
     /**
      * Get the asset URI
+     *
+     * @param bool $includeVersion Whether to add the version to the URI
      */
     public function uri(bool $includeVersion = false): string
     {

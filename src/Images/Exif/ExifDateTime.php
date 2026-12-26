@@ -27,6 +27,8 @@ class ExifDateTime extends DateTimeImmutable implements Stringable
 
     /**
      * Create an instance from EXIF data
+     *
+     * @return false|self `false` if the date is not valid
      */
     public static function createFromExifData(string $datetime, ?string $subseconds = null, ?string $timeoffset = null): self|false
     {

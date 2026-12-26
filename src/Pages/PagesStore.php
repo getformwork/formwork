@@ -100,6 +100,8 @@ final class PagesStore
      *
      * Directories starting with `_` or without content files are skipped
      *
+     * @param bool $recursive Whether to get also the pages at the lower levels
+     *
      * @return list<string>
      */
     public function list(string $path = DIRECTORY_SEPARATOR, bool $recursive = true): array

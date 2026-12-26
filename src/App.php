@@ -462,7 +462,7 @@ final class App
     /**
      * Handle an error, converting it to an exception if reported
      *
-     * @throws ErrorException When an error occurs that should be converted to an exception
+     * @throws ErrorException If an error occurs that should be converted to an exception
      */
     private function handleError(int $severity, string $message, string $file, int $line): false
     {

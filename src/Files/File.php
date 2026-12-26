@@ -166,7 +166,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get the file size
+     * Get the file size in a human-readable format
      */
     #[Getter]
     public function size(): string

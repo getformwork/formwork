@@ -334,6 +334,8 @@ final class Pages extends ContentType
     /**
      * Get the pages under the given path relative to the content directory, reading only its subdirectories
      *
+     * @param bool $recursive Whether to get also the pages at the lower levels
+     *
      * @internal
      */
     public function under(string $path, bool $recursive = false): PageCollection

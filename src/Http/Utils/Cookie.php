@@ -60,6 +60,7 @@ final class Cookie
      * Remove a cookie
      *
      * @param array{expires?: int, path?: string, domain?: string, secure?: bool, httpOnly?: bool, sameSite?: self::SAMESITE_LAX|self::SAMESITE_NONE|self::SAMESITE_STRICT} $options
+     * @param bool                                                                                                                                                          $forceSend Whether to send the header even if the cookie was not received
      */
     public static function remove(string $name, array $options = [], bool $forceSend = false): bool
     {

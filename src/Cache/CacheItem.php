@@ -23,6 +23,8 @@ class CacheItem implements CacheItemInterface
 
     /**
      * Get the expiration time
+     *
+     * @return int|null Timestamp, or `null` if the item does not expire
      */
     public function expirationTime(): ?int
     {

@@ -246,7 +246,7 @@ class Scheme implements Arrayable
     /**
      * Extend the scheme with another scheme
      *
-     * @param Scheme|string $scheme Scheme instance or scheme id to extend with
+     * @param Scheme|string $scheme Scheme instance or scheme ID to extend with
      *
      * @throws InvalidArgumentException If the scheme tries to extend itself
      * @throws InvalidArgumentException If the scheme ID is invalid or not found

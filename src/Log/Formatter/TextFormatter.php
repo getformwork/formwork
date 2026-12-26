@@ -14,6 +14,9 @@ class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterIn
 {
     public const DATE_FORMAT = 'Y-m-d H:i:s.u';
 
+    /**
+     * @param bool $withContext Whether to include the context of the log entries
+     */
     public function __construct(
         private bool $withContext = true,
     ) {}

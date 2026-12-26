@@ -623,6 +623,8 @@ class Page extends Model implements Stringable
     /**
      * Get the frontmatter to write when saving the page
      *
+     * @param bool $isNew Whether the page is saved for the first time
+     *
      * @internal
      *
      * @since 3.0.0

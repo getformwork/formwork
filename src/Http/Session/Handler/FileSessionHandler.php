@@ -39,7 +39,7 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
     protected array $handles = [];
 
     /**
-     * @param string|null $path     Session files path. If null, the default path will be used (as per "session.save_path" ini setting or system temp directory)
+     * @param string|null $path     Session files path. If `null`, the default path will be used (as per "session.save_path" ini setting or system temp directory)
      * @param int         $lifetime Session lifetime in seconds since last activity. If 0, sessions are never considered expired on read
      */
     public function __construct(?string $path = null, int $lifetime = 0)
@@ -170,6 +170,8 @@ class FileSessionHandler implements SessionHandlerInterface, SessionIdInterface,
 
     /**
      * Delete the expired sessions
+     *
+     * @return false|int Number of deleted sessions
      */
     public function gc(int $maxLifetime): int|false
     {

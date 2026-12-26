@@ -61,6 +61,7 @@ class FileUploader
      * Upload a file to the destination and return the corresponding File instance
      *
      * @param ?array<string> $allowedMimeTypes
+     * @param bool           $overwrite        Whether to overwrite the file if it already exists
      *
      * @throws UploadException If the file cannot be uploaded
      */
@@ -130,6 +131,8 @@ class FileUploader
 
     /**
      * Move an uploaded file to the destination with the given filename and return the corresponding File instance
+     *
+     * @param bool $overwrite Whether to overwrite the file if it already exists
      *
      * @throws DestinationNotAllowedException If the destination is not allowed
      * @throws UploadException                If the file cannot be sanitized or moved

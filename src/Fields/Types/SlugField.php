@@ -26,6 +26,8 @@ class SlugField extends TextField
 
     /**
      * Get the source field from which this field derives its value
+     *
+     * @return Field|null Source field, or `null` if it is not set
      */
     public function source(): ?Field
     {

@@ -194,6 +194,8 @@ class Session implements Arrayable
 
     /**
      * Regenerate the session ID
+     *
+     * @param bool $preserveData Whether to keep the data of the session
      */
     public function regenerate(bool $preserveData = true): void
     {

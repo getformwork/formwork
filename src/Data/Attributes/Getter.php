@@ -12,6 +12,7 @@ class Getter
 {
     /**
      * @param non-empty-string|null $key
+     * @param bool                  $export Whether to include the value when the data are converted to an array
      */
     public function __construct(
         public readonly ?string $key = null,

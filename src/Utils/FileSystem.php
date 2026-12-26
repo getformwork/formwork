@@ -158,7 +158,7 @@ final class FileSystem
     /**
      * Assert that a file exists
      *
-     * @param bool $value Whether to assert if file exists or not
+     * @param bool $value Whether the file is expected to exist
      *
      * @throws FileNotFoundException If file should exist but doesn't
      * @throws FileSystemException   If file should not exist but does
@@ -179,6 +179,8 @@ final class FileSystem
 
     /**
      * Check if a file or a directory is readable
+     *
+     * @param bool $assertExists Whether to throw an exception if the path does not exist
      */
     public static function isReadable(string $path, bool $assertExists = true): bool
     {
@@ -190,6 +192,8 @@ final class FileSystem
 
     /**
      * Check if a file or a directory is writable
+     *
+     * @param bool $assertExists Whether to throw an exception if the path does not exist
      */
     public static function isWritable(string $path, bool $assertExists = true): bool
     {
@@ -201,6 +205,8 @@ final class FileSystem
 
     /**
      * Check if a path corresponds to a file
+     *
+     * @param bool $assertExists Whether to throw an exception if the path does not exist
      */
     public static function isFile(string $path, bool $assertExists = true): bool
     {
@@ -212,6 +218,8 @@ final class FileSystem
 
     /**
      * Check if a path corresponds to a directory
+     *
+     * @param bool $assertExists Whether to throw an exception if the path does not exist
      */
     public static function isDirectory(string $path, bool $assertExists = true): bool
     {
@@ -223,6 +231,8 @@ final class FileSystem
 
     /**
      * Check if a directory is empty
+     *
+     * @param bool $assertExists Whether to throw an exception if the path does not exist
      */
     public static function isEmptyDirectory(string $path, bool $assertExists = true): bool
     {
@@ -237,6 +247,8 @@ final class FileSystem
 
     /**
      * Check if a path corresponds to a symbolic link
+     *
+     * @param bool $assertExists Whether to throw an exception if the path does not exist
      */
     public static function isLink(string $path, bool $assertExists = true): bool
     {
@@ -295,7 +307,7 @@ final class FileSystem
     /**
      * Check if a directory has been modified since a given time
      *
-     * @param int $time The timestamp to compare against
+     * @param int $time Timestamp to compare against
      *
      * @throws InvalidArgumentException If the path is not a directory
      */
@@ -429,7 +441,7 @@ final class FileSystem
     /**
      * Delete a file, a directory or a symbolic link
      *
-     * @param bool $recursive Whether to delete files recursively or not
+     * @param bool $recursive Whether to delete files recursively
      *
      * @throws FileSystemException If unable to delete or unsupported file type
      */
@@ -467,7 +479,7 @@ final class FileSystem
     /**
      * Delete a directory
      *
-     * @param bool $recursive Whether to delete directory content recursively or not
+     * @param bool $recursive Whether to delete the directory content recursively
      *
      * @throws InvalidArgumentException If the path is not a directory
      * @throws FileSystemException      If unable to delete the directory
@@ -513,7 +525,7 @@ final class FileSystem
     /**
      * Copy a file, a directory or a symbolic link
      *
-     * @param bool $overwrite Whether to overwrite destination or not
+     * @param bool $overwrite Whether to overwrite the destination
      *
      * @throws FileSystemException If unable to copy or unsupported file type
      */
@@ -534,7 +546,7 @@ final class FileSystem
     /**
      * Copy a file to another path
      *
-     * @param bool $overwrite Whether to overwrite destination or not
+     * @param bool $overwrite Whether to overwrite the destination
      *
      * @throws InvalidArgumentException If the source is not a file
      * @throws FileSystemException      If unable to copy the file
@@ -557,7 +569,7 @@ final class FileSystem
     /**
      * Copy a directory to another path
      *
-     * @param bool $overwrite Whether to overwrite destination or not
+     * @param bool $overwrite Whether to overwrite the destination
      *
      * @throws InvalidArgumentException If the source is not a directory
      * @throws FileSystemException      If unable to copy the directory
@@ -597,7 +609,7 @@ final class FileSystem
     /**
      * Copy a symbolic link to another path
      *
-     * @param bool $overwrite Whether to overwrite destination or not
+     * @param bool $overwrite Whether to overwrite the destination
      *
      * @throws InvalidArgumentException If the source is not a symbolic link
      * @throws FileSystemException      If unable to copy the symbolic link
@@ -618,7 +630,7 @@ final class FileSystem
     /**
      * Move a file, a directory or a symbolic link
      *
-     * @param bool $overwrite Whether to overwrite destination file or not
+     * @param bool $overwrite Whether to overwrite the destination file
      *
      * @throws FileSystemException If unable to move or unsupported file type
      */
@@ -639,7 +651,7 @@ final class FileSystem
     /**
      * Move a file to another path
      *
-     * @param bool $overwrite Whether to overwrite destination file or not
+     * @param bool $overwrite Whether to overwrite the destination file
      *
      * @throws InvalidArgumentException If the source is not a file
      * @throws FileSystemException      If unable to move the file
@@ -661,7 +673,7 @@ final class FileSystem
     /**
      * Move a directory to another path
      *
-     * @param bool $overwrite Whether to overwrite destination directory or not
+     * @param bool $overwrite Whether to overwrite the destination directory
      *
      * @throws InvalidArgumentException If the source is not a directory
      */
@@ -680,7 +692,7 @@ final class FileSystem
     /**
      * Move a symbolic link to another path
      *
-     * @param bool $overwrite Whether to overwrite destination directory or not
+     * @param bool $overwrite Whether to overwrite the destination
      *
      * @throws InvalidArgumentException If the source is not a symbolic link
      */
@@ -858,7 +870,7 @@ final class FileSystem
     /**
      * Try to create a temporary file in the given directory and return its path
      *
-     * @param string $directory The directory where to create the temporary file
+     * @param string $directory Directory where to create the temporary file
      * @param string $prefix    Optional prefix for the temporary file name
      *
      * @throws FileSystemException If unable to create a temporary file after 10 attempts
@@ -913,7 +925,7 @@ final class FileSystem
     /**
      * Create an empty directory
      *
-     * @param bool $recursive Whether to create directory recursively
+     * @param bool $recursive Whether to create the directory recursively
      *
      * @throws FileSystemException If unable to create the directory
      */

@@ -110,7 +110,7 @@ class Item extends Model
     /**
      * @internal
      *
-     * @param string|null $id Id the item has been saved with
+     * @param string|null $id ID the item has been saved with
      */
     public function markAsSaved(?string $id = null): void
     {

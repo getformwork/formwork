@@ -232,8 +232,8 @@ final class Arr
      * @template TValue
      *
      * @param array<TKey,TValue> $array
-     * @param int                $fromIndex The source index to move from
-     * @param int                $toIndex   The destination index to move to
+     * @param int                $fromIndex Source index to move from
+     * @param int                $toIndex   Destination index to move to
      */
     public static function moveItem(array &$array, int $fromIndex, int $toIndex): void
     {
@@ -675,11 +675,11 @@ final class Arr
      * @template TValue
      *
      * @param array<TKey, TValue>                                    $array
-     * @param \SORT_ASC|\SORT_DESC                                   $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`.
-     * @param \SORT_NATURAL|\SORT_NUMERIC|\SORT_REGULAR|\SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`.
-     * @param array<TKey, mixed>|callable(TValue, TValue): int|null  $sortBy        A callback or second array of values used to sort the first
+     * @param \SORT_ASC|\SORT_DESC                                   $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`
+     * @param \SORT_NATURAL|\SORT_NUMERIC|\SORT_REGULAR|\SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`
+     * @param array<TKey, mixed>|callable(TValue, TValue): int|null  $sortBy        Callback or second array of values used to sort the first
      * @param                                                        $caseSensitive Whether to perform a case-sensitive sorting
-     * @param                                                        $preserveKeys  Whether to preserve array keys after sorting
+     * @param                                                        $preserveKeys  Whether to preserve the array keys after sorting
      *
      * @throws UnexpectedValueException If the direction parameter is not SORT_ASC or SORT_DESC
      * @throws UnexpectedValueException If the type parameter is not one of the supported sorting types
@@ -756,7 +756,7 @@ final class Arr
      *
      * @param list<array<mixed>> $arrays
      *
-     * @throws UnexpectedValueException
+     * @throws UnexpectedValueException If any of the elements is not an array
      *
      * @return list<list<mixed>>
      *

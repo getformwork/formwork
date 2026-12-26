@@ -276,6 +276,8 @@ abstract class Model implements Arrayable
      *
      * All the values of a new model are validated, otherwise only the modified ones
      *
+     * @param bool $isNew Whether the model is saved for the first time
+     *
      * @throws ValidationException If a value is not valid
      *
      * @return array<string, mixed>

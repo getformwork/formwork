@@ -187,7 +187,7 @@ class User extends Model
     /**
      * Set the user username
      *
-     * @throws LogicException if the username is already set
+     * @throws LogicException If the username is already set
      */
     #[Setter]
     protected function setUsername(string $username): void
@@ -259,7 +259,7 @@ class User extends Model
     /**
      * Set the user role
      *
-     * @throws InvalidValueException if the role does not exist
+     * @throws InvalidValueException If the role does not exist
      */
     #[Setter]
     protected function setRole(string $role): void

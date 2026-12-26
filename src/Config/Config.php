@@ -82,6 +82,8 @@ class Config implements ArraySerializable
     /**
      * Get a boolean value from the config
      *
+     * @param ?bool $default Value returned if the key does not exist
+     *
      * @throws UnexpectedValueException If the config value is not a boolean
      *
      * @since 2.4.0

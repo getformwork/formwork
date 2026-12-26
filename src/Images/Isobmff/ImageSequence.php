@@ -24,8 +24,8 @@ final readonly class ImageSequence
     private const int REPEAT_FLAG = 0x01;
 
     /**
-     * @param ?int $frameCount Number of frames, or null if unknown
-     * @param ?int $playCount  Number of times the sequence is played, 0 if it loops forever, or null if unknown
+     * @param ?int $frameCount Number of frames, or `null` if unknown
+     * @param ?int $playCount  Number of times the sequence is played, 0 if it loops forever, or `null` if unknown
      */
     public function __construct(
         public ?int $frameCount,

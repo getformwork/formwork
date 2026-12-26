@@ -159,7 +159,7 @@ class Image extends File
     /**
      * Resize the image to a square of a given size
      *
-     * @param int|null          $size Target size in pixels (null for auto)
+     * @param int|null          $size Target size in pixels (`null` for auto)
      * @param ResizeMode|string $mode Resize mode to use
      */
     public function square(?int $size = null, ResizeMode|string $mode = ResizeMode::Cover): self
@@ -305,6 +305,8 @@ class Image extends File
      * Get the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
+     *
+     * @return ColorProfile|null Color profile, or `null` if the image does not have one
      */
     #[Getter(export: false)]
     public function getColorProfile(): ?ColorProfile
@@ -345,6 +347,8 @@ class Image extends File
      * Get the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
+     *
+     * @return ExifData|null EXIF data, or `null` if the image does not have them
      */
     #[Getter(export: false)]
     public function getExifData(): ?ExifData
@@ -481,6 +485,8 @@ class Image extends File
 
     /**
      * Save the image to a given path with a given MIME type
+     *
+     * @param bool $saveMetadata Whether to save also the image metadata
      *
      * @throws UnsupportedTypeException       If the image type is unsupported
      * @throws UnsupportedTransformsException If the image transforms are not supported

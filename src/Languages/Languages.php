@@ -13,22 +13,22 @@ class Languages
     protected LanguageCollection $available;
 
     /**
-     * Default language code
+     * Default language
      */
     protected ?Language $default = null;
 
     /**
-     * Current language code
+     * Current language
      */
     protected ?Language $current = null;
 
     /**
-     * Requested language code
+     * Requested language
      */
     protected ?Language $requested = null;
 
     /**
-     * Preferred language code
+     * Preferred language
      */
     protected ?Language $preferred = null;
 
@@ -57,7 +57,7 @@ class Languages
     }
 
     /**
-     * Get the default language code
+     * Get the default language
      */
     public function default(): ?Language
     {
@@ -65,7 +65,7 @@ class Languages
     }
 
     /**
-     * Get the current language code
+     * Get the current language
      */
     public function current(): ?Language
     {
@@ -73,7 +73,7 @@ class Languages
     }
 
     /**
-     * Get the requested language code
+     * Get the requested language
      */
     public function requested(): ?Language
     {
@@ -81,7 +81,7 @@ class Languages
     }
 
     /**
-     * Get the preferred language code
+     * Get the preferred language
      */
     public function preferred(): ?Language
     {

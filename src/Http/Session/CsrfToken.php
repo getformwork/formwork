@@ -38,6 +38,8 @@ final class CsrfToken
 
     /**
      * Get a CSRF token by name
+     *
+     * @param bool $autoGenerate Whether to generate the token if it does not exist
      */
     public function get(string $name, bool $autoGenerate = false): ?string
     {

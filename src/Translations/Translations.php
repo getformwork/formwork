@@ -66,6 +66,8 @@ class Translations
     /**
      * Get a translation by code
      *
+     * @param bool $fallbackIfInvalid Whether to get the fallback translation if the code is not available
+     *
      * @throws InvalidArgumentException If the translation code is invalid and fallback is not requested
      */
     public function get(string $code, bool $fallbackIfInvalid = false): Translation
@@ -103,6 +105,7 @@ class Translations
      * Get multiple translations by code
      *
      * @param list<string> $codes
+     * @param bool         $fallbackIfInvalid Whether to get the fallback translation for the codes which are not available
      *
      * @throws InvalidArgumentException If any of the translation codes is invalid and fallback is not requested
      *

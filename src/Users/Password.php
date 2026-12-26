@@ -18,7 +18,7 @@ final class Password
     /**
      * Hash a password
      *
-     * @throws InvalidArgumentException if the password exceeds the maximum supported length
+     * @throws InvalidArgumentException If the password exceeds the maximum supported length
      */
     public static function hash(
         #[SensitiveParameter]

@@ -84,7 +84,7 @@ final class Date
     /**
      * Parse a date with the given format, or the default one, and return its timestamp
      *
-     * @param string               $date   The date string to parse
+     * @param string               $date   Date string to parse
      * @param array<string>|string $format Format(s) to try when parsing the date
      *
      * @throws InvalidArgumentException If the date cannot be parsed according to the given format
@@ -147,9 +147,9 @@ final class Date
     /**
      * Format a `DateTimeInterface` object using the current translation for weekdays and months
      *
-     * @param DateTimeInterface $dateTime    The `DateTimeInterface` object to format
-     * @param string            $format      The format string accepted by `date()`
-     * @param Translation       $translation The translation object for localized strings
+     * @param DateTimeInterface $dateTime    `DateTimeInterface` object to format
+     * @param string            $format      Format string accepted by `date()`
+     * @param Translation       $translation Translation object for localized strings
      *
      * @throws RuntimeException If the date formatting fails due to a regex error
      */

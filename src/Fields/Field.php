@@ -281,6 +281,8 @@ abstract class Field implements Arrayable, Stringable
      * Get the validation error message
      *
      * @since 2.3.0
+     *
+     * @return string|null Error message, or `null` if the field is valid
      */
     public function getValidationError(): ?string
     {
@@ -302,6 +304,8 @@ abstract class Field implements Arrayable, Stringable
 
     /**
      * Check if the value of a key is equal to boolean `true`
+     *
+     * @param bool $default Value used if the key is not present
      */
     public function is(string $key, bool $default = false): bool
     {

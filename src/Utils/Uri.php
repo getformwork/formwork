@@ -158,8 +158,8 @@ final class Uri
      * Make a URI based on the current or a given one using an array with parts
      *
      * @param array{scheme?: string, host?: string, port?: int, path?: string, query?: array<string>|string|null, fragment?: string|null} $parts     Array of URI parts to override
-     * @param string                                                                                                                      $uri       The base URI to use
-     * @param bool                                                                                                                        $forcePort Whether to always include port in the output even if it's default
+     * @param string                                                                                                                      $uri       Base URI to use
+     * @param bool                                                                                                                        $forcePort Whether to always include the port in the output even if it's default
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      * @throws InvalidArgumentException If the scheme is unknown
@@ -282,7 +282,7 @@ final class Uri
     /**
      * Parse a component of a URI
      *
-     * @param int $component The URI component to parse
+     * @param int $component URI component to parse
      *
      * @throws InvalidArgumentException If the URI is invalid or contains malformed data
      *

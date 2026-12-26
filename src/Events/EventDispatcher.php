@@ -34,7 +34,7 @@ class EventDispatcher implements EventDispatcherInterface
      *
      * @template TEvent of Event|object
      *
-     * @param TEvent $event The event to dispatch
+     * @param TEvent $event Event to dispatch
      *
      * @return TEvent The Event that was passed, now modified by listeners
      */

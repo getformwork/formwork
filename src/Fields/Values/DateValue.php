@@ -42,8 +42,8 @@ final readonly class DateValue implements Stringable
      * By default the date is formatted using the `YYYY-MM-DD` format.
      * This is at the same time human-readable and comparable when sorting.
      *
-     * @param string $format the format to use for the date string
-     * @param string $type   the type of format to use, either `pattern` or `date`
+     * @param string $format Format to use for the date string
+     * @param string $type   Type of format to use, either `pattern` or `date`
      */
     public function format(string $format = 'YYYY-MM-DD', string $type = 'pattern'): string
     {

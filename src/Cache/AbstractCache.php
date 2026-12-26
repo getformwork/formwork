@@ -140,6 +140,8 @@ abstract class AbstractCache implements CacheInterface
      * @param non-empty-string $key
      *
      * @throws InvalidKeyException If the key is not valid
+     *
+     * @return int|null Timestamp, or `null` if the item is not cached
      */
     abstract public function cachedTime(string $key): ?int;
 
@@ -170,6 +172,8 @@ abstract class AbstractCache implements CacheInterface
      * Parse a time-to-live value and return it as an integer
      *
      * @since 2.4.0
+     *
+     * @return int|null Seconds, or `null` if there is no expiration
      */
     protected function parseTtl(int|DateInterval|null $ttl): ?int
     {
