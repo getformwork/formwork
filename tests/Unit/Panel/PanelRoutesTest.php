@@ -166,14 +166,6 @@ final class PanelRoutesTest extends TestCase
         }
     }
 
-    public function testVisitsToThePanelAreNotTracked(): void
-    {
-        $response = $this->send('GET', '/panel/login/', server: ['HTTP_USER_AGENT' => 'Mozilla/5.0 (X11; Linux x86_64) Firefox/120.0']);
-
-        $this->assertSame(200, $response->status()->code());
-        $this->assertFileDoesNotExist(App::instance()->config()->getString('site.statistics.path') . '/visits.json');
-    }
-
     public function testTooLargeRequestsAreRejected(): void
     {
         $this->logIn('user');

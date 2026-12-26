@@ -20,9 +20,6 @@ panel.cache.error: Kan inte rensa cache
 panel.dashboard.dashboard: Kontrollpanel
 panel.dashboard.lastModifiedPages: Senast redigerade sidor
 panel.dashboard.quickActions: Snabba åtgärder
-panel.dashboard.statistics: Statistik
-panel.dashboard.statistics.uniqueVisitors: Unika besökare
-panel.dashboard.statistics.visits: Besök
 panel.dashboard.welcome: Välkommen
 panel.dragToReorder: Dra för att ändra ordning
 panel.dropdown.moreOptions: Fler alternativ
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Inga språk
 panel.site.languages.preferredLanguage: Använd webbläsarens föredragna språk
 panel.site.languages.preferredLanguage.disabled: Inaktiverad
 panel.site.languages.preferredLanguage.enabled: Aktiverad
-panel.statistics.devices: Enheter
-panel.statistics.devices.type: Typ
-panel.statistics.devices.type.desktop: Stationär dator
-panel.statistics.devices.type.mobile: Mobil
-panel.statistics.devices.type.tablet: Surfplatta
-panel.statistics.download: Ladda ner
-panel.statistics.download.csv: Ladda ner CSV
-panel.statistics.download.tsv: Ladda ner TSV
-panel.statistics.monthlyUniqueVisitors: Månatliga unika besökare
-panel.statistics.monthlyVisits: Månatliga besök
-panel.statistics.sources: Källor
-panel.statistics.sources.direct: Direkt
-panel.statistics.sources.site: Webbplats
-panel.statistics.statistics: Statistik
-panel.statistics.totalVisits: Totalt antal besök
-panel.statistics.totalVisits.percentTotal: '% av total'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Besök
-panel.statistics.weeklyUniqueVisitors: Veckovisa unika besökare
-panel.statistics.weeklyVisits: Veckovisa besök
 panel.tools.backup.actions: Åtgärder
 panel.tools.backup.date: Datum
 panel.tools.backup.delete: Ta bort säkerhetskopia

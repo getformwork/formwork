@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Standardmall
 site.pages.taxonomies: Taxonomier
 site.pages.taxonomies.description: Taxonomier för att organisera sidor, används i mallkontroller för att filtrera sidor
 site.pages.taxonomies.noTaxonomies: Inga taxonomier
-site.statistics: Statistik
-site.statistics.enabled: Spåra sidvisningar
-site.statistics.enabled.disabled: Inaktiverat
-site.statistics.enabled.enabled: Aktiverat
-site.statistics.trackLocalhost: Spåra besök från localhost
-site.statistics.trackLocalhost.disabled: Inaktiverat
-site.statistics.trackLocalhost.enabled: Aktiverat
-site.statistics.visitsDelay: Fördröjning mellan besök
-site.statistics.visitsDelay.description: Fördröjning mellan besök från samma användare till samma sida för att räknas som olika
 upload.error: Kan inte ladda upp filen. %s.
 upload.error.alreadyExists: En fil med samma namn finns redan
 upload.error.cannotMoveToDestination: Misslyckades med att flytta den uppladdade filen till destinationen

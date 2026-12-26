@@ -20,9 +20,6 @@ panel.cache.error: Неможливо очистити кеш
 panel.dashboard.dashboard: Панель керування
 panel.dashboard.lastModifiedPages: Останні відредаговані сторінки
 panel.dashboard.quickActions: Швидкі дії
-panel.dashboard.statistics: Статистика
-panel.dashboard.statistics.uniqueVisitors: Унікальні відвідувачі
-panel.dashboard.statistics.visits: Візити
 panel.dashboard.welcome: Ласкаво просимо
 panel.dragToReorder: Перетягніть, щоб змінити порядок
 panel.dropdown.moreOptions: Інші параметри
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Мови не доступ�
 panel.site.languages.preferredLanguage: Використовувати мову браузера за замовчуванням
 panel.site.languages.preferredLanguage.disabled: Вимкнено
 panel.site.languages.preferredLanguage.enabled: Увімкнено
-panel.statistics.devices: Пристрої
-panel.statistics.devices.type: Тип
-panel.statistics.devices.type.desktop: Комп’ютер
-panel.statistics.devices.type.mobile: Мобільний
-panel.statistics.devices.type.tablet: Планшет
-panel.statistics.download: Завантажити
-panel.statistics.download.csv: Завантажити CSV
-panel.statistics.download.tsv: Завантажити TSV
-panel.statistics.monthlyUniqueVisitors: Унікальні відвідувачі за місяць
-panel.statistics.monthlyVisits: Відвідування за місяць
-panel.statistics.sources: Джерела
-panel.statistics.sources.direct: Прямі
-panel.statistics.sources.site: Сайт
-panel.statistics.statistics: Статистика
-panel.statistics.totalVisits: Загальна кількість відвідувань
-panel.statistics.totalVisits.percentTotal: '% від загальної кількості'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Візити
-panel.statistics.weeklyUniqueVisitors: Унікальні відвідувачі за тиждень
-panel.statistics.weeklyVisits: Відвідування за тиждень
 panel.tools.backup.actions: Дії
 panel.tools.backup.date: Дата
 panel.tools.backup.delete: Видалити резервну копію

@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Alapértelmezett sablon
 site.pages.taxonomies: Taxonómiák
 site.pages.taxonomies.description: Oldalak rendszerezésére szolgáló taxonómiák
 site.pages.taxonomies.noTaxonomies: Nincsenek taxonómiák
-site.statistics: Statisztikák
-site.statistics.enabled: Oldallátogatások követése
-site.statistics.enabled.disabled: Kikapcsolva
-site.statistics.enabled.enabled: Bekapcsolva
-site.statistics.trackLocalhost: Localhost látogatások követése
-site.statistics.trackLocalhost.disabled: Kikapcsolva
-site.statistics.trackLocalhost.enabled: Bekapcsolva
-site.statistics.visitsDelay: Látogatási késleltetés
-site.statistics.visitsDelay.description: Két azonos felhasználótól érkező látogatás közti idő
 upload.error: A fájl feltöltése sikertelen. %s.
 upload.error.alreadyExists: Már létezik ilyen nevű fájl
 upload.error.cannotMoveToDestination: A feltöltött fájl áthelyezése sikertelen

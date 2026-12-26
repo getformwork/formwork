@@ -20,9 +20,6 @@ panel.cache.error: Nem lehet törölni a gyorsítótárat
 panel.dashboard.dashboard: Vezérlőpult
 panel.dashboard.lastModifiedPages: Legutóbb szerkesztett oldalak
 panel.dashboard.quickActions: Gyorsműveletek
-panel.dashboard.statistics: Statisztikák
-panel.dashboard.statistics.uniqueVisitors: Egyedi látogatók
-panel.dashboard.statistics.visits: Látogatások
 panel.dashboard.welcome: Üdvözöljük
 panel.dragToReorder: Húzza az átrendezéshez
 panel.dropdown.moreOptions: További lehetőségek
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Nincsenek nyelvek
 panel.site.languages.preferredLanguage: Böngésző által preferált nyelv használata
 panel.site.languages.preferredLanguage.disabled: Kikapcsolva
 panel.site.languages.preferredLanguage.enabled: Bekapcsolva
-panel.statistics.devices: Eszközök
-panel.statistics.devices.type: Típus
-panel.statistics.devices.type.desktop: Asztali
-panel.statistics.devices.type.mobile: Mobil
-panel.statistics.devices.type.tablet: Tablet
-panel.statistics.download: Letöltés
-panel.statistics.download.csv: Letöltés CSV
-panel.statistics.download.tsv: Letöltés TSV
-panel.statistics.monthlyUniqueVisitors: Havi egyedi látogatók
-panel.statistics.monthlyVisits: Havi látogatások
-panel.statistics.sources: Források
-panel.statistics.sources.direct: Közvetlen
-panel.statistics.sources.site: Oldal
-panel.statistics.statistics: Statisztikák
-panel.statistics.totalVisits: Összes látogatás
-panel.statistics.totalVisits.percentTotal: '% összesen'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Látogatások
-panel.statistics.weeklyUniqueVisitors: Heti egyedi látogatók
-panel.statistics.weeklyVisits: Heti látogatások
 panel.tools.backup.actions: Műveletek
 panel.tools.backup.date: Dátum
 panel.tools.backup.delete: Biztonsági mentés törlése

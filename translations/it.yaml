@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Template predefinito
 site.pages.taxonomies: Tassonomie
 site.pages.taxonomies.description: Tassonomie per organizzare le pagine, da usare nei controller dei template per filtrare le pagine
 site.pages.taxonomies.noTaxonomies: Nessuna tassonomia
-site.statistics: Statistiche
-site.statistics.enabled: Traccia visite alle pagine
-site.statistics.enabled.disabled: Disabilitato
-site.statistics.enabled.enabled: Abilitato
-site.statistics.trackLocalhost: Traccia visite da localhost
-site.statistics.trackLocalhost.disabled: Disabilitato
-site.statistics.trackLocalhost.enabled: Abilitato
-site.statistics.visitsDelay: Intervallo visite
-site.statistics.visitsDelay.description: Intervallo tra le visite dello stesso utente alla stessa pagina per essere conteggiate come diverse
 upload.error: Impossibile caricare il file. %s.
 upload.error.alreadyExists: Un file con lo stesso nome esiste già
 upload.error.cannotMoveToDestination: Impossibile spostare il file caricato alla destinazione

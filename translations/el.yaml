@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Προεπιλεγμένο πρότυπο
 site.pages.taxonomies: Ταξινομίες
 site.pages.taxonomies.description: Ταξινομίες για οργάνωση σελίδων, χρήσιμες σε controllers για φιλτράρισμα
 site.pages.taxonomies.noTaxonomies: Δεν υπάρχουν ταξινομίες
-site.statistics: Στατιστικά
-site.statistics.enabled: Παρακολούθηση επισκέψεων
-site.statistics.enabled.disabled: Απενεργοποιημένη
-site.statistics.enabled.enabled: Ενεργή
-site.statistics.trackLocalhost: Παρακολούθηση επισκέψεων από localhost
-site.statistics.trackLocalhost.disabled: Απενεργοποιημένη
-site.statistics.trackLocalhost.enabled: Ενεργή
-site.statistics.visitsDelay: Χρονικό όριο επισκέψεων
-site.statistics.visitsDelay.description: Χρονική καθυστέρηση μεταξύ επισκέψεων του ίδιου χρήστη στην ίδια σελίδα για να υπολογιστούν ως διαφορετικές
 upload.error: Αδυναμία μεταφόρτωσης αρχείου. %s.
 upload.error.alreadyExists: Υπάρχει ήδη αρχείο με το ίδιο όνομα
 upload.error.cannotMoveToDestination: Αποτυχία μετακίνησης αρχείου στον προορισμό

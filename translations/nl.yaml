@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Standaardsjabloon
 site.pages.taxonomies: Taxonomieën
 site.pages.taxonomies.description: Taxonomieën voor het organiseren van pagina’s, te gebruiken in templatecontrollers om pagina’s te filteren
 site.pages.taxonomies.noTaxonomies: Geen taxonomieën
-site.statistics: Statistieken
-site.statistics.enabled: Paginaweergaven bijhouden
-site.statistics.enabled.disabled: Uitgeschakeld
-site.statistics.enabled.enabled: Ingeschakeld
-site.statistics.trackLocalhost: Bezoeken vanaf localhost bijhouden
-site.statistics.trackLocalhost.disabled: Uitgeschakeld
-site.statistics.trackLocalhost.enabled: Ingeschakeld
-site.statistics.visitsDelay: Bezoekvertraging
-site.statistics.visitsDelay.description: Vertraging tussen bezoeken van dezelfde gebruiker aan dezelfde pagina om als verschillend te tellen
 upload.error: Kan bestand niet uploaden. %s.
 upload.error.alreadyExists: Een bestand met dezelfde naam bestaat al
 upload.error.cannotMoveToDestination: Kon het geüploade bestand niet naar de bestemming verplaatsen

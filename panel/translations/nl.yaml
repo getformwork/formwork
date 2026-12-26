@@ -20,9 +20,6 @@ panel.cache.error: Kan cache niet legen
 panel.dashboard.dashboard: Dashboard
 panel.dashboard.lastModifiedPages: Recent bewerkte pagina's
 panel.dashboard.quickActions: Snelle acties
-panel.dashboard.statistics: Statistieken
-panel.dashboard.statistics.uniqueVisitors: Unieke bezoekers
-panel.dashboard.statistics.visits: Bezoeken
 panel.dashboard.welcome: Welkom
 panel.dragToReorder: Sleep om te herschikken
 panel.dropdown.moreOptions: Meer opties
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Geen talen
 panel.site.languages.preferredLanguage: Gebruik door de browser geprefereerde taal
 panel.site.languages.preferredLanguage.disabled: Uitgeschakeld
 panel.site.languages.preferredLanguage.enabled: Ingeschakeld
-panel.statistics.devices: Apparaten
-panel.statistics.devices.type: Type
-panel.statistics.devices.type.desktop: Desktop
-panel.statistics.devices.type.mobile: Mobiel
-panel.statistics.devices.type.tablet: Tablet
-panel.statistics.download: Downloaden
-panel.statistics.download.csv: Downloaden CSV
-panel.statistics.download.tsv: Downloaden TSV
-panel.statistics.monthlyUniqueVisitors: Maandelijkse unieke bezoekers
-panel.statistics.monthlyVisits: Maandelijkse bezoeken
-panel.statistics.sources: Bronnen
-panel.statistics.sources.direct: Direct
-panel.statistics.sources.site: Site
-panel.statistics.statistics: Statistieken
-panel.statistics.totalVisits: Totaal bezoeken
-panel.statistics.totalVisits.percentTotal: '% totaal'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Bezoeken
-panel.statistics.weeklyUniqueVisitors: Wekelijkse unieke bezoekers
-panel.statistics.weeklyVisits: Wekelijkse bezoeken
 panel.tools.backup.actions: Acties
 panel.tools.backup.date: Datum
 panel.tools.backup.delete: Backup verwijderen

@@ -20,9 +20,6 @@ panel.cache.error: Nu se poate goli cache-ul
 panel.dashboard.dashboard: Panou de bord
 panel.dashboard.lastModifiedPages: Pagini editate recent
 panel.dashboard.quickActions: Acțiuni rapide
-panel.dashboard.statistics: Statistici
-panel.dashboard.statistics.uniqueVisitors: Vizitatori unici
-panel.dashboard.statistics.visits: Vizite
 panel.dashboard.welcome: Bine ai venit
 panel.dragToReorder: Trage pentru a reordona
 panel.dropdown.moreOptions: Mai multe opțiuni
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Nici o limbă
 panel.site.languages.preferredLanguage: Folosește limba preferată a browserului
 panel.site.languages.preferredLanguage.disabled: Dezactivat
 panel.site.languages.preferredLanguage.enabled: Activat
-panel.statistics.devices: Dispozitive
-panel.statistics.devices.type: Tip
-panel.statistics.devices.type.desktop: Desktop
-panel.statistics.devices.type.mobile: Mobil
-panel.statistics.devices.type.tablet: Tabletă
-panel.statistics.download: Descarcă
-panel.statistics.download.csv: Descarcă CSV
-panel.statistics.download.tsv: Descarcă TSV
-panel.statistics.monthlyUniqueVisitors: Vizitatori unici lunar
-panel.statistics.monthlyVisits: Vizite lunare
-panel.statistics.sources: Surse
-panel.statistics.sources.direct: Direct
-panel.statistics.sources.site: Site
-panel.statistics.statistics: Statistici
-panel.statistics.totalVisits: Total vizite
-panel.statistics.totalVisits.percentTotal: '% total'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Vizite
-panel.statistics.weeklyUniqueVisitors: Vizitatori unici săptămânal
-panel.statistics.weeklyVisits: Vizite săptămânale
 panel.tools.backup.actions: Acțiuni
 panel.tools.backup.date: Dată
 panel.tools.backup.delete: Șterge backup

@@ -6,24 +6,17 @@ use Formwork\Http\RequestType;
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\ResponseStatusType;
 use Formwork\Http\Session\MessageType;
-use Formwork\Statistics\DeviceType;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(RequestType::class)]
 #[CoversClass(ResponseStatusType::class)]
-#[CoversClass(DeviceType::class)]
 #[CoversClass(MessageType::class)]
 final class EnumsTest extends TestCase
 {
     public function testRequestTypesHaveTheirValues(): void
     {
         $this->assertSame(['HTTP', 'XHR'], array_map(static fn(RequestType $requestType): string => $requestType->value, RequestType::cases()));
-    }
-
-    public function testDeviceTypesHaveTheirValues(): void
-    {
-        $this->assertSame(['mobile', 'tablet', 'desktop'], array_map(static fn(DeviceType $deviceType): string => $deviceType->value, DeviceType::cases()));
     }
 
     public function testMessageTypesHaveTheirValues(): void

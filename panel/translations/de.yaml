@@ -20,9 +20,6 @@ panel.cache.error: Cache kann nicht gelöscht werden
 panel.dashboard.dashboard: Dashboard
 panel.dashboard.lastModifiedPages: Zuletzt bearbeitete Seiten
 panel.dashboard.quickActions: Schnellaktionen
-panel.dashboard.statistics: Statistiken
-panel.dashboard.statistics.uniqueVisitors: Einzigartige Besucher
-panel.dashboard.statistics.visits: Besuche
 panel.dashboard.welcome: Willkommen
 panel.dragToReorder: Ziehen zum Umsortieren
 panel.dropdown.moreOptions: Weitere Optionen
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Keine Sprachen
 panel.site.languages.preferredLanguage: Bevorzugte Browsersprache verwenden
 panel.site.languages.preferredLanguage.disabled: Deaktiviert
 panel.site.languages.preferredLanguage.enabled: Aktiviert
-panel.statistics.devices: Geräte
-panel.statistics.devices.type: Typ
-panel.statistics.devices.type.desktop: Desktop
-panel.statistics.devices.type.mobile: Mobil
-panel.statistics.devices.type.tablet: Tablet
-panel.statistics.download: Herunterladen
-panel.statistics.download.csv: Herunterladen CSV
-panel.statistics.download.tsv: Herunterladen TSV
-panel.statistics.monthlyUniqueVisitors: Monatlich eindeutige Besucher
-panel.statistics.monthlyVisits: Monatliche Besuche
-panel.statistics.sources: Quellen
-panel.statistics.sources.direct: Direkt
-panel.statistics.sources.site: Webseite
-panel.statistics.statistics: Statistiken
-panel.statistics.totalVisits: Gesamtbesuche
-panel.statistics.totalVisits.percentTotal: '% Gesamt'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Besuche
-panel.statistics.weeklyUniqueVisitors: Wöchentlich eindeutige Besucher
-panel.statistics.weeklyVisits: Wöchentliche Besuche
 panel.tools.backup.actions: Aktionen
 panel.tools.backup.date: Datum
 panel.tools.backup.delete: Sicherung löschen

@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Varsayılan şablon
 site.pages.taxonomies: Sınıflandırmalar
 site.pages.taxonomies.description: Sayfaları düzenlemek için sınıflandırmalar, controller'larda filtreleme için kullanılabilir
 site.pages.taxonomies.noTaxonomies: Sınıflandırma yok
-site.statistics: İstatistikler
-site.statistics.enabled: Sayfa ziyaretlerini takip et
-site.statistics.enabled.disabled: Devre dışı
-site.statistics.enabled.enabled: Etkin
-site.statistics.trackLocalhost: Localhost ziyaretlerini takip et
-site.statistics.trackLocalhost.disabled: Devre dışı
-site.statistics.trackLocalhost.enabled: Etkin
-site.statistics.visitsDelay: Ziyaret gecikmesi
-site.statistics.visitsDelay.description: Aynı kullanıcının aynı sayfayı ziyaret etmesinin farklı ziyaret olarak sayılması için gereken zaman
 upload.error: Dosya yüklenemedi. %s.
 upload.error.alreadyExists: Aynı isimde bir dosya zaten mevcut
 upload.error.cannotMoveToDestination: Dosya hedef klasöre taşınamadı

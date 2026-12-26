@@ -20,9 +20,6 @@ panel.cache.error: Önbellek temizlenemiyor
 panel.dashboard.dashboard: Kontrol paneli
 panel.dashboard.lastModifiedPages: Son düzenlenen sayfalar
 panel.dashboard.quickActions: Hızlı işlemler
-panel.dashboard.statistics: İstatistikler
-panel.dashboard.statistics.uniqueVisitors: Tekil ziyaretçiler
-panel.dashboard.statistics.visits: Ziyaretler
 panel.dashboard.welcome: Hoş geldiniz
 panel.dragToReorder: Yeniden sıralamak için sürükleyin
 panel.dropdown.moreOptions: Daha fazla seçenek
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Dil yok
 panel.site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
 panel.site.languages.preferredLanguage.disabled: Devre dışı
 panel.site.languages.preferredLanguage.enabled: Etkin
-panel.statistics.devices: Cihazlar
-panel.statistics.devices.type: Tür
-panel.statistics.devices.type.desktop: Masaüstü
-panel.statistics.devices.type.mobile: Mobil
-panel.statistics.devices.type.tablet: Tablet
-panel.statistics.download: İndir
-panel.statistics.download.csv: İndir CSV
-panel.statistics.download.tsv: İndir TSV
-panel.statistics.monthlyUniqueVisitors: Aylık tekil ziyaretçiler
-panel.statistics.monthlyVisits: Aylık ziyaretler
-panel.statistics.sources: Kaynaklar
-panel.statistics.sources.direct: Doğrudan
-panel.statistics.sources.site: Site içi
-panel.statistics.statistics: İstatistikler
-panel.statistics.totalVisits: Toplam ziyaret
-panel.statistics.totalVisits.percentTotal: '% toplam'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Ziyaretler
-panel.statistics.weeklyUniqueVisitors: Haftalık tekil ziyaretçiler
-panel.statistics.weeklyVisits: Haftalık ziyaretler
 panel.tools.backup.actions: İşlemler
 panel.tools.backup.date: Tarih
 panel.tools.backup.delete: Yedeği sil

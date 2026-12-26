@@ -20,9 +20,6 @@ panel.cache.error: Невозможно очистить кэш
 panel.dashboard.dashboard: Приборная панель
 panel.dashboard.lastModifiedPages: В последний раз редактировали Страницы
 panel.dashboard.quickActions: Быстрые действия
-panel.dashboard.statistics: Статистика
-panel.dashboard.statistics.uniqueVisitors: Уникальные посетители
-panel.dashboard.statistics.visits: Просмотров
 panel.dashboard.welcome: Добро пожаловать
 panel.dragToReorder: Перетащите для изменения порядка
 panel.dropdown.moreOptions: Другие параметры
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Нет Языков
 panel.site.languages.preferredLanguage: Использовать предпочитаемый язык браузера
 panel.site.languages.preferredLanguage.disabled: Выключить
 panel.site.languages.preferredLanguage.enabled: Включить
-panel.statistics.devices: Устройства
-panel.statistics.devices.type: Тип
-panel.statistics.devices.type.desktop: Компьютер
-panel.statistics.devices.type.mobile: Мобильный
-panel.statistics.devices.type.tablet: Планшет
-panel.statistics.download: Скачать
-panel.statistics.download.csv: Скачать CSV
-panel.statistics.download.tsv: Скачать TSV
-panel.statistics.monthlyUniqueVisitors: Уникальные посетители в месяц
-panel.statistics.monthlyVisits: Посещения в месяц
-panel.statistics.sources: Источники
-panel.statistics.sources.direct: Прямые
-panel.statistics.sources.site: Сайт
-panel.statistics.statistics: Статистика
-panel.statistics.totalVisits: Всего посещений
-panel.statistics.totalVisits.percentTotal: '% от общего'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Визиты
-panel.statistics.weeklyUniqueVisitors: Уникальные посетители в неделю
-panel.statistics.weeklyVisits: Посещения в неделю
 panel.tools.backup.actions: Действия
 panel.tools.backup.date: Дата
 panel.tools.backup.delete: Удалить резервную копию

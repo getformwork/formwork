@@ -20,9 +20,6 @@ panel.cache.error: Cannot clear cache
 panel.dashboard.dashboard: Dashboard
 panel.dashboard.lastModifiedPages: Last edited pages
 panel.dashboard.quickActions: Quick actions
-panel.dashboard.statistics: Statistics
-panel.dashboard.statistics.uniqueVisitors: Unique visitors
-panel.dashboard.statistics.visits: Visits
 panel.dashboard.welcome: Welcome
 panel.dragToReorder: Drag to reorder
 panel.dropdown.moreOptions: More options
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: No languages
 panel.site.languages.preferredLanguage: Use browser preferred language
 panel.site.languages.preferredLanguage.disabled: Disabled
 panel.site.languages.preferredLanguage.enabled: Enabled
-panel.statistics.devices: Devices
-panel.statistics.devices.type: Type
-panel.statistics.devices.type.desktop: Desktop
-panel.statistics.devices.type.mobile: Mobile
-panel.statistics.devices.type.tablet: Tablet
-panel.statistics.download: Download
-panel.statistics.download.csv: Download CSV
-panel.statistics.download.tsv: Download TSV
-panel.statistics.monthlyUniqueVisitors: Monthly unique visitors
-panel.statistics.monthlyVisits: Monthly visits
-panel.statistics.sources: Sources
-panel.statistics.sources.direct: Direct
-panel.statistics.sources.site: Site
-panel.statistics.statistics: Statistics
-panel.statistics.totalVisits: Total visits
-panel.statistics.totalVisits.percentTotal: '% total'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Visits
-panel.statistics.weeklyUniqueVisitors: Weekly unique visitors
-panel.statistics.weeklyVisits: Weekly visits
 panel.tools.backup.actions: Actions
 panel.tools.backup.date: Date
 panel.tools.backup.delete: Delete backup

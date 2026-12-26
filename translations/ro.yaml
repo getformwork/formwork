@@ -113,15 +113,6 @@ site.pages.defaultTemplate: Șablon implicit
 site.pages.taxonomies: Taxonomii
 site.pages.taxonomies.description: Taxonomii pentru organizarea paginilor, folosite în controllerele șabloanelor pentru a filtra pagini
 site.pages.taxonomies.noTaxonomies: Nicio taxonomie
-site.statistics: Statistici
-site.statistics.enabled: Urmărește vizitele paginilor
-site.statistics.enabled.disabled: Dezactivat
-site.statistics.enabled.enabled: Activat
-site.statistics.trackLocalhost: Urmărește vizitele de la localhost
-site.statistics.trackLocalhost.disabled: Dezactivat
-site.statistics.trackLocalhost.enabled: Activat
-site.statistics.visitsDelay: Întârziere vizite
-site.statistics.visitsDelay.description: Întârziere între vizitele aceluiași utilizator pe aceeași pagină pentru a fi considerate diferite
 upload.error: Nu se poate încărca fișierul. %s.
 upload.error.alreadyExists: Există deja un fișier cu același nume
 upload.error.cannotMoveToDestination: Nu s-a putut muta fișierul încărcat la destinație

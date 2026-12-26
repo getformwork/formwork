@@ -36,7 +36,6 @@ use Formwork\Router\UriGenerator;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
-use Formwork\Statistics\StatisticsServiceProvider;
 use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
 use Formwork\Updater\UpdaterServiceProvider;
@@ -67,7 +66,6 @@ final class App
         FilesServiceProvider::class,
         UsersServiceProvider::class,
         PanelServiceProvider::class,
-        StatisticsServiceProvider::class,
         BackupServiceProvider::class,
         UpdaterServiceProvider::class,
     ];

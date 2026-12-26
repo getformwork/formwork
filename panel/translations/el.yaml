@@ -20,9 +20,6 @@ panel.cache.error: Δεν είναι δυνατή η εκκαθάριση της
 panel.dashboard.dashboard: Πίνακας ελέγχου
 panel.dashboard.lastModifiedPages: Πρόσφατα επεξεργασμένες σελίδες
 panel.dashboard.quickActions: Γρήγορες ενέργειες
-panel.dashboard.statistics: Στατιστικά
-panel.dashboard.statistics.uniqueVisitors: Μοναδικοί επισκέπτες
-panel.dashboard.statistics.visits: Επισκέψεις
 panel.dashboard.welcome: Καλώς ήρθες
 panel.dragToReorder: Σύρε για αλλαγή σειράς
 panel.dropdown.moreOptions: Περισσότερες επιλογές
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Δεν υπάρχουν γ�
 panel.site.languages.preferredLanguage: Χρήση προτιμώμενης γλώσσας του προγράμματος περιήγησης
 panel.site.languages.preferredLanguage.disabled: Απενεργοποιημένο
 panel.site.languages.preferredLanguage.enabled: Ενεργοποιημένο
-panel.statistics.devices: Συσκευές
-panel.statistics.devices.type: Τύπος
-panel.statistics.devices.type.desktop: Υπολογιστής
-panel.statistics.devices.type.mobile: Κινητό
-panel.statistics.devices.type.tablet: Tablet
-panel.statistics.download: Λήψη
-panel.statistics.download.csv: Λήψη CSV
-panel.statistics.download.tsv: Λήψη TSV
-panel.statistics.monthlyUniqueVisitors: Μηνιαίοι μοναδικοί επισκέπτες
-panel.statistics.monthlyVisits: Μηνιαίες επισκέψεις
-panel.statistics.sources: Πηγές
-panel.statistics.sources.direct: Άμεση πρόσβαση
-panel.statistics.sources.site: Από τον ιστότοπο
-panel.statistics.statistics: Στατιστικά
-panel.statistics.totalVisits: Συνολικές επισκέψεις
-panel.statistics.totalVisits.percentTotal: '% σύνολο'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Επισκέψεις
-panel.statistics.weeklyUniqueVisitors: Εβδομαδιαίοι μοναδικοί επισκέπτες
-panel.statistics.weeklyVisits: Εβδομαδιαίες επισκέψεις
 panel.tools.backup.actions: Ενέργειες
 panel.tools.backup.date: Ημερομηνία
 panel.tools.backup.delete: Διαγραφή αντιγράφου ασφαλείας

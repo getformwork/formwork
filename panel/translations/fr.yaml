@@ -20,9 +20,6 @@ panel.cache.error: Impossible de vider le cache
 panel.dashboard.dashboard: Tableau de bord
 panel.dashboard.lastModifiedPages: Dernières pages éditées
 panel.dashboard.quickActions: Actions rapides
-panel.dashboard.statistics: Statistiques
-panel.dashboard.statistics.uniqueVisitors: Visiteurs uniques
-panel.dashboard.statistics.visits: Visites
 panel.dashboard.welcome: Bienvenue
 panel.dragToReorder: Glisser pour réorganiser
 panel.dropdown.moreOptions: Plus d'options
@@ -357,26 +354,6 @@ panel.site.languages.availableLanguages.noLanguages: Aucune langue
 panel.site.languages.preferredLanguage: Utiliser la langue préférée du navigateur
 panel.site.languages.preferredLanguage.disabled: Désactivé
 panel.site.languages.preferredLanguage.enabled: Activé
-panel.statistics.devices: Appareils
-panel.statistics.devices.type: Type
-panel.statistics.devices.type.desktop: Ordinateur
-panel.statistics.devices.type.mobile: Mobile
-panel.statistics.devices.type.tablet: Tablette
-panel.statistics.download: Télécharger
-panel.statistics.download.csv: Télécharger CSV
-panel.statistics.download.tsv: Télécharger TSV
-panel.statistics.monthlyUniqueVisitors: Visiteurs uniques mensuels
-panel.statistics.monthlyVisits: Visites mensuelles
-panel.statistics.sources: Sources
-panel.statistics.sources.direct: Direct
-panel.statistics.sources.site: Site
-panel.statistics.statistics: Statistiques
-panel.statistics.totalVisits: Total de visites
-panel.statistics.totalVisits.percentTotal: '% du total'
-panel.statistics.totalVisits.uri: URI
-panel.statistics.visits: Visites
-panel.statistics.weeklyUniqueVisitors: Visiteurs uniques hebdomadaires
-panel.statistics.weeklyVisits: Visites hebdomadaires
 panel.tools.backup.actions: Actions
 panel.tools.backup.date: Date
 panel.tools.backup.delete: Supprimer la sauvegarde

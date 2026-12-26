@@ -19,6 +19,11 @@ use Symfony\Component\Process\Process;
 #[UsesTempDirectory]
 final class UpgradeConfigTest extends TestCase
 {
+    /**
+     * The classes of this namespace are in the statistics plugin
+     */
+    private const string PLUGIN_NAMESPACE = 'Formwork\Statistics\\';
+
     public function testRenamedClassesExistOnlyWithTheirNewName(): void
     {
         $config = FileSystem::read(dirname(__DIR__, 2) . '/rector/3.0.php');
@@ -29,7 +34,10 @@ final class UpgradeConfigTest extends TestCase
 
         foreach ($matches as [, $old, $new]) {
             $this->assertFalse($this->isDefined($old), "{$old} should not exist anymore");
-            $this->assertTrue($this->isDefined($new), "{$new} should exist");
+
+            if (!str_starts_with($new, self::PLUGIN_NAMESPACE)) {
+                $this->assertTrue($this->isDefined($new), "{$new} should exist");
+            }
         }
     }
 

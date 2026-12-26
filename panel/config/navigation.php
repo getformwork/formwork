@@ -24,12 +24,6 @@ return fn(App $app, Site $site, Translation $translation) => [
         'permissions' => 'panel.files',
         'icon'        => 'files',
     ],
-    'statistics' => [
-        'label'       => $translation->translate('panel.statistics.statistics'),
-        'uri'         => '/statistics/',
-        'permissions' => 'panel.statistics',
-        'icon'        => 'chart-line',
-    ],
     'users' => [
         'label'       => $translation->translate('panel.users.users'),
         'uri'         => '/users/',
