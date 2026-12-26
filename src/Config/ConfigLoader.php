@@ -74,7 +74,10 @@ final class ConfigLoader
     {
         $cachePath = $rootPath . self::CACHE_PATH;
 
-        FileSystem::delete($cachePath, recursive: true);
+        if (FileSystem::exists($cachePath)) {
+            FileSystem::delete($cachePath, recursive: true);
+        }
+
         FileSystem::createDirectory($cachePath, recursive: true);
     }
 
