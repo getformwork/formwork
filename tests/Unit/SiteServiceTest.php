@@ -37,10 +37,9 @@ final class SiteServiceTest extends TestCase
 
     public function testSiteIsBuiltFromTheSiteConfig(): void
     {
-        $site = $this->container(['title' => 'My site', 'routeAliases' => ['/old/' => '/about/']])->get(Site::class);
+        $site = $this->container(['title' => 'My site'])->get(Site::class);
 
         $this->assertSame('My site', $site->get('title'));
-        $this->assertSame('/about/', $site->resolveRouteAlias('old'));
     }
 
     public function testContentPathCannotBeOverriddenByTheSiteConfig(): void

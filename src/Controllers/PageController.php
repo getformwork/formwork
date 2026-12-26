@@ -39,10 +39,6 @@ final class PageController extends AbstractController
 
         $route = $routeParams->get('page', $this->config->getString('system.pages.index'));
 
-        if ($resolvedAlias = $this->site->resolveRouteAlias($route)) {
-            $route = $resolvedAlias;
-        }
-
         $page = $this->pages->find($route);
 
         // Files are requested more often than the routes defined by the pages, which are slower to find

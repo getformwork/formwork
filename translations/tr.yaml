@@ -90,10 +90,6 @@ plugin.status.enabled: Etkin
 plugin.title: Başlık
 plugin.version: Sürüm
 site.advanced: Gelişmiş ayarlar
-site.advanced.aliases: Takma adlar
-site.advanced.aliases.alias: Takma ad
-site.advanced.aliases.description: Belirli sayfalara özel URI'leri yönlendirmek için site yolu takma adları
-site.advanced.aliases.route: Yol
 site.advanced.metadata: HTML meta verileri
 site.advanced.metadata.content: İçerik
 site.advanced.metadata.description: Sayfaların `<head>` bölümüne eklenecek HTML meta verileri, sosyal medya önizlemeleri için OpenGraph gibi özellikler dahil

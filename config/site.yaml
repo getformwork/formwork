@@ -16,6 +16,4 @@ metadata: []
 
 path: '${%ROOT_PATH%}/site'
 
-routeAliases: []
-
 taxonomies: []

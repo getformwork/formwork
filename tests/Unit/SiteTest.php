@@ -42,18 +42,6 @@ final class SiteTest extends TestCase
         $this->assertSame("{$root}/about/", $this->site->uri('/about/', includeLanguage: false));
     }
 
-    // Route aliases
-
-    public function testRouteAliasesAreNormalized(): void
-    {
-        $site = $this->site();
-        $site->set('routeAliases', ['/old-url/' => 'new-url', 'plain' => '/target/']);
-
-        $this->assertSame(['old-url' => '/new-url/', 'plain' => '/target/'], $site->routeAliases());
-        $this->assertSame('/new-url/', $site->resolveRouteAlias('old-url'));
-        $this->assertNull($site->resolveRouteAlias('unknown'));
-    }
-
     // Metadata
 
     public function testMetadataIncludesTheDefaultsAndTheConfiguredValues(): void

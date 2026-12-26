@@ -90,10 +90,6 @@ plugin.status.enabled: Включён
 plugin.title: Название
 plugin.version: Версия
 site.advanced: Расширенные настройки
-site.advanced.aliases: Псевдонимы
-site.advanced.aliases.alias: Псевдоним
-site.advanced.aliases.description: Псевдонимы маршрутов сайта для сопоставления пользовательских URI с определёнными страницами
-site.advanced.aliases.route: Маршрут
 site.advanced.metadata: Метаданные HTML
 site.advanced.metadata.content: Содержание
 site.advanced.metadata.description: HTML-метаданные для добавления в виде тегов `<meta>` в `<head>` страниц, например свойства OpenGraph для предпросмотра в соцсетях

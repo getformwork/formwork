@@ -90,10 +90,6 @@ plugin.status.enabled: Aktiverad
 plugin.title: Titel
 plugin.version: Version
 site.advanced: Avancerade alternativ
-site.advanced.aliases: Alias
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Webbplatsruttalias för att mappa anpassade URI:er till specifika sidor
-site.advanced.aliases.route: Rutt
 site.advanced.metadata: HTML-metadata
 site.advanced.metadata.content: Innehåll
 site.advanced.metadata.description: HTML-metadata som ska läggas till som `<meta>`-taggar i sidornas `<head>`, till exempel OpenGraph-egenskaper för förhandsvisningar i sociala medier

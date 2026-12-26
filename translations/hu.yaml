@@ -90,10 +90,6 @@ plugin.status.enabled: Engedélyezve
 plugin.title: Cím
 plugin.version: Verzió
 site.advanced: Speciális beállítások
-site.advanced.aliases: Aliasok
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Oldalútvonal-aliasok egyéni URI-k oldalakhoz rendeléséhez
-site.advanced.aliases.route: Útvonal
 site.advanced.metadata: HTML metaadatok
 site.advanced.metadata.content: Tartalom
 site.advanced.metadata.description: HTML metaadatok, amelyek `<meta>` címkékként kerülnek az oldal `<head>` részébe (pl. OpenGraph)

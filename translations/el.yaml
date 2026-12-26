@@ -90,10 +90,6 @@ plugin.status.enabled: Ενεργοποιημένο
 plugin.title: Τίτλος
 plugin.version: Έκδοση
 site.advanced: Προηγμένες επιλογές
-site.advanced.aliases: Ψευδώνυμα
-site.advanced.aliases.alias: Ψευδώνυμο
-site.advanced.aliases.description: Ψευδώνυμα διαδρομών ιστότοπου για αντιστοίχιση προσαρμοσμένων URI σε συγκεκριμένες σελίδες
-site.advanced.aliases.route: Διαδρομή
 site.advanced.metadata: HTML μεταδεδομένα
 site.advanced.metadata.content: Περιεχόμενο
 site.advanced.metadata.description: HTML μεταδεδομένα που θα προστεθούν ως `<meta>` tags στο `<head>` των σελίδων, όπως ιδιότητες OpenGraph για προεπισκοπήσεις κοινωνικών δικτύων

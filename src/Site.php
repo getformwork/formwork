@@ -12,12 +12,11 @@ use Formwork\Pages\MetadataCollection;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
-use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
 use Stringable;
 
 /**
- * Settings of the site: title, metadata, route aliases and the fields defined by its scheme
+ * Settings of the site: title, metadata and the fields defined by its scheme
  */
 class Site extends Model implements Stringable
 {
@@ -27,13 +26,6 @@ class Site extends Model implements Stringable
      * Site metadata
      */
     protected MetadataCollection $metadata;
-
-    /**
-     * Site aliases
-     *
-     * @var array<string, string>
-     */
-    protected array $routeAliases = [];
 
     /**
      * Site files
@@ -93,17 +85,6 @@ class Site extends Model implements Stringable
     }
 
     /**
-     * Get site route aliases
-     *
-     * @return array<string, string>
-     */
-    #[Getter]
-    public function routeAliases(): array
-    {
-        return $this->routeAliases;
-    }
-
-    /**
      * Get site metadata
      */
     #[Getter]
@@ -121,14 +102,6 @@ class Site extends Model implements Stringable
         $data = array_filter([...$defaults, ...$this->data['metadata']]);
 
         return $this->metadata = new MetadataCollection($data);
-    }
-
-    /**
-     * Return alias of a given route
-     */
-    public function resolveRouteAlias(string $route): ?string
-    {
-        return $this->routeAliases[$route] ?? null;
     }
 
     /**
@@ -173,19 +146,5 @@ class Site extends Model implements Stringable
     protected function setMetadata(array $metadata): void
     {
         $this->data['metadata'] = $metadata;
-    }
-
-    /**
-     * Load site aliases
-     *
-     * @param array<string, string> $aliases
-     */
-    #[Setter]
-    protected function setRouteAliases(array $aliases): void
-    {
-        foreach ($aliases as $from => $to) {
-            $this->routeAliases[trim((string) $from, '/')] = Str::wrap((string) $to, '/');
-        }
-        $this->data['routeAliases'] = $this->routeAliases;
     }
 }

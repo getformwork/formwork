@@ -198,13 +198,8 @@ final class PageControllerTest extends TestCase
     {
         FileSystem::write($this->pages->path() . 'canonical/image.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>');
 
-        // Also if the same route is an alias of the site, which used to redirect the page to itself
-        foreach ([[], ['canonical-address' => '/canonical/']] as $aliases) {
-            $this->siteSettings['routeAliases'] = $aliases;
-
-            foreach (['/canonical-address/', 'canonical-address'] as $route) {
-                $this->assertStringContainsString('Canonical content', $this->load($route)->content());
-            }
+        foreach (['/canonical-address/', 'canonical-address'] as $route) {
+            $this->assertStringContainsString('Canonical content', $this->load($route)->content());
         }
 
         $this->assertInstanceOf(FileResponse::class, $this->load('canonical-address/image.svg'));
@@ -304,13 +299,6 @@ final class PageControllerTest extends TestCase
     }
 
     // Routes
-
-    public function testRouteAliasesAreResolved(): void
-    {
-        $this->siteSettings['routeAliases'] = ['old-about' => 'about'];
-
-        $this->assertStringContainsString('About content', $this->load('old-about')->content());
-    }
 
     public function testFilesOfTheIndexPageAreServedByTheirName(): void
     {
