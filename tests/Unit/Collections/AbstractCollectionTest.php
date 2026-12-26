@@ -32,6 +32,7 @@ final class AbstractCollectionTest extends TestCase
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessageIsOrContains('Value must be of type int to be added, string given');
+        // @phpstan-ignore argument.type
         $numberCollection->add('three');
     }
 
