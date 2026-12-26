@@ -64,9 +64,11 @@ page.routable.description: Routbare Seiten sind über ihre Adresse zugänglich
 page.slug: Slug
 page.slug.suggestion: Nur Buchstaben, Zahlen und Bindestriche
 page.status: Status
-page.status.notPublished: Nicht veröffentlicht
+page.status.description: Entwürfe sind auf der Website nicht sichtbar. Geplante Seiten sind nur zwischen dem Veröffentlichungs- und dem Enddatum sichtbar, die für die anderen Seiten keine Wirkung haben
+page.status.draft: Entwurf
 page.status.published: Veröffentlicht
-page.status.published.description: Veröffentliche Seiten sind auf der Website sichtbar und über ihre Adresse zugänglich
+page.status.scheduled: Geplant
+page.status.unknown: Unbekannter Status
 page.summary: Zusammenfassung
 page.tags: Tags
 page.template: Vorlage

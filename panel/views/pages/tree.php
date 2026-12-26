@@ -11,7 +11,6 @@
 
 <ul <?= $this->attr(['class' => ['pages-tree', $class ?? null], 'data-orderable-children' => $orderable ? 'true' : 'false', 'data-parent' => $orderable || isset($parent) ? $parent?->route() ?? '' : null]) ?>>
     <?php foreach ($pages as $page) : ?>
-        <?php $routable = $page->published() && $page->routable() ?>
         <?php $date = $this->datetime($page->contentFile()->lastModifiedTime()) ?>
         <?php $subtree = $page->scheme()->options()->get('children.subtree', false) ?>
         <li class="<?= $this->classes([
@@ -66,8 +65,7 @@
                 </div>
                 <div class="pages-tree-item-cell page-date truncate show-from-lg"><?= $date ?></div>
                 <div class="pages-tree-item-cell page-status truncate show-from-xs">
-                    <?= $this->insert('@panel._pages.status', ['page' => $page]) ?>
-                    <span class="page-status-label"><?= $this->translate("page.status.{$page->status()}") ?></span>
+                    <?= $this->insert('@panel._pages.status', ['page' => $page, 'showLabel' => true]) ?>
                 </div>
                 <div class="pages-tree-item-cell page-actions">
                     <?php $this->insert('@panel._actions', ['group' => 'pages.tree.item', 'context' => ['page' => $page, 'includeChildren' => $includeChildren], 'instance' => $page->uid()]) ?>

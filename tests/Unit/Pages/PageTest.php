@@ -20,11 +20,13 @@ use Formwork\Pages\Metadata;
 use Formwork\Pages\MetadataCollection;
 use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PageStatuses;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Templates\Template;
 use Formwork\Templates\Templates;
 use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Pages\Fixtures\PageStatusFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
@@ -251,50 +253,105 @@ final class PageTest extends TestCase
         $this->assertSame('custom-icon', $custom->icon());
     }
 
-    /**
-     * @param array<string, mixed> $data
-     */
     #[DataProvider('statusProvider')]
-    public function testStatusHonoursPublishedAndDateWindows(array $data, string $expectedStatus): void
+    public function testPagesArePublishedAccordingToTheirStatus(string $frontmatter, string $status, bool $isPublished): void
     {
-        $page = $this->temporaryPage('about');
+        $page = $this->pageAt($this->pagesFromFiles(['about/page.md' => "---\ntitle: About\n{$frontmatter}\n---\n"]), '/about/');
 
-        foreach ($data as $key => $value) {
-            $page->set($key, $value);
-        }
-
-        $this->assertSame($expectedStatus, $page->status());
-        $this->assertSame($expectedStatus === Page::PAGE_STATUS_PUBLISHED, $page->isPublished());
+        $this->assertSame($status, $page->status());
+        $this->assertSame($status, $page->get('status'));
+        $this->assertSame($isPublished, $page->isPublished());
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, string}>
+     * @return iterable<string, array{string, string, bool}>
      */
     public static function statusProvider(): iterable
     {
-        yield 'published by default' => [[], Page::PAGE_STATUS_PUBLISHED];
-        yield 'explicitly published' => [['published' => true], Page::PAGE_STATUS_PUBLISHED];
-        yield 'explicitly not published' => [['published' => false], Page::PAGE_STATUS_NOT_PUBLISHED];
-        yield 'publish date in the past' => [['publishDate' => '2000-01-01'], Page::PAGE_STATUS_PUBLISHED];
-        yield 'publish date in the future' => [['publishDate' => '2099-01-01'], Page::PAGE_STATUS_NOT_PUBLISHED];
-        yield 'unpublish date in the future' => [['unpublishDate' => '2099-01-01'], Page::PAGE_STATUS_PUBLISHED];
-        yield 'unpublish date in the past' => [['unpublishDate' => '2000-01-01'], Page::PAGE_STATUS_NOT_PUBLISHED];
-        yield 'inside the publication window' => [
-            ['publishDate' => '2000-01-01', 'unpublishDate' => '2099-01-01'],
-            Page::PAGE_STATUS_PUBLISHED,
-        ];
-        yield 'window already closed' => [
-            ['publishDate' => '2000-01-01', 'unpublishDate' => '2001-01-01'],
-            Page::PAGE_STATUS_NOT_PUBLISHED,
-        ];
-        yield 'window not opened yet' => [
-            ['publishDate' => '2098-01-01', 'unpublishDate' => '2099-01-01'],
-            Page::PAGE_STATUS_NOT_PUBLISHED,
-        ];
-        yield 'not published overrides a valid window' => [
-            ['published' => false, 'publishDate' => '2000-01-01', 'unpublishDate' => '2099-01-01'],
-            Page::PAGE_STATUS_NOT_PUBLISHED,
-        ];
+        yield 'draft' => ['status: draft', 'draft', false];
+        yield 'published' => ['status: published', 'published', true];
+        yield 'published, whatever the dates are' => ["status: published\npublishDate: '2099-01-01'\nunpublishDate: '2000-01-01'", 'published', true];
+        yield 'draft, whatever the dates are' => ["status: draft\npublishDate: '2000-01-01'", 'draft', false];
+        yield 'scheduled without dates' => ['status: scheduled', 'scheduled', true];
+        yield 'scheduled in the past' => ["status: scheduled\npublishDate: '2000-01-01'", 'scheduled', true];
+        yield 'scheduled in the future' => ["status: scheduled\npublishDate: 2099-01-01", 'scheduled', false];
+        yield 'scheduled until a date in the past' => ["status: scheduled\nunpublishDate: '2000-01-01'", 'scheduled', false];
+        yield 'unknown' => ['status: protected', 'protected', false];
+        yield 'empty' => ['status:', '', false];
+        yield 'not a string' => ['status: [published]', '', false];
+        yield 'status wins over the old key' => ["published: true\nstatus: draft", 'draft', false];
+
+        // Files without a status follow the rules used before Formwork 3.0
+        yield 'no status' => ['summary: Text', 'published', true];
+        yield 'old key, true' => ['published: true', 'published', true];
+        yield 'old key, yes' => ['published: yes', 'published', true];
+        yield 'old key, one' => ['published: 1', 'published', true];
+        yield 'old key, false' => ['published: false', 'draft', false];
+        yield 'old key, quoted false' => ['published: "false"', 'draft', false];
+        yield 'old key, off' => ['published: off', 'draft', false];
+        yield 'old key, empty' => ['published:', 'draft', false];
+        yield 'old key, not a boolean' => ['published: maybe', 'draft', false];
+        yield 'old draft with a date' => ["published: false\npublishDate: '2000-01-01'", 'draft', false];
+        yield 'old publish date in the past' => ["publishDate: '2000-01-01'", 'published', true];
+        yield 'old publish date in the future' => ["publishDate: '2099-01-01'", 'scheduled', false];
+        yield 'old unpublish date in the past' => ["unpublishDate: '2000-01-01'", 'scheduled', false];
+        yield 'old unpublish date in the future' => ["published: true\nunpublishDate: '2099-01-01'", 'scheduled', true];
+        yield 'old date which cannot be read' => ["publishDate: 'next tuesday-ish maybe'", 'scheduled', false];
+        yield 'old date which is not a string' => ["publishDate:\n    - '2000-01-01'", 'scheduled', false];
+    }
+
+    public function testTheStatusCanBeChanged(): void
+    {
+        $page = $this->temporaryPage('about');
+
+        $page->set('status', 'draft');
+        $this->assertFalse($page->isPublished());
+
+        $page->set('status', 'scheduled');
+        $page->set('publishDate', '2099-01-01');
+        $this->assertFalse($page->isPublished());
+
+        $page->set('publishDate', '2000-01-01');
+        $this->assertTrue($page->isPublished());
+    }
+
+    public function testAddedStatusesTellWhetherPagesArePublished(): void
+    {
+        $pageStatuses = new PageStatuses();
+        $pageStatuses->add(new PageStatusFixture('protected'));
+        $pageStatuses->add(new PageStatusFixture('staged', isPublished: false));
+        TestApplication::replaceService(PageStatuses::class, $pageStatuses);
+
+        $pages = $this->pagesFromFiles([
+            'a/page.md' => "---\ntitle: A\nstatus: protected\n---\n",
+            'b/page.md' => "---\ntitle: B\nstatus: staged\n---\n",
+        ]);
+        // The options of the field are the statuses of the pages of the application
+        TestApplication::replacePages($pages);
+
+        $this->assertSame(['/a/'], $pages->all()->published()->keys());
+        $this->assertSame(['/a/'], $pages->where('isPublished', true)->ids()->toArray());
+        $this->assertSame(['draft', 'published', 'scheduled', 'protected', 'staged'], array_keys($pages->availableStatuses()));
+
+        // Statuses can be saved only if they are available
+        $page = $this->pageAt($pages, '/a/');
+        $page->set('status', 'staged');
+        $page->save();
+        $page->set('status', 'unknown');
+        $this->assertInstanceOf(ValidationException::class, $this->captureException(ValidationException::class, static fn() => $page->save()));
+    }
+
+    public function testTheOldKeyIsReplacedByTheStatusOnlyWhenThePageChanges(): void
+    {
+        $pages = $this->pagesFromFiles(['about/page.md' => "---\ntitle: About\npublished: false\nsummary: Text\n---\n"]);
+        $page = $this->pageAt($pages, '/about/');
+
+        $page->save();
+        $this->assertSame(['title' => 'About', 'published' => false, 'summary' => 'Text'], $page->contentFile()?->frontmatter());
+
+        $page->set('title', 'Changed');
+        $page->save();
+        $this->assertSame(['title' => 'Changed', 'status' => 'draft', 'summary' => 'Text'], $page->contentFile()?->frontmatter());
     }
 
     public function testMetadataTaxonomyAndResponseStatusAreNormalized(): void
@@ -596,7 +653,7 @@ final class PageTest extends TestCase
         $page = new Page(['parent' => null, 'slug' => 'new', 'title' => 'New'], $this->app, $pages);
         $this->pagesOf($page)->save($page);
 
-        $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
+        $this->assertSame(['status' => 'published', 'title' => 'New'], $page->contentFile()?->frontmatter());
     }
 
     public function testInitialValuesAreComputedOnlyWhenThePageIsCreated(): void
@@ -628,20 +685,33 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('about');
         $this->useScheme($page, [], [
-            'published'            => ['type' => 'checkbox', 'default' => false],
+            'status'               => ['type' => 'text', 'default' => 'draft'],
             'canonicalRoute'       => ['type' => 'text', 'default' => '/canonical/'],
             'metadata.description' => ['type' => 'text', 'default' => 'Description'],
         ]);
 
-        $this->assertFalse($page->published());
-        $this->assertFalse($page->isPublished());
         $this->assertSame('/canonical/', $page->canonicalRoute());
         $this->assertSame('Description', $page->metadata()->get('description')?->content());
 
         // The change is written also if it corresponds to the value used when the scheme has no default one
-        $page->set('published', true);
+        $page->set('status', 'published');
         $this->pagesOf($page)->save($page);
-        $this->assertTrue($page->contentFile()?->frontmatter()['published']);
+        $this->assertSame('published', $page->contentFile()?->frontmatter()['status']);
+    }
+
+    public function testFilesWithoutAStatusHaveTheDefaultOneOfTheScheme(): void
+    {
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\npublished: true\n---\n"]);
+        $schemeFactory = $this->app->getService(SchemeFactory::class);
+        $status = static fn(string $route, array $fields): mixed => $pages->frontmatterOf(
+            $pages->find($route)?->contentFile() ?? throw new LogicException('The page should have a content file'),
+            $schemeFactory->make('pages.custom', ['fields' => $fields]),
+        )['status'];
+
+        $this->assertSame('published', $status('/a/', []));
+        $this->assertSame('draft', $status('/a/', ['status' => ['type' => 'text', 'default' => 'draft']]));
+        $this->assertSame('draft', $status('/a/', ['published' => ['type' => 'checkbox', 'default' => false]]));
+        $this->assertSame('published', $status('/b/', ['status' => ['type' => 'text', 'default' => 'draft']]));
     }
 
     public function testUnchangedPagesAreNotWritten(): void
@@ -649,24 +719,24 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
         $contentFile = $page->contentFile();
 
-        $page->setMultiple($page->getMultiple(['title', 'content', 'published']));
+        $page->setMultiple($page->getMultiple(['title', 'content', 'status']));
         $this->pagesOf($page)->save($page);
 
         $this->assertSame($contentFile, $page->contentFile());
     }
 
-    public function testThePublishedStateIsAlwaysWritten(): void
+    public function testTheStatusIsAlwaysWritten(): void
     {
         $page = $this->temporaryPage('about');
-        $this->assertArrayNotHasKey('published', (array) $page->contentFile()?->frontmatter());
+        $this->assertArrayNotHasKey('status', (array) $page->contentFile()?->frontmatter());
 
         $page->set('title', 'Changed');
         $this->pagesOf($page)->save($page);
-        $this->assertTrue($page->contentFile()?->frontmatter()['published']);
+        $this->assertSame('published', $page->contentFile()?->frontmatter()['status']);
 
-        $page->set('published', false);
+        $page->set('status', 'draft');
         $this->pagesOf($page)->save($page);
-        $this->assertFalse($page->contentFile()?->frontmatter()['published']);
+        $this->assertSame('draft', $page->contentFile()?->frontmatter()['status']);
     }
 
     public function testPagesWithInvalidValuesCanBeDuplicated(): void
@@ -687,7 +757,7 @@ final class PageTest extends TestCase
         $previousFrontmatter = $page->contentFile()?->frontmatter();
         $previousContent = $page->contentFile()?->content();
 
-        $page->setMultiple($page->getMultiple(['title', 'content', 'publishDate', 'unpublishDate', 'published', 'parent', 'template']));
+        $page->setMultiple($page->getMultiple(['title', 'content', 'publishDate', 'unpublishDate', 'status', 'parent', 'template']));
         $this->pagesOf($page)->save($page);
 
         $this->assertSame($previousFrontmatter, $page->contentFile()?->frontmatter());
@@ -778,11 +848,11 @@ final class PageTest extends TestCase
         $this->assertSame(Page::PAGE_STATUS_PUBLISHED, $page->status());
         $this->assertIsInt($modifiedBefore);
 
-        FileSystem::write($file, "---\ntitle: About\npublished: false\n---\nContent\n");
+        FileSystem::write($file, "---\ntitle: About\nstatus: draft\n---\nContent\n");
         touch($file, $modifiedBefore + 1000);
         $page = new Page(['path' => $page->path()], $this->app, $this->pagesOf($page));
 
-        $this->assertSame(Page::PAGE_STATUS_NOT_PUBLISHED, $page->status());
+        $this->assertSame(Page::PAGE_STATUS_DRAFT, $page->status());
         $this->assertSame($modifiedBefore + 1000, $page->lastModifiedTime());
     }
 
@@ -929,11 +999,11 @@ final class PageTest extends TestCase
         $this->assertSame($originalTitle, $duplicate->title());
 
         $duplicate->set('title', 'Duplicate');
-        $page->set('published', false);
+        $page->set('status', 'draft');
 
         $this->assertSame($originalTitle, $page->title());
         $this->assertSame('Duplicate', $duplicate->title());
-        $this->assertTrue($duplicate->get('published', true));
+        $this->assertSame('published', $duplicate->status());
     }
 
     public function testDuplicateFillsTheFirstAvailableCopySlug(): void
@@ -1395,7 +1465,7 @@ final class PageTest extends TestCase
         $this->assertNull($page->num());
         $this->assertDirectoryExists($pages->path() . '/blog/new');
         $this->assertTrue($page->get('listed'));
-        $this->assertSame(['published' => true, 'title' => 'New'], $page->contentFile()?->frontmatter());
+        $this->assertSame(['status' => 'published', 'title' => 'New'], $page->contentFile()?->frontmatter());
 
         $duplicate = $this->pagesOf($old)->duplicate($old);
         $this->assertDirectoryExists($pages->path() . '/blog/old-copy');
@@ -1464,15 +1534,6 @@ final class PageTest extends TestCase
         $page->set('metadata', $metadataCollection);
 
         $this->assertSame($metadataCollection, $page->metadata());
-    }
-
-    public function testUnpublishDateArraysAreRejected(): void
-    {
-        $page = $this->pageAt($this->pagesFromFiles(['about/page.md' => "---\ntitle: About\nunpublishDate:\n  - 2000-01-01\n---\n"]), '/about/');
-
-        $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid unpublish date');
-        $page->status();
     }
 
     public function testPagesWithoutAPathHaveNoRelatives(): void

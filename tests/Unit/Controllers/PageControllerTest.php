@@ -15,7 +15,10 @@ use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageOutputEvent;
+use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PageStatus;
+use Formwork\Pages\PageStatuses;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Site;
@@ -23,6 +26,7 @@ use Formwork\Statistics\Statistics;
 use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Pages\BuildsPages;
+use Formwork\Tests\Unit\Pages\Fixtures\PageStatusFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translation;
@@ -70,7 +74,7 @@ final class PageControllerTest extends TestCase
             'index/page.md'                    => "---\ntitle: Home\n---\nHome content\n",
             'about/page.md'                    => "---\ntitle: About us\n---\nAbout content\n",
             'about/diagram.svg'                => '<svg xmlns="http://www.w3.org/2000/svg"/>',
-            'draft/page.md'                    => "---\ntitle: Draft\npublished: false\n---\nDraft content\n",
+            'draft/page.md'                    => "---\ntitle: Draft\nstatus: draft\n---\nDraft content\n",
             'draft/secret.svg'                 => '<svg xmlns="http://www.w3.org/2000/svg"/>',
             'hidden/page.md'                   => "---\ntitle: Hidden\nroutable: false\n---\nHidden content\n",
             'hidden/secret.svg'                => '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -317,7 +321,7 @@ final class PageControllerTest extends TestCase
     {
         $contentPath = $this->pages->path();
         FileSystem::createDirectory($contentPath . '/scheduled');
-        FileSystem::write($contentPath . '/scheduled/page.md', "---\ntitle: Scheduled\n{$dateField}: '" . date('Y-m-d H:i', time() - 3600) . "'\n---\nScheduled content\n");
+        FileSystem::write($contentPath . '/scheduled/page.md', "---\ntitle: Scheduled\nstatus: scheduled\n{$dateField}: '" . date('Y-m-d H:i', time() - 3600) . "'\n---\nScheduled content\n");
         // The content was last changed before the scheduled date
         foreach (FileSystem::listRecursive($contentPath, FileSystem::LIST_ALL) as $item) {
             touch($contentPath . '/' . $item, time() - 7200);
@@ -340,6 +344,46 @@ final class PageControllerTest extends TestCase
     {
         yield 'publication' => ['publishDate', true];
         yield 'unpublication' => ['unpublishDate', false];
+    }
+
+    public function testAddedStatusesDecideWhoCanOpenThePage(): void
+    {
+        FileSystem::createDirectory($this->pages->path() . 'reserved');
+        FileSystem::write($this->pages->path() . 'reserved/page.md', "---\ntitle: Reserved\nstatus: reserved\n---\nReserved content\n");
+
+        // Without the status, e.g. if the plugin has been removed, the page is not displayed
+        $this->assertSame(ResponseStatus::NotFound, $this->load('/reserved/')->status());
+
+        $this->addStatus(new PageStatusFixture('reserved', respond: static fn(): Response => new Response('Password?', ResponseStatus::Forbidden)));
+        $this->assertSame('Password?', $this->load('/reserved/')->content());
+
+        $this->addStatus(new PageStatusFixture('reserved', respond: static fn() => throw new PageNotFoundException('Not allowed')));
+        $response = $this->load('/reserved/');
+        $this->assertSame(ResponseStatus::NotFound, $response->status());
+        $this->assertStringNotContainsString('Reserved content', $response->content());
+
+        // The page can be opened even if it is not in the lists of published pages
+        $this->addStatus(new PageStatusFixture('reserved', isPublished: false));
+        $this->assertStringContainsString('Reserved content', $this->load('/reserved/')->content());
+    }
+
+    public function testAddedStatusesDecideWhetherPagesAreCached(): void
+    {
+        FileSystem::createDirectory($this->pages->path() . 'reserved');
+        FileSystem::write($this->pages->path() . 'reserved/page.md', "---\ntitle: Reserved\nstatus: reserved\n---\nReserved content\n");
+        $system = ['cache' => ['stores' => ['pages' => ['enabled' => true]]]];
+
+        $this->addStatus(new PageStatusFixture('reserved', isCacheable: false));
+        $this->load('/reserved/', system: $system);
+        $this->assertCount(0, $this->cache);
+
+        $this->addStatus(new PageStatusFixture('reserved', isCacheable: true));
+        $this->load('/reserved/', system: $system);
+        $this->assertCount(1, $this->cache);
+
+        // The status is asked also for the cached pages
+        $this->addStatus(new PageStatusFixture('reserved', isCacheable: true, respond: static fn(): Response => new Response('Password?')));
+        $this->assertSame('Password?', $this->load('/reserved/', system: $system)->content());
     }
 
     public function testCachedPagesAreKeptApartByLanguage(): void
@@ -485,6 +529,13 @@ final class PageControllerTest extends TestCase
         $this->assertStringContainsString('About us', $response->content());
     }
 
+    private function addStatus(PageStatus $pageStatus): void
+    {
+        $pageStatuses = new PageStatuses();
+        $pageStatuses->add($pageStatus);
+        TestApplication::replaceService(PageStatuses::class, $pageStatuses);
+    }
+
     /**
      * @param array<int|string, mixed> $parameters
      * @param array<string, mixed>     $system
@@ -544,6 +595,7 @@ final class PageControllerTest extends TestCase
             [
                 Site::class            => $freshSite,
                 Pages::class           => $pages,
+                PageStatuses::class    => App::instance()->getService(PageStatuses::class),
                 Users::class           => $users,
                 'cache.pages'          => $this->cache,
                 AbstractCache::class   => $this->cache,

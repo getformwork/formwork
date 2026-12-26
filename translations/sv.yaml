@@ -64,9 +64,11 @@ page.routable.description: Routbara sidor är åtkomliga via sin adress
 page.slug: Slug
 page.slug.suggestion: endast bokstäver, siffror och bindestreck
 page.status: Status
-page.status.notPublished: Ej publicerad
+page.status.description: Utkast är inte synliga på webbplatsen. Schemalagda sidor är bara synliga mellan publiceringsdatumet och avpubliceringsdatumet, som inte påverkar övriga sidor
+page.status.draft: Utkast
 page.status.published: Publicerad
-page.status.published.description: Publicerade sidor är synliga på webbplatsen och åtkomliga via sin adress
+page.status.scheduled: Schemalagd
+page.status.unknown: Okänd status
 page.summary: Sammanfattning
 page.tags: Taggar
 page.template: Mall

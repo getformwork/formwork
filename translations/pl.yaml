@@ -64,9 +64,11 @@ page.routable.description: Strony dostępne pod adresem URL
 page.slug: Slug
 page.slug.suggestion: tylko litery, cyfry i myślniki
 page.status: Status
-page.status.notPublished: Nieopublikowana
+page.status.description: Szkice nie są widoczne na stronie. Zaplanowane strony są widoczne tylko między datą publikacji a datą wycofania, które nie mają wpływu na pozostałe strony
+page.status.draft: Szkic
 page.status.published: Opublikowana
-page.status.published.description: Opublikowane strony są widoczne na stronie i dostępne pod adresem
+page.status.scheduled: Zaplanowana
+page.status.unknown: Nieznany status
 page.summary: Podsumowanie
 page.tags: Tagi
 page.template: Szablon

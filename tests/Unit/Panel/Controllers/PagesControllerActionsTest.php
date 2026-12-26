@@ -195,13 +195,13 @@ final class PagesControllerActionsTest extends TestCase
     public function testPagesCanBePreviewedWithoutChangingThem(): void
     {
         $page = $this->pages->find('about');
-        $published = $page?->get('published');
+        $status = $page?->status();
 
         $response = $this->call($this->controller(input: $this->pageInput('about', ['title' => 'Preview title']), server: ['REQUEST_METHOD' => 'POST']), 'preview', ['page' => 'about']);
 
         $this->assertOutcome(['status' => 200], $response);
         $this->assertStringContainsString('About', $response->content());
-        $this->assertSame($published, $page?->get('published'));
+        $this->assertSame($status, $page?->status());
     }
 
     public function testPagesAreEditedAndTheEditIsRecordedInTheHistory(): void
@@ -260,9 +260,19 @@ final class PagesControllerActionsTest extends TestCase
     {
         $page = $this->pages->find('about');
 
-        $this->call($this->controller(input: $this->pageInput('about', ['published' => '0']), server: ['REQUEST_METHOD' => 'POST'], query: ['publish' => '1'], user: $this->administrator()), 'edit', ['page' => 'about']);
+        $this->call($this->controller(input: $this->pageInput('about', ['status' => 'draft']), server: ['REQUEST_METHOD' => 'POST'], query: ['publish' => '1'], user: $this->administrator()), 'edit', ['page' => 'about']);
 
-        $this->assertTrue($page?->get('published'));
+        $this->assertSame('published', $page?->status());
+    }
+
+    public function testPublishedPagesWithADateInTheFutureAreScheduled(): void
+    {
+        $page = $this->pages->find('about');
+
+        $this->call($this->controller(input: $this->pageInput('about', ['status' => 'draft', 'publishDate' => '2099-01-01']), server: ['REQUEST_METHOD' => 'POST'], query: ['publish' => '1'], user: $this->administrator()), 'edit', ['page' => 'about']);
+
+        $this->assertSame('scheduled', $page?->status());
+        $this->assertFalse($page->isPublished());
     }
 
     /**
@@ -378,7 +388,7 @@ final class PagesControllerActionsTest extends TestCase
         $this->assertFileExists($this->pagesPath . '/about/page.en.md');
     }
 
-    public function testNewPagesAreCreatedUnpublishedAndRecordedInTheHistory(): void
+    public function testNewPagesAreCreatedAsDraftsAndRecordedInTheHistory(): void
     {
         $response = $this->call($this->controller(input: ['newPageModal' => ['title' => 'Fresh', 'slug' => 'fresh', 'parent' => '', 'template' => 'default']], server: ['REQUEST_METHOD' => 'POST'], user: $this->administrator()), 'create');
 
@@ -386,7 +396,7 @@ final class PagesControllerActionsTest extends TestCase
 
         $directory = glob($this->pagesPath . '/*fresh', GLOB_ONLYDIR)[0] ?? '';
 
-        $this->assertStringContainsString('published: false', FileSystem::read(glob($directory . '/*.md')[0] ?? ''));
+        $this->assertStringContainsString('status: draft', FileSystem::read(glob($directory . '/*.md')[0] ?? ''));
         $this->assertTrue(new ContentHistory($directory)->isJustCreated());
     }
 

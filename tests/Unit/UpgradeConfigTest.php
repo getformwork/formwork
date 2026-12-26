@@ -55,6 +55,7 @@ final class UpgradeConfigTest extends TestCase
             <?php endforeach ?>
             <?php
             $app->site()->setCurrentPage($site->errorPage());
+            $isVisible = fn (\Formwork\Pages\Page $item) => $item->published();
             $all = function () use ($site) {
                 return $site->descendants();
             };
@@ -73,6 +74,7 @@ final class UpgradeConfigTest extends TestCase
             <?php endforeach ?>
             <?php
             $app->setCurrent($app->pages()->error());
+            $isVisible = fn (\Formwork\Pages\Page $item) => $item->isPublished();
             $all = function () use ($site) {
                 return \Formwork\App::instance()->pages()->all();
             };

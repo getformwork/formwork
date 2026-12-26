@@ -76,7 +76,7 @@ class PageCollection extends AbstractCollection implements Paginable
      */
     public function published(): static
     {
-        return $this->filterBy('status', 'published');
+        return $this->filter(fn(Page $page): bool => $page->isPublished());
     }
 
     /**

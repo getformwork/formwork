@@ -7,6 +7,7 @@ use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PageStatuses;
 use Formwork\Tests\TestCase;
 use Formwork\Utils\FileSystem;
 use ReflectionProperty;
@@ -47,6 +48,7 @@ trait BuildsPages
             $app->schemes(),
             $app->getService(PageFactory::class),
             $app->getService(PageCollectionFactory::class),
+            $app->getService(PageStatuses::class),
             $app->events(),
         );
     }

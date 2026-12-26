@@ -64,9 +64,11 @@ page.routable.description: Le pagine raggiungibili sono accessibili dal loro ind
 page.slug: Slug
 page.slug.suggestion: solo lettere, numeri e trattini
 page.status: Stato
-page.status.notPublished: Non pubblicato
+page.status.description: Le bozze non sono visibili sul sito. Le pagine programmate sono visibili solo tra la data di pubblicazione e quella di rimozione, che non hanno effetto sulle altre pagine
+page.status.draft: Bozza
 page.status.published: Pubblicato
-page.status.published.description: Le pagine pubblicate sono visibili sul sito e accessibili dal loro indirizzo
+page.status.scheduled: Programmato
+page.status.unknown: Stato sconosciuto
 page.summary: Riassunto
 page.tags: Tag
 page.template: Template

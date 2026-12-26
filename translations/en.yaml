@@ -64,9 +64,11 @@ page.routable.description: Routable pages are accessible from their address
 page.slug: Slug
 page.slug.suggestion: letters, numbers and dashes only
 page.status: Status
-page.status.notPublished: Not published
+page.status.description: Drafts are not visible in the site. Scheduled pages are visible only between the publish and the unpublish date, which have no effect on the other pages
+page.status.draft: Draft
 page.status.published: Published
-page.status.published.description: Published pages are visible in the site and accessible from their address
+page.status.scheduled: Scheduled
+page.status.unknown: Unknown status
 page.summary: Summary
 page.tags: Tags
 page.template: Template

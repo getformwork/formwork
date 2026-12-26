@@ -1,8 +1,11 @@
 <?php
 
+use Formwork\Pages\Page;
 use Formwork\Rector\Rules\SiteMethodCallRector;
 use Rector\Config\RectorConfig;
+use Rector\Renaming\Rector\MethodCall\RenameMethodRector;
 use Rector\Renaming\Rector\Name\RenameClassRector;
+use Rector\Renaming\ValueObject\MethodCallRename;
 
 // The rules are not part of the autoloaded classes
 require_once __DIR__ . '/Rules/SiteMethodCallRector.php';
@@ -16,6 +19,7 @@ return RectorConfig::configure()
     // Removing unused imports breaks the templates mixing PHP and HTML
     ->withImportNames(importShortClasses: false, removeUnusedImports: false)
     ->withRules([SiteMethodCallRector::class])
+    ->withConfiguredRule(RenameMethodRector::class, [new MethodCallRename(Page::class, 'published', 'isPublished')])
     ->withConfiguredRule(RenameClassRector::class, [
         'Formwork\Backup\Utils\ZipErrors'                                => 'Formwork\Backup\ZipErrors',
         'Formwork\Cms\App'                                               => 'Formwork\App',

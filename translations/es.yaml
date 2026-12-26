@@ -64,9 +64,11 @@ page.routable.description: Las páginas enrutables son accesibles desde su direc
 page.slug: Slug
 page.slug.suggestion: solo letras, números y guiones
 page.status: Estado
-page.status.notPublished: No publicado
+page.status.description: Los borradores no son visibles en el sitio. Las páginas programadas son visibles solo entre la fecha de publicación y la de despublicación, que no tienen efecto en las demás páginas
+page.status.draft: Borrador
 page.status.published: Publicado
-page.status.published.description: Las páginas publicadas son visibles en el sitio y accesibles desde su dirección
+page.status.scheduled: Programado
+page.status.unknown: Estado desconocido
 page.summary: Resumen
 page.tags: Etiquetas
 page.template: Plantilla

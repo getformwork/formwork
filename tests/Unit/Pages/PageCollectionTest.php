@@ -39,7 +39,7 @@ final class PageCollectionTest extends TestCase
         $blog = $this->page('/blog');
         $page->set('listed', true);
         $page->set('taxonomy', ['tags' => ['PHP', 'CMS']]);
-        $blog->set('published', false);
+        $blog->set('status', 'draft');
         $blog->set('routable', false);
         $blog->set('listed', false);
 

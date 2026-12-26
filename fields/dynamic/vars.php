@@ -11,7 +11,7 @@ return function (App $app, Site $site, Users $users) {
     return [
         'site' => $site,
 
-        // Get a type of content by name, e.g. `content('pages').where('published', true).get`
+        // Get a type of content by name, e.g. `content('pages').where('isPublished', true).get`
         'content' => $app->content(...),
 
         'users' => $users,

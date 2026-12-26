@@ -14,7 +14,6 @@ use Formwork\Languages\Language;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Events\PageRenderEvent;
-use Formwork\Pages\Traits\PageStatus;
 use Formwork\Pages\Traits\PageTraversal;
 use Formwork\Pages\Traits\PageUid;
 use Formwork\Pages\Traits\PageUri;
@@ -31,20 +30,24 @@ use Stringable;
 
 class Page extends Model implements Stringable
 {
-    use PageStatus;
     use PageTraversal;
     use PageUid;
     use PageUri;
 
     /**
-     * Page `published` status
+     * Status of the pages which are never published
+     */
+    public const string PAGE_STATUS_DRAFT = 'draft';
+
+    /**
+     * Status of the pages which are always published
      */
     public const string PAGE_STATUS_PUBLISHED = 'published';
 
     /**
-     * Page `not published` status
+     * Status of the pages which are published only between `publishDate` and `unpublishDate`
      */
-    public const string PAGE_STATUS_NOT_PUBLISHED = 'notPublished';
+    public const string PAGE_STATUS_SCHEDULED = 'scheduled';
 
     /**
      * Page num regex
@@ -54,7 +57,7 @@ class Page extends Model implements Stringable
     protected const string MODEL_IDENTIFIER = 'page';
 
     protected const array DEFAULTS = [
-        'published'      => true,
+        'status'         => self::PAGE_STATUS_PUBLISHED,
         'publishDate'    => null,
         'unpublishDate'  => null,
         'routable'       => true,
@@ -535,11 +538,30 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is published
+     * Get the name of the page status, as written in the content file
+     */
+    public function status(): string
+    {
+        $status = $this->rawValue('status');
+
+        return is_string($status) ? $status : '';
+    }
+
+    /**
+     * Return whether the page is published at the moment
+     *
+     * Pages with an unknown status are not published, e.g. if the plugin which added it has been removed
      */
     public function isPublished(): bool
     {
-        return $this->status() === self::PAGE_STATUS_PUBLISHED;
+        $status = $this->status();
+
+        return match ($status) {
+            self::PAGE_STATUS_DRAFT     => false,
+            self::PAGE_STATUS_PUBLISHED => true,
+            self::PAGE_STATUS_SCHEDULED => $this->pages()->schedule($this->rawValue('publishDate'), $this->rawValue('unpublishDate'))->isPublished(time()),
+            default                     => $this->app()->getService(PageStatuses::class)->get($status)?->isPublished() ?? false,
+        };
     }
 
     /**
@@ -666,8 +688,8 @@ class Page extends Model implements Stringable
         // Since the data already contain everything (including what was in the original frontmatter)
         // we just use the previous frontmatter to retain the key order and minimize the diff when saving
         $frontmatter = Arr::override(
-            Arr::undot(array_fill_keys(array_keys($this->contentFile()?->frontmatter() ?? []), null)),
-            ['published' => $this->get('published')],
+            Arr::undot(array_fill_keys(array_keys($this->frontmatter()), null)),
+            ['status' => $this->status()],
             Arr::undot($data),
         );
 
@@ -683,8 +705,8 @@ class Page extends Model implements Stringable
 
         $defaultValues = $this->defaultValues();
 
-        // The value deciding whether the page is public is always written, so that it doesn't change with the scheme
-        unset($defaultValues['published']);
+        // The status is always written, so that it doesn't change with the scheme
+        unset($defaultValues['status']);
 
         return Arr::exclude($frontmatter, $defaultValues);
     }
@@ -731,7 +753,6 @@ class Page extends Model implements Stringable
             $this->metadata,
             $this->responseStatus,
             $this->lastModifiedTime,
-            $this->status,
             $this->uid,
             $this->children,
             $this->descendants,
@@ -776,7 +797,7 @@ class Page extends Model implements Stringable
 
         $this->data = Arr::override(
             Arr::undot($this->data),
-            Arr::undot($this->contentFile()?->frontmatter() ?? []),
+            $this->frontmatter(),
             [
                 'content'  => $this->contentFile?->content() ?? '',
                 'slug'     => $this->slug ?? Str::slug($this->data['title'] ?? 'page'),
@@ -788,6 +809,16 @@ class Page extends Model implements Stringable
         $this->loaded = true;
 
         $this->app()->events()->dispatch(new PageLoadedEvent($this));
+    }
+
+    /**
+     * Get the frontmatter of the content file, which always has a status
+     *
+     * @return array<string, mixed>
+     */
+    protected function frontmatter(): array
+    {
+        return $this->contentFile !== null ? $this->pages()->frontmatterOf($this->contentFile, $this->scheme) : [];
     }
 
     /**

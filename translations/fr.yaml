@@ -64,9 +64,11 @@ page.routable.description: Les pages routables sont accessibles depuis leur adre
 page.slug: Slug
 page.slug.suggestion: lettres, chiffres et tirets seulement
 page.status: Statut
-page.status.notPublished: Brouillon
+page.status.description: Les brouillons ne sont pas visibles sur le site. Les pages programmées ne sont visibles qu’entre la date de publication et la date de péremption, qui n’ont pas d’effet sur les autres pages
+page.status.draft: Brouillon
 page.status.published: Publié
-page.status.published.description: Les pages publiées sont visibles sur le site et accessibles depuis leur adresse
+page.status.scheduled: Programmé
+page.status.unknown: Statut inconnu
 page.summary: Résumé
 page.tags: Tags
 page.template: Modèle

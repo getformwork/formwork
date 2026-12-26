@@ -64,9 +64,11 @@ page.routable.description: Paginile rutabile sunt accesibile de la adresa lor
 page.slug: Slug
 page.slug.suggestion: doar litere, cifre și cratime
 page.status: Stare
-page.status.notPublished: Nepublicată
+page.status.description: Ciornele nu sunt vizibile pe site. Paginile programate sunt vizibile doar între data publicării și data retragerii, care nu au efect asupra celorlalte pagini
+page.status.draft: Ciornă
 page.status.published: Publicată
-page.status.published.description: Paginile publicate sunt vizibile pe site și accesibile de la adresa lor
+page.status.scheduled: Programată
+page.status.unknown: Stare necunoscută
 page.summary: Rezumat
 page.tags: Etichete
 page.template: Șablon

@@ -5,8 +5,8 @@ namespace Formwork\Tests\Unit\Pages;
 use ArrayObject;
 use Formwork\App;
 use Formwork\Cache\ArrayCache;
-use Formwork\Fields\Types\CheckboxField;
 use Formwork\Fields\Types\DateField;
+use Formwork\Fields\Types\SelectField;
 use Formwork\Languages\Languages;
 use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Exceptions\PageNotFoundException;
@@ -14,6 +14,7 @@ use Formwork\Pages\Page;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PageStatuses;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestApplication;
@@ -104,7 +105,7 @@ final class PagesTest extends TestCase
     {
         $pages = $this->pagesFromFiles([
             '1-a/page.md'          => "---\ntitle: A\nlisted: null\n---\n",
-            'b/blog.md'            => "---\ntitle: B\npublished: false\nmetadata:\n    author: Me\n---\n",
+            'b/blog.md'            => "---\ntitle: B\nstatus: draft\nmetadata:\n    author: Me\n---\n",
             'b/20260101-c/post.md' => "---\ntitle: C\nlisted: false\n---\n",
         ]);
         $contentType = $this->contentType($pages);
@@ -113,13 +114,13 @@ final class PagesTest extends TestCase
         foreach ($contentType->items(null) as $route => $item) {
             $page = $this->pageAt($pages, $route);
 
-            foreach (['published', 'publishDate', 'routable', 'listed', 'cacheable', 'metadata', 'responseStatus', 'summary', 'postsPerPage'] as $key) {
+            foreach (['status', 'publishDate', 'routable', 'listed', 'cacheable', 'metadata', 'responseStatus', 'summary', 'postsPerPage'] as $key) {
                 $this->assertSame($rawValue->invoke($page, $key), $item[$key] ?? null, "{$route} {$key}");
             }
 
         }
 
-        $this->assertSame(['/a/', '/b/c/'], $contentType->where('published', true)->get()->keys());
+        $this->assertSame(['/a/', '/b/c/'], $contentType->where('status', 'published')->get()->keys());
         $this->assertSame(['/b/'], $contentType->where('listed', true)->get()->keys());
         $this->assertSame(['/a/', '/b/'], $contentType->where('allowsChildren', true)->get()->keys());
         $this->assertSame(['/b/'], $contentType->where('postsPerPage', 5)->get()->keys());
@@ -130,7 +131,7 @@ final class PagesTest extends TestCase
         $pages = $this->pagesFromFiles([
             'a/page.md'   => "---\ntitle: A\n---\n",
             'a/b/page.md' => "---\ntitle: B\n---\n",
-            'c/page.md'   => "---\ntitle: C\npublished: false\n---\n",
+            'c/page.md'   => "---\ntitle: C\nstatus: draft\n---\n",
         ]);
         $loaded = new ArrayObject();
         App::instance()->events()->on('pageLoaded', static function (PageLoadedEvent $event) use ($loaded): void {
@@ -138,7 +139,7 @@ final class PagesTest extends TestCase
         });
         $contentType = $this->contentType($pages);
 
-        $this->assertSame(['/a/', '/a/b/'], $contentType->where('published', true)->ids()->toArray());
+        $this->assertSame(['/a/', '/a/b/'], $contentType->where('status', 'published')->ids()->toArray());
         $this->assertCount(0, $loaded);
 
         $this->assertSame(['/a/b/'], $contentType->where('parent', '/a/')->where('isPublished', true)->ids()->toArray());
@@ -149,7 +150,7 @@ final class PagesTest extends TestCase
     public function testChangesNotSavedYetAreIgnored(): void
     {
         $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n"]);
-        $pages->find('/a/')?->set('published', false);
+        $pages->find('/a/')?->set('status', 'draft');
 
         $this->assertSame(['/a/'], $pages->where('isPublished', true)->withoutCache()->ids()->toArray());
         $this->assertSame(['/a/' => ['isPublished' => true]], $pages->query()->withoutCache()->select('isPublished')->toArray());
@@ -210,11 +211,11 @@ final class PagesTest extends TestCase
         $now = time();
         $pages = $this->pagesFromFiles([
             'a/page.md' => "---\ntitle: A\n---\n",
-            'b/page.md' => "---\ntitle: B\npublished: false\npublishDate: {$now}\n---\n",
+            'b/page.md' => "---\ntitle: B\nstatus: draft\npublishDate: {$now}\n---\n",
             'c/page.md' => "---\ntitle: C\npublishDate: '{$date($now - 3600)}'\nunpublishDate: '{$date($now + 7200)}'\n---\n",
             'd/page.md' => "---\ntitle: D\nunpublishDate: '{$date($now - 3600)}'\n---\n",
             'e/page.md' => "---\ntitle: E\npublishDate: wrong\n---\n",
-            'f/page.md' => sprintf("---\ntitle: F\npublishDate: %d\n---\n", $now + 4),
+            'f/page.md' => sprintf("---\ntitle: F\nstatus: scheduled\npublishDate: %d\n---\n", $now + 4),
         ]);
         sleep(1);
 
@@ -224,8 +225,8 @@ final class PagesTest extends TestCase
         $this->assertSame(['/a/', '/c/'], $query->ids()->toArray());
         $this->assertSame(['/a/', '/c/'], $pages->all()->published()->keys());
         $this->assertCount(1, $this->cache);
-        $this->assertSame($now + 4, $contentType->expiration(['title', 'isPublished']));
-        $this->assertNull($contentType->expiration(['title', 'published']));
+        $this->assertSame($now + 5, $contentType->expiration(['title', 'isPublished']));
+        $this->assertNull($contentType->expiration(['title', 'listed']));
 
         // The cached result and the items already read expire even if the files are the same
         sleep(5);
@@ -245,8 +246,8 @@ final class PagesTest extends TestCase
         $this->assertSame(['children' => null], $context['templates']['page']);
 
         $context = $contentType->context(['isPublished', 'title']);
-        $this->assertSame(['title', 'published', 'publishDate', 'unpublishDate'], array_keys($context['templates']['page']));
-        $this->assertSame([CheckboxField::class, true], $context['templates']['page']['published']);
+        $this->assertSame(['title', 'status', 'publishDate', 'unpublishDate'], array_keys($context['templates']['page']));
+        $this->assertSame([SelectField::class, 'published'], $context['templates']['page']['status']);
         $this->assertSame([DateField::class, null], $context['templates']['page']['publishDate']);
     }
 
@@ -661,6 +662,7 @@ final class PagesTest extends TestCase
             $app->schemes(),
             $app->getService(PageFactory::class),
             $app->getService(PageCollectionFactory::class),
+            $app->getService(PageStatuses::class),
             $app->events(),
             $this->cache,
         );

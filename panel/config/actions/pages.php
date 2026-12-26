@@ -70,7 +70,7 @@ return function (App $app, Panel $panel, Translation $translation) {
                 'iconOnly' => true,
                 'uri'      => fn(Page $page, ?string $currentLanguage) => $page->uri(includeLanguage: $currentLanguage ?: true),
                 'target'   => fn(Page $page) => "formwork-view-page-{$page->uid()}",
-                'disabled' => fn(Page $page) => !$page->published() || !$page->routable(),
+                'disabled' => fn(Page $page) => !$page->isPublished() || !$page->routable(),
             ],
             'preview' => [
                 'label'      => $translation->translate('panel.pages.preview'),
@@ -168,7 +168,7 @@ return function (App $app, Panel $panel, Translation $translation) {
                 'iconOnly' => true,
                 'uri'      => fn(Page $page) => $page->uri(includeLanguage: false),
                 'target'   => fn(Page $page) => "formwork-view-page-{$page->uid()}",
-                'disabled' => fn(Page $page) => !$page->published() || !$page->routable(),
+                'disabled' => fn(Page $page) => !$page->isPublished() || !$page->routable(),
             ],
             'more' => [
                 'type'     => 'dropdown',

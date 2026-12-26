@@ -64,9 +64,11 @@ page.routable.description: Маршрутизовані сторінки дос�
 page.slug: Слаг
 page.slug.suggestion: лише літери, цифри та дефіси
 page.status: Статус
-page.status.notPublished: Не опубліковано
+page.status.description: Чернетки не видно на сайті. Заплановані сторінки видно лише між датою публікації та датою зняття з публікації, які не впливають на інші сторінки
+page.status.draft: Чернетка
 page.status.published: Опубліковано
-page.status.published.description: Опубліковані сторінки видимі на сайті та доступні за їх адресою
+page.status.scheduled: Заплановано
+page.status.unknown: Невідомий статус
 page.summary: Опис
 page.tags: Теги
 page.template: Шаблон

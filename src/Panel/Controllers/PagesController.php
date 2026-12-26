@@ -294,7 +294,7 @@ final class PagesController extends AbstractController
         $requestData = $this->request->input();
 
         // Store original page values
-        $originalValues = $page->getMultiple(['published', 'cacheable']);
+        $originalValues = $page->getMultiple(['status', 'cacheable']);
 
         if (($requestTemplate = $requestData->get('template')) !== null && $page->template()->name() !== $requestTemplate) {
             // Fields not present in the submitted form keep the values of the page
@@ -311,7 +311,7 @@ final class PagesController extends AbstractController
         }
 
         // Set page as published and non-cacheable for preview
-        $page->setMultiple(['published' => true, 'cacheable' => false]);
+        $page->setMultiple(['status' => Page::PAGE_STATUS_PUBLISHED, 'cacheable' => false]);
 
         try {
             $response = new Response($page->render(), $page->responseStatus(), $page->headers());
@@ -494,7 +494,7 @@ final class PagesController extends AbstractController
      */
     private function createPage(FormData $formData, PageFactory $pageFactory): Page
     {
-        $page = $pageFactory->make(['published' => false], $this->pages);
+        $page = $pageFactory->make(['status' => Page::PAGE_STATUS_DRAFT], $this->pages);
 
         $data = $formData->toArray();
 
@@ -520,7 +520,7 @@ final class PagesController extends AbstractController
      */
     private function duplicatePage(Page $page, FormData $formData): Page
     {
-        $data = [...$formData->toArray(), 'published' => false];
+        $data = [...$formData->toArray(), 'status' => Page::PAGE_STATUS_DRAFT];
 
         $duplicatePage = $this->pages->duplicate($page, $data);
 
@@ -544,8 +544,10 @@ final class PagesController extends AbstractController
 
         $page->setMultiple([...$formData, 'slug' => $requestData->get('slug')]);
 
-        if ($force) {
-            $page->set('published', true);
+        // Drafts with a publish date in the future must not be published before it
+        if ($force && $page->status() === Page::PAGE_STATUS_DRAFT) {
+            $schedule = $this->pages->schedule($page->data()['publishDate'] ?? null, $page->data()['unpublishDate'] ?? null);
+            $page->set('status', $schedule->isNeeded(time()) ? Page::PAGE_STATUS_SCHEDULED : Page::PAGE_STATUS_PUBLISHED);
         }
 
         $this->pages->save($page, $requestData->get('language'));

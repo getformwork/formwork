@@ -64,9 +64,11 @@ page.routable.description: As páginas roteáveis são acessíveis a partir do s
 page.slug: Slug
 page.slug.suggestion: letras, números e hifens apenas
 page.status: Estado
-page.status.notPublished: Não publicado
+page.status.description: Os rascunhos não são visíveis no site. As páginas agendadas são visíveis apenas entre a data de publicação e a de cancelamento da publicação, que não têm efeito nas outras páginas
+page.status.draft: Rascunho
 page.status.published: Publicado
-page.status.published.description: As páginas publicadas são visíveis no site e acessíveis a partir do seu endereço
+page.status.scheduled: Agendado
+page.status.unknown: Estado desconhecido
 page.summary: Resumo
 page.tags: Tags
 page.template: Template

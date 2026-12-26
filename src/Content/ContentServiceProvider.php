@@ -14,6 +14,7 @@ use Formwork\Languages\LanguagesFactory;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PageStatuses;
 use Formwork\Pages\PaginationFactory;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
@@ -50,6 +51,8 @@ final class ContentServiceProvider implements ServiceProviderInterface
         $container->define(PaginationFactory::class);
 
         $container->define(PageCollectionFactory::class);
+
+        $container->define(PageStatuses::class);
 
         $container->define(LanguagesFactory::class);
 

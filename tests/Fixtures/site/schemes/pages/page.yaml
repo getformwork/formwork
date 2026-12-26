@@ -6,7 +6,7 @@ layout:
             fields: [title, content, files]
 
         attributes:
-            fields: [published, publishDate, unpublishDate, routable, listed, cacheable, slug, parent, template]
+            fields: [status, publishDate, unpublishDate, routable, listed, cacheable, slug, parent, template]
 
 fields:
     title:
@@ -18,10 +18,12 @@ fields:
         type: markdown
         label: Content
 
-    published:
-        type: checkbox
-        label: Published
-        default: true
+    status:
+        type: select
+        label: Status
+        options@: content('pages').availableStatuses
+        required: true
+        default: published
 
     publishDate:
         type: date

@@ -64,9 +64,11 @@ page.routable.description: Az elérhető oldalak az URL-jükön keresztül megny
 page.slug: Slug
 page.slug.suggestion: csak betűk, számok és kötőjelek
 page.status: Állapot
-page.status.notPublished: Nincs közzétéve
+page.status.description: A piszkozatok nem láthatók az oldalon. Az időzített oldalak csak a közzététel és a visszavonás dátuma között láthatók, amelyek a többi oldalra nincsenek hatással
+page.status.draft: Piszkozat
 page.status.published: Közzétéve
-page.status.published.description: A közzétett oldalak láthatók az oldalon és elérhetők az URL-jükön
+page.status.scheduled: Időzített
+page.status.unknown: Ismeretlen állapot
 page.summary: Összefoglaló
 page.tags: Címkék
 page.template: Sablon

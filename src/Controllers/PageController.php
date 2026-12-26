@@ -3,13 +3,16 @@
 namespace Formwork\Controllers;
 
 use Formwork\Cache\AbstractCache;
+use Formwork\Fields\Values\DateValue;
 use Formwork\Http\FileResponse;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Pages\Events\PageOutputEvent;
+use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PageStatuses;
 use Formwork\Router\RouteParams;
 use Formwork\Services\Attributes\Service;
 use Formwork\Services\Container;
@@ -25,6 +28,7 @@ final class PageController extends AbstractController
         private Container $container,
         private Site $site,
         private Pages $pages,
+        private PageStatuses $pageStatuses,
         #[Service('cache.pages')]
         private AbstractCache $cache,
         private Users $users,
@@ -81,11 +85,26 @@ final class PageController extends AbstractController
                 FileSystem::touch($this->pages->path());
             }
 
-            if ($page->isPublished() && $page->routable()) {
-                if ($trackable) {
-                    $statistics->trackVisit();
+            if ($page->routable()) {
+                $pageStatus = $this->pageStatuses->get($page->status());
+
+                try {
+                    $response = $pageStatus?->respond($page, $this->request);
+                } catch (PageNotFoundException) {
+                    return $this->getPageResponse($this->pages->error());
                 }
-                return $this->getPageResponse($page);
+
+                if ($response !== null) {
+                    return $response;
+                }
+
+                // Added statuses decide by themselves who can open the page, even if it is not published for everyone
+                if ($pageStatus !== null || $page->isPublished()) {
+                    if ($trackable) {
+                        $statistics->trackVisit();
+                    }
+                    return $this->getPageResponse($page);
+                }
             }
         } else {
             $filename = basename((string) $route);
@@ -131,12 +150,14 @@ final class PageController extends AbstractController
             return false;
         }
 
-        if (!$page->scheme()->hasField('publishDate') && !$page->scheme()->hasField('unpublishDate')) {
+        if ($page->status() !== Page::PAGE_STATUS_SCHEDULED) {
             return false;
         }
 
-        return ($page->isPublished() && !$page->publishDate()->isEmpty() && !$this->pages->modifiedSince($page->publishDate()->toTimestamp()))
-            || (!$page->isPublished() && !$page->unpublishDate()->isEmpty() && !$this->pages->modifiedSince($page->unpublishDate()->toTimestamp()));
+        $date = $page->get($page->isPublished() ? 'publishDate' : 'unpublishDate');
+        $time = $date instanceof DateValue ? $date->toTimestamp() : null;
+
+        return $time !== null && !$this->pages->modifiedSince($time);
     }
 
     /**
@@ -227,6 +248,7 @@ final class PageController extends AbstractController
 
         return $this->isRequestCacheable()
             && $page->cacheable()
+            && ($this->pageStatuses->get($page->status())?->isCacheable() ?? true)
             && !$page->isErrorPage();
     }
 

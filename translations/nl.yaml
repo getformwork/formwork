@@ -64,9 +64,11 @@ page.routable.description: Routbare pagina’s zijn bereikbaar via hun adres
 page.slug: Slug
 page.slug.suggestion: alleen letters, cijfers en streepjes
 page.status: Status
-page.status.notPublished: Niet gepubliceerd
+page.status.description: Concepten zijn niet zichtbaar op de site. Geplande pagina’s zijn alleen zichtbaar tussen de publicatiedatum en de einddatum, die geen invloed hebben op de andere pagina’s
+page.status.draft: Concept
 page.status.published: Gepubliceerd
-page.status.published.description: Gepubliceerde pagina’s zijn zichtbaar op de site en bereikbaar via hun adres
+page.status.scheduled: Gepland
+page.status.unknown: Onbekende status
 page.summary: Samenvatting
 page.tags: Tags
 page.template: Sjabloon

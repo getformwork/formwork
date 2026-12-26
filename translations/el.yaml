@@ -64,9 +64,11 @@ page.routable.description: Οι προσβάσιμες σελίδες ανοίγ
 page.slug: Slug
 page.slug.suggestion: μόνο γράμματα, αριθμοί και παύλες
 page.status: Κατάσταση
-page.status.notPublished: Μη δημοσιευμένη
+page.status.description: Οι πρόχειρες σελίδες δεν φαίνονται στον ιστότοπο. Οι προγραμματισμένες σελίδες φαίνονται μόνο ανάμεσα στην ημερομηνία δημοσίευσης και στην ημερομηνία απόσυρσης, οι οποίες δεν επηρεάζουν τις υπόλοιπες
+page.status.draft: Πρόχειρη
 page.status.published: Δημοσιευμένη
-page.status.published.description: Οι δημοσιευμένες σελίδες φαίνονται στον ιστότοπο και είναι προσβάσιμες από τη διεύθυνσή τους
+page.status.scheduled: Προγραμματισμένη
+page.status.unknown: Άγνωστη κατάσταση
 page.summary: Περίληψη
 page.tags: Ετικέτες
 page.template: Πρότυπο

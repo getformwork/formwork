@@ -22,10 +22,9 @@ use Formwork\Schemes\Scheme;
 use Formwork\Schemes\Schemes;
 use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
-use Formwork\Utils\Date;
+use Formwork\Utils\Constraint;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
-use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
 use UnexpectedValueException;
@@ -62,7 +61,7 @@ final class Pages extends ContentType
     /**
      * Keys which `isPublished` depends on
      */
-    private const array STATUS_KEYS = ['published', 'publishDate', 'unpublishDate'];
+    private const array STATUS_KEYS = ['status', 'publishDate', 'unpublishDate'];
 
     /**
      * Pages already created by path
@@ -100,6 +99,7 @@ final class Pages extends ContentType
         private readonly Schemes $schemes,
         private readonly PageFactory $pageFactory,
         private readonly PageCollectionFactory $pageCollectionFactory,
+        private readonly PageStatuses $pageStatuses,
         private readonly EventDispatcher $eventDispatcher,
         ?CacheInterface $cache = null,
     ) {
@@ -171,6 +171,18 @@ final class Pages extends ContentType
     public function scheme(): Scheme
     {
         return $this->schemes->get("content.{$this->name()}");
+    }
+
+    /**
+     * Get the labels of the statuses which can be given to the pages, by name
+     *
+     * @return array<string, string>
+     */
+    public function availableStatuses(): array
+    {
+        $names = $this->pageStatuses->names();
+
+        return array_combine($names, Arr::map($names, static fn(string $name): string => "{{page.status.{$name}}}"));
     }
 
     /**
@@ -359,6 +371,61 @@ final class Pages extends ContentType
     }
 
     /**
+     * Get the frontmatter of a content file, which always has a status
+     *
+     * Files without it have been written by hand or before Formwork 3.0, when it depended on `published` and on the dates.
+     * The same rules are followed, so that no draft or scheduled page is published by mistake
+     *
+     * @internal
+     *
+     * @return array<string, mixed>
+     */
+    public function frontmatterOf(ContentFile $contentFile, ?Scheme $scheme): array
+    {
+        $frontmatter = $contentFile->frontmatter();
+
+        if (array_key_exists('status', $frontmatter)) {
+            return $frontmatter;
+        }
+
+        $published = array_key_exists('published', $frontmatter)
+            ? $frontmatter['published'] ?? false
+            : $scheme?->defaultValues()['published'] ?? null;
+
+        $status = match (true) {
+            $published === null              => $this->defaultValues($scheme)['status'] ?? Page::PAGE_STATUS_PUBLISHED,
+            Constraint::isTruthy($published) => Page::PAGE_STATUS_PUBLISHED,
+            default                          => Page::PAGE_STATUS_DRAFT,
+        };
+
+        if (
+            $status === Page::PAGE_STATUS_PUBLISHED
+            && $this->schedule($frontmatter['publishDate'] ?? null, $frontmatter['unpublishDate'] ?? null)->isNeeded(time())
+        ) {
+            $status = Page::PAGE_STATUS_SCHEDULED;
+        }
+
+        if (!array_key_exists('published', $frontmatter)) {
+            return [...$frontmatter, 'status' => $status];
+        }
+
+        // The status takes the place of the old key
+        $keys = Arr::map(array_keys($frontmatter), static fn(string $key): string => $key === 'published' ? 'status' : $key);
+
+        return array_combine($keys, [...$frontmatter, 'published' => $status]);
+    }
+
+    /**
+     * Get the schedule of a page with the given dates
+     *
+     * @internal
+     */
+    public function schedule(mixed $publishDate, mixed $unpublishDate): PageSchedule
+    {
+        return new PageSchedule($publishDate, $unpublishDate, $this->dateFormats());
+    }
+
+    /**
      * @internal
      */
     public function revision(): ?string
@@ -393,6 +460,7 @@ final class Pages extends ContentType
 
         if (in_array('isPublished', $fields, true)) {
             $fields = [...$fields, ...self::STATUS_KEYS];
+            $context['statuses'] = Arr::map($this->pageStatuses->names(), fn(string $name): array => [$name, $this->pageStatuses->get($name)?->isPublished()]);
         }
 
         $names = array_values(array_unique(array_diff($fields, self::PAGE_KEYS, self::PAGE_METHODS)));
@@ -474,7 +542,7 @@ final class Pages extends ContentType
      */
     public function expiration(array $fields): ?int
     {
-        return in_array('isPublished', $fields, true) || in_array('*', $fields, true) ? $this->nextStatusChange : null;
+        return array_intersect(['isPublished', 'status', '*'], $fields) !== [] ? $this->nextStatusChange : null;
     }
 
     /**
@@ -496,10 +564,11 @@ final class Pages extends ContentType
                 continue;
             }
 
-            $defaults[$template] ??= $this->defaultValues($this->templateScheme($template));
+            $scheme = $this->templateScheme($template);
+            $defaults[$template] ??= $this->defaultValues($scheme);
 
             $item = [
-                ...Arr::override($defaults[$template], $contentFile->frontmatter()),
+                ...Arr::override($defaults[$template], $this->frontmatterOf($contentFile, $scheme)),
                 ...$this->store->describe($path),
                 'template'         => $template,
                 'language'         => $pageLanguage,
@@ -507,8 +576,9 @@ final class Pages extends ContentType
                 'content'          => $contentFile->content(),
             ];
 
-            foreach (['publishDate', 'unpublishDate'] as $key) {
-                $this->nextStatusChange = $this->earliestChange($item[$key] ?? null, $now);
+            if ($item['status'] === Page::PAGE_STATUS_SCHEDULED) {
+                $change = $this->schedule($item['publishDate'] ?? null, $item['unpublishDate'] ?? null)->nextChange($now);
+                $this->nextStatusChange = min($change ?? $this->nextStatusChange, $this->nextStatusChange ?? $change);
             }
 
             yield $item['route'] => $item;
@@ -591,8 +661,7 @@ final class Pages extends ContentType
             && $contentFile !== null
             && $page->template()->name() === Str::before($contentFile->name(), '.')
             && $language === $page->language()?->code()
-            // The published state may be missing from files not written by Formwork, which then have its default value
-            && $frontmatter === $contentFile->frontmatter() + ['published' => $this->defaultValues($page->scheme())['published']]
+            && $frontmatter === $this->frontmatterOf($contentFile, $page->scheme())
             && $content === $contentFile->content()
         ) {
             $page->markAsSaved();
@@ -660,28 +729,6 @@ final class Pages extends ContentType
         }
 
         return $slug;
-    }
-
-    /**
-     * Get the first time the status of a page may change, between the one already found and the given date
-     */
-    private function earliestChange(mixed $date, int $now): ?int
-    {
-        try {
-            $time = match (true) {
-                // YAML parses unquoted dates as timestamps
-                is_int($date)                    => $date,
-                is_string($date) && $date !== '' => Date::toTimestamp($date, $this->dateFormats()),
-                default                          => null,
-            };
-        } catch (InvalidArgumentException) {
-            $time = null;
-        }
-
-        // The status may change both when the date is reached and right after it
-        $times = array_filter([$time, $time !== null ? $time + 1 : null, $this->nextStatusChange], static fn(?int $time): bool => $time !== null && $time > $now);
-
-        return $times !== [] ? min($times) : null;
     }
 
     /**

@@ -15,6 +15,7 @@ use Formwork\Tests\TestInstallation;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\User;
+use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -122,6 +123,38 @@ final class PanelRoutesTest extends TestCase
 
         $this->submit('/panel/users/newuser/delete/', []);
         $this->assertNull(App::instance()->users()->find('newuser'));
+    }
+
+    public function testTheStatusOfThePagesIsDisplayedAndCanBeChanged(): void
+    {
+        $path = App::instance()->config()->getString('system.pages.path') . '/statuses';
+        $statuses = ['a' => 'draft', 'b' => 'published', 'c' => "scheduled\npublishDate: '2099-01-02'", 'd' => 'removed-plugin'];
+
+        foreach ($statuses as $slug => $status) {
+            FileSystem::createDirectory("{$path}/{$slug}", recursive: true);
+            FileSystem::write("{$path}/{$slug}/page.md", "---\ntitle: Page\nstatus: {$status}\n---\n");
+        }
+
+        FileSystem::write("{$path}/page.md", "---\ntitle: Statuses\nstatus: published\n---\n");
+
+        try {
+            $this->logIn('user');
+
+            $tree = $this->send('GET', '/panel/pages/tree/')->content();
+            $this->assertStringContainsString('page-status-not-published" title="Draft"', $tree);
+            $this->assertStringContainsString('page-status-published" title="Published"', $tree);
+            $this->assertMatchesRegularExpression('/page-status-scheduled" title="Scheduled, Publish date: [^"]*2099/', $tree);
+            $this->assertStringContainsString('page-status-not-published" title="Unknown status"', $tree);
+
+            $editor = $this->send('GET', '/panel/pages/statuses/a/edit/')->content();
+            $this->assertMatchesRegularExpression('/<option value="draft" selected[^>]*>Draft</', $editor);
+            $this->assertMatchesRegularExpression('/<option value="scheduled"[^>]*>Scheduled</', $editor);
+
+            $this->submit('/panel/pages/statuses/a/edit/', ['title' => 'Page', 'slug' => 'a', 'parent' => '/statuses/', 'template' => 'page', 'status' => 'published']);
+            $this->assertStringContainsString("status: published\n", FileSystem::read(glob("{$path}/{,*-}a/page.md", GLOB_BRACE)[0] ?? ''));
+        } finally {
+            FileSystem::delete($path, recursive: true);
+        }
     }
 
     public function testTooLargeRequestsAreRejected(): void

@@ -64,9 +64,11 @@ page.routable.description: Маршрутизируемые страницы д�
 page.slug: Slug
 page.slug.suggestion: буквы, цифры и дефис только
 page.status: Статус
-page.status.notPublished: Не Опубликовано
+page.status.description: Черновики не видны на сайте. Запланированные страницы видны только между датой публикации и датой снятия с публикации, которые не влияют на остальные страницы
+page.status.draft: Черновик
 page.status.published: Опубликованный
-page.status.published.description: Опубликованные страницы видны на сайте и доступны по их адресу
+page.status.scheduled: Запланировано
+page.status.unknown: Неизвестный статус
 page.summary: Сводка
 page.tags: Теги
 page.template: Шаблон

@@ -64,9 +64,11 @@ page.routable.description: Yönlendirilebilir sayfalar adreslerinden erişilebil
 page.slug: Slug
 page.slug.suggestion: yalnızca harfler, sayılar ve tireler
 page.status: Durum
-page.status.notPublished: Yayınlanmamış
+page.status.description: Taslaklar sitede görünmez. Zamanlanmış sayfalar yalnızca yayın tarihi ile yayından kaldırma tarihi arasında görünür; bu tarihler diğer sayfaları etkilemez
+page.status.draft: Taslak
 page.status.published: Yayınlanmış
-page.status.published.description: Yayınlanmış sayfalar sitede görünür ve adreslerinden erişilebilir
+page.status.scheduled: Zamanlanmış
+page.status.unknown: Bilinmeyen durum
 page.summary: Özet
 page.tags: Etiketler
 page.template: Şablon
