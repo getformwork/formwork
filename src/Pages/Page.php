@@ -616,9 +616,12 @@ class Page extends Model implements Stringable
      */
     public function isOrderable(): bool
     {
+        $levelOptions = ($this->parent() ?? $this->pages())->scheme()->options();
+
         return $this->num() !== null
             && $this->scheme()->options()->get('orderable', true)
-            && ($this->parent()?->hasOrderableChildren() ?? $this->pages()->hasOrderableTopLevel());
+            && $levelOptions->get('children.sort', []) === []
+            && $levelOptions->get('children.orderable', true);
     }
 
     /**

@@ -185,22 +185,6 @@ final class Pages extends ContentType
     }
 
     /**
-     * Return whether the scheme defines the order of the pages of the first level with the `children.sort` option
-     */
-    public function hasSortedTopLevel(): bool
-    {
-        return $this->scheme()->options()->get('children.sort', []) !== [];
-    }
-
-    /**
-     * Return whether the scheme allows the pages of the first level to be reordered by the users
-     */
-    public function hasOrderableTopLevel(): bool
-    {
-        return !$this->hasSortedTopLevel() && $this->scheme()->options()->get('children.orderable', true);
-    }
-
-    /**
      * Get the scheme with the options of the first level, which are the same a page has for its children
      */
     public function scheme(): Scheme
@@ -853,7 +837,7 @@ final class Pages extends ContentType
         $num = $page->num();
 
         if ($page->relativePath() === null) {
-            $isSorted = $page->parent()?->hasSortedChildren() ?? $this->hasSortedTopLevel();
+            $isSorted = ($page->parent() ?? $this)->scheme()->options()->get('children.sort', []) !== [];
             $num = $isSorted ? null : $num ?? $this->nextNumber($page);
         }
 

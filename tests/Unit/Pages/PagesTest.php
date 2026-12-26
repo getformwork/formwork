@@ -773,9 +773,8 @@ final class PagesTest extends TestCase
         $this->assertSame(['/first/', '/second/', '/error/', '/index/'], $pages->children()->keys());
         $this->assertSame(['/first/', '/first/nested/', '/second/', '/error/', '/index/'], $pages->all()->keys());
         $this->assertSame($pages->find('/first/'), $pages->children()->first());
+        $this->assertTrue($this->pageAt($pages, '/first/')->isOrderable());
         $this->assertTrue($this->pagesFromFiles([])->children()->isEmpty());
-        $this->assertFalse($pages->hasSortedTopLevel());
-        $this->assertTrue($pages->hasOrderableTopLevel());
     }
 
     public function testTheSchemeOfTheContentTypeDefinesTheOrderOfTheFirstLevel(): void
@@ -792,8 +791,6 @@ final class PagesTest extends TestCase
 
         $this->assertSame('content.pages', $pages->scheme()->id());
         $this->assertSame(['/b/', '/a/'], array_slice($pages->children()->keys(), 0, 2));
-        $this->assertTrue($pages->hasSortedTopLevel());
-        $this->assertFalse($pages->hasOrderableTopLevel());
 
         $page = $this->pageAt($pages, '/a/');
         $this->assertFalse($page->isOrderable());
@@ -814,8 +811,6 @@ final class PagesTest extends TestCase
         $this->useOptions(['children' => ['orderable' => false]]);
         $pages = $this->pagesFromFiles(['1-a/page.md' => "---\ntitle: A\n---\n"]);
 
-        $this->assertFalse($pages->hasSortedTopLevel());
-        $this->assertFalse($pages->hasOrderableTopLevel());
         $this->assertFalse($this->pageAt($pages, '/a/')->isOrderable());
     }
 
