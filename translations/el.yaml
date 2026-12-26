@@ -107,12 +107,8 @@ site.languages: Γλώσσες
 site.languages.availableLanguages: Διαθέσιμες γλώσσες
 site.languages.availableLanguages.noLanguages: Δεν υπάρχουν γλώσσες
 site.languages.preferredLanguage: Χρήση προτιμώμενης γλώσσας του προγράμματος περιήγησης
-site.languages.preferredLanguage.disabled: Απενεργοποιημένο
-site.languages.preferredLanguage.enabled: Ενεργοποιημένο
 site.maintenance: Συντήρηση
 site.maintenance.enabled: Λειτουργία συντήρησης
-site.maintenance.enabled.disabled: Απενεργοποιημένη
-site.maintenance.enabled.enabled: Ενεργή
 site.maintenance.page: Σελίδα συντήρησης
 site.pages: Σελίδες
 site.pages.defaultTemplate: Προεπιλεγμένο πρότυπο

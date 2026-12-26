@@ -107,12 +107,8 @@ site.languages: Мови
 site.languages.availableLanguages: Доступні мови
 site.languages.availableLanguages.noLanguages: Мови не доступні
 site.languages.preferredLanguage: Використовувати мову браузера за замовчуванням
-site.languages.preferredLanguage.disabled: Вимкнено
-site.languages.preferredLanguage.enabled: Увімкнено
 site.maintenance: Обслуговування
 site.maintenance.enabled: Режим обслуговування
-site.maintenance.enabled.disabled: Вимкнено
-site.maintenance.enabled.enabled: Увімкнено
 site.maintenance.page: Сторінка обслуговування
 site.pages: Сторінки
 site.pages.defaultTemplate: Шаблон за замовчуванням

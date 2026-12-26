@@ -107,12 +107,8 @@ site.languages: Talen
 site.languages.availableLanguages: Beschikbare talen
 site.languages.availableLanguages.noLanguages: Geen talen
 site.languages.preferredLanguage: Gebruik door de browser geprefereerde taal
-site.languages.preferredLanguage.disabled: Uitgeschakeld
-site.languages.preferredLanguage.enabled: Ingeschakeld
 site.maintenance: Onderhoud
 site.maintenance.enabled: Onderhoudsmodus
-site.maintenance.enabled.disabled: Uitgeschakeld
-site.maintenance.enabled.enabled: Ingeschakeld
 site.maintenance.page: Onderhoudspagina
 site.pages: Pagina’s
 site.pages.defaultTemplate: Standaardsjabloon

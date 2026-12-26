@@ -107,12 +107,8 @@ site.languages: Limbi
 site.languages.availableLanguages: Limbi disponibile
 site.languages.availableLanguages.noLanguages: Nici o limbă
 site.languages.preferredLanguage: Folosește limba preferată a browserului
-site.languages.preferredLanguage.disabled: Dezactivat
-site.languages.preferredLanguage.enabled: Activat
 site.maintenance: Mentenanță
 site.maintenance.enabled: Mod de mentenanță
-site.maintenance.enabled.disabled: Dezactivat
-site.maintenance.enabled.enabled: Activat
 site.maintenance.page: Pagină de mentenanță
 site.pages: Pagini
 site.pages.defaultTemplate: Șablon implicit

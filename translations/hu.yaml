@@ -107,12 +107,8 @@ site.languages: Nyelvek
 site.languages.availableLanguages: Elérhető nyelvek
 site.languages.availableLanguages.noLanguages: Nincsenek nyelvek
 site.languages.preferredLanguage: Böngésző által preferált nyelv használata
-site.languages.preferredLanguage.disabled: Kikapcsolva
-site.languages.preferredLanguage.enabled: Bekapcsolva
 site.maintenance: Karbantartás
 site.maintenance.enabled: Karbantartási mód
-site.maintenance.enabled.disabled: Kikapcsolva
-site.maintenance.enabled.enabled: Bekapcsolva
 site.maintenance.page: Karbantartási oldal
 site.pages: Oldalak
 site.pages.defaultTemplate: Alapértelmezett sablon

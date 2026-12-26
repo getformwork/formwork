@@ -107,12 +107,8 @@ site.languages: Diller
 site.languages.availableLanguages: Mevcut diller
 site.languages.availableLanguages.noLanguages: Dil yok
 site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
-site.languages.preferredLanguage.disabled: Devre dışı
-site.languages.preferredLanguage.enabled: Etkin
 site.maintenance: Bakım
 site.maintenance.enabled: Bakım modu
-site.maintenance.enabled.disabled: Devre dışı
-site.maintenance.enabled.enabled: Etkin
 site.maintenance.page: Bakım sayfası
 site.pages: Sayfalar
 site.pages.defaultTemplate: Varsayılan şablon

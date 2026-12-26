@@ -107,12 +107,8 @@ site.languages: Języki
 site.languages.availableLanguages: Dostępne języki
 site.languages.availableLanguages.noLanguages: Brak języków
 site.languages.preferredLanguage: Użyj preferowanego języka przeglądarki
-site.languages.preferredLanguage.disabled: Wyłączone
-site.languages.preferredLanguage.enabled: Włączone
 site.maintenance: Tryb konserwacji
 site.maintenance.enabled: Tryb konserwacji
-site.maintenance.enabled.disabled: Wyłączony
-site.maintenance.enabled.enabled: Włączony
 site.maintenance.page: Strona konserwacyjna
 site.pages: Strony
 site.pages.defaultTemplate: Domyślny szablon

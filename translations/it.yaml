@@ -107,12 +107,8 @@ site.languages: Lingue
 site.languages.availableLanguages: Lingue disponibili
 site.languages.availableLanguages.noLanguages: Nessuna lingua
 site.languages.preferredLanguage: Usa lingua preferita dal browser
-site.languages.preferredLanguage.disabled: Disabilitato
-site.languages.preferredLanguage.enabled: Abilitato
 site.maintenance: Manutenzione
 site.maintenance.enabled: Modalità manutenzione
-site.maintenance.enabled.disabled: Disattivata
-site.maintenance.enabled.enabled: Attivata
 site.maintenance.page: Pagina manutenzione
 site.pages: Pagine
 site.pages.defaultTemplate: Template predefinito

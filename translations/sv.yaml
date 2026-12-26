@@ -107,12 +107,8 @@ site.languages: Språk
 site.languages.availableLanguages: Tillgängliga språk
 site.languages.availableLanguages.noLanguages: Inga språk
 site.languages.preferredLanguage: Använd webbläsarens föredragna språk
-site.languages.preferredLanguage.disabled: Inaktiverad
-site.languages.preferredLanguage.enabled: Aktiverad
 site.maintenance: Underhåll
 site.maintenance.enabled: Underhållsläge
-site.maintenance.enabled.disabled: Inaktiverat
-site.maintenance.enabled.enabled: Aktiverat
 site.maintenance.page: Underhållssida
 site.pages: Sidor
 site.pages.defaultTemplate: Standardmall
