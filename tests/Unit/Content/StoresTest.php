@@ -238,6 +238,7 @@ final class StoresTest extends TestCase
         $this->assertSame($revisions[1], $store->revision());
 
         $store->delete('first');
+        Clock::stamp($this->path);
         $revisions[] = $store->revision();
 
         $this->assertNotContains(null, $revisions);
