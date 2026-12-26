@@ -493,15 +493,6 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page has loaded
-     */
-    #[Getter(key: 'loaded')]
-    public function hasLoaded(): bool
-    {
-        return $this->loaded;
-    }
-
-    /**
      * Return whether the page has a content file
      */
     public function hasContentFile(): bool
@@ -606,25 +597,6 @@ class Page extends Model implements Stringable
             && $this->scheme()->options()->get('orderable', true)
             && $levelOptions->get('children.sort', []) === []
             && $levelOptions->get('children.orderable', true);
-    }
-
-    /**
-     * Get the value of the given key used to sort the page among its siblings
-     *
-     * The publish date is read without loading the page fields, as they are not needed to sort many pages
-     *
-     * @internal
-     */
-    public function sortValue(string $key): mixed
-    {
-        if ($key !== 'publishDate') {
-            return $this->get($key);
-        }
-
-        // Pages with missing or unparsable dates are sorted by their last modified time
-        return $this->app()->getService(PageFrontmatter::class)->schedule($this->rawValue('publishDate'), null)->publishTime()
-            ?? $this->contentFile()?->lastModifiedTime()
-            ?? time();
     }
 
     /**
@@ -905,7 +877,7 @@ class Page extends Model implements Stringable
     #[Setter]
     protected function setLanguage(Language|string|null $language): void
     {
-        if ($this->hasLoaded()) {
+        if ($this->loaded) {
             throw new LogicException('Cannot change the language of a page already loaded');
         }
 

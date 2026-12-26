@@ -62,7 +62,6 @@ final class PageTest extends TestCase
     {
         $page = $this->fixturePage('/about');
 
-        $this->assertTrue($page->hasLoaded());
         $this->assertSame('page', $page->getModelIdentifier());
         $this->assertSame('about', $page->slug());
         $this->assertSame('/about/', $page->route());
@@ -1438,8 +1437,7 @@ final class PageTest extends TestCase
 
         $blog = $this->pageAt($pages, '/blog/');
 
-        $this->assertTrue($blog->hasSortedChildren());
-        $this->assertFalse($blog->hasOrderableChildren());
+        $this->assertFalse($this->pageAt($pages, '/blog/new/')->isOrderable());
         $this->assertSame(['new', 'old', 'first', 'undated', 'unparsable', 'ancient'], $this->childrenSlugs($blog));
         $this->assertSame('new', $this->pageAt($pages, '/blog/old/')->previousSibling()?->slug());
         $this->assertSame('first', $this->pageAt($pages, '/blog/old/')->nextSibling()?->slug());

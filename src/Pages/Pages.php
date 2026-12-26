@@ -356,7 +356,7 @@ final class Pages extends ContentType
 
         // Sorting is stable, so the first criterion must be the last to be applied
         foreach (array_reverse(Query::sortFromScheme(($page ?? $this)->scheme(), 'children.sort')) as $key => $direction) {
-            $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $page->sortValue($key));
+            $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $key === 'publishDate' ? $this->publishTimeOf($page) : $page->get($key));
 
             $pageCollection = $pageCollection->sort(
                 direction: $direction,
@@ -738,6 +738,20 @@ final class Pages extends ContentType
     private function create(string $path, ?string $language): Page
     {
         return $this->pageFactory->make(['path' => $this->store->directory($path), 'language' => $language], $this);
+    }
+
+    /**
+     * Get the time used to sort a page by its publish date, which is the last modified one if the date is missing or not valid
+     *
+     * The date is read without loading the fields of the page, as they are not needed to sort many pages
+     */
+    private function publishTimeOf(Page $page): int
+    {
+        $publishDate = $page->data()['publishDate'] ?? $page->scheme()->defaultValues()['publishDate'] ?? null;
+
+        return $this->frontmatter->schedule($publishDate, null)->publishTime()
+            ?? $page->contentFile()?->lastModifiedTime()
+            ?? time();
     }
 
     /**

@@ -8,7 +8,6 @@ use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\Pages;
-use Formwork\Schemes\Scheme;
 use Formwork\Utils\Path;
 use RuntimeException;
 
@@ -65,11 +64,6 @@ trait PageTraversal
     abstract public function route(): ?string;
 
     /**
-     * Get page scheme
-     */
-    abstract public function scheme(): Scheme;
-
-    /**
      * Get parent page, or `null` for the pages of the first level
      */
     #[Getter]
@@ -105,26 +99,6 @@ trait PageTraversal
         }
 
         return $this->children = $this->pages()->childrenOf($this);
-    }
-
-    /**
-     * Return whether the page scheme defines the order of the children with the `children.sort` option
-     *
-     * @since 3.0.0
-     */
-    public function hasSortedChildren(): bool
-    {
-        return $this->scheme()->options()->get('children.sort', []) !== [];
-    }
-
-    /**
-     * Return whether the page scheme allows the children to be reordered by the users
-     *
-     * @since 3.0.0
-     */
-    public function hasOrderableChildren(): bool
-    {
-        return !$this->hasSortedChildren() && $this->scheme()->options()->get('children.orderable', true);
     }
 
     /**
