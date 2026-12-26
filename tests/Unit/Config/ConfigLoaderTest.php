@@ -154,6 +154,15 @@ final class ConfigLoaderTest extends TestCase
         $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
     }
 
+    public function testCacheFileOfAnotherVersionIsNotUsed(): void
+    {
+        $this->writeCacheFile('updated.test', 'Pacific/Auckland', time() + 10, version: '2.4.3');
+
+        $config = $this->load('updated.test');
+
+        $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
+    }
+
     public function testCacheFileWithoutInstallationPathsIsNotUsed(): void
     {
         $this->writeCacheFile('legacy.test', 'Pacific/Auckland', time() + 10, withPaths: false);
@@ -213,7 +222,7 @@ final class ConfigLoaderTest extends TestCase
 
     private function loader(string $host): ConfigLoader
     {
-        return new ConfigLoader($this->request($host), App::instance()->rootPath(), App::instance()->systemPath());
+        return new ConfigLoader($this->request($host), App::instance()->rootPath(), App::instance()->systemPath(), App::VERSION);
     }
 
     private function load(string $host): Config
@@ -228,7 +237,7 @@ final class ConfigLoaderTest extends TestCase
         }
     }
 
-    private function writeCacheFile(string $host, string $timezone, int $modifiedTime, ?string $rootPath = null, ?string $systemPath = null, bool $withPaths = true): void
+    private function writeCacheFile(string $host, string $timezone, int $modifiedTime, ?string $rootPath = null, ?string $systemPath = null, bool $withPaths = true, string $version = App::VERSION): void
     {
         $this->ensureCacheDirectory();
 
@@ -246,6 +255,7 @@ final class ConfigLoaderTest extends TestCase
 
         if ($withPaths) {
             $data = [
+                'version'    => $version,
                 'rootPath'   => $rootPath ?? App::instance()->rootPath(),
                 'systemPath' => $systemPath ?? App::instance()->systemPath(),
                 'config'     => $data,

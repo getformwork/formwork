@@ -42,7 +42,7 @@ final class CoreServiceProvider implements ServiceProviderInterface
 
         $container->define(Session::class, static fn(Request $request) => $request->session());
 
-        $container->define(Config::class, static fn(App $app, Request $request) => new ConfigLoader($request, $app->rootPath(), $app->systemPath())->load());
+        $container->define(Config::class, static fn(App $app, Request $request) => new ConfigLoader($request, $app->rootPath(), $app->systemPath(), App::VERSION)->load());
 
         $container->define(ViewFactory::class)
             ->parameter('resolutionPaths', static fn(Config $config) => ['system' => $config->getString('system.views.paths.system')])
