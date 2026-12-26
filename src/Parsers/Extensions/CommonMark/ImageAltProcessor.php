@@ -9,7 +9,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Image as CommonMarkImage;
 use League\Config\ConfigurationInterface;
 
 /**
- * Processor setting the alternative text of images from their files
+ * Sets the alternative text of images from the metadata of their files
  */
 class ImageAltProcessor
 {

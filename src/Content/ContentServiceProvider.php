@@ -31,7 +31,7 @@ use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
- * Provider of the content services
+ * Registers the services of pages, users and other content types
  *
  * @since 3.0.0
  */

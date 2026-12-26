@@ -5,7 +5,7 @@ namespace Formwork\Utils;
 use InvalidArgumentException;
 
 /**
- * Utilities to handle paths
+ * Helpers to work with paths
  */
 final class Path
 {

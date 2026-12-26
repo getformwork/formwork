@@ -6,7 +6,7 @@ use Closure;
 use Formwork\Utils\StaticClass;
 
 /**
- * Loader of PHP files with the given variables
+ * Loads PHP files with the given variables and context
  */
 class Renderer
 {

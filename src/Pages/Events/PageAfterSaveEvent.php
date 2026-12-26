@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
- * Dispatched after a page is saved
+ * Dispatched after a page has been saved
  *
  * @since 2.3.0
  */

@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Plugins\Plugins;
 
 /**
- * Dispatched when all the plugins are initialized
+ * Dispatched after all the enabled plugins have been initialized
  *
  * @since 2.3.0
  */

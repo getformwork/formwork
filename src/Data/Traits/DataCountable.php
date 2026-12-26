@@ -5,7 +5,7 @@ namespace Formwork\Data\Traits;
 use Countable;
 
 /**
- * Implementation of `Countable` on the data
+ * Counts the data of an object
  *
  * @phpstan-require-implements Countable
  *

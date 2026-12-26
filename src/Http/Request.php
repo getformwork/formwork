@@ -12,7 +12,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * HTTP request
+ * Gives access to the query, input, files and headers of a request
  */
 class Request
 {

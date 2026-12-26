@@ -8,7 +8,7 @@ use Formwork\Utils\Str;
 use Stringable;
 
 /**
- * Value of a markdown field
+ * Represents the value of a Markdown field and converts it to HTML
  *
  * @since 3.0.0
  */

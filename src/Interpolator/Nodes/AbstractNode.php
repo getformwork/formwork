@@ -5,7 +5,7 @@ namespace Formwork\Interpolator\Nodes;
 use Stringable;
 
 /**
- * Base class for the nodes of an expression
+ * Base class of all the nodes of an expression
  */
 abstract class AbstractNode implements Stringable
 {

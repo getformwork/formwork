@@ -7,7 +7,7 @@ use Throwable;
 use UnexpectedValueException;
 
 /**
- * Information about a plugin, like its title and version
+ * Holds the metadata declared in the `plugin.yaml` file of a plugin
  *
  * @since 2.3.0
  */

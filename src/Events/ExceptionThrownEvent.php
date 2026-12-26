@@ -6,7 +6,7 @@ use Formwork\Http\Request;
 use Throwable;
 
 /**
- * Dispatched when an exception is not caught
+ * Dispatched when an exception is thrown, with the exception and the request
  *
  * @since 2.3.0
  */

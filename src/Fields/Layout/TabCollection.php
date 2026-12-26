@@ -7,7 +7,7 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
- * Collection of layout tabs by name
+ * Groups the tabs of a layout by name
  *
  * @extends AbstractCollection<Tab>
  */

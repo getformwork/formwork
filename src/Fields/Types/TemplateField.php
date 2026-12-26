@@ -9,7 +9,7 @@ use Formwork\Templates\Templates;
 use Formwork\Utils\Constraint;
 
 /**
- * Field to select a page template
+ * Handles the selection of the template of a page
  *
  * @since 3.0.0
  */

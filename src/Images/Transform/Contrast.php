@@ -8,7 +8,7 @@ use GdImage;
 use InvalidArgumentException;
 
 /**
- * Transform changing the contrast of an image
+ * Changes the contrast of an image
  */
 final class Contrast extends AbstractTransform
 {

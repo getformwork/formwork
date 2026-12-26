@@ -7,7 +7,7 @@ use Formwork\Data\Traits\DataMultipleSetter;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * Base class for events, which can also be used for those with a custom name
+ * Base class of all events: it holds the name and the data of an event
  *
  * @since 2.3.0
  */

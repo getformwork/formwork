@@ -7,7 +7,7 @@ use Formwork\Utils\Str;
 use ReflectionClass;
 
 /**
- * Base class for image transforms
+ * Base class of all the transforms which can be applied to images
  */
 abstract class AbstractTransform implements TransformInterface
 {

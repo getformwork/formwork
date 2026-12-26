@@ -7,7 +7,7 @@ use Formwork\Http\Request;
 use Formwork\Http\Response;
 
 /**
- * Dispatched before the response is sent
+ * Dispatched just before the HTTP response is sent
  *
  * @since 2.3.0
  */

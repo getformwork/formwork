@@ -3,7 +3,7 @@
 namespace Formwork\Pages;
 
 /**
- * Factory of page collections
+ * Creates page collections
  */
 final class PageCollectionFactory
 {

@@ -3,7 +3,7 @@
 namespace Formwork\Http;
 
 /**
- * HTTP request methods
+ * Lists the HTTP request methods
  */
 enum RequestMethod: string
 {

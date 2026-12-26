@@ -13,7 +13,7 @@ use Psr\Log\LogLevel;
 use RuntimeException;
 
 /**
- * Handler writing the log to a file
+ * Writes log entries to a file
  *
  * @since 2.3.0
  */

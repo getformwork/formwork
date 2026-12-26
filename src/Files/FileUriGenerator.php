@@ -12,7 +12,7 @@ use Formwork\Utils\Uri;
 use RuntimeException;
 
 /**
- * Generator of the URIs of files
+ * Generates the URIs of files from their path
  */
 class FileUriGenerator
 {

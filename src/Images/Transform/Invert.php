@@ -6,7 +6,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Transform inverting the colors of an image
+ * Inverts the colors of an image
  */
 final class Invert extends AbstractTransform
 {

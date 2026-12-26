@@ -21,7 +21,7 @@ use SensitiveParameter;
 use UnexpectedValueException;
 
 /**
- * User with an account on the site
+ * Represents a user with their profile, role and permissions
  */
 class User extends Model
 {

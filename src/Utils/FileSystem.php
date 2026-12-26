@@ -8,7 +8,7 @@ use Generator;
 use InvalidArgumentException;
 
 /**
- * Utilities to handle files and directories
+ * Helpers to work with files, directories and symbolic links
  */
 final class FileSystem
 {

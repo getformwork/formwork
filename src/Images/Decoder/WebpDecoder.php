@@ -8,7 +8,7 @@ use Generator;
 use InvalidArgumentException;
 
 /**
- * Decoder of the chunks of WebP images
+ * Splits the data of WebP images into chunks
  */
 final class WebpDecoder implements DecoderInterface
 {

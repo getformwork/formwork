@@ -6,7 +6,7 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Utils\Str;
 
 /**
- * Unique identifier of a page
+ * Generates the unique identifier of a page
  */
 trait PageUid
 {

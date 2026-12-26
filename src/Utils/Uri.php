@@ -5,7 +5,7 @@ namespace Formwork\Utils;
 use InvalidArgumentException;
 
 /**
- * Utilities to handle URIs
+ * Helpers to parse, build and resolve URIs
  */
 final class Uri
 {

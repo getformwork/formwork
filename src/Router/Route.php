@@ -6,7 +6,7 @@ use Closure;
 use InvalidArgumentException;
 
 /**
- * Route with its path, methods and action
+ * Defines a route with its path, methods, constraints and action
  */
 class Route
 {

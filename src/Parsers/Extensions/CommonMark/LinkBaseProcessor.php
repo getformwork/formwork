@@ -10,7 +10,7 @@ use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\Config\ConfigurationInterface;
 
 /**
- * Processor resolving the URIs of links and images from a base route
+ * Resolves the URIs of links and images relative to a page
  */
 class LinkBaseProcessor
 {

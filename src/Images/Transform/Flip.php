@@ -7,7 +7,7 @@ use GdImage;
 use InvalidArgumentException;
 
 /**
- * Transform flipping an image
+ * Flips an image horizontally, vertically or in both directions
  */
 final class Flip extends AbstractTransform
 {

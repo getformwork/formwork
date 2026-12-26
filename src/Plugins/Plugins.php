@@ -24,7 +24,7 @@ use Throwable;
 use UnexpectedValueException;
 
 /**
- * Plugins installed on the site
+ * Keeps track of the installed plugins and initializes the enabled ones
  *
  * @since 2.3.0
  */

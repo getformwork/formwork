@@ -19,7 +19,7 @@ use Formwork\View\ViewFactory;
 use InvalidArgumentException;
 
 /**
- * Base class for controllers
+ * Base class of all controllers, with the methods to render views, redirect and forward requests
  */
 abstract class AbstractController
 {

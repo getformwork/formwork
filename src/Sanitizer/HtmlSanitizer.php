@@ -7,7 +7,7 @@ use Dom\Element;
 use Formwork\Sanitizer\Reference\HtmlReference;
 
 /**
- * Sanitizer of HTML markup
+ * Removes unsafe elements and attributes from HTML
  */
 class HtmlSanitizer extends DomSanitizer
 {

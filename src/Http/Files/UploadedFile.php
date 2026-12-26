@@ -10,7 +10,7 @@ use Formwork\Http\Exceptions\UploadFailedException;
 use Formwork\Utils\FileSystem;
 
 /**
- * File uploaded with the request
+ * Represents a file uploaded with a request, with its client data and errors
  */
 class UploadedFile
 {

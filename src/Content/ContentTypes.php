@@ -13,7 +13,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Types of content available, by name
+ * Holds the types of content available, by name
  *
  * A type is defined by the scheme `content.<name>`, or added with the function creating it if it has its own class
  *

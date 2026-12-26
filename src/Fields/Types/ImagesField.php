@@ -5,7 +5,7 @@ namespace Formwork\Fields\Types;
 use Formwork\Fields\Types\Traits\ModelImages;
 
 /**
- * Field to select multiple images of the model
+ * Handles the selection of multiple images of the model
  *
  * @since 3.0.0
  */

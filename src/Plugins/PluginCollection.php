@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Collection of plugins by name
+ * Groups plugins by name
  *
  * @extends AbstractCollection<Plugin>
  *

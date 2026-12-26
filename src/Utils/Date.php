@@ -10,7 +10,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Utilities to parse and format dates
+ * Helpers to parse, format and translate dates
  */
 final class Date
 {

@@ -6,7 +6,7 @@ use Formwork\Translations\Translation;
 use Formwork\Translations\Translations;
 
 /**
- * Arrangement of the fields in sections and tabs
+ * Describes how the fields of a scheme are organized in tabs and sections
  */
 class Layout
 {

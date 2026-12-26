@@ -8,7 +8,7 @@ use Formwork\Cache\Exceptions\InvalidKeyException;
 use Psr\SimpleCache\CacheInterface;
 
 /**
- * Base class for caches
+ * Base class of all caches: it handles multiple items, keys and time-to-live values
  */
 abstract class AbstractCache implements CacheInterface
 {

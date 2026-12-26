@@ -3,7 +3,7 @@
 namespace Formwork\Http;
 
 /**
- * Types of request handled by routes
+ * Lists the types of requests that routes can respond to
  */
 enum RequestType: string
 {

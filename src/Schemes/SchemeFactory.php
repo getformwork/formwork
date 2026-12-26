@@ -5,7 +5,7 @@ namespace Formwork\Schemes;
 use Formwork\Services\Container;
 
 /**
- * Factory of schemes
+ * Creates schemes from their data
  */
 final class SchemeFactory
 {

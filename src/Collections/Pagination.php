@@ -6,7 +6,7 @@ use Formwork\Utils\Constraint;
 use InvalidArgumentException;
 
 /**
- * Division of a collection into pages of the same length
+ * Splits a collection into numbered pages of the same length
  *
  * @template T
  */

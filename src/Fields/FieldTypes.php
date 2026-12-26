@@ -29,7 +29,7 @@ use Formwork\Fields\Types\UploadField;
 use InvalidArgumentException;
 
 /**
- * Types of fields available in schemes, with the classes implementing them
+ * Holds the types of fields available in schemes, with the classes implementing them
  *
  * @since 3.0.0
  */

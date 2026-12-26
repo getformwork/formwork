@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Collection of roles by ID
+ * Groups the user roles defined on the site
  *
  * @extends AbstractCollection<Role>
  */

@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
- * Dispatched after a page is deleted
+ * Dispatched after a page has been deleted
  *
  * @since 2.3.0
  */

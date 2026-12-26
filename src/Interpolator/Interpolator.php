@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator;
 
 /**
- * Evaluator of the expressions in strings
+ * Evaluates the expressions written in configuration files and schemes
  */
 class Interpolator
 {

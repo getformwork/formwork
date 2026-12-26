@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
- * Dispatched after a page is duplicated
+ * Dispatched after a page has been duplicated, with the original page and its copy
  *
  * @since 2.3.0
  */

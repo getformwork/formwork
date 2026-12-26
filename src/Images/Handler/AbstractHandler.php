@@ -12,7 +12,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Base class for image format handlers
+ * Base class of all image handlers, which processes and saves images
  */
 abstract class AbstractHandler implements HandlerInterface
 {

@@ -3,7 +3,7 @@
 namespace Formwork\Languages;
 
 /**
- * Languages available on the site
+ * Manages the available, default and current languages of the site
  */
 class Languages
 {

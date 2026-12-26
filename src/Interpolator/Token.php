@@ -5,7 +5,7 @@ namespace Formwork\Interpolator;
 use Stringable;
 
 /**
- * Token of an expression
+ * Represents a token of an expression, with its type, value and position
  */
 class Token implements Stringable
 {

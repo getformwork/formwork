@@ -3,7 +3,7 @@
 namespace Formwork\Http;
 
 /**
- * Classes of HTTP response statuses
+ * Lists the classes of HTTP response statuses
  */
 enum ResponseStatusType
 {

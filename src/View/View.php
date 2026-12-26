@@ -12,7 +12,7 @@ use Formwork\View\Exceptions\ViewResolutionException;
 use Throwable;
 
 /**
- * PHP file rendered with variables, layouts and blocks
+ * Renders views with their variables, layouts, partials and blocks
  */
 class View
 {

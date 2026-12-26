@@ -7,7 +7,7 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
- * Field for integer and decimal numbers
+ * Handles an integer or decimal value, with optional limits and step
  *
  * @since 3.0.0
  */

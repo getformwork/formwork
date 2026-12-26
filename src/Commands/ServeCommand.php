@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
 use UnexpectedValueException;
 
 /**
- * Command to run the development server
+ * Runs the development server from the command line
  */
 final class ServeCommand implements CommandInterface
 {

@@ -8,7 +8,7 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 
 /**
- * Schemes available by ID
+ * Loads the available schemes and retrieves them by ID
  */
 class Schemes
 {

@@ -3,7 +3,7 @@
 namespace Formwork\Http;
 
 /**
- * Headers of the request
+ * Gives access to the HTTP headers sent with the current request
  *
  * @extends RequestData<array<string, string>>
  */

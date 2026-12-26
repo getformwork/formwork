@@ -10,7 +10,7 @@ use UnexpectedValueException;
 use UnitEnum;
 
 /**
- * Parser and encoder of data in PHP files
+ * Parses PHP files which return data and encodes data as PHP code
  */
 final class Php extends AbstractEncoder
 {

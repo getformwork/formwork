@@ -8,7 +8,7 @@ use finfo;
 use RuntimeException;
 
 /**
- * Utilities to detect and convert MIME types
+ * Helpers to detect MIME types and the extensions associated with them
  */
 final class MimeType
 {

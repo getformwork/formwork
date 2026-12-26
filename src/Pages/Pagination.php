@@ -9,7 +9,7 @@ use Formwork\Router\Router;
 use Formwork\Site;
 
 /**
- * Pagination of a collection of pages, with the routes to each part
+ * Splits a page collection into numbered pages and builds their URIs
  *
  * @extends BasePagination<mixed>
  */

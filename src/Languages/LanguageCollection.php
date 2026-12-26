@@ -7,7 +7,7 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
- * Collection of languages by code
+ * Groups the languages available on the site
  *
  * @extends AbstractCollection<Language>
  */

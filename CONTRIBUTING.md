@@ -72,7 +72,7 @@ Keep comments short: write what the name and the types do not already say.
   - `Return a copy of the collection` for what is created by the call
   - `Check if the page is published` for booleans
 - **Properties and constants** are nouns without an article, like `Current translation`. Boolean properties start with `Whether`
-- **Classes**, interfaces, traits and enums always have a description, which is a noun without an article, like `Ordered collection of pages`. Exceptions start with `Thrown when`
+- **Classes**, interfaces, traits and enums always have a description of what they do, which starts with a verb in the third person, like `Groups pages and filters, sorts and paginates them`. Interfaces start with `Interface for`, base classes with `Base class of`, exceptions with `Thrown when` and events with `Dispatched`
 - **`@param` and `@return`** have a description only when the name and the type are not enough, like the unit of a number or the meaning of `null`. Boolean parameters start with `Whether to`
 - **`@throws`** always has a description starting with `If`
 - `ID` and `URI` are uppercase. Write `null`, `true`, `false` and code between backticks

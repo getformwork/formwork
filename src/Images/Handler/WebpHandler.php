@@ -14,7 +14,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Handler of WebP images
+ * Reads and writes WebP images with their metadata
  */
 final class WebpHandler extends AbstractHandler
 {

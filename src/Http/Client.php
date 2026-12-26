@@ -13,7 +13,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * HTTP client
+ * Sends HTTP requests to fetch and download remote content
  */
 class Client
 {

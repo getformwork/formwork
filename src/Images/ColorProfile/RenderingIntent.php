@@ -3,7 +3,7 @@
 namespace Formwork\Images\ColorProfile;
 
 /**
- * Rendering intents of ICC profiles
+ * Lists the rendering intents of ICC profiles
  */
 enum RenderingIntent
 {

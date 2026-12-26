@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
- * Box of an ISO base media file
+ * Represents a generic box of an ISO base media file
  *
  * @since 2.4.0
  */

@@ -9,7 +9,7 @@ use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
 
 /**
- * Field for page slugs
+ * Handles a URL-friendly identifier, optionally generated from another field
  *
  * @since 3.0.0
  */

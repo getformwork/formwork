@@ -6,7 +6,7 @@ use Closure;
 use Formwork\Services\Container;
 
 /**
- * Variables available to the expressions of dynamic field values
+ * Provides the variables available in the expressions of fields
  */
 class DynamicFieldVars
 {

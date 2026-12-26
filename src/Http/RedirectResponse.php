@@ -3,7 +3,7 @@
 namespace Formwork\Http;
 
 /**
- * Response redirecting to another URI
+ * Redirects the client to another URI with an HTTP response
  */
 class RedirectResponse extends Response
 {

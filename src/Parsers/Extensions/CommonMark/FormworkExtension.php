@@ -11,7 +11,7 @@ use League\Config\ConfigurationBuilderInterface;
 use Nette\Schema\Expect;
 
 /**
- * CommonMark extension with the Markdown features of Formwork
+ * Adds the features of Formwork to the CommonMark parser
  */
 class FormworkExtension implements ConfigurableExtensionInterface
 {

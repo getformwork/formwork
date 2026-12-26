@@ -3,7 +3,7 @@
 namespace Formwork\Fields\Types;
 
 /**
- * Field for numbers chosen with a slider
+ * Handles a number chosen with a slider
  *
  * @since 3.0.0
  */

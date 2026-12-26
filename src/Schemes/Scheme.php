@@ -16,7 +16,7 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 
 /**
- * Definition of the fields and options of a model
+ * Defines the options, layout and fields of a content type
  */
 class Scheme implements Arrayable
 {

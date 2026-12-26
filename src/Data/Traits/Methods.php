@@ -6,7 +6,7 @@ use BadMethodCallException;
 use Closure;
 
 /**
- * Support for methods defined at runtime
+ * Allows defining methods at runtime
  */
 trait Methods
 {

@@ -24,7 +24,7 @@ use Formwork\Utils\Path;
 use LogicException;
 
 /**
- * Users with an account on the site
+ * Finds, saves and deletes the users with an account on the site
  *
  * The id of a user is the username, which is also the name of the account file.
  *

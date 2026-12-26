@@ -10,7 +10,7 @@ use Throwable;
 use UnexpectedValueException;
 
 /**
- * Cache kept in files
+ * Saves cached values in files
  */
 class FilesCache extends AbstractCache implements CountableCache
 {

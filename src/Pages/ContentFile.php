@@ -10,7 +10,7 @@ use Symfony\Component\Yaml\Exception\ParseException;
 use UnexpectedValueException;
 
 /**
- * Content file of a page, with its frontmatter and text
+ * Represents the content file of a page, with its frontmatter and content
  */
 class ContentFile extends File
 {

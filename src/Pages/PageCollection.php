@@ -10,7 +10,7 @@ use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
- * Ordered collection of pages by route
+ * Groups pages and filters, sorts and paginates them
  *
  * @extends AbstractCollection<Page>
  *

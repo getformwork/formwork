@@ -7,7 +7,7 @@ use Formwork\Http\Response;
 use Formwork\Pages\Exceptions\PageNotFoundException;
 
 /**
- * Status which pages can have in addition to `draft`, `published` and `scheduled`
+ * Interface for the statuses which pages can have in addition to `draft`, `published` and `scheduled`
  *
  * The panel displays it with the translation of `page.status.<name>`
  *

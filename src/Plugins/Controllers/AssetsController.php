@@ -13,7 +13,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
 /**
- * Controller serving the assets of plugins
+ * Responds with the asset files of plugins
  *
  * @since 2.3.0
  */

@@ -9,7 +9,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
 /**
- * Controller serving assets
+ * Responds with the processed images and the asset files of the templates
  */
 final class AssetsController extends AbstractController
 {

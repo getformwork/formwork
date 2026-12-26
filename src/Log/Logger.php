@@ -12,7 +12,7 @@ use Psr\Log\LogLevel;
 use Stringable;
 
 /**
- * Logger passing the entries to its handlers
+ * Records messages and errors to the configured log handlers
  *
  * @since 2.3.0
  */

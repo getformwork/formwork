@@ -19,7 +19,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Handler of AVIF images
+ * Reads and writes AVIF images with their metadata
  *
  * @since 2.3.0
  */

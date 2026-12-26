@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
- * Item property association box (ipma)
+ * Represents the item property association box (ipma)
  *
  * @since 2.4.0
  */

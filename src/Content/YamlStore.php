@@ -5,7 +5,7 @@ namespace Formwork\Content;
 use Formwork\Parsers\Yaml;
 
 /**
- * Documents kept in a folder, one for each YAML file
+ * Reads and writes documents kept in YAML files
  *
  * @internal
  *

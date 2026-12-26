@@ -14,7 +14,7 @@ use SensitiveParameter;
 use SensitiveParameterValue;
 
 /**
- * Renderer of highlighted source code
+ * Displays highlighted source code, such as the lines of a backtrace
  */
 final class CodeDumper
 {

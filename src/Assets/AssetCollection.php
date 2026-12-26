@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Collection of assets by key
+ * Groups assets together and filters stylesheets, scripts and images
  *
  * @extends AbstractCollection<Asset>
  */

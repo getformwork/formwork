@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
- * Application, which gives access to the services and runs the site
+ * Boots the application and gives access to its core services
  */
 final class App
 {

@@ -3,7 +3,7 @@
 namespace Formwork\Http\Session;
 
 /**
- * Types of session messages
+ * Lists the types of session messages
  */
 enum MessageType: string
 {

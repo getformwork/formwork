@@ -7,7 +7,7 @@ use Formwork\Http\Request;
 use Formwork\Log\Registry;
 
 /**
- * Limiter of the login attempts
+ * Limits the login attempts of a visitor in a period of time
  *
  * @since 2.3.0
  */

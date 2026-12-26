@@ -7,7 +7,7 @@ use InvalidArgumentException;
 use SensitiveParameter;
 
 /**
- * Utilities to hash and verify passwords
+ * Helpers to hash and verify passwords
  */
 final class Password
 {

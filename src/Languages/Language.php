@@ -5,7 +5,7 @@ namespace Formwork\Languages;
 use Stringable;
 
 /**
- * Language with its names
+ * Represents a language with its code, name and native name
  */
 class Language implements Stringable
 {

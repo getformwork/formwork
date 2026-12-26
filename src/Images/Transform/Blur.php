@@ -8,7 +8,7 @@ use GdImage;
 use InvalidArgumentException;
 
 /**
- * Transform blurring an image
+ * Blurs an image by a given amount
  */
 final class Blur extends AbstractTransform
 {

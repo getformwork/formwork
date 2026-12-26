@@ -8,7 +8,7 @@ use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;
 
 /**
- * Runner of the commands of `vendor/bin/formwork`
+ * Runs the commands of `vendor/bin/formwork` and shows their list
  *
  * @since 2.1.0
  */

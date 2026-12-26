@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator\Nodes;
 
 /**
- * Node for a variable, a property or a method
+ * Represents a name, such as a variable, a property or a method
  */
 class IdentifierNode extends AbstractNode
 {

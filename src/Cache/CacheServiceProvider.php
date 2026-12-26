@@ -11,7 +11,7 @@ use Formwork\Services\ServiceProviderInterface;
 use InvalidArgumentException;
 
 /**
- * Provider of the cache services
+ * Registers the services of the caches
  *
  * @since 3.0.0
  */

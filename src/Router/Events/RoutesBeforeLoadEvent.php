@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Router\Router;
 
 /**
- * Dispatched before the routes are loaded
+ * Dispatched before the routes are loaded, so plugins can add or change routes
  *
  * @since 2.3.0
  */

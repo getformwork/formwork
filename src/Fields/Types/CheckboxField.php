@@ -6,7 +6,7 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
- * Field for boolean values
+ * Handles a boolean value
  *
  * @since 3.0.0
  */

@@ -7,7 +7,7 @@ use Formwork\Utils\Arr;
 use LogicException;
 
 /**
- * General purpose collection
+ * Holds a list of items of any type and filters and transforms them
  *
  * @template T
  *

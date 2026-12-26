@@ -5,7 +5,7 @@ namespace Formwork\Fields\Types;
 use Formwork\Fields\Field;
 
 /**
- * Field to pick an image in a modal
+ * Displays the images of a page to pick one of them
  *
  * @since 3.0.0
  */

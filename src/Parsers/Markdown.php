@@ -19,7 +19,7 @@ use League\CommonMark\Node\StringContainerHelper;
 use UnexpectedValueException;
 
 /**
- * Parser of Markdown text to HTML
+ * Converts Markdown into sanitized HTML
  */
 final class Markdown extends AbstractParser
 {

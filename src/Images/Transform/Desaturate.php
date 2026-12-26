@@ -6,7 +6,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Transform converting an image to grayscale
+ * Converts an image to grayscale
  */
 final class Desaturate extends AbstractTransform
 {

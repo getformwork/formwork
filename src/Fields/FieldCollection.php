@@ -11,7 +11,7 @@ use Formwork\Utils\Arr;
 use ReflectionClass;
 
 /**
- * Collection of fields by name
+ * Groups the fields of a model, scheme or form and sets their values
  *
  * @extends AbstractCollection<Field>
  */

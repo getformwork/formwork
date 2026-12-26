@@ -12,7 +12,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Files of the pages in a content directory
+ * Reads and writes the files of the pages in a content directory
  *
  * The store only knows where the files are and what they contain: what the data mean is up to `Pages` and `Page`.
  * Paths are relative to the content directory, start and end with a separator, e.g. `/2-blog/hello-world/`.

@@ -7,7 +7,7 @@ use Formwork\Utils\Arr;
 use InvalidArgumentException;
 
 /**
- * Conditions an item has to match
+ * Holds the conditions an item has to match
  *
  * As in SQL, `and` takes precedence over `or`: `where(a)->where(b)->orWhere(c)` means `(a and b) or c`.
  * Conditions can be grouped by passing a closure.

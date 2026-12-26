@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use Stringable;
 
 /**
- * Value of a date field
+ * Represents the value of a date field and formats it
  *
  * @since 3.0.0
  */

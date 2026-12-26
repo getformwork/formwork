@@ -6,7 +6,7 @@ use Formwork\Fields\Types\Traits\ModelImages;
 use Formwork\Images\Image;
 
 /**
- * Field to select an image of the model
+ * Handles the selection of an image of the model
  *
  * @since 3.0.0
  */

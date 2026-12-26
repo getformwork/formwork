@@ -8,7 +8,7 @@ use Formwork\Data\Traits\DataGetter;
 use Formwork\Fields\Translations\Translations;
 
 /**
- * Group of fields displayed together
+ * Represents a group of fields displayed together
  */
 class Section implements Arrayable
 {

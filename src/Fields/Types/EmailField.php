@@ -6,7 +6,7 @@ use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Utils\Constraint;
 
 /**
- * Field for email addresses
+ * Handles an email address
  *
  * @since 3.0.0
  */

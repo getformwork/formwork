@@ -6,7 +6,7 @@ use Exception;
 use Throwable;
 
 /**
- * Base class for exceptions with a translated message
+ * Base class of the exceptions with a message in the language of the user
  */
 abstract class TranslatedException extends Exception
 {

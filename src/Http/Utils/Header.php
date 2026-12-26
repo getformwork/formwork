@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Utilities to send HTTP headers
+ * Helpers to send HTTP status codes and headers, and to redirect the client
  */
 final class Header
 {

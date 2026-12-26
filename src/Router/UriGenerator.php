@@ -7,7 +7,7 @@ use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
 
 /**
- * Generator of URIs from paths and routes
+ * Generates the URIs of paths and named routes
  */
 class UriGenerator
 {

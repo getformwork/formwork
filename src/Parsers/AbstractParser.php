@@ -6,7 +6,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\StaticClass;
 
 /**
- * Base class for parsers
+ * Base class of all parsers
  */
 abstract class AbstractParser
 {

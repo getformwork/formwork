@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Decoder of the segments of JPEG images
+ * Splits the data of JPEG images into segments
  */
 final class JpegDecoder implements DecoderInterface
 {

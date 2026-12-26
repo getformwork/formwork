@@ -6,7 +6,7 @@ use Formwork\Http\Exceptions\ConnectionException;
 use RuntimeException;
 
 /**
- * Transport using PHP streams
+ * Sends the requests of the HTTP client using PHP streams
  */
 class StreamHttpTransport implements HttpTransportInterface
 {

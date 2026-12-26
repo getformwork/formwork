@@ -8,7 +8,7 @@ use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
 
 /**
- * Item of a content type defined by a scheme
+ * Represents an item of a content type defined by a scheme
  *
  * @since 3.0.0
  */

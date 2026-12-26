@@ -3,7 +3,7 @@
 namespace Formwork\Users;
 
 /**
- * Rules on what the users can do on the accounts, in addition to the permissions of their role
+ * Determines what the users can do on the accounts, in addition to the permissions of their role
  *
  * @since 3.0.0
  */

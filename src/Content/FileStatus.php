@@ -3,7 +3,7 @@
 namespace Formwork\Content;
 
 /**
- * Status of a file or a directory, used to know whether it has changed since the last time it was read
+ * Holds the status of a file or a directory, to know whether it has changed since the last time it was read
  *
  * It must be read before the content: if this changes in the meantime, the status is already outdated
  *

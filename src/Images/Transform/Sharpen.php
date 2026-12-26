@@ -6,7 +6,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Transform sharpening an image
+ * Sharpens an image
  */
 final class Sharpen extends AbstractTransform
 {

@@ -15,7 +15,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Handler of GIF images
+ * Reads and writes GIF images
  */
 final class GifHandler extends AbstractHandler
 {

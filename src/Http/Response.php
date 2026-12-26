@@ -6,7 +6,7 @@ use Formwork\Http\Header as HttpHeader;
 use Formwork\Http\Utils\Header;
 
 /**
- * HTTP response
+ * Builds an HTTP response with its content, status and headers
  */
 class Response implements ResponseInterface
 {

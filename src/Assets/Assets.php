@@ -9,7 +9,7 @@ use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
 
 /**
- * Assets available to templates and views, resolved from their namespaces
+ * Resolves assets from their namespaces and collects them for output
  */
 class Assets
 {

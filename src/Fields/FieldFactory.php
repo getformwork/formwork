@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use ReflectionMethod;
 
 /**
- * Factory of fields from their type
+ * Creates fields from their type and data
  */
 final class FieldFactory
 {

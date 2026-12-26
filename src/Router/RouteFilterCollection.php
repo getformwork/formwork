@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Collection of route filters by name
+ * Groups route filters by name
  *
  * @extends AbstractCollection<RouteFilter>
  */

@@ -10,7 +10,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Methods to get the routes and URIs of a pagination
+ * Generates the routes and URIs of the pages of a pagination
  */
 trait PaginationUri
 {

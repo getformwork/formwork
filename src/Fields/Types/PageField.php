@@ -12,7 +12,7 @@ use Formwork\Schemes\Schemes;
 use Formwork\Utils\Constraint;
 
 /**
- * Field to select a page
+ * Handles the selection of a page, saved as its route
  *
  * @since 3.0.0
  */

@@ -5,7 +5,7 @@ namespace Formwork\Images\Binary;
 use UnexpectedValueException;
 
 /**
- * Utilities to handle binary strings
+ * Helpers to pack, unpack and replace binary data
  *
  * @since 2.4.0
  */

@@ -7,7 +7,7 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
- * Collection of files by name
+ * Groups the files of a page, a user or the site by name
  *
  * @extends AbstractCollection<File>
  */

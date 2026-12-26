@@ -7,7 +7,7 @@ use GdImage;
 use RuntimeException;
 
 /**
- * Transform rotating an image
+ * Rotates an image by a given angle
  */
 final class Rotate extends AbstractTransform
 {

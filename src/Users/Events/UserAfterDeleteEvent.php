@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Users\User;
 
 /**
- * Dispatched after a user is deleted
+ * Dispatched after a user has been deleted
  *
  * @since 2.5.0
  */

@@ -3,7 +3,7 @@
 namespace Formwork\Cache;
 
 /**
- * Cached value with its caching and expiration times
+ * Holds a cached value with its caching and expiration times
  */
 class CacheItem implements CacheItemInterface
 {

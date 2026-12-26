@@ -8,7 +8,7 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 
 /**
- * Meaning of the frontmatter of the pages, such as their status and the dates it depends on
+ * Reads the frontmatter of the pages, such as their status and the dates it depends on
  *
  * @internal
  *

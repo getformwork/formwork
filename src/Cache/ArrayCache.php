@@ -6,7 +6,7 @@ use DateInterval;
 use Formwork\Cache\Exceptions\InvalidKeyException;
 
 /**
- * Cache kept in memory for the current request
+ * Keeps cached values in memory for the duration of the request
  */
 class ArrayCache extends AbstractCache implements CountableCache
 {

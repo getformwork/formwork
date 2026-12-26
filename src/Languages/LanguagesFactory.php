@@ -7,7 +7,7 @@ use Formwork\Services\Container;
 use Formwork\Utils\Str;
 
 /**
- * Factory of the languages from the configuration and the request
+ * Creates the languages of the site from the configuration and the current request
  */
 final class LanguagesFactory
 {

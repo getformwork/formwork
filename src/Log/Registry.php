@@ -7,7 +7,7 @@ use Formwork\Utils\FileSystem;
 use UnexpectedValueException;
 
 /**
- * Key-value data kept in a file
+ * Stores values by key in a file
  */
 class Registry
 {

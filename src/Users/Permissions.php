@@ -5,7 +5,7 @@ namespace Formwork\Users;
 use Formwork\Utils\Str;
 
 /**
- * Permissions granted to a role
+ * Checks whether a user role grants a given permission
  */
 class Permissions
 {

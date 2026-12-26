@@ -6,7 +6,7 @@ use Formwork\Http\Files\UploadedFile;
 use Formwork\Utils\Arr;
 
 /**
- * Files uploaded with the request by field name
+ * Gives access to the files uploaded with the current request
  */
 class FilesData extends RequestData
 {

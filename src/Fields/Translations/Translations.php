@@ -8,7 +8,7 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 
 /**
- * Methods to translate the properties of fields and layouts
+ * Translates the properties of fields and layouts, such as labels
  */
 trait Translations
 {

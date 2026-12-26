@@ -5,7 +5,7 @@ namespace Formwork\Data\Attributes;
 use Attribute;
 
 /**
- * Property or method giving the value of a data key
+ * Marks a property or a method as the one which gives the value of a data key
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
 class Getter

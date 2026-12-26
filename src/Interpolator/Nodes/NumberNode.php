@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator\Nodes;
 
 /**
- * Node for a number
+ * Represents a number
  */
 class NumberNode extends AbstractNode
 {

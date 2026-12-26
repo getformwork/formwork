@@ -5,7 +5,7 @@ namespace Formwork\Http\Session;
 use Formwork\Http\Request;
 
 /**
- * Tokens against cross-site request forgery, kept in the session
+ * Generates and validates the CSRF tokens that protect forms
  */
 final class CsrfToken
 {

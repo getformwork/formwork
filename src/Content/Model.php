@@ -18,7 +18,7 @@ use Formwork\Utils\Constraint;
 use LogicException;
 
 /**
- * Base class for the objects with data defined by a scheme
+ * Base class of pages, users, files, items and site: it holds data with the fields of a scheme
  *
  * @template TData of array<string, mixed> = array<string, mixed>
  */

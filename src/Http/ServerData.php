@@ -6,7 +6,7 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 
 /**
- * Server variables of the request
+ * Gives access to the server and environment variables of a request
  *
  * @extends RequestData<array<string, string>>
  */

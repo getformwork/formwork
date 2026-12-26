@@ -8,7 +8,7 @@ use Formwork\Events\Event;
 use Formwork\Router\Route;
 
 /**
- * Dispatched when the action of the matching route is resolved
+ * Dispatched when the action of the matching route has been resolved, before it is run
  */
 class RouteActionResolvedEvent extends Event
 {

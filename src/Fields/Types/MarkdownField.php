@@ -7,7 +7,7 @@ use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Values\MarkdownValue;
 
 /**
- * Field for Markdown text
+ * Handles a text written in Markdown
  *
  * @since 3.0.0
  */

@@ -27,7 +27,7 @@ use LogicException;
 use Stringable;
 
 /**
- * Page of the site
+ * Represents a page with its fields, content, files and children
  */
 class Page extends Model implements Stringable
 {

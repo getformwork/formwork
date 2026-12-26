@@ -9,7 +9,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Transform resizing an image to the given dimensions
+ * Resizes an image to the given width and height
  */
 final class Resize extends AbstractTransform
 {

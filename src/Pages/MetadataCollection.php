@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Collection of metadata by name
+ * Groups metadata entries, such as meta tags, and sets their values
  *
  * @extends AbstractCollection<Metadata>
  */

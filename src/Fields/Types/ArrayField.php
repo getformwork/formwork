@@ -11,7 +11,7 @@ use Formwork\Utils\Constraint;
 use Formwork\Utils\Str;
 
 /**
- * Field for lists and associative arrays
+ * Handles a list of values or key-value pairs
  *
  * @since 3.0.0
  */

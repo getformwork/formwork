@@ -15,7 +15,7 @@ use ReflectionNamedType;
 use Throwable;
 
 /**
- * Container of the services
+ * Defines, resolves and injects the services used by the application
  */
 class Container implements ContainerInterface
 {

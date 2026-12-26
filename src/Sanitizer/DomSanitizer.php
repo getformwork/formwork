@@ -16,7 +16,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Base class for sanitizers of DOM documents
+ * Base class of all sanitizers, which remove unsafe elements and attributes from markup
  */
 class DomSanitizer
 {

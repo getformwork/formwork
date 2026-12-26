@@ -21,7 +21,7 @@ use InvalidArgumentException;
 use Stringable;
 
 /**
- * The site: its settings, like title, metadata and the fields defined by its scheme, and what it contains
+ * Represents the site, with its settings, pages, users, files and other content
  */
 class Site extends Model implements Stringable
 {

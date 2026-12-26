@@ -7,7 +7,7 @@ use Formwork\Images\Binary\Bytes;
 use UnexpectedValueException;
 
 /**
- * Item location box (iloc)
+ * Represents the item location box (iloc)
  *
  * The box is always written with a canonical layout (no base offsets, 32-bit extent
  * lengths), so its encoded size depends only on the number of items and extents and

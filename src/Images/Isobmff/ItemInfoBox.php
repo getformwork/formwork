@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
- * Item information box (iinf)
+ * Represents the item information box (iinf)
  *
  * @since 2.4.0
  */

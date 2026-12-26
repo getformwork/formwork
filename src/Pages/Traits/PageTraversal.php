@@ -12,7 +12,7 @@ use Formwork\Utils\Path;
 use RuntimeException;
 
 /**
- * Methods to navigate the page tree
+ * Provides the parent, children, siblings and other relatives of a page
  */
 trait PageTraversal
 {

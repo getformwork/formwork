@@ -5,7 +5,7 @@ namespace Formwork\Pages;
 use InvalidArgumentException;
 
 /**
- * Statuses available for the pages
+ * Holds the statuses available for the pages
  *
  * @since 3.0.0
  */

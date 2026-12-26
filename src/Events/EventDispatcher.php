@@ -7,7 +7,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
- * Dispatcher of events to their listeners
+ * Registers event listeners and dispatches events to them
  *
  * @since 2.3.0
  */

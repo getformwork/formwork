@@ -6,7 +6,7 @@ use Formwork\Http\Utils\Header;
 use Formwork\Parsers\Json;
 
 /**
- * Response with JSON data
+ * Sends a JSON payload as the HTTP response
  */
 class JsonResponse extends Response
 {

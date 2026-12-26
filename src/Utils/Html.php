@@ -5,7 +5,7 @@ namespace Formwork\Utils;
 use InvalidArgumentException;
 
 /**
- * Utilities to generate HTML markup
+ * Helpers to generate HTML tags and attributes
  */
 final class Html
 {

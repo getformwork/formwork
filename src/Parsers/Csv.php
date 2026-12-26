@@ -6,7 +6,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Parser and encoder of CSV data
+ * Parses CSV strings and files into arrays and encodes data as CSV
  */
 class Csv extends AbstractEncoder
 {

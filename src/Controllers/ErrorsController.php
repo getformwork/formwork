@@ -11,7 +11,7 @@ use Formwork\Http\ResponseStatus;
 use Throwable;
 
 /**
- * Controller of the error responses
+ * Responds with an error page when a request cannot be handled
  */
 final class ErrorsController extends AbstractController implements ErrorsControllerInterface
 {

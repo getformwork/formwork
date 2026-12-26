@@ -7,7 +7,7 @@ use Symfony\Component\Yaml\Exception\ParseException;
 use Symfony\Component\Yaml\Yaml as SymfonyYaml;
 
 /**
- * Parser and encoder of YAML data
+ * Parses YAML strings and files into arrays and encodes data as YAML
  */
 final class Yaml extends AbstractEncoder
 {

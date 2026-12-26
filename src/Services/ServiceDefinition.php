@@ -6,7 +6,7 @@ use Closure;
 use Formwork\Utils\Arr;
 
 /**
- * Definition of a service, with its parameters and callbacks
+ * Defines how a service is created, with its parameters and aliases
  */
 class ServiceDefinition
 {

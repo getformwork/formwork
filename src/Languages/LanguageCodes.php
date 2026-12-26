@@ -6,7 +6,7 @@ use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 
 /**
- * Language codes with their names
+ * Provides the names of languages from their code
  */
 final class LanguageCodes
 {

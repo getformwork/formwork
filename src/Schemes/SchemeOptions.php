@@ -7,7 +7,7 @@ use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataGetter;
 
 /**
- * Options of a scheme
+ * Reads the options defined in the `options` section of a scheme
  */
 class SchemeOptions implements Arrayable
 {

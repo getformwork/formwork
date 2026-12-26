@@ -17,7 +17,7 @@ use League\Config\ConfigurationInterface;
 use Stringable;
 
 /**
- * Renderer of images
+ * Renders the images of a Markdown text
  */
 final class ImageRenderer implements NodeRendererInterface, XmlNodeRendererInterface, ConfigurationAwareInterface
 {

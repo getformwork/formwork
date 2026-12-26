@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 /**
- * Item properties box (iprp)
+ * Represents the item properties box (iprp)
  *
  * @since 2.4.0
  */

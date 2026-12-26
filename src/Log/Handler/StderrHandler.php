@@ -7,7 +7,7 @@ use Formwork\Log\Formatter\TextFormatter;
 use Psr\Log\LogLevel;
 
 /**
- * Handler writing the log to the standard error
+ * Writes log entries to the standard error
  *
  * @inheritDoc
  *

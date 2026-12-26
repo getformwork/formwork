@@ -3,7 +3,7 @@
 namespace Formwork\Images\Binary;
 
 /**
- * Byte orders
+ * Lists the orders in which bytes can be stored
  *
  * @since 2.4.0
  */

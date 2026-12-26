@@ -3,7 +3,7 @@
 namespace Formwork\Images\ColorProfile;
 
 /**
- * Color spaces of ICC profiles
+ * Lists the color spaces of ICC profiles
  */
 enum ColorSpace: string
 {

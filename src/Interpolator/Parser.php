@@ -13,7 +13,7 @@ use Formwork\Interpolator\Nodes\NumberNode;
 use Formwork\Interpolator\Nodes\StringNode;
 
 /**
- * Parser of expressions into nodes
+ * Converts the tokens of an expression into nodes
  */
 class Parser implements ParserInterface
 {

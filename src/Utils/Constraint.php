@@ -6,7 +6,7 @@ use Error;
 use InvalidArgumentException;
 
 /**
- * Utilities to check values
+ * Helpers to check the type, format and range of values
  */
 final class Constraint
 {

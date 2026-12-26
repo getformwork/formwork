@@ -3,7 +3,7 @@
 namespace Formwork\Users;
 
 /**
- * Color schemes users can choose
+ * Lists the color schemes which users can choose
  */
 enum ColorScheme: string
 {

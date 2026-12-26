@@ -8,7 +8,7 @@ use Formwork\Data\Traits\DataGetter;
 use Formwork\Fields\Translations\Translations;
 
 /**
- * Tab containing layout sections
+ * Represents a tab containing the sections of a layout
  *
  * @since 2.3.0
  */

@@ -8,7 +8,7 @@ use GdImage;
 use InvalidArgumentException;
 
 /**
- * Transform tinting an image with a color
+ * Tints an image with a color
  */
 final class Colorize extends AbstractTransform
 {

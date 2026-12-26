@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Items of the same content type by id
+ * Groups the items of a content type by ID
  *
  * @since 3.0.0
  *

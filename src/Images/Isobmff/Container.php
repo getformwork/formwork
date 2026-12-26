@@ -7,7 +7,7 @@ use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use UnexpectedValueException;
 
 /**
- * ISO base media file containing items, such as AVIF and HEIF images
+ * Represents an ISO base media file containing items, such as AVIF and HEIF images
  *
  * The container keeps the boxes of the file (except the media data ones) and lets
  * items be added or removed. The file is rebuilt in a single step by {@see self::toString()},

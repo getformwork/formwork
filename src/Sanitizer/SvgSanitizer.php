@@ -15,7 +15,7 @@ use Formwork\Sanitizer\Reference\SvgReference;
 use UnexpectedValueException;
 
 /**
- * Sanitizer of SVG images
+ * Removes unsafe elements and attributes from SVG images
  */
 class SvgSanitizer extends DomSanitizer
 {

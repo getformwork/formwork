@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 /**
- * Area of a file in which the data of items is stored one after the other
+ * Stores the data of items one after the other in an area of a file
  *
  * @since 2.4.0
  */

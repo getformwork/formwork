@@ -6,7 +6,7 @@ use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 
 /**
- * Messages kept in the session until they are displayed
+ * Stores messages in the session, grouped by type
  */
 class Messages implements Arrayable
 {

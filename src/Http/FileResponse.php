@@ -8,7 +8,7 @@ use LogicException;
 use RuntimeException;
 
 /**
- * Response with the content of a file
+ * Sends a file from the filesystem as the HTTP response
  */
 class FileResponse extends Response
 {

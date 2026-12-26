@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator\Nodes;
 
 /**
- * Node for an array
+ * Represents an array with its keys
  */
 class ArrayNode extends AbstractNode
 {

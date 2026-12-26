@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Collection of templates by name
+ * Groups templates by name
  *
  * @extends AbstractCollection<Template>
  */

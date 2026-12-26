@@ -7,7 +7,7 @@ use Formwork\Log\Logger;
 use Psr\Log\LogLevel;
 
 /**
- * Formatter that also includes the channel of the log entries
+ * Interface for formatters that also include the channel of the log entries
  *
  * @since 2.4.0
  */

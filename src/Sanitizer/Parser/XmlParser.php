@@ -10,7 +10,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Parser of XML markup
+ * Parses XML markup into a document fragment
  *
  * @since 3.0.0
  */

@@ -8,7 +8,7 @@ use Dom\Node;
 use RuntimeException;
 
 /**
- * Parse markup as browsers do with the content of `<body>`
+ * Parses markup as browsers do with the content of `<body>`
  *
  * The content of `<template>` elements is not among their child nodes, but it is serialized
  *

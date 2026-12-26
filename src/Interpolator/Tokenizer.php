@@ -5,7 +5,7 @@ namespace Formwork\Interpolator;
 use Formwork\Interpolator\Errors\SyntaxError;
 
 /**
- * Tokenizer of expressions
+ * Splits an expression into tokens
  */
 class Tokenizer implements TokenizerInterface
 {

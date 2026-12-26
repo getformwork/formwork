@@ -7,7 +7,7 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 
 /**
- * Field to select one of the options
+ * Handles the selection of an option from a list
  *
  * @since 3.0.0
  */

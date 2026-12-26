@@ -23,7 +23,7 @@ use Formwork\Utils\Str;
 use ReflectionFunction;
 
 /**
- * Provider of the user services
+ * Registers the services of users and authentication
  *
  * @since 3.0.0
  */

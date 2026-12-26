@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Decoder of the boxes of AVIF images
+ * Splits the data of AVIF images into boxes
  *
  * @since 2.3.0
  */

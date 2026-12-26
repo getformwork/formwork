@@ -15,7 +15,7 @@ use Traversable;
 use UnexpectedValueException;
 
 /**
- * Query on the items of a content type
+ * Finds, sorts and counts the items of a content type which match some conditions
  *
  * Values are compared after being converted by the corresponding fields, so dates can be given in any format
  * accepted by their field and `true` corresponds to any value which means it.

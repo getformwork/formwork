@@ -11,7 +11,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Handler of SVG images
+ * Reads and writes SVG images
  */
 final class SvgHandler extends AbstractHandler
 {

@@ -5,7 +5,7 @@ namespace Formwork\Utils;
 use LogicException;
 
 /**
- * Prevention of the creation of instances of a static class
+ * Prevents creating instances of a class with only static methods
  */
 trait StaticClass
 {

@@ -16,7 +16,7 @@ use InvalidArgumentException;
 use ReflectionMethod;
 
 /**
- * Base class for plugins
+ * Provides the base for plugins, handling their manifest, scheme, services and event listeners
  *
  * @since 2.3.0
  */

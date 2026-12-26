@@ -5,7 +5,7 @@ namespace Formwork\Data\Traits;
 use Iterator;
 
 /**
- * Implementation of `Iterator` on the data
+ * Iterates over the data of an object
  *
  * @phpstan-require-implements Iterator
  *

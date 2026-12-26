@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
- * References from an item to other ones
+ * Represents a reference from an item to other ones
  *
  * @since 2.4.0
  */

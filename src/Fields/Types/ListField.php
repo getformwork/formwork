@@ -7,7 +7,7 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
- * Base class for the fields whose value is a list of strings
+ * Base class of the fields whose value is a list of strings
  *
  * @since 3.0.0
  */

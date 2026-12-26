@@ -7,7 +7,7 @@ use Formwork\Utils\Str;
 use Generator;
 
 /**
- * EXIF data of an image
+ * Exposes the EXIF metadata extracted from an image file
  */
 class ExifData implements Arrayable
 {

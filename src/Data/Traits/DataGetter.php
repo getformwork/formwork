@@ -5,7 +5,7 @@ namespace Formwork\Data\Traits;
 use Formwork\Utils\Arr;
 
 /**
- * Methods to get data by key
+ * Provides the methods to get data by key
  *
  * @template TData of array<string, mixed> = array<string, mixed>
  */

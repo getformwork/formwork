@@ -6,7 +6,7 @@ use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 
 /**
- * Cache instances available by name
+ * Gives access to the caches configured in the system options
  */
 class CacheManager
 {

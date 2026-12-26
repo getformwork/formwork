@@ -10,7 +10,7 @@ use ReflectionClass;
 use ReflectionMethod;
 
 /**
- * Methods to find the getters and setters of the data
+ * Finds the properties and methods used to get and set data
  *
  * @internal
  */

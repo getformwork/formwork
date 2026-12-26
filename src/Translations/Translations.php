@@ -8,7 +8,7 @@ use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 
 /**
- * Translations available by language code
+ * Loads the translations of all languages and retrieves them
  */
 class Translations
 {

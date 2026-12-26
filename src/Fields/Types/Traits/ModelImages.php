@@ -7,7 +7,7 @@ use Formwork\Files\FileCollection;
 use Formwork\Images\Image;
 
 /**
- * Selection among the images of the model to which a field belongs
+ * Provides the images of a model which can be selected in a field
  *
  * @since 3.0.0
  */

@@ -13,7 +13,7 @@ use League\CLImate\Exceptions\InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 /**
- * Command to manage the caches
+ * Clears the caches and shows their stats from the command line
  *
  * @since 2.1.0
  */

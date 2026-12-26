@@ -14,7 +14,7 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 
 /**
- * Field for dates, with or without time
+ * Handles a date, or a date with its time
  *
  * @since 3.0.0
  */

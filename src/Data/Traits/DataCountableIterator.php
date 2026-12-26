@@ -3,7 +3,7 @@
 namespace Formwork\Data\Traits;
 
 /**
- * Implementation of `Countable` and `Iterator` on the data
+ * Counts and iterates over the data of an object
  *
  * @template TData of array<int|string, mixed> = array<int|string, mixed>
  */

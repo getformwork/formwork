@@ -7,7 +7,7 @@ use Formwork\Log\Logger;
 use Psr\Log\LogLevel;
 
 /**
- * Handler that also receives the channel of the log entries
+ * Interface for handlers that also receive the channel of the log entries
  *
  * @since 2.4.0
  */

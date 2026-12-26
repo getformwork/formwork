@@ -3,7 +3,7 @@
 namespace Formwork\Images\Transform;
 
 /**
- * Directions in which an image can be flipped
+ * Lists the directions in which an image can be flipped
  */
 enum FlipDirection: string
 {

@@ -5,7 +5,7 @@ namespace Formwork\Pages;
 use Formwork\Services\Container;
 
 /**
- * Factory of pages
+ * Creates pages from their data
  */
 final class PageFactory
 {

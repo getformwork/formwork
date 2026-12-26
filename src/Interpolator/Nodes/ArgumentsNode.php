@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator\Nodes;
 
 /**
- * Node for the arguments of a call
+ * Represents the arguments of a method call
  */
 class ArgumentsNode extends AbstractNode
 {

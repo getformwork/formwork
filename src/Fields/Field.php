@@ -18,7 +18,7 @@ use Stringable;
 use UnexpectedValueException;
 
 /**
- * Field defined by a scheme, with its properties and value
+ * Represents a field defined in a scheme, with its value and options
  */
 abstract class Field implements Arrayable, Stringable
 {

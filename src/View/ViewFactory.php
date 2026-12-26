@@ -6,7 +6,7 @@ use Closure;
 use Formwork\App;
 
 /**
- * Factory of views
+ * Creates views from their name
  */
 class ViewFactory
 {

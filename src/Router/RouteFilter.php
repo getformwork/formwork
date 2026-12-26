@@ -5,7 +5,7 @@ namespace Formwork\Router;
 use InvalidArgumentException;
 
 /**
- * Action run before the one of the matching routes
+ * Defines an action to run before the one of the matching routes
  */
 class RouteFilter
 {

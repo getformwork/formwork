@@ -10,7 +10,7 @@ use Formwork\Data\Traits\DataMultipleGetter;
 use Iterator;
 
 /**
- * Data of the request, like its query or input
+ * Reads the values sent with a request, such as query or POST data
  *
  * @implements Iterator<array-key, mixed>
  *

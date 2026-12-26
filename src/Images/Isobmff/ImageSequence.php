@@ -7,7 +7,7 @@ use Formwork\Images\Binary\Bytes;
 use UnexpectedValueException;
 
 /**
- * Timeline of an image sequence, read from the movie box (moov)
+ * Represents the timeline of an image sequence, read from the movie box (moov)
  *
  * Only the first track without references to other tracks is considered, since the
  * others hold auxiliary data such as the alpha channel.

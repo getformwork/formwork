@@ -6,7 +6,7 @@ use Formwork\Site;
 use Formwork\Utils\Path;
 
 /**
- * Methods to get the URIs of a page
+ * Generates the URIs of a page
  */
 trait PageUri
 {

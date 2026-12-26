@@ -3,7 +3,7 @@
 namespace Formwork\Images\Transform;
 
 /**
- * Ways to fit an image into the given dimensions
+ * Lists the ways an image can fit the given width and height
  */
 enum ResizeMode: string
 {

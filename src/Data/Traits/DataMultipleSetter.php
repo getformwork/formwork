@@ -3,7 +3,7 @@
 namespace Formwork\Data\Traits;
 
 /**
- * Methods to set and remove data from multiple keys
+ * Provides the methods to set and remove data from multiple keys
  *
  * @template TData of array<string, mixed> = array<string, mixed>
  */

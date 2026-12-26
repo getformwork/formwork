@@ -20,7 +20,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Router of the requests to the actions
+ * Registers routes, matches requests against them and generates URIs
  */
 class Router
 {

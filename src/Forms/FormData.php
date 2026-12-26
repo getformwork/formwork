@@ -10,7 +10,7 @@ use Formwork\Data\Traits\DataMultipleGetter;
 use Iterator;
 
 /**
- * Data submitted with a form
+ * Holds the values submitted through a form
  *
  * @implements Iterator<array-key, mixed>
  *

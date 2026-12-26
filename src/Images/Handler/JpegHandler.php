@@ -14,7 +14,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Handler of JPEG images
+ * Reads and writes JPEG images with their metadata
  */
 final class JpegHandler extends AbstractHandler
 {

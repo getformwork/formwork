@@ -7,7 +7,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Reader of EXIF data
+ * Reads EXIF tags from binary data and parses their values
  */
 class ExifReader
 {

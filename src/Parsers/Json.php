@@ -3,7 +3,7 @@
 namespace Formwork\Parsers;
 
 /**
- * Parser and encoder of JSON data
+ * Parses JSON strings and files into arrays and encodes data as JSON
  */
 final class Json extends AbstractEncoder
 {

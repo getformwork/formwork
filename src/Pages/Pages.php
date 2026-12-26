@@ -29,7 +29,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Pages in a content directory
+ * Finds, saves, duplicates and deletes the pages in a content directory
  *
  * The id of a page is its route, e.g. `/blog/hello-world/`, so it changes when the page is moved.
  *

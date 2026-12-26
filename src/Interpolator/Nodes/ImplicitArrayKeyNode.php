@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator\Nodes;
 
 /**
- * Node for an array key which is not specified
+ * Represents an array key which is not specified
  */
 class ImplicitArrayKeyNode extends AbstractNode
 {

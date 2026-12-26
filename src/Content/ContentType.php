@@ -11,7 +11,7 @@ use LogicException;
 use Psr\SimpleCache\CacheInterface;
 
 /**
- * Type of content: a named set of items which can be found and queried
+ * Represents a type of content: a named set of items which can be found and queried
  *
  * Queries work on arrays with the data of the items, so that these are created only when they are returned.
  *

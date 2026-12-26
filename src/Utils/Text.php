@@ -5,7 +5,7 @@ namespace Formwork\Utils;
 use RuntimeException;
 
 /**
- * Utilities to handle readable text
+ * Helpers to work with texts, such as counting and truncating words
  */
 final class Text
 {

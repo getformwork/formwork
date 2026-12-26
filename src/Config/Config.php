@@ -13,7 +13,7 @@ use Formwork\Utils\Str;
 use UnexpectedValueException;
 
 /**
- * Configuration values, with support for interpolated ones
+ * Stores configuration values and reads them with dot notation
  */
 class Config implements ArraySerializable
 {

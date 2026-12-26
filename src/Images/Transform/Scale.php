@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Transform scaling an image by a factor
+ * Scales an image by a given factor
  */
 final class Scale extends AbstractTransform
 {

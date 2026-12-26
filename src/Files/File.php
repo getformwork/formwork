@@ -17,7 +17,7 @@ use RuntimeException;
 use Stringable;
 
 /**
- * File with its metadata, belonging to a page, a user or the site
+ * Represents a file and provides its name, type, size and URI
  */
 class File extends Model implements Arrayable, Stringable
 {

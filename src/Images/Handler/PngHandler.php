@@ -14,7 +14,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Handler of PNG images
+ * Reads and writes PNG images with their metadata
  */
 final class PngHandler extends AbstractHandler
 {

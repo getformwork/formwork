@@ -24,7 +24,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Service to upload and replace files
+ * Validates uploaded files and moves them to their destination
  */
 class FileUploader
 {

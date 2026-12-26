@@ -7,7 +7,7 @@ use Generator;
 use InvalidArgumentException;
 
 /**
- * Decoder of the chunks of PNG images
+ * Splits the data of PNG images into chunks
  */
 final class PngDecoder implements DecoderInterface
 {

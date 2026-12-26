@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Decoder of the blocks of GIF images
+ * Splits the data of GIF images into blocks
  */
 final class GifDecoder implements DecoderInterface
 {

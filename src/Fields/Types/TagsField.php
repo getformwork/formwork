@@ -6,7 +6,7 @@ use Formwork\Collections\Collection;
 use Formwork\Utils\Arr;
 
 /**
- * Field for lists of tags
+ * Handles a list of short text labels
  *
  * @since 3.0.0
  */

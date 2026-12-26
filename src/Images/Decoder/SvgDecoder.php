@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Decoder of SVG images
+ * Reads the width and height of SVG images from their markup
  */
 final class SvgDecoder implements DecoderInterface
 {

@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use Psr\Log\LogLevel;
 
 /**
- * Base class for log handlers
+ * Base class of all log handlers, which select the entries by level and channel
  *
  * @since 2.3.0
  */

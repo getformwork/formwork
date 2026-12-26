@@ -7,7 +7,7 @@ use Formwork\Images\ColorProfile\ColorSpace;
 use UnexpectedValueException;
 
 /**
- * Dimensions, colors and other properties of an image
+ * Holds the size, colors and other properties of an image
  */
 class ImageInfo implements Arrayable
 {

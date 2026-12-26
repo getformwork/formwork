@@ -6,7 +6,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * HTTP response statuses
+ * Lists the HTTP response statuses, with their code and message
  *
  * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
  */

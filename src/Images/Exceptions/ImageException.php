@@ -5,7 +5,7 @@ namespace Formwork\Images\Exceptions;
 use RuntimeException;
 
 /**
- * Base class for image exceptions
+ * Base class of the exceptions thrown when an image cannot be processed
  *
  * @since 2.3.0
  */

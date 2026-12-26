@@ -6,7 +6,7 @@ use DateTimeInterface;
 use Formwork\Log\Logger;
 
 /**
- * Formatter writing each log entry as JSON
+ * Formats log entries as JSON
  *
  * @since 2.3.0
  */

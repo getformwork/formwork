@@ -42,7 +42,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\MimeType;
 
 /**
- * Image file which can be transformed
+ * Extends a file with image metadata and transform methods
  */
 class Image extends File
 {

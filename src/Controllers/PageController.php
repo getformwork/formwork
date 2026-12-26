@@ -18,7 +18,7 @@ use Formwork\Services\Container;
 use Formwork\Site;
 
 /**
- * Controller displaying pages
+ * Displays the page requested by a visitor, or the error page if there is none
  */
 final class PageController extends AbstractController
 {

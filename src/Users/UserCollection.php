@@ -6,7 +6,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
 
 /**
- * Users by username
+ * Groups users by username
  *
  * @extends AbstractCollection<User>
  */

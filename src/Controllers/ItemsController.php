@@ -12,7 +12,7 @@ use Formwork\Services\Container;
 use UnexpectedValueException;
 
 /**
- * Controller displaying the items with their own route
+ * Displays the items of content types which have their own pages
  */
 final class ItemsController extends AbstractController
 {

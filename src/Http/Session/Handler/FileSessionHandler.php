@@ -10,7 +10,7 @@ use SessionIdInterface;
 use SessionUpdateTimestampHandlerInterface;
 
 /**
- * Session handler keeping the data in files
+ * Stores the session data in files and deletes the expired ones
  *
  * @since 2.3.0
  */

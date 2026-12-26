@@ -5,7 +5,7 @@ namespace Formwork\Interpolator;
 use Formwork\Interpolator\Errors\SyntaxError;
 
 /**
- * Sequence of tokens to parse
+ * Reads the tokens of an expression one after the other
  */
 class TokenStream
 {

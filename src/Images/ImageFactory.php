@@ -5,7 +5,7 @@ namespace Formwork\Images;
 use Formwork\Config\Config;
 
 /**
- * Factory of images
+ * Creates images from their path
  */
 final class ImageFactory
 {

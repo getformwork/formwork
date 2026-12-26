@@ -5,7 +5,7 @@ namespace Formwork\Commands;
 use InvalidArgumentException;
 
 /**
- * Commands available to `vendor/bin/formwork`
+ * Holds the commands available to `vendor/bin/formwork`
  *
  * @since 3.0.0
  */

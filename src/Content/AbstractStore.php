@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Documents kept in a folder, one for each file of the same format
+ * Reads and writes documents kept in a folder, one for each file of the same format
  *
  * The id of a document is the name of its file without the extension, and it is up to the caller to choose it.
  * The folder and the files are read only once until they change.

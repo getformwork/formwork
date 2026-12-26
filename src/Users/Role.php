@@ -6,7 +6,7 @@ use Formwork\Translations\Translations;
 use Formwork\Utils\Str;
 
 /**
- * Role of a user, with its permissions
+ * Represents a user role and the permissions it grants
  */
 class Role
 {

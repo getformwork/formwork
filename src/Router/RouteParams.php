@@ -7,7 +7,7 @@ use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataGetter;
 
 /**
- * Values of the parameters of the current route
+ * Holds the parameters extracted from the route that matched
  */
 class RouteParams implements Arrayable
 {

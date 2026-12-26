@@ -7,7 +7,7 @@ use Formwork\Collections\AbstractCollection;
 use Formwork\Router\Router;
 
 /**
- * Factory of the paginations of pages
+ * Creates the pagination of page collections
  */
 final class PaginationFactory
 {

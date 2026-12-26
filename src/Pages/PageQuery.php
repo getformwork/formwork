@@ -10,7 +10,7 @@ use Psr\SimpleCache\CacheInterface;
 use UnexpectedValueException;
 
 /**
- * Query on the pages, with the conditions which depend on their schemes and taxonomies
+ * Finds pages using conditions which depend on their schemes and taxonomies
  *
  * Its methods correspond to the ones of the pages and their collections, but only the requested pages are created.
  *

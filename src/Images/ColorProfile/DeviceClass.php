@@ -3,7 +3,7 @@
 namespace Formwork\Images\ColorProfile;
 
 /**
- * Device classes of ICC profiles
+ * Lists the device classes of ICC profiles
  */
 enum DeviceClass
 {

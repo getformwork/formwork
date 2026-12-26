@@ -9,7 +9,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
 /**
- * Controller serving the files of pages, users and site
+ * Responds with the files uploaded to pages, users and site
  */
 final class FilesController extends AbstractController
 {

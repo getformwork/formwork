@@ -5,7 +5,7 @@ namespace Formwork\Users;
 use Formwork\Services\Container;
 
 /**
- * Factory of users
+ * Creates users from their data
  */
 final class UserFactory
 {

@@ -3,6 +3,6 @@
 namespace Formwork\Templates;
 
 /**
- * Templates available on the site
+ * Groups the templates available on the site
  */
 class Templates extends TemplateCollection {}

@@ -11,7 +11,7 @@ use UnexpectedValueException;
 use UnitEnum;
 
 /**
- * Utilities to dump values
+ * Dumps values in a readable format to help debugging
  */
 final class Debug
 {

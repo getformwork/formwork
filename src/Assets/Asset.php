@@ -7,7 +7,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Uri;
 
 /**
- * File used by templates and views, like a stylesheet or a script
+ * Represents a single asset file, such as a stylesheet or script
  */
 class Asset
 {

@@ -7,7 +7,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * Generator of user images with the initials of their name
+ * Generates the images of users from the initials of their name
  */
 class InitialsImageGenerator
 {

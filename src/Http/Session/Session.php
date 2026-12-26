@@ -14,7 +14,7 @@ use InvalidArgumentException;
 use RuntimeException;
 
 /**
- * Session associated with the request
+ * Stores and retrieves data that persists across requests
  */
 class Session implements Arrayable
 {

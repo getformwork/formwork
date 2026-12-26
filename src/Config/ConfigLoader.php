@@ -8,7 +8,7 @@ use Formwork\Utils\FileSystem;
 use UnexpectedValueException;
 
 /**
- * Loader of the configuration files
+ * Loads the configuration files and caches their values
  *
  * @since 3.0.0
  */

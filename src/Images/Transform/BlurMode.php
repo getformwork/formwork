@@ -3,7 +3,7 @@
 namespace Formwork\Images\Transform;
 
 /**
- * Blur algorithms
+ * Lists the algorithms used to blur an image
  */
 enum BlurMode: string
 {

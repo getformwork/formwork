@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Plugins\Plugin;
 
 /**
- * Dispatched when the options of a plugin are saved
+ * Dispatched when the options of a plugin have been saved
  *
  * @since 2.5.0
  */

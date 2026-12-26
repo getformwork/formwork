@@ -6,7 +6,7 @@ use DateTimeImmutable;
 use Stringable;
 
 /**
- * Date and time read from EXIF data
+ * Represents a date and time read from EXIF metadata
  */
 class ExifDateTime extends DateTimeImmutable implements Stringable
 {

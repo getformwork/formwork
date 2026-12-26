@@ -6,7 +6,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Transform pixelating an image
+ * Pixelates an image by a given amount
  */
 final class Pixelate extends AbstractTransform
 {

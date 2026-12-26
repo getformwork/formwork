@@ -3,7 +3,7 @@
 namespace Formwork\Collections;
 
 /**
- * Proxy to get, set and call the members of all the items of a collection at once
+ * Gets and sets properties and calls methods on all the items of a collection at once
  *
  * @template T
  */

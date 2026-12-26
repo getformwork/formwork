@@ -3,7 +3,7 @@
 namespace Formwork\Interpolator\Nodes;
 
 /**
- * Node for a string
+ * Represents a string
  */
 class StringNode extends AbstractNode
 {

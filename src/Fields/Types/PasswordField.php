@@ -5,7 +5,7 @@ namespace Formwork\Fields\Types;
 use Formwork\Utils\Constraint;
 
 /**
- * Field for passwords
+ * Handles a password, whose value is hidden while typing
  *
  * @since 3.0.0
  */

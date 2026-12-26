@@ -9,7 +9,7 @@ use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 
 /**
- * Routes defined by the pages with `routes.canonical` and `routes.aliases`, in addition to their own
+ * Finds the pages from the routes defined with `routes.canonical` and `routes.aliases`
  *
  * @internal
  *

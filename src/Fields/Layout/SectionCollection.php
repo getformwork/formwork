@@ -7,7 +7,7 @@ use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
- * Collection of layout sections by name
+ * Groups the sections of a layout by name
  *
  * @extends AbstractCollection<Section>
  */

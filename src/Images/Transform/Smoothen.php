@@ -6,7 +6,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Transform smoothing an image
+ * Smooths an image
  */
 final class Smoothen extends AbstractTransform
 {

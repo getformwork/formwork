@@ -20,7 +20,7 @@ use Psr\SimpleCache\CacheInterface;
 use UnexpectedValueException;
 
 /**
- * Content type defined only by the scheme `content.<name>`, without any code
+ * Represents a content type defined only by the scheme `content.<name>`, without any code
  *
  * Each item is a file of the folder with the name of the content type. The scheme has the options `store`, which is the
  * format of the files, and `sort`, which are the fields the items are sorted by with their direction.

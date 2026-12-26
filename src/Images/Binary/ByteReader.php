@@ -5,7 +5,7 @@ namespace Formwork\Images\Binary;
 use UnexpectedValueException;
 
 /**
- * Reader of values from a binary string
+ * Reads bytes, integers and strings from binary data
  *
  * @since 2.4.0
  */

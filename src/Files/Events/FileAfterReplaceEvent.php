@@ -6,7 +6,7 @@ use Formwork\Events\Event;
 use Formwork\Files\File;
 
 /**
- * Dispatched after a file is replaced
+ * Dispatched after a file has been replaced
  *
  * @since 2.5.0
  */

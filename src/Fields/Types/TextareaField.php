@@ -8,7 +8,7 @@ use Formwork\Utils\Constraint;
 use Stringable;
 
 /**
- * Field for multiple lines of text
+ * Handles a plain text of multiple lines
  *
  * @since 3.0.0
  */

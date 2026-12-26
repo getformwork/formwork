@@ -7,7 +7,7 @@ use JsonException;
 use UnexpectedValueException;
 
 /**
- * Documents kept in a folder, one for each JSON file
+ * Reads and writes documents kept in JSON files
  *
  * @internal
  *

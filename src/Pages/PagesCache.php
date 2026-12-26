@@ -19,7 +19,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 
 /**
- * Responses of the pages already rendered, which are served as long as no page nor any other content changes
+ * Keeps the responses of the pages already rendered, as long as no page nor any other content changes
  *
  * @since 3.0.0
  */

@@ -7,7 +7,7 @@ use Formwork\Utils\Date;
 use InvalidArgumentException;
 
 /**
- * Dates between which a scheduled page is published
+ * Determines when a page is published from its publish and unpublish dates
  *
  * @internal
  *

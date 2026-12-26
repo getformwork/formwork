@@ -11,7 +11,7 @@ use Formwork\Data\Traits\DataMultipleSetter;
 use Iterator;
 
 /**
- * Headers of the response
+ * Stores, reads and removes the headers of an HTTP response
  *
  * @implements Iterator<string, string>
  */

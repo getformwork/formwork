@@ -5,7 +5,7 @@ namespace Formwork\Parsers;
 use Formwork\Utils\FileSystem;
 
 /**
- * Base class for parsers which can also encode data
+ * Base class of the parsers which can also encode data
  */
 abstract class AbstractEncoder extends AbstractParser
 {

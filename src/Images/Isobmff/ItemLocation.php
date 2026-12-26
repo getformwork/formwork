@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 /**
- * Position of the data of an item
+ * Describes where the data of an item is stored
  *
  * @since 2.4.0
  */

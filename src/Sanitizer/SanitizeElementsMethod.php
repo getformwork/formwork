@@ -3,7 +3,7 @@
 namespace Formwork\Sanitizer;
 
 /**
- * Ways to treat the elements which are not allowed
+ * Lists the ways to handle the elements which are not allowed
  */
 enum SanitizeElementsMethod
 {

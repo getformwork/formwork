@@ -12,7 +12,7 @@ use SensitiveParameter;
 use Throwable;
 
 /**
- * Service to log users in and out
+ * Logs users in and out and gives access to the authenticated user
  *
  * @since 2.3.0
  */

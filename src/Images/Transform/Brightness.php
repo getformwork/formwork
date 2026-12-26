@@ -8,7 +8,7 @@ use GdImage;
 use InvalidArgumentException;
 
 /**
- * Transform changing the brightness of an image
+ * Changes the brightness of an image
  */
 final class Brightness extends AbstractTransform
 {

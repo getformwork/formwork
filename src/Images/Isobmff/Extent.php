@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 /**
- * Portion of the data of an item
+ * Represents a contiguous part of the data of an item
  *
  * @since 2.4.0
  */

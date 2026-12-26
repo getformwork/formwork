@@ -8,7 +8,7 @@ use Formwork\Fields\Types\Traits\LengthLimits;
 use Formwork\Utils\Constraint;
 
 /**
- * Field for a single line of text
+ * Handles a single line of text
  *
  * @since 3.0.0
  */

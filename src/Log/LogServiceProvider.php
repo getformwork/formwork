@@ -16,7 +16,7 @@ use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 /**
- * Provider of the log services
+ * Registers the services of logs
  *
  * @since 3.0.0
  */

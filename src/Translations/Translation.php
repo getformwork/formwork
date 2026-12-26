@@ -7,7 +7,7 @@ use InvalidArgumentException;
 use Stringable;
 
 /**
- * Language strings of a translation
+ * Holds the translated strings of a language and returns them by key
  */
 class Translation
 {

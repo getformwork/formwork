@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Exceptions\UnsupportedFeatureException;
 
 /**
- * Meta box (meta)
+ * Represents the meta box (meta)
  *
  * @since 2.4.0
  */

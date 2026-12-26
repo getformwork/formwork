@@ -11,7 +11,7 @@ use Formwork\Services\Container;
 use Formwork\Users\Users;
 
 /**
- * Factory of templates
+ * Creates templates from their name
  */
 final class TemplateFactory
 {

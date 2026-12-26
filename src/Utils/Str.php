@@ -7,7 +7,7 @@ use RuntimeException;
 use UnexpectedValueException;
 
 /**
- * Utilities to handle strings
+ * Helpers to work with strings
  */
 final class Str
 {

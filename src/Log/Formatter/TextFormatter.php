@@ -6,7 +6,7 @@ use DateTimeInterface;
 use Formwork\Log\Logger;
 
 /**
- * Formatter writing each log entry as a line of text
+ * Formats log entries as lines of text
  *
  * @since 2.3.0
  */

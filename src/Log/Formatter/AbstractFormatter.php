@@ -13,7 +13,7 @@ use Throwable;
 use UnitEnum;
 
 /**
- * Base class for log formatters
+ * Base class of all log formatters
  *
  * @since 2.3.0
  */

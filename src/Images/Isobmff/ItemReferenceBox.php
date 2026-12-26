@@ -5,7 +5,7 @@ namespace Formwork\Images\Isobmff;
 use Formwork\Images\Binary\ByteReader;
 
 /**
- * Item reference box (iref)
+ * Represents the item reference box (iref)
  *
  * @since 2.4.0
  */

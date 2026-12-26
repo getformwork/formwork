@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
- * ICC color profile
+ * Describes the ICC color profile embedded in an image file
  */
 class ColorProfile
 {

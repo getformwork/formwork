@@ -6,7 +6,7 @@ use Formwork\Utils\Str;
 use Stringable;
 
 /**
- * Metadata of a page, displayed as a `<meta>` element
+ * Represents a metadata of a page or of the site, such as a meta tag
  */
 class Metadata implements Stringable
 {

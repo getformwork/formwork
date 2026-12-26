@@ -6,7 +6,7 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 
 /**
- * Transform embossing an image
+ * Embosses an image
  */
 final class Emboss extends AbstractTransform
 {

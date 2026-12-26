@@ -10,7 +10,7 @@ use Formwork\Utils\FileSystem;
 use RuntimeException;
 
 /**
- * Factory of files from their MIME type
+ * Creates files, or images depending on their MIME type, with their metadata
  */
 final class FileFactory
 {

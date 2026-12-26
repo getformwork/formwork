@@ -8,7 +8,7 @@ use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 
 /**
- * Provider of the file services
+ * Registers the services of files and images
  *
  * @since 3.0.0
  */

@@ -8,7 +8,7 @@ use Traversable;
 use UnexpectedValueException;
 
 /**
- * Utilities to handle arrays
+ * Helpers to work with arrays
  */
 final class Arr
 {

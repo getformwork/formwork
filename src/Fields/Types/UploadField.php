@@ -13,7 +13,7 @@ use Formwork\Utils\Constraint;
 use Formwork\Utils\MimeType;
 
 /**
- * Field to upload files
+ * Handles the upload of one or multiple files
  *
  * @since 3.0.0
  */

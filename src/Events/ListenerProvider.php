@@ -6,7 +6,7 @@ use Closure;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
- * Listeners registered for each event
+ * Holds the listeners registered for each event
  *
  * @since 2.3.0
  */

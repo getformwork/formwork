@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
- * Association of an item with a property
+ * Associates an item with one of the properties
  *
  * @since 2.4.0
  */

@@ -3,7 +3,7 @@
 namespace Formwork\Router;
 
 /**
- * Route converted to a regular expression
+ * Holds the regular expression and the parameters of a route
  */
 class CompiledRoute
 {

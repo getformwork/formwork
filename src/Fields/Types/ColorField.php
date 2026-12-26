@@ -6,7 +6,7 @@ use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
 /**
- * Field for hexadecimal colors
+ * Handles a color with a hexadecimal value
  *
  * @since 3.0.0
  */
