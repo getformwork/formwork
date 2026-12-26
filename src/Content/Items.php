@@ -131,7 +131,11 @@ class Items extends ContentType
 
         $id ??= $this->newId($item);
 
-        $this->store->write($id, $data);
+        if ($existingId === null) {
+            $this->store->insert($id, $data);
+        } else {
+            $this->store->update($id, $data);
+        }
 
         $item->markAsSaved($id);
 

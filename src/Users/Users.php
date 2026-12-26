@@ -151,7 +151,11 @@ class Users extends ContentType
 
         $data = $user->dataToSave(isNew: $previousData === null);
 
-        $this->store->write($username, $data);
+        if ($previousData === null) {
+            $this->store->insert($username, $data);
+        } else {
+            $this->store->update($username, $data);
+        }
 
         $user->markAsSaved();
 

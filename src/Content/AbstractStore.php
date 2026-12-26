@@ -108,13 +108,13 @@ abstract class AbstractStore
     }
 
     /**
-     * Write a document, replacing the one with the same ID if any
+     * Add a new document
      *
      * @param array<string, mixed> $data
      *
-     * @throws InvalidArgumentException If the id cannot be used as file name
+     * @throws InvalidArgumentException If the ID cannot be used as file name or if the document already exists
      */
-    public function write(string $id, array $data): void
+    public function insert(string $id, array $data): void
     {
         if (!Constraint::matchesRegex($id, self::ID_REGEX)) {
             throw new InvalidArgumentException(sprintf('Invalid document id "%s"', $id));
@@ -123,6 +123,25 @@ abstract class AbstractStore
         if (!FileSystem::isDirectory($this->path, assertExists: false)) {
             FileSystem::createDirectory($this->path, recursive: true);
         }
+
+        // The file is checked instead of the IDs, as its name may not be distinguished by the case
+        if (FileSystem::exists($this->file($id))) {
+            throw new InvalidArgumentException(sprintf('Document "%s" already exists', $id));
+        }
+
+        FileSystem::write($this->file($id), $this->encode($data));
+    }
+
+    /**
+     * Replace all the data of a document
+     *
+     * @param array<string, mixed> $data
+     *
+     * @throws InvalidArgumentException If the document does not exist
+     */
+    public function update(string $id, array $data): void
+    {
+        $this->assertExists($id);
 
         FileSystem::write($this->file($id), $this->encode($data));
     }
@@ -134,9 +153,7 @@ abstract class AbstractStore
      */
     public function delete(string $id): void
     {
-        if (!in_array($id, $this->ids(), true)) {
-            throw new InvalidArgumentException(sprintf('Document "%s" not found', $id));
-        }
+        $this->assertExists($id);
 
         FileSystem::delete($this->file($id));
     }
@@ -207,6 +224,16 @@ abstract class AbstractStore
         }
 
         return $data;
+    }
+
+    /**
+     * @throws InvalidArgumentException If the document does not exist
+     */
+    private function assertExists(string $id): void
+    {
+        if (!in_array($id, $this->ids(), true)) {
+            throw new InvalidArgumentException(sprintf('Document "%s" not found', $id));
+        }
     }
 
     private function file(string $id): string

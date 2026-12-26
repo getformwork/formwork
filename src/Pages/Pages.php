@@ -120,7 +120,7 @@ final class Pages extends ContentType
      */
     public function find(string $id): ?Page
     {
-        $path = $this->store->find($id === '/' ? $this->config->getString('system.pages.index') : $id);
+        $path = $this->store->routeToPath($id === '/' ? $this->config->getString('system.pages.index') : $id);
 
         return $path !== null ? $this->at($path) : null;
     }
@@ -375,7 +375,7 @@ final class Pages extends ContentType
      */
     public function readContent(string $path, ?string $language): array
     {
-        return $this->store->read($path, $language);
+        return $this->store->find($path, $language);
     }
 
     /**
@@ -550,7 +550,7 @@ final class Pages extends ContentType
         $this->nextStatusChange = null;
 
         foreach ($this->store->list() as $path) {
-            ['contentFile' => $contentFile, 'template' => $template, 'language' => $pageLanguage] = $this->store->read($path, $language);
+            ['contentFile' => $contentFile, 'template' => $template, 'language' => $pageLanguage] = $this->store->find($path, $language);
 
             // Files without a frontmatter are not pages, and other ones may have been deleted in the meantime
             if ($contentFile === null) {
@@ -665,13 +665,18 @@ final class Pages extends ContentType
             $this->routes->check((array) ($frontmatter['routes'] ?? []), $from);
         }
 
-        $this->store->write($path, $page->template()->name(), $language, $frontmatter, $content, $from);
+        // The page may have been deleted after being loaded
+        if ($from !== null && $this->store->exists($from)) {
+            $this->store->update($from, $page->template()->name(), $language, $frontmatter, $content, $path);
+        } else {
+            $this->store->insert($path, $page->template()->name(), $language, $frontmatter, $content);
+        }
 
         if ($source?->relativePath() !== null) {
             $this->store->copyFiles($source->relativePath(), $path);
         }
 
-        $page->markAsSaved($this->store->directory($path), $this->store->read($path, $language));
+        $page->markAsSaved($this->store->directory($path), $this->store->find($path, $language));
     }
 
     /**

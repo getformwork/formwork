@@ -10,6 +10,8 @@ use Formwork\Tests\Clock;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Utils\FileSystem;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -44,11 +46,11 @@ final class PagesStoreTest extends TestCase
     {
         $store = $this->storeOf($this->pagesFromFiles(['1-a/2-b/default.md' => self::PAGE, '_c/default.md' => self::PAGE]));
 
-        $this->assertSame('/1-a/2-b/', $store->find('/a/b/'));
-        $this->assertSame('/1-a/', $store->find('a'));
-        $this->assertSame('/_c/', $store->find('/_c/'));
-        $this->assertNull($store->find('/1-a/'));
-        $this->assertNull($store->find('/b/'));
+        $this->assertSame('/1-a/2-b/', $store->routeToPath('/a/b/'));
+        $this->assertSame('/1-a/', $store->routeToPath('a'));
+        $this->assertSame('/_c/', $store->routeToPath('/_c/'));
+        $this->assertNull($store->routeToPath('/1-a/'));
+        $this->assertNull($store->routeToPath('/b/'));
     }
 
     /**
@@ -78,7 +80,7 @@ final class PagesStoreTest extends TestCase
         $store = $this->storeOf($pages);
         Clock::advance(1);
 
-        $read = static fn(): ?ContentFile => $store->read('/a/', null)['contentFile'];
+        $read = static fn(): ?ContentFile => $store->find('/a/', null)['contentFile'];
 
         $contentFile = $read();
         $this->assertInstanceOf(ContentFile::class, $contentFile);
@@ -125,7 +127,7 @@ final class PagesStoreTest extends TestCase
         $paths = array_map(fn(string $file): string => "a/{$file}", $files);
         $pages = $this->pagesFromFiles(['a/image.svg' => '<svg/>'] + array_fill_keys($paths, "---\ntitle: A\n---\n"));
 
-        $content = $this->storeOf($pages)->read('/a/', $language);
+        $content = $this->storeOf($pages)->find('/a/', $language);
 
         // The order of the languages depends on the file system
         sort($content['languages']);
@@ -153,9 +155,55 @@ final class PagesStoreTest extends TestCase
 
     public function testFilesWithoutFrontmatterHaveNoContent(): void
     {
-        $content = $this->storeOf($this->pagesFromFiles(['a/default.en.md' => 'Text']))->read('/a/', null);
+        $content = $this->storeOf($this->pagesFromFiles(['a/default.en.md' => 'Text']))->find('/a/', null);
 
         $this->assertSame(['en', ['en'], null], [$content['language'], $content['languages'], $content['contentFile']]);
+    }
+
+    public function testPagesAreInsertedOnlyIfMissing(): void
+    {
+        $store = $this->storeOf($pages = $this->pagesFromFiles(['a/default.md' => self::PAGE, 'folder/image.svg' => '<svg/>']));
+        FileSystem::createDirectory($pages->path() . 'empty');
+
+        foreach (['/b/c/', '/empty/'] as $path) {
+            $store->insert($path, 'default', 'en', ['title' => 'New'], 'Text');
+
+            $content = $store->find($path, null);
+            $this->assertSame('en', $content['language']);
+            $this->assertSame(['title' => 'New'], $content['contentFile']?->frontmatter());
+        }
+
+        foreach (['/a/', '/folder/'] as $path) {
+            $this->captureException(InvalidArgumentException::class, fn() => $store->insert($path, 'default', null, ['title' => 'New'], ''));
+        }
+
+        $this->assertSame(['title' => 'T'], $store->find('/a/', null)['contentFile']?->frontmatter());
+    }
+
+    public function testPagesAreUpdatedAndMoved(): void
+    {
+        $store = $this->storeOf($pages = $this->pagesFromFiles(['a/default.en.md' => self::PAGE, 'a/default.it.md' => self::PAGE]));
+
+        $store->update('/a/', 'default', 'en', ['title' => 'New'], '');
+        $this->assertSame(['title' => 'New'], $store->find('/a/', 'en')['contentFile']?->frontmatter());
+
+        $store->update('/a/', 'post', 'en', ['title' => 'Moved'], '', '/1-b/');
+        $this->assertFalse($store->exists('/a/'));
+        $this->assertTrue($store->exists('/1-b/'));
+        $this->assertSame(['default.it.md', 'post.en.md'], $this->filesIn($pages->path() . '1-b'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $store->update('/a/', 'default', 'en', [], '');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function filesIn(string $directory): array
+    {
+        $files = iterator_to_array(FileSystem::listFiles($directory), false);
+        sort($files);
+        return $files;
     }
 
     private function storeOf(Pages $pages): PagesStore

@@ -51,8 +51,8 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('second.document', ['title' => 'Second']);
-        $store->write('first', ['title' => 'First', 'tags' => ['a', 'b']]);
+        $store->insert('second.document', ['title' => 'Second']);
+        $store->insert('first', ['title' => 'First', 'tags' => ['a', 'b']]);
 
         $this->assertSame(['first', 'second.document'], $store->ids());
         $this->assertSame(['title' => 'First', 'tags' => ['a', 'b']], $store->find('first'));
@@ -67,10 +67,27 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('first', ['title' => 'First', 'text' => 'Text']);
-        $store->write('first', ['title' => 'Changed']);
+        $store->insert('first', ['title' => 'First', 'text' => 'Text']);
+        $store->update('first', ['title' => 'Changed']);
 
         $this->assertSame(['title' => 'Changed'], $store->find('first'));
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
+    public function testDocumentsAreInsertedOnlyIfMissingAndUpdatedOnlyIfExisting(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $this->captureException(InvalidArgumentException::class, fn() => $store->update('first', ['title' => 'Changed']));
+        $this->assertSame([], $store->ids());
+
+        $store->insert('first', ['title' => 'First']);
+
+        $this->captureException(InvalidArgumentException::class, fn() => $store->insert('first', ['title' => 'Changed']));
+        $this->assertSame(['title' => 'First'], $store->find('first'));
     }
 
     /**
@@ -81,8 +98,8 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('first', []);
-        $store->write('second', []);
+        $store->insert('first', []);
+        $store->insert('second', []);
 
         $store->delete('first');
 
@@ -100,7 +117,7 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('first', []);
+        $store->insert('first', []);
         FileSystem::write($this->path . "/second.{$extension}", $extension === 'json' ? '{}' : '');
 
         $this->assertSame(['first' => [], 'second' => []], iterator_to_array($store->all()));
@@ -114,7 +131,7 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('first', []);
+        $store->insert('first', []);
         FileSystem::write($this->path . '/.gitkeep', '');
         FileSystem::write($this->path . '/notes.txt', 'Notes');
 
@@ -129,7 +146,7 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('first', []);
+        $store->insert('first', []);
 
         $this->assertNull($store->find('First'));
     }
@@ -142,12 +159,13 @@ final class StoresTest extends TestCase
     {
         $store = new $class($this->path);
 
-        $store->write('first', []);
+        $store->insert('first', []);
         FileSystem::write(TESTS_TMP_PATH . "/nested/outside.{$extension}", 'Outside');
 
         $this->assertNull($store->find($id));
 
-        $this->captureException(InvalidArgumentException::class, fn() => $store->write($id, ['title' => 'Changed']));
+        $this->captureException(InvalidArgumentException::class, fn() => $store->insert($id, ['title' => 'Changed']));
+        $this->captureException(InvalidArgumentException::class, fn() => $store->update($id, ['title' => 'Changed']));
         $this->captureException(InvalidArgumentException::class, fn() => $store->delete($id));
 
         $this->assertSame('Outside', FileSystem::read(TESTS_TMP_PATH . "/nested/outside.{$extension}"));
@@ -186,7 +204,7 @@ final class StoresTest extends TestCase
     public function testDocumentsChangedByOtherProgramsAreReadAgain(string $class, string $extension): void
     {
         $store = new $class($this->path);
-        $store->write('first', ['title' => 'First']);
+        $store->insert('first', ['title' => 'First']);
         Clock::advance(1);
 
         $this->assertSame(['title' => 'First'], $store->find('first'));
@@ -211,7 +229,7 @@ final class StoresTest extends TestCase
         $store = new $class($this->path);
         $revisions = [$store->revision()];
 
-        $store->write('first', ['title' => 'First']);
+        $store->insert('first', ['title' => 'First']);
         // The file could change again in the same second
         $this->assertNull($store->revision());
 

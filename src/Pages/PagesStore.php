@@ -8,6 +8,7 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
+use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -60,9 +61,9 @@ final class PagesStore
     }
 
     /**
-     * Find the path of a page from its route, or return `null` if it does not exist
+     * Get the path of a page from its route, or return `null` if it does not exist
      */
-    public function find(string $route): ?string
+    public function routeToPath(string $route): ?string
     {
         clearstatcache();
 
@@ -107,7 +108,7 @@ final class PagesStore
     }
 
     /**
-     * Read the content of a page
+     * Get the content of a page
      *
      * @param string|null $language Preferred language. If not available, the first one is used
      *
@@ -115,7 +116,7 @@ final class PagesStore
      *
      * @phpstan-impure
      */
-    public function read(string $path, ?string $language): array
+    public function find(string $path, ?string $language): array
     {
         clearstatcache();
 
@@ -186,33 +187,67 @@ final class PagesStore
     }
 
     /**
-     * Write the content of a page, moving its directory if the path changes
+     * Check if the directory of a page exists
      *
-     * The content file in the same language is replaced, the other ones are left as they are
-     *
-     * @param array<string, mixed> $frontmatter
-     * @param string|null          $from        Current path of the page, or `null` if it is new
+     * @phpstan-impure
      */
-    public function write(string $path, string $template, ?string $language, array $frontmatter, string $content, ?string $from = null): void
+    public function exists(string $path): bool
     {
         clearstatcache();
 
-        $directory = $this->directory($path);
-        $filename = $template . ($language !== null ? ".{$language}" : '') . $this->extension;
-        $previousFilename = $from !== null ? $this->contentFiles($from)[$language ?? '']['filename'] ?? null : null;
+        return FileSystem::isDirectory($this->directory($path), assertExists: false);
+    }
 
-        if ($from !== null && $from !== $path) {
-            FileSystem::moveDirectory($this->directory($from), $directory, overwrite: FileSystem::isEmptyDirectory($directory, assertExists: false));
-        } elseif (!FileSystem::isDirectory($directory, assertExists: false)) {
+    /**
+     * Add a new page
+     *
+     * @param array<string, mixed> $frontmatter
+     *
+     * @throws InvalidArgumentException If the page already exists
+     */
+    public function insert(string $path, string $template, ?string $language, array $frontmatter, string $content): void
+    {
+        $directory = $this->directory($path);
+
+        if (!$this->exists($path)) {
             FileSystem::createDirectory($directory, recursive: true);
+        } elseif (!FileSystem::isEmptyDirectory($directory)) {
+            throw new InvalidArgumentException(sprintf('Page "%s" already exists', $path));
+        }
+
+        $this->write($path, $this->filename($template, $language), $frontmatter, $content);
+    }
+
+    /**
+     * Replace the content of a page in the given language, moving its directory if the path changes
+     *
+     * The content in the other languages is left as it is
+     *
+     * @param array<string, mixed> $frontmatter
+     * @param string|null          $newPath     Path to move the page to, or `null` to leave it where it is
+     *
+     * @throws InvalidArgumentException If the page does not exist
+     */
+    public function update(string $path, string $template, ?string $language, array $frontmatter, string $content, ?string $newPath = null): void
+    {
+        if (!$this->exists($path)) {
+            throw new InvalidArgumentException(sprintf('Page "%s" not found', $path));
+        }
+
+        $newPath ??= $path;
+        $directory = $this->directory($newPath);
+        $filename = $this->filename($template, $language);
+        $previousFilename = $this->contentFiles($path)[$language ?? '']['filename'] ?? null;
+
+        if ($newPath !== $path) {
+            FileSystem::moveDirectory($this->directory($path), $directory, overwrite: FileSystem::isEmptyDirectory($directory, assertExists: false));
         }
 
         if ($previousFilename !== null && $previousFilename !== $filename) {
             FileSystem::delete($directory . $previousFilename);
         }
 
-        FileSystem::write($directory . $filename, ContentFile::format($frontmatter, $content));
-        FileSystem::touch($this->path);
+        $this->write($newPath, $filename, $frontmatter, $content);
     }
 
     /**
@@ -242,6 +277,25 @@ final class PagesStore
     public function directory(string $path): string
     {
         return $this->path . $path;
+    }
+
+    /**
+     * Get the name of the content file with the given template and language
+     */
+    private function filename(string $template, ?string $language): string
+    {
+        return $template . ($language !== null ? ".{$language}" : '') . $this->extension;
+    }
+
+    /**
+     * Write a content file and touch the content directory, to let the changes be detected
+     *
+     * @param array<string, mixed> $frontmatter
+     */
+    private function write(string $path, string $filename, array $frontmatter, string $content): void
+    {
+        FileSystem::write($this->directory($path) . $filename, ContentFile::format($frontmatter, $content));
+        FileSystem::touch($this->path);
     }
 
     /**

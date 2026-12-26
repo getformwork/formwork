@@ -577,6 +577,21 @@ final class PagesTest extends TestCase
         ));
     }
 
+    public function testDeletedPagesCanBeSavedAgain(): void
+    {
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'index/page.md' => "---\ntitle: Index\n---\n", 'error/page.md' => "---\ntitle: Error\n---\n"]);
+
+        $page = $this->pageAt($pages, '/a/');
+        $page->delete();
+        $this->assertNull($pages->find('/a/'));
+
+        $page->set('slug', 'b');
+        $page->save();
+
+        $this->assertNull($pages->find('/a/'));
+        $this->assertSame('A', $this->pageAt($pages, '/b/')->title());
+    }
+
     public function testPagesMovedBySavingThemLeaveTheirPath(): void
     {
         $pages = $this->pagesFromFiles([
