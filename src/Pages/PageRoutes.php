@@ -3,7 +3,7 @@
 namespace Formwork\Pages;
 
 use Closure;
-use Formwork\Content\Criteria;
+use Formwork\Collections\Criteria;
 use Formwork\Data\Exceptions\InvalidValueException;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;

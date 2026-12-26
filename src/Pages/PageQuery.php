@@ -3,7 +3,7 @@
 namespace Formwork\Pages;
 
 use Formwork\Collections\Collection;
-use Formwork\Content\Criteria;
+use Formwork\Collections\Criteria;
 use Formwork\Content\Query;
 use Formwork\Utils\Str;
 use Psr\SimpleCache\CacheInterface;

@@ -1,9 +1,9 @@
 <?php
 
-namespace Formwork\Tests\Unit\Content;
+namespace Formwork\Tests\Unit\Collections;
 
 use DateTimeImmutable;
-use Formwork\Content\Criteria;
+use Formwork\Collections\Criteria;
 use Formwork\Tests\TestCase;
 use Formwork\Utils\Arr;
 use InvalidArgumentException;
@@ -37,6 +37,8 @@ final class CriteriaTest extends TestCase
     {
         yield [true, 'views', '=', 10];
         yield [true, 'views', '=', 10.0];
+        yield [true, 'views', '==', 10];
+        yield [false, 'views', '==', '10'];
         yield [true, 'rating', '=', 4];
         yield [false, 'views', '=', '10'];
         yield [false, 'draft', '=', null];
@@ -94,6 +96,11 @@ final class CriteriaTest extends TestCase
     public function testEmptyCriteriaMatchEverything(): void
     {
         $this->assertTrue($this->isMatching(new Criteria(), []));
+    }
+
+    public function testEqualityHasTheSameOperatorHoweverItIsWritten(): void
+    {
+        $this->assertSame(new Criteria()->where('views', 10)->toArray(), new Criteria()->where('views', '==', 10)->toArray());
     }
 
     public function testNullCanBeUsedAsValue(): void

@@ -4,6 +4,7 @@ namespace Formwork\Content;
 
 use Closure;
 use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Criteria;
 use Formwork\Utils\Arr;
 use InvalidArgumentException;
 use IteratorAggregate;

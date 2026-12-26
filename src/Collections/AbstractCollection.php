@@ -11,9 +11,11 @@ use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
+use InvalidArgumentException;
 use Iterator;
 use LogicException;
 use ReflectionClass;
+use Stringable;
 
 /**
  * Base class of all collections, with the methods to filter, sort and transform their items
@@ -466,39 +468,39 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     /**
      * Filter the collection using the key from each item
      *
-     * @throws LogicException If unexpected third argument is passed or if filter is unknown
+     * Conditions are the same of queries, so values are compared without the implicit conversions of PHP
+     *
+     * @param mixed ...$condition Operator and value, or only the value to compare with `=`, which is `true` by default. A closure receiving the value can be used instead
+     *
+     * @throws InvalidArgumentException If the condition is not valid
+     *
+     * @see Criteria::where()
      */
-    public function filterBy(string $key, mixed $value = true, mixed $comparison = null): static
+    public function filterBy(string $key, mixed ...$condition): static
     {
         $values = $this->extract($key);
+        $condition = $condition === [] ? [true] : array_values($condition);
 
-        $args = func_num_args();
-
-        if ($value instanceof Closure) {
-            if ($args > 2) {
-                throw new LogicException(sprintf('Unexpected third argument passed to %s()', __METHOD__));
+        if ($condition[0] instanceof Closure) {
+            if (count($condition) > 1) {
+                throw new InvalidArgumentException(sprintf('Unexpected third argument passed to %s()', __METHOD__));
             }
-            $values = Arr::map($values, $value);
-            $parameters = [Constraint::isEqualTo(...), true, true];
+
+            return $this->filter(fn($v, $k) => $condition[0]($values[$k], $k) === true);
         }
 
-        if ($args > 2) {
-            $parameters = match ($value) {
-                'equalTo', '=='              => [Constraint::isEqualTo(...), $comparison, false],
-                'notEqualTo', '!='           => [Constraint::isNotEqualTo(...), $comparison, false],
-                'strictlyEqualTo', '==='     => [Constraint::isEqualTo(...), $comparison, true],
-                'strictlyNotEqualTo', '!=='  => [Constraint::isNotEqualTo(...), $comparison, true],
-                'greaterThan', '>'           => [Constraint::isGreaterThan(...), $comparison],
-                'greaterThanOrEqualTo', '>=' => [Constraint::isGreaterThanOrEqualTo(...), $comparison],
-                'lessThan', '<'              => [Constraint::isLessThan(...), $comparison],
-                'lessThanOrEqualTo', '<='    => [Constraint::isLessThanOrEqualTo(...), $comparison],
-                default                      => throw new LogicException(sprintf('Unknown filter "%s"', $value)),
-            };
+        $criteria = new Criteria()->where($key, ...$condition);
+
+        // Dates would be ordered as they are displayed
+        if (count($condition) > 1 && in_array($condition[0], ['<', '<=', '>', '>='], true) && array_any($values, static fn(mixed $value): bool => is_object($value))) {
+            throw new InvalidArgumentException(sprintf('Objects cannot be compared with the operator "%s", use a closure or a query instead', $condition[0]));
         }
 
-        [$filter, $comparison, $strict] = array_replace([Constraint::isEqualTo(...), $value, false], $parameters ?? []);
-
-        return $this->filter(fn($v, $k) => $filter($values[$k], $comparison, $strict));
+        return $this->filter(fn($v, $k) => $criteria->match(
+            $values[$k] === null ? [] : [$key => $values[$k]],
+            static fn(): mixed => $values[$k],
+            static fn(string $field, mixed $value): mixed => $value instanceof Stringable ? (string) $value : $value,
+        ));
     }
 
     /**

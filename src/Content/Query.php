@@ -6,6 +6,7 @@ use Closure;
 use Countable;
 use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Collection;
+use Formwork\Collections\Criteria;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
 use InvalidArgumentException;

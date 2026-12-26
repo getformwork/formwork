@@ -6,6 +6,7 @@ use Closure;
 use Formwork\Collections\Collection;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Utils\Fixtures\StringableFixture;
+use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -544,52 +545,58 @@ final class CollectionTest extends TestCase
         $this->assertSame([['name' => 'User 3', 'age' => 35]], $filteredCollection->values());
     }
 
-    public function testFilterByWithDefaultFilters(): void
+    /**
+     * @param list<mixed> $condition
+     * @param list<int>   $expected
+     */
+    #[DataProvider('filterConditionProvider')]
+    public function testFilterByUsesTheConditionsOfQueries(array $condition, array $expected): void
     {
-        $filters = [
-            '==',
-            'equalTo',
-            '!=',
-            'notEqualTo',
-            '===',
-            'strictlyEqualTo',
-            '!==',
-            'strictlyNotEqualTo',
-            '>',
-            'greaterThan',
-            '>=',
-            'greaterThanOrEqualTo',
-            '<',
-            'lessThan',
-            '<=',
-            'lessThanOrEqualTo',
-        ];
+        $collection = Collection::from([['value' => 10], ['value' => 20], ['value' => 30]]);
 
-        $data = [
-            ['value' => 10],
-            ['value' => 20],
-            ['value' => 30],
-        ];
+        $filteredCollection = $collection->filterBy('value', ...$condition);
 
-        $collection = Collection::from($data);
+        $this->assertNotSame($collection, $filteredCollection);
+        $this->assertSame($expected, $filteredCollection->pluck('value'));
+    }
 
-        foreach ($filters as $filter) {
-            $expected = match ($filter) {
-                '==', 'equalTo'              => [['value' => 20]],
-                '!=', 'notEqualTo'           => [['value' => 10], ['value' => 30]],
-                '===', 'strictlyEqualTo'     => [['value' => 20]],
-                '!==', 'strictlyNotEqualTo'  => [['value' => 10], ['value' => 30]],
-                '>', 'greaterThan'           => [['value' => 30]],
-                '>=', 'greaterThanOrEqualTo' => [['value' => 20], ['value' => 30]],
-                '<', 'lessThan'              => [['value' => 10]],
-                '<=', 'lessThanOrEqualTo'    => [['value' => 10], ['value' => 20]],
-            };
+    /**
+     * @return iterable<string, array{list<mixed>, list<int>}>
+     */
+    public static function filterConditionProvider(): iterable
+    {
+        yield 'value' => [[20], [20]];
+        yield 'default' => [[], []];
+        yield '=' => [['=', 20], [20]];
+        yield '==' => [['==', 20], [20]];
+        yield '!=' => [['!=', 20], [10, 30]];
+        yield '>' => [['>', 20], [30]];
+        yield '>=' => [['>=', 20], [20, 30]];
+        yield '<' => [['<', 20], [10]];
+        yield '<=' => [['<=', 20], [10, 20]];
+        yield 'in' => [['in', [10, 30]], [10, 30]];
+        yield 'not in' => [['not in', [10, 30]], [20]];
+        yield 'exists' => [['exists', false], []];
+    }
 
-            $filteredCollection = $collection->filterBy('value', $filter, 20);
+    public function testFilterByReadsNestedAndMissingValues(): void
+    {
+        $collection = Collection::from([['a' => ['b' => 'one']], ['a' => ['b' => 'two']], ['a' => []]]);
 
-            $this->assertNotSame($collection, $filteredCollection);
-            $this->assertSame($expected, $filteredCollection->values());
-        }
+        $this->assertSame([['a' => ['b' => 'one']]], $collection->filterBy('a.b', 'starts with', 'o')->values());
+        $this->assertSame([['a' => []]], $collection->filterBy('a.b', null)->values());
+        $this->assertSame([['a' => []]], $collection->filterBy('a.b', 'exists', false)->values());
+    }
+
+    public function testFilterByComparesObjectsAsStringsButDoesNotOrderThem(): void
+    {
+        $collection = Collection::from([['uri' => new StringableFixture('/a/')], ['uri' => new StringableFixture('/b/')]]);
+
+        $this->assertCount(1, $collection->filterBy('uri', '/a/'));
+        $this->assertCount(2, $collection->filterBy('uri', 'ends with', '/'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $collection->filterBy('uri', '>', '/a/');
     }
 
     public function testFilterByRejectsInvalidFilters(): void
@@ -601,7 +608,7 @@ final class CollectionTest extends TestCase
         ]);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessageIsOrContains('Unknown filter "invalidComparison"');
+        $this->expectExceptionMessageIsOrContains('Invalid operator "invalidComparison"');
         $collection->filterBy('value', 'invalidComparison', 20);
     }
 
@@ -640,14 +647,13 @@ final class CollectionTest extends TestCase
         }
     }
 
-    public function testFilterByComparesLooselyWithoutAnExplicitComparison(): void
+    public function testFilterByComparesWithoutImplicitConversions(): void
     {
-        $collection = Collection::from([['n' => 1], ['n' => '1'], ['n' => 2], ['n' => true]]);
+        $collection = Collection::from([['n' => 1], ['n' => '1'], ['n' => 1.0], ['n' => true]]);
 
-        $this->assertSame([['n' => 1], ['n' => '1'], ['n' => true]], $collection->filterBy('n', 1)->values());
-        $this->assertSame([['n' => 1]], $collection->filterBy('n', '===', 1)->values());
-        $this->assertSame([['n' => 1], ['n' => '1'], ['n' => true]], $collection->filterBy('n', '==', '1')->values());
-        $this->assertSame([['n' => '1'], ['n' => 2], ['n' => true]], $collection->filterBy('n', '!==', 1)->values());
+        $this->assertSame([['n' => 1], ['n' => 1.0]], $collection->filterBy('n', 1)->values());
+        $this->assertSame([['n' => '1']], $collection->filterBy('n', '==', '1')->values());
+        $this->assertSame([['n' => true]], $collection->filterBy('n')->values());
     }
 
     public function testSortByOrdersByTheGivenKey(): void

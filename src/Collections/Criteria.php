@@ -1,6 +1,6 @@
 <?php
 
-namespace Formwork\Content;
+namespace Formwork\Collections;
 
 use Closure;
 use Formwork\Utils\Arr;
@@ -142,6 +142,11 @@ final class Criteria
             1       => ['=', $arguments[0]],
             default => [$arguments[0], $arguments[1]],
         };
+
+        // The operator of PHP is accepted as well
+        if ($operator === '==') {
+            $operator = '=';
+        }
 
         if (!in_array($operator, self::OPERATORS, true)) {
             throw new InvalidArgumentException(sprintf(
