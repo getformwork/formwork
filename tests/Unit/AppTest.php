@@ -283,7 +283,7 @@ final class AppTest extends TestCase
     public function testFilesWithCharactersNotAllowedInUrisAreServedFromTheirUri(): void
     {
         $app = App::instance();
-        $path = $app->site()->pages()->find('/about/')?->contentPath() . 'My photo #1.png';
+        $path = $app->site()->pages()->find('/about/')?->path() . 'My photo #1.png';
         imagepng(imagecreatetruecolor(2, 2), $path);
 
         try {

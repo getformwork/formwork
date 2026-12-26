@@ -266,22 +266,6 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return page content path
-     */
-    public function contentPath(): ?string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Return page content relative path
-     */
-    public function contentRelativePath(): ?string
-    {
-        return $this->relativePath;
-    }
-
-    /**
      * Get page route
      */
     #[Getter]

@@ -167,7 +167,7 @@ final class PageEventsTest extends TestCase
     public function testBeforeDeleteFailureLeavesThePageOnDisk(): void
     {
         $page = $this->page('/about');
-        $path = $page->contentPath();
+        $path = $page->path();
         $this->app->events()->on('pageBeforeDelete', function (PageBeforeDeleteEvent $pageBeforeDeleteEvent) use ($page): void {
             if ($pageBeforeDeleteEvent->page() === $page) {
                 throw new RuntimeException('blocked');

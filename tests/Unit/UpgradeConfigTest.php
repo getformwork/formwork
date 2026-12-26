@@ -3,7 +3,9 @@
 namespace Formwork\Tests\Unit;
 
 use Formwork\App;
+use Formwork\Pages\Page;
 use Formwork\Pages\Pages;
+use Formwork\Rector\Rules\PageMethodCallRector;
 use Formwork\Rector\Rules\SiteMethodCallRector;
 use Formwork\Site;
 use Formwork\Tests\TestCase;
@@ -54,6 +56,20 @@ final class UpgradeConfigTest extends TestCase
         }
     }
 
+    public function testMethodsOfThePagesAreReplacedByExistingOnes(): void
+    {
+        require_once dirname(__DIR__, 2) . '/rector/Rules/PageMethodCallRector.php';
+
+        foreach ([...PageMethodCallRector::RENAMED_METHODS, ...PageMethodCallRector::EXISTENCE_METHODS] as $old => $new) {
+            $this->assertFalse(method_exists(Page::class, $old), "Page::{$old}() should not exist anymore");
+            $this->assertTrue(method_exists(Page::class, $new), "Page::{$new}() should exist");
+        }
+
+        foreach (['hasParent', ...PageMethodCallRector::COMPARISON_METHODS] as $old) {
+            $this->assertFalse(method_exists(Page::class, $old), "Page::{$old}() should not exist anymore");
+        }
+    }
+
     public function testTemplatesAndPluginsAreUpdated(): void
     {
         $file = TESTS_TMP_PATH . '/template.php';
@@ -72,6 +88,10 @@ final class UpgradeConfigTest extends TestCase
             $all = function () use ($site) {
                 return $site->descendants();
             };
+            $path = $page?->contentPath() . $page->contentRelativePath();
+            $isNested = $page->hasParent() && !$page->hasSiblings();
+            $isRoot = !$page->hasParent() || $page->hasDescendants();
+            $isRelated = !$page->isParentOf($other) || $page->isChildOf($other) || $page->isAncestorOf($other) || $page->isSiblingOf($other);
             PHP);
 
         $root = dirname(__DIR__, 2);
@@ -90,6 +110,10 @@ final class UpgradeConfigTest extends TestCase
             $all = function () use ($site) {
                 return $site->pages()->all();
             };
+            $path = $page?->path() . $page->relativePath();
+            $isNested = $page->parent() !== null && $page->siblings()->isEmpty();
+            $isRoot = $page->parent() === null || !$page->descendants()->isEmpty();
+            $isRelated = !($other->parent() === $page) || $page->parent() === $other || $other->isDescendantOf($page) || $other->siblings()->contains($page);
             PHP;
 
         // Files already updated must not change again

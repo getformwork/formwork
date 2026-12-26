@@ -36,25 +36,11 @@ final class PageTraversalTest extends TestCase
     public function testPagesOfTheFirstLevelHaveNoParent(): void
     {
         $this->assertNull($this->page('/first')->parent());
-        $this->assertFalse($this->page('/first')->hasParent());
     }
 
     public function testParentOfNestedPagesIsThePageContainingThem(): void
     {
         $this->assertSame($this->page('/second'), $this->page('/second/child-a')->parent());
-        $this->assertTrue($this->page('/second/child-a')->hasParent());
-    }
-
-    public function testIsParentOfAndIsChildOf(): void
-    {
-        $page = $this->page('/second');
-        $child = $this->page('/second/child-a');
-
-        $this->assertTrue($page->isParentOf($child));
-        $this->assertTrue($child->isChildOf($page));
-        $this->assertFalse($child->isParentOf($page));
-        $this->assertFalse($page->isChildOf($child));
-        $this->assertFalse($page->isParentOf($this->page('/second/child-b/deep')), 'Only direct parents count');
     }
 
     public function testChildrenAreDirectDescendantsInFilesystemOrder(): void
@@ -76,8 +62,7 @@ final class PageTraversalTest extends TestCase
         $descendants = array_values($this->page('/second')->descendants()->everyItem()->route()->toArray());
 
         $this->assertEqualsCanonicalizing(['/second/child-a/', '/second/child-b/', '/second/child-b/deep/'], $descendants);
-        $this->assertTrue($this->page('/second')->hasDescendants());
-        $this->assertFalse($this->page('/third')->hasDescendants());
+        $this->assertTrue($this->page('/third')->descendants()->isEmpty());
     }
 
     public function testIsDescendantOfFollowsTheWholeChain(): void
@@ -99,18 +84,7 @@ final class PageTraversalTest extends TestCase
             [$this->page('/second/child-b'), $this->page('/second')],
             $ancestors->values(),
         );
-        $this->assertFalse($this->page('/second')->hasAncestors());
-    }
-
-    public function testIsAncestorOf(): void
-    {
-        $page = $this->page('/second');
-        $deep = $this->page('/second/child-b/deep');
-
-        $this->assertTrue($page->isAncestorOf($deep));
-        $this->assertFalse($deep->isAncestorOf($page));
-        $this->assertFalse($page->isAncestorOf($page));
-        $this->assertFalse($this->page('/first')->isAncestorOf($deep));
+        $this->assertTrue($this->page('/second')->ancestors()->isEmpty());
     }
 
     public function testLevelStartsFromOne(): void
@@ -125,7 +99,6 @@ final class PageTraversalTest extends TestCase
         $siblings = $this->page('/second')->siblings();
 
         $this->assertSame(['/first/', '/third/'], array_values($siblings->everyItem()->route()->toArray()));
-        $this->assertTrue($this->page('/second')->hasSiblings());
         $this->assertFalse($this->page('/second')->siblings()->contains($this->page('/second')));
     }
 
@@ -139,16 +112,9 @@ final class PageTraversalTest extends TestCase
         $pages = $this->pagesFromFiles(['only/page.md' => "---\ntitle: Only\n---\n"]);
 
         $page = $this->pageAt($pages, '/only');
-        $this->assertFalse($page->hasSiblings());
+        $this->assertTrue($page->siblings()->isEmpty());
         $this->assertNull($page->previousSibling());
         $this->assertNull($page->nextSibling());
-    }
-
-    public function testSiblingsAreRelatedOnlyWithinTheSameParent(): void
-    {
-        $this->assertFalse($this->page('/first')->isSiblingOf($this->page('/second/child-a')));
-        $this->assertTrue($this->page('/second/child-a')->isSiblingOf($this->page('/second/child-b')));
-        $this->assertFalse($this->page('/first')->isSiblingOf($this->page('/first')));
     }
 
     public function testIndexIsThePositionAmongSiblings(): void

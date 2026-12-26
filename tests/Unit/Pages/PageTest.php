@@ -69,7 +69,6 @@ final class PageTest extends TestCase
         $this->assertStringEndsWith('/about/', $page->uri('', false));
         $this->assertStringEndsWith('/about/', (string) $page->path());
         $this->assertSame('/about/', $page->relativePath());
-        $this->assertSame($page->path(), $page->contentPath());
         $this->assertSame('page.md', basename((string) $page->contentFile()?->path()));
         $this->assertNull($page->num());
         $this->assertSame(1, $page->level());
@@ -428,7 +427,7 @@ final class PageTest extends TestCase
             $child->set('parent', $page);
             $child->set('parent', $parent);
             $this->assertNull($child->parent());
-            $this->assertFalse($child->hasParent());
+            $this->assertNull($child->parent());
         }
 
         $this->expectException(InvalidValueException::class);
@@ -569,7 +568,7 @@ final class PageTest extends TestCase
     public function testSaveMovesAndUpdatesThePage(): void
     {
         $page = $this->temporaryPage('about');
-        $previousPath = (string) $page->contentPath();
+        $previousPath = (string) $page->path();
 
         $page->set('slug', 'renamed');
         $page->set('title', 'After');
@@ -578,12 +577,12 @@ final class PageTest extends TestCase
 
         // The files of the page are moved with it
         $this->assertDirectoryDoesNotExist($previousPath);
-        $this->assertFileExists($page->contentPath() . 'image.svg');
+        $this->assertFileExists($page->path() . 'image.svg');
 
         $this->assertSame('renamed', $page->slug());
         $this->assertSame('After', $page->title());
         $this->assertSame('After content', trim((string) $page->contentFile()?->content()));
-        $this->assertDirectoryExists((string) $page->contentPath());
+        $this->assertDirectoryExists((string) $page->path());
         $this->assertFileExists((string) $page->contentFile()?->path());
     }
 
@@ -606,7 +605,7 @@ final class PageTest extends TestCase
         $page->set('num', 3);
         $this->pagesOf($page)->save($page);
 
-        $this->assertStringEndsWith('/3-about/', (string) $page->contentPath());
+        $this->assertStringEndsWith('/3-about/', (string) $page->path());
         $this->assertSame('not a date', $page->contentFile()?->frontmatter()['publishDate']);
     }
 
@@ -868,10 +867,10 @@ final class PageTest extends TestCase
         $this->assertNotSame($page, $duplicate);
         $this->assertSame('original-copy', $duplicate->slug());
         $this->assertSame('Copy', $duplicate->title());
-        $this->assertDirectoryExists((string) $duplicate->contentPath());
+        $this->assertDirectoryExists((string) $duplicate->path());
         $this->assertTrue($duplicate->isDeletable());
 
-        $path = $duplicate->contentPath();
+        $path = $duplicate->path();
         $this->pagesOf($duplicate)->delete($duplicate);
         $this->assertDirectoryDoesNotExist((string) $path);
     }
@@ -929,20 +928,20 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('about');
         $pages = $this->pagesOf($page);
-        FileSystem::write($page->contentPath() . 'image.jpg', 'image');
-        FileSystem::write($page->contentPath() . 'image.jpg.meta.yaml', 'alt: Image');
-        FileSystem::write($page->contentPath() . 'page.it.md', "---\ntitle: Informazioni\n---\n");
+        FileSystem::write($page->path() . 'image.jpg', 'image');
+        FileSystem::write($page->path() . 'image.jpg.meta.yaml', 'alt: Image');
+        FileSystem::write($page->path() . 'page.it.md', "---\ntitle: Informazioni\n---\n");
         // The number of the page must not be the one of the copy, even if it has already been read
         $num = $page->num();
 
         $duplicate = $pages->duplicate($page);
-        $files = static fn(Page $page): array => iterator_to_array(FileSystem::listFiles((string) $page->contentPath()), false);
+        $files = static fn(Page $page): array => iterator_to_array(FileSystem::listFiles((string) $page->path()), false);
 
         $this->assertContains('image.jpg.meta.yaml', $files($duplicate));
         $this->assertEqualsCanonicalizing([...$files($duplicate), 'page.it.md'], $files($page));
         $this->assertNotSame($num, $duplicate->num());
         $this->assertSame([], $duplicate->languages()->available()->keys());
-        $this->assertFileExists($page->contentPath() . 'page.it.md');
+        $this->assertFileExists($page->path() . 'page.it.md');
     }
 
     public function testMovingAPageAndChangingItsTemplateLeavesASingleContentFile(): void
@@ -951,8 +950,8 @@ final class PageTest extends TestCase
         $page->setMultiple(['slug' => 'about-us', 'template' => 'default']);
         $this->pagesOf($page)->save($page);
 
-        $this->assertFileExists($page->contentPath() . 'default.md');
-        $this->assertFileDoesNotExist($page->contentPath() . 'page.md');
+        $this->assertFileExists($page->path() . 'default.md');
+        $this->assertFileDoesNotExist($page->path() . 'page.md');
     }
 
     public function testSlugsStartingWithANumberAreNotReadAsTheNumberOfThePage(): void
@@ -969,7 +968,7 @@ final class PageTest extends TestCase
         $pages->save($page);
 
         $this->assertSame(['/10-reasons/', 3], [$page->route(), $page->num()]);
-        $this->assertSame($page->contentPath(), $pages->find('/10-reasons/')?->contentPath());
+        $this->assertSame($page->path(), $pages->find('/10-reasons/')?->path());
     }
 
     public function testPagesCannotBeSavedBeforeTheirParent(): void
@@ -1117,10 +1116,8 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
 
         $this->assertTrue($page->hasContentFile());
-        $this->assertFalse($page->hasParent());
+        $this->assertNull($page->parent());
         $this->assertFalse($page->hasChildren());
-        $this->assertFalse($page->hasDescendants());
-        $this->assertTrue($page->hasSiblings());
         $this->assertSame(filemtime((string) $page->contentFile()?->path()), $page->lastModifiedTime());
         $this->assertSame($page->files(), $page->files());
     }
@@ -1365,7 +1362,7 @@ final class PageTest extends TestCase
         $page->set('title', 'About us');
         $this->pagesOf($page)->save($page, 'en');
 
-        $this->assertFileExists($page->contentPath() . 'page.en.md');
+        $this->assertFileExists($page->path() . 'page.en.md');
     }
 
     public function testUnchangedPagesAreSavedInAnotherLanguage(): void
@@ -1384,7 +1381,7 @@ final class PageTest extends TestCase
     public function testChangingTheTemplateReplacesTheContentFile(): void
     {
         $page = $this->temporaryPage('about');
-        $path = (string) $page->contentPath();
+        $path = (string) $page->path();
 
         $page->set('template', 'default');
         $this->pagesOf($page)->save($page);

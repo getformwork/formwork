@@ -15,9 +15,9 @@ trait PageUid
     protected string $uid;
 
     /**
-     * Get page or site relative path
+     * Get page path relative to the content path
      */
-    abstract public function contentRelativePath(): ?string;
+    abstract public function relativePath(): ?string;
 
     /**
      * Get the page unique identifier
@@ -29,7 +29,7 @@ trait PageUid
             return $this->uid;
         }
 
-        $id = $this->contentRelativePath() ?: spl_object_hash($this);
+        $id = $this->relativePath() ?: spl_object_hash($this);
 
         return $this->uid = Str::chunk(substr(hash('sha256', (string) $id), 0, 32), 8, '-');
     }

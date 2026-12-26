@@ -55,11 +55,6 @@ trait PageTraversal
     protected PageCollection $inclusiveSiblings;
 
     /**
-     * Get page path
-     */
-    abstract public function contentPath(): ?string;
-
-    /**
      * Get page path relative to the content path
      */
     abstract public function relativePath(): ?string;
@@ -96,22 +91,6 @@ trait PageTraversal
     }
 
     /**
-     * Return whether the page has a parent, that is it does not belong to the first level
-     */
-    public function hasParent(): bool
-    {
-        return $this->parent() !== null;
-    }
-
-    /**
-     * Return whether the page is parent of the specified one
-     */
-    public function isParentOf(Page $page): bool
-    {
-        return $page->parent() === $this;
-    }
-
-    /**
      * Return children pages
      */
     #[Getter]
@@ -121,7 +100,7 @@ trait PageTraversal
             return $this->children;
         }
 
-        if ($this->contentPath() === null) {
+        if ($this->relativePath() === null) {
             return $this->children = $this->app()->getService(PageCollectionFactory::class)->make([]);
         }
 
@@ -157,14 +136,6 @@ trait PageTraversal
     }
 
     /**
-     * Return whether the page is child of the specified one
-     */
-    public function isChildOf(Page $page): bool
-    {
-        return $page->children()->contains($this);
-    }
-
-    /**
      * Return descendant pages
      */
     #[Getter]
@@ -179,14 +150,6 @@ trait PageTraversal
         }
 
         return $this->descendants = $this->pages()->under($this->relativePath(), recursive: true);
-    }
-
-    /**
-     * Return whether the page has descendants
-     */
-    public function hasDescendants(): bool
-    {
-        return !$this->descendants()->isEmpty();
     }
 
     /**
@@ -220,22 +183,6 @@ trait PageTraversal
     }
 
     /**
-     * Return whether the page has ancestors
-     */
-    public function hasAncestors(): bool
-    {
-        return !$this->ancestors()->isEmpty();
-    }
-
-    /**
-     * Return whether the page is ancestor of the specified one
-     */
-    public function isAncestorOf(Page $page): bool
-    {
-        return $page->ancestors()->contains($this);
-    }
-
-    /**
      * Return sibling pages
      */
     #[Getter]
@@ -254,27 +201,11 @@ trait PageTraversal
             return $this->inclusiveSiblings;
         }
 
-        if ($this->contentPath() === null) {
+        if ($this->relativePath() === null) {
             return $this->inclusiveSiblings = $this->app()->getService(PageCollectionFactory::class)->make([$this->route() ?? '' => $this]);
         }
 
         return $this->inclusiveSiblings = ($this->parent() ?? $this->pages())->children();
-    }
-
-    /**
-     * Return whether the page has siblings
-     */
-    public function hasSiblings(): bool
-    {
-        return !$this->siblings()->isEmpty();
-    }
-
-    /**
-     * Return whether the page is sibling of the specified one
-     */
-    public function isSiblingOf(Page $page): bool
-    {
-        return $page->siblings()->contains($this);
     }
 
     /**

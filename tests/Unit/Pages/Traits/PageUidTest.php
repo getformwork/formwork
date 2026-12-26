@@ -38,7 +38,7 @@ final class PageUidTest extends TestCase
     {
         $page = $this->pageAt($this->pages, '/one');
 
-        $expected = implode('-', str_split(substr(hash('sha256', (string) $page->contentRelativePath()), 0, 32), 8));
+        $expected = implode('-', str_split(substr(hash('sha256', (string) $page->relativePath()), 0, 32), 8));
 
         $this->assertSame($expected, $page->uid());
     }
