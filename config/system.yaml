@@ -39,7 +39,7 @@ debug:
 fields:
     dynamic:
         vars:
-            file: '${%SYSTEM_PATH%}/fields/dynamic/vars.php'
+            file: '${%SYSTEM_PATH%}/config/fields/dynamic/vars.php'
 
 files:
     allowedExtensions: []

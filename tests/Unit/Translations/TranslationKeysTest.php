@@ -15,7 +15,7 @@ final class TranslationKeysTest extends TestCase
     {
         $root = dirname(__DIR__, 3);
 
-        return ["{$root}/src", "{$root}/views", "{$root}/fields"];
+        return ["{$root}/src", "{$root}/views", "{$root}/config"];
     }
 
     protected static function translationFiles(): array

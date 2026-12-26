@@ -342,7 +342,7 @@ final class PluginsTest extends TestCase
             'translations/en.yaml'                => "resources-demo.greeting: Hello\n",
             'views/view.php'                      => 'View',
             'assets/css/style.css'                => 'body {}',
-            'fields/dynamic/vars.php'             => "<?php\n\nreturn fn() => ['resourcesDemo' => ['answer' => 42]];\n",
+            'config/fields/dynamic/vars.php'      => "<?php\n\nreturn fn() => ['resourcesDemo' => ['answer' => 42]];\n",
         ]);
         $this->plugins->load('resourcesDemo', $path);
 

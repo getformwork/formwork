@@ -38,7 +38,6 @@ return RectorConfig::configure()
     )
     ->withPaths([
         __DIR__ . '/config',
-        __DIR__ . '/fields',
         __DIR__ . '/src',
         __DIR__ . '/tests',
         __DIR__ . '/server.php',

@@ -212,7 +212,7 @@ class Plugins extends PluginCollection
             $this->container->onResolved(Schemes::class, static fn(Schemes $schemes) => $schemes->loadFromPath($schemesPath));
         }
 
-        if (FileSystem::isFile($varsPath = FileSystem::joinPaths($plugin->path(), 'fields/dynamic/vars.php'), assertExists: false)) {
+        if (FileSystem::isFile($varsPath = FileSystem::joinPaths($plugin->path(), 'config/fields/dynamic/vars.php'), assertExists: false)) {
             $this->container->onResolved(DynamicFieldVars::class, static fn(DynamicFieldVars $dynamicFieldVars) => $dynamicFieldVars->add(require $varsPath));
         }
 

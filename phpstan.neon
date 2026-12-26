@@ -6,7 +6,6 @@ parameters:
     level: 8
     paths:
         - config
-        - fields
         - rector
         - src
         - tests
