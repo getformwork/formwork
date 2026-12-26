@@ -259,6 +259,18 @@ final class ConfigTest extends TestCase
         $this->assertSame('${name}', $config->getString('literal'));
     }
 
+    public function testEscapedValuesAreResolvedToTheOriginalOnes(): void
+    {
+        $values = ['name' => '${name}', 'nested' => ['a ${%PATH%} b ${c.d}', '\${name}', '$name', '${no spaces}', 1, null, true]];
+
+        $escaped = Config::escapeValues($values);
+        $this->assertSame('\${name}', $escaped['name']);
+
+        $config = new Config($escaped);
+        $config->resolve();
+        $this->assertSame($values, $config->toArray());
+    }
+
     public function testValuesOutsideTheConfigAreResolvedWithIt(): void
     {
         // What was escaped in the config is a literal value once it is resolved

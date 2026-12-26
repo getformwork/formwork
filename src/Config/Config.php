@@ -248,6 +248,27 @@ class Config implements ArraySerializable
     }
 
     /**
+     * Escape the references in the given values, so that they are kept literally when the config is resolved
+     *
+     * @template TKey of array-key
+     *
+     * @param array<TKey, mixed> $values
+     *
+     * @return array<TKey, mixed>
+     *
+     * @since 3.0.0
+     */
+    public static function escapeValues(array $values): array
+    {
+        array_walk_recursive($values, function (&$value): void {
+            if (is_string($value)) {
+                $value = (string) preg_replace(self::INTERPOLATION_REGEX, '\\\$0', $value);
+            }
+        });
+        return $values;
+    }
+
+    /**
      * Resolve values which are not in the config, like the defaults of a plugin
      *
      * @param array<array-key, mixed> $values
