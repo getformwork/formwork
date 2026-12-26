@@ -6,17 +6,6 @@ phpunit.xml
 
 /vendor/*
 
-# Site used to try Formwork while developing it, see `starter-site`
-/.htaccess
-/assets/
-/backup/
-/cache/
-/composer.local.json
-/composer.local.lock
-/index.php
-/logs/
-/site/
-
 /tests-coverage/
 /tests/tmp/
 
