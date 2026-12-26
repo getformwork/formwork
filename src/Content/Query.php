@@ -343,7 +343,7 @@ final class Query implements Countable, IteratorAggregate
 
         foreach ($items as $id => $item) {
             if ($this->matches($item)) {
-                $matches[$id] = Arr::map(array_keys($sort), fn(string $field): mixed => $this->contentType->comparable($item, $field, $this->contentType->value($item, $field)));
+                $matches[$id] = Arr::map(array_keys($sort), fn(string $field): mixed => $this->contentType->sortValue($item, $field));
             }
         }
 

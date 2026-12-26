@@ -16,6 +16,7 @@ use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pages;
 use Formwork\Pages\PageStatuses;
+use Formwork\Pages\PaginationFactory;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestApplication;
@@ -26,6 +27,7 @@ use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
+use UnexpectedValueException;
 
 #[CoversClass(Pages::class)]
 #[UsesApplication]
@@ -204,6 +206,114 @@ final class PagesTest extends TestCase
         $this->assertSame(['/c/'], $contentType->where('taxonomy.tag', 'contains', 'One')->get()->keys());
         $this->assertSame(['/c/', '/d/'], $contentType->where('taxonomy.tag', 'contains', 'Two')->get()->keys());
         $this->assertSame(['/b/', '/a/'], $contentType->where('template', 'blog')->sortBy('postsPerPage')->get()->keys());
+    }
+
+    /**
+     * @param array<string, string> $sort
+     */
+    #[DataProvider('provideChildrenSort')]
+    public function testChildrenAreQueriedInTheSameOrderOfTheirCollection(array $sort): void
+    {
+        $this->useOptions(['children' => ['sort' => $sort]]);
+
+        $pages = $this->pagesFromFiles([
+            '1-a/page.md'        => "---\ntitle: b 10\npublishDate: '2026-01-01'\n---\n",
+            '10-b/page.md'       => "---\ntitle: B 9\npublishDate: 2025-12-31\n---\n",
+            '2-c/page.md'        => "---\ntitle: C\npublishDate: wrong\n---\n",
+            '2-c/nested/page.md' => "---\ntitle: A\n---\n",
+            'D/page.md'          => "---\ntitle: d\n---\n",
+            'e/page.md'          => "---\ntitle: É\npublishDate: '2026-01-01'\n---\n",
+            '_hidden/page.md'    => "---\ntitle: Hidden\n---\n",
+            'wrong/page.md'      => 'No frontmatter',
+        ]);
+
+        touch($pages->path() . '2-c/page.md', (int) gmmktime(0, 0, 0, 6, 1, 2025));
+        touch($pages->path() . 'D/page.md', (int) gmmktime(0, 0, 0, 1, 5, 2026));
+
+        $contentType = $this->contentType($pages);
+
+        $this->assertCount(5, $contentType->topLevel());
+        $this->assertSame($contentType->topLevel()->keys(), $contentType->queryChildren()->ids()->toArray());
+        $this->assertSame(['/c/nested/'], $contentType->queryChildren($this->pageAt($contentType, '/c/'))->ids()->toArray());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>}>
+     */
+    public static function provideChildrenSort(): iterable
+    {
+        yield 'directories' => [[]];
+        yield 'date' => [['publishDate' => 'desc']];
+        yield 'date and title' => [['publishDate' => 'asc', 'title' => 'desc']];
+        yield 'title' => [['title' => 'asc']];
+        yield 'number' => [['num' => 'desc']];
+    }
+
+    public function testInvalidDirectionsOfTheChildrenAreRejected(): void
+    {
+        $this->useOptions(['children' => ['sort' => ['title' => 'down']]]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid direction for the option "children.sort.title"');
+        $this->pagesFromFixture()->queryChildren();
+    }
+
+    public function testQueriesArePaginatedCreatingOnlyTheirPages(): void
+    {
+        $files = [];
+
+        foreach (range(1, 7) as $i) {
+            $files["{$i}-page-{$i}/page.md"] = "---\ntitle: Page {$i}\nstatus: " . ($i === 2 ? 'draft' : 'published') . "\n---\n";
+        }
+
+        $pages = $this->pagesFromFiles($files);
+        sleep(1);
+        $contentType = $this->contentType($pages);
+        $query = $contentType->queryChildren()->where('status', 'published');
+
+        $loaded = [];
+        App::instance()->events()->on('pageLoaded', function (PageLoadedEvent $pageLoadedEvent) use (&$loaded): void {
+            $loaded[] = $pageLoadedEvent->page()->route();
+        });
+
+        $pageCollection = $contentType->paginate($query, 4, 2);
+
+        $this->assertSame(['/page-6/', '/page-7/'], $pageCollection->keys());
+        $this->assertSame(['/page-6/', '/page-7/'], $loaded);
+        $this->assertSame(2, $pageCollection->pagination()->currentPage());
+        $this->assertSame(2, $pageCollection->pagination()->pages());
+
+        // The result is the same for all the page numbers, the ones which do not exist included
+        $this->assertSame(['/page-1/', '/page-3/', '/page-4/', '/page-5/'], $contentType->paginate($query, 4, 0)->keys());
+        $this->assertSame(['/page-6/', '/page-7/'], $contentType->paginate($query, 4, 100)->keys());
+        $this->assertCount(1, $this->cache);
+
+        $this->assertSame([], $contentType->paginate($query->where('title', 'Missing'), 4, 1)->keys());
+    }
+
+    public function testQueriesAreFilteredByTaxonomy(): void
+    {
+        $pages = $this->pagesFromFiles([
+            'a/post.md' => "---\ntitle: A\ntaxonomy:\n    tag: [Rock Music, Live]\n---\n",
+            'b/post.md' => "---\ntitle: B\ntaxonomy:\n    tag: 'rock music, Studio'\n---\n",
+            'c/post.md' => "---\ntitle: C\ntaxonomy:\n    tag: [Studio]\n    place: [Rome]\n---\n",
+            'd/post.md' => "---\ntitle: D\n---\n",
+        ]);
+        sleep(1);
+        $contentType = $this->contentType($pages);
+        $query = $contentType->query();
+        $find = static fn(array $taxonomy, bool $slug = true): array => $contentType->havingTaxonomy($query, $taxonomy, $slug)->ids()->toArray();
+
+        // Terms can be written in different ways
+        $this->assertSame(['/a/', '/b/'], $find(['tag' => ['rock-music']]));
+        $this->assertSame(['/a/'], $find(['tag' => ['Rock Music']], false));
+        $this->assertSame(['/a/', '/b/', '/c/'], $find(['tag' => ['live', 'studio']]));
+        $this->assertSame(['/c/'], $find(['tag' => ['studio'], 'place' => ['rome']]));
+
+        $cached = count($this->cache);
+        $this->assertSame([], $find(['tag' => ['missing']]));
+        $this->assertSame([], $find(['tag' => ['another']]));
+        $this->assertCount($cached + 1, $this->cache, 'Missing terms do not fill the cache');
     }
 
     public function testPagesRespondToTheRoutesTheyDefine(): void
@@ -762,6 +872,7 @@ final class PagesTest extends TestCase
             $app->schemes(),
             $app->getService(PageFactory::class),
             $app->getService(PageCollectionFactory::class),
+            $app->getService(PaginationFactory::class),
             $app->getService(PageStatuses::class),
             $app->events(),
             $this->cache,

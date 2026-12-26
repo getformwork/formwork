@@ -2,24 +2,28 @@
 
 namespace Formwork\Pages;
 
+use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Pagination as BasePagination;
 use Formwork\Pages\Traits\PaginationUri;
 use Formwork\Router\Router;
 use Formwork\Site;
 
 /**
- * @extends BasePagination<Page>
+ * @extends BasePagination<mixed>
  */
 class Pagination extends BasePagination
 {
     use PaginationUri;
 
+    /**
+     * @param AbstractCollection<mixed> $collection
+     */
     public function __construct(
-        PageCollection $pageCollection,
+        AbstractCollection $collection,
         int $length,
         protected Site $site,
         protected Router $router,
     ) {
-        parent::__construct($pageCollection, $length);
+        parent::__construct($collection, $length);
     }
 }

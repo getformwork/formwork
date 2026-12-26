@@ -196,6 +196,18 @@ abstract class ContentType
     }
 
     /**
+     * Get the value used to sort an item by a field
+     *
+     * @internal
+     *
+     * @param array<string, mixed> $item
+     */
+    public function sortValue(array $item, string $field): mixed
+    {
+        return $this->comparable($item, $field, $this->value($item, $field));
+    }
+
+    /**
      * Get the order of the items of a query which does not have its own, with the direction by field
      *
      * If empty the items are in the order they are read

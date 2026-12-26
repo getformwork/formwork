@@ -3,6 +3,7 @@
 namespace Formwork\Tests\Unit\Pages;
 
 use Formwork\App;
+use Formwork\Collections\Collection;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\Pagination;
@@ -26,6 +27,15 @@ final class PaginationFactoryTest extends TestCase
         $this->assertInstanceOf(Pagination::class, $pagination);
         $this->assertSame(5, $pagination->length());
         $this->assertSame(1, $pagination->pages(), 'An empty collection still has a single page');
+    }
+
+    public function testCurrentPageIsTheNearestExistingOne(): void
+    {
+        $paginationFactory = new PaginationFactory(App::instance(), $this->createStub(Router::class));
+
+        foreach ([-1 => 1, 0 => 1, 2 => 2, 9 => 3] as $currentPage => $expected) {
+            $this->assertSame($expected, $paginationFactory->make(Collection::from(range(1, 5)), 2, $currentPage)->currentPage());
+        }
     }
 
     public function testEachCallBuildsAnIndependentPagination(): void

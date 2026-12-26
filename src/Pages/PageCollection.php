@@ -50,10 +50,19 @@ class PageCollection extends AbstractCollection implements Paginable
      */
     public function paginate(int $length, int $currentPage): static
     {
-        $pagination = $this->paginationFactory->make($this, max(0, $length));
-        $pagination->setCurrentPage(max(1, min($currentPage, $pagination->pages())));
+        $pagination = $this->paginationFactory->make($this, $length, $currentPage);
 
-        $pageCollection = $this->slice($pagination->offset(), $pagination->length());
+        return $this->slice($pagination->offset(), $pagination->length())->withPagination($pagination);
+    }
+
+    /**
+     * Get a copy of the collection which is the current page of a pagination
+     *
+     * @internal
+     */
+    public function withPagination(Pagination $pagination): static
+    {
+        $pageCollection = $this->clone();
         $pageCollection->pagination = $pagination;
         return $pageCollection;
     }

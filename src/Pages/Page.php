@@ -20,11 +20,9 @@ use Formwork\Pages\Traits\PageUri;
 use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Utils\Arr;
-use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
-use InvalidArgumentException;
 use LogicException;
 use Stringable;
 
@@ -636,22 +634,10 @@ class Page extends Model implements Stringable
             return $this->get($key);
         }
 
-        $publishDate = $this->rawValue('publishDate');
-
-        // Integers are accepted as timestamps, since YAML parses unquoted dates as such
-        if (is_int($publishDate)) {
-            return $publishDate;
-        }
-
-        if (is_string($publishDate) && $publishDate !== '') {
-            try {
-                return Date::toTimestamp($publishDate, [$this->app()->config()->getString('system.date.dateFormat'), $this->app()->config()->getString('system.date.datetimeFormat')]);
-            } catch (InvalidArgumentException) {
-                // Pages with unparsable dates are sorted as if the date were missing
-            }
-        }
-
-        return $this->contentFile()?->lastModifiedTime() ?? time();
+        // Pages with missing or unparsable dates are sorted by their last modified time
+        return $this->pages()->publishTime($this->rawValue('publishDate'))
+            ?? $this->contentFile()?->lastModifiedTime()
+            ?? time();
     }
 
     /**

@@ -25,9 +25,11 @@ use Formwork\Schemes\Schemes;
 use Formwork\Templates\Templates;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
+use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
+use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 use RuntimeException;
 use UnexpectedValueException;
@@ -102,6 +104,7 @@ final class Pages extends ContentType
         private readonly Schemes $schemes,
         private readonly PageFactory $pageFactory,
         private readonly PageCollectionFactory $pageCollectionFactory,
+        private readonly PaginationFactory $paginationFactory,
         private readonly PageStatuses $pageStatuses,
         private readonly EventDispatcher $eventDispatcher,
         ?CacheInterface $cache = null,
@@ -250,6 +253,76 @@ final class Pages extends ContentType
     }
 
     /**
+     * Create a query on the children of a page, or on the pages of the first level, sorted as `$page->children()`
+     *
+     * Unlike this, only the pages which are requested are created
+     *
+     * @throws UnexpectedValueException If the direction of sorting is invalid
+     *
+     * @return Query<Page, PageCollection>
+     */
+    public function queryChildren(?Page $page = null): Query
+    {
+        $query = $this->where('parent', $page?->route() ?? '/');
+
+        foreach ($this->childrenSort($page) as $field => $direction) {
+            $query = $query->sortBy($field, $direction);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Get a page of the results of a query, creating only its pages
+     *
+     * @param Query<Page, PageCollection> $query
+     * @param int                         $length      Number of pages per page
+     * @param int                         $currentPage Current page number
+     *
+     * @see PageCollection::paginate()
+     */
+    public function paginate(Query $query, int $length, int $currentPage): PageCollection
+    {
+        // All the paths are requested at once, so that the cached result is the same for any page number
+        $paths = $query->select('relativePath');
+
+        $pagination = $this->paginationFactory->make($paths, $length, $currentPage);
+        $paths = $paths->slice($pagination->offset(), $pagination->length());
+
+        return $this->createCollection(array_column($paths->toArray(), 'relativePath'))->withPagination($pagination);
+    }
+
+    /**
+     * Get only the pages of a query having the specified taxonomy terms
+     *
+     * @param Query<Page, PageCollection> $query
+     * @param array<string, list<string>> $taxonomy Taxonomy terms to filter by
+     * @param bool                        $slug     Whether the provided terms are slugs
+     *
+     * @see PageCollection::havingTaxonomy()
+     *
+     * @return Query<Page, PageCollection>
+     */
+    public function havingTaxonomy(Query $query, array $taxonomy, bool $slug = false): Query
+    {
+        foreach ($taxonomy as $name => $terms) {
+            if ($slug) {
+                $terms = $this->termsFromSlugs($name, $terms);
+            }
+
+            $query = $terms !== []
+                ? $query->where(static function (Criteria $criteria) use ($name, $terms): void {
+                    foreach ($terms as $term) {
+                        $criteria->orWhere("taxonomy.{$name}", 'contains', $term);
+                    }
+                })
+                : $query->where('route', 'in', []);
+        }
+
+        return $query;
+    }
+
+    /**
      * Save a page, moving its files if needed
      *
      * @param string|null $language Code of the language to save the page in, or `null` for the one of the page
@@ -366,20 +439,14 @@ final class Pages extends ContentType
      */
     public function childrenOf(?Page $page): PageCollection
     {
-        $scheme = $page?->scheme() ?? $this->scheme();
-
         $pageCollection = $this->under($page?->relativePath() ?? DIRECTORY_SEPARATOR);
 
         // Sorting is stable, so the first criterion must be the last to be applied
-        foreach (array_reverse($scheme->options()->get('children.sort', [])) as $key => $direction) {
+        foreach (array_reverse($this->childrenSort($page)) as $key => $direction) {
             $values = Arr::map($pageCollection->toArray(), fn(Page $page): mixed => $page->sortValue($key));
 
             $pageCollection = $pageCollection->sort(
-                direction: match ($direction) {
-                    'asc'   => SORT_ASC,
-                    'desc'  => SORT_DESC,
-                    default => throw new UnexpectedValueException(sprintf('Invalid direction for the option "children.sort.%s", "asc" or "desc" expected', $key)),
-                },
+                direction: $direction,
                 type: array_all($values, fn(mixed $value): bool => is_int($value)) ? SORT_NUMERIC : SORT_NATURAL,
                 sortBy: $values,
             );
@@ -588,6 +655,39 @@ final class Pages extends ContentType
     /**
      * @internal
      */
+    public function sortValue(array $item, string $field): mixed
+    {
+        return $field === 'publishDate'
+            ? $this->publishTime($item['publishDate'] ?? null) ?? $item['lastModifiedTime']
+            : parent::sortValue($item, $field);
+    }
+
+    /**
+     * Get the timestamp of a publish date, or `null` if it is missing or cannot be parsed
+     *
+     * @internal
+     */
+    public function publishTime(mixed $publishDate): ?int
+    {
+        // Integers are accepted as timestamps, since YAML parses unquoted dates as such
+        if (is_int($publishDate)) {
+            return $publishDate;
+        }
+
+        if (!is_string($publishDate) || $publishDate === '') {
+            return null;
+        }
+
+        try {
+            return Date::toTimestamp($publishDate, $this->dateFormats());
+        } catch (InvalidArgumentException) {
+            return null;
+        }
+    }
+
+    /**
+     * @internal
+     */
     public function expiration(array $fields): ?int
     {
         return array_intersect(['isPublished', 'status', '*'], $fields) !== [] ? $this->nextStatusChange : null;
@@ -631,6 +731,52 @@ final class Pages extends ContentType
 
             yield $item['route'] => $item;
         }
+    }
+
+    /**
+     * Get the fields used to sort the children of a page, or the pages of the first level, as defined by the respective scheme
+     *
+     * @throws UnexpectedValueException If the direction of sorting is invalid
+     *
+     * @return array<string, \SORT_ASC|\SORT_DESC>
+     */
+    private function childrenSort(?Page $page): array
+    {
+        $sort = [];
+
+        foreach (($page?->scheme() ?? $this->scheme())->options()->get('children.sort', []) as $field => $direction) {
+            $sort[$field] = match ($direction) {
+                'asc'   => SORT_ASC,
+                'desc'  => SORT_DESC,
+                default => throw new UnexpectedValueException(sprintf('Invalid direction for the option "children.sort.%s", "asc" or "desc" expected', $field)),
+            };
+        }
+
+        return $sort;
+    }
+
+    /**
+     * Get the taxonomy terms used by the pages which correspond to the given slugs
+     *
+     * All the terms are requested at once, so that wrong slugs do not fill the cache
+     *
+     * @param list<string> $slugs
+     *
+     * @return list<string>
+     */
+    private function termsFromSlugs(string $taxonomy, array $slugs): array
+    {
+        $terms = [];
+
+        foreach ($this->query()->select('template', 'taxonomy') as $page) {
+            foreach ((array) $this->comparable($page, "taxonomy.{$taxonomy}", $page['taxonomy'][$taxonomy] ?? []) as $term) {
+                if (is_string($term) && !isset($terms[$term]) && in_array(Str::slug($term), $slugs, true)) {
+                    $terms[$term] = $term;
+                }
+            }
+        }
+
+        return array_values($terms);
     }
 
     /**

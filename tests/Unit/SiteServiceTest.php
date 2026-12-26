@@ -12,6 +12,7 @@ use Formwork\Languages\Languages;
 use Formwork\Pages\PageCollectionFactory;
 use Formwork\Pages\PageFactory;
 use Formwork\Pages\Pages;
+use Formwork\Pages\PaginationFactory;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Site;
@@ -83,6 +84,7 @@ final class SiteServiceTest extends TestCase
         $container->define(Schemes::class, App::instance()->schemes());
         $container->define(PageFactory::class, App::instance()->getService(PageFactory::class));
         $container->define(PageCollectionFactory::class, App::instance()->getService(PageCollectionFactory::class));
+        $container->define(PaginationFactory::class, App::instance()->getService(PaginationFactory::class));
 
         return $container;
     }

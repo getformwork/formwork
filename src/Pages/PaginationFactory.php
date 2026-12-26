@@ -3,6 +3,7 @@
 namespace Formwork\Pages;
 
 use Formwork\App;
+use Formwork\Collections\AbstractCollection;
 use Formwork\Router\Router;
 
 final class PaginationFactory
@@ -14,9 +15,15 @@ final class PaginationFactory
 
     /**
      * Create a new Pagination instance
+     *
+     * @param AbstractCollection<mixed> $collection
+     * @param int                       $currentPage Current page number. If there is no such page the nearest one is used
      */
-    public function make(PageCollection $pageCollection, int $length): Pagination
+    public function make(AbstractCollection $collection, int $length, int $currentPage = 1): Pagination
     {
-        return new Pagination($pageCollection, $length, $this->app->site(), $this->router);
+        $pagination = new Pagination($collection, max(0, $length), $this->app->site(), $this->router);
+        $pagination->setCurrentPage(max(1, min($currentPage, $pagination->pages())));
+
+        return $pagination;
     }
 }
