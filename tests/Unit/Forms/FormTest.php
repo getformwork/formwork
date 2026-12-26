@@ -294,6 +294,33 @@ final class FormTest extends TestCase
         $this->assertSame([], $form->uploadedFiles());
     }
 
+    public function testDisabledFieldsMissingFromTheRequestKeepTheirValue(): void
+    {
+        $form = $this->createForm('contact', [
+            'name'  => $this->createField('name', ['type' => 'text']),
+            'email' => $this->createField('email', ['type' => 'email', 'required' => true, 'disabled' => true]),
+            'role'  => $this->createField('role', ['type' => 'text', 'disabled' => true, 'value' => 'editor']),
+        ]);
+
+        $form->processRequest($this->createRequest(RequestMethod::POST, input: ['name' => 'Test User']));
+
+        $this->assertTrue($form->isValid());
+        $this->assertSame(['name' => 'Test User'], $form->data()->toArray());
+        $this->assertSame('editor', $form->fields()->get('role')?->value());
+    }
+
+    public function testDisabledFieldsInTheRequestAreNotIgnored(): void
+    {
+        $form = $this->createForm('contact', [
+            'role' => $this->createField('role', ['type' => 'text', 'disabled' => true, 'value' => 'editor']),
+        ]);
+
+        $form->processRequest($this->createRequest(RequestMethod::POST, input: ['role' => 'admin']));
+
+        // Whoever handles the form can refuse the change
+        $this->assertSame(['role' => 'admin'], $form->data()->toArray());
+    }
+
     public function testPreserveEmptyPreservesEmptyFields(): void
     {
         $fields = [

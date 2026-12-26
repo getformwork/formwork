@@ -63,6 +63,7 @@ fields:
         label: Parent
         collection@: content('pages').where('allowsChildren', true).get.withoutPageAndDescendants(page)
         allowSite: true
+        disabled@: page.isLocked
 
     template:
         type: template

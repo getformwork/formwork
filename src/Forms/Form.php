@@ -44,6 +44,8 @@ class Form
     /**
      * Process the form submission from the given request
      *
+     * Disabled fields missing from the request keep their value and are not in the form data
+     *
      * @param bool $uploadFiles   Whether to process file uploads
      * @param bool $preserveEmpty Whether to preserve the value of empty fields
      */
@@ -63,20 +65,23 @@ class Form
                 $request->files()->toArray(),
             );
 
+            // Browsers do not submit disabled fields, so the ones missing from the request keep their value
+            $fields = $this->fields->filter(fn($field) => !$field->isDisabled() || Arr::has($this->requestData, $field->name()));
+
             // Set field values from request data
             // (explicitly use a `null` default to correctly handle fields missing from the request)
-            $this->fields->setValues($this->requestData, null);
+            $fields->setValues($this->requestData, null);
 
             // Validate all fields
-            $this->valid = $this->fields->isValid();
+            $this->valid = $fields->isValid();
 
             // Process uploads only if validation passed
             if ($this->valid && $uploadFiles) {
-                $this->processUploads();
+                $this->processUploads($fields);
             }
 
             // Set form data (must be done after validation and uploads)
-            $this->formData = new FormData($this->fields
+            $this->formData = new FormData($fields
                 ->filter(fn($field) => !$field instanceof UploadField && ($preserveEmpty || !$field->isEmpty()))
                 ->extract('value'));
         }
@@ -161,11 +166,11 @@ class Form
     }
 
     /**
-     * Handle file uploads for all upload fields
+     * Handle file uploads for all the given upload fields
      */
-    private function processUploads(): void
+    private function processUploads(FieldCollection $fields): void
     {
-        foreach ($this->fields as $field) {
+        foreach ($fields as $field) {
             if (!$field instanceof UploadField || $field->isEmpty()) {
                 continue;
             }
