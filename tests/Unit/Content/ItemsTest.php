@@ -14,7 +14,6 @@ use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Values\DateValue;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
-use Formwork\Templates\TemplateFactory;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -202,7 +201,6 @@ final class ItemsTest extends TestCase
         $container = new Container();
         $container->define(Config::class, new Config(['system' => ['content' => ['path' => '/other-content']]], resolved: true));
         $container->define(Schemes::class, $this->schemes);
-        $container->define(TemplateFactory::class, App::instance()->getService(TemplateFactory::class));
         $container->define('cache.queries', new ArrayCache());
 
         $contentTypes = new ContentTypes($container, $this->schemes);
@@ -238,7 +236,6 @@ final class ItemsTest extends TestCase
             'events',
             new Config(['system' => ['content' => ['path' => TESTS_TMP_PATH . '/content'], 'date' => $config->get('system.date')]], resolved: true),
             $this->schemes,
-            App::instance()->getService(TemplateFactory::class),
             $cache,
         );
     }

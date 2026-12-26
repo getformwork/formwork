@@ -4,8 +4,6 @@ namespace Formwork\Templates;
 
 use Closure;
 use Formwork\App;
-use Formwork\Content\Item;
-use Formwork\Pages\Page;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\FileSystem;
 use Formwork\View\Exceptions\RenderingException;
@@ -89,15 +87,14 @@ class Template implements Stringable
      */
     public function render(array $vars = []): string
     {
-        /** @var Item|Page|null $displayed */
-        $displayed = $vars['page'] ?? $vars['item'] ?? null;
+        $page = $vars['page'] ?? null;
 
-        $isCurrent = $displayed?->isCurrent() ?? false;
+        $isCurrentPage = $page?->isCurrent() ?? false;
 
         $controllerVars = $this->loadController($vars) ?? [];
 
         // Render correct page if the controller has changed the current one
-        if ($isCurrent && !$displayed->isCurrent()) {
+        if ($isCurrentPage && !$page->isCurrent()) {
             return $this->renderCurrentPage();
         }
 
@@ -139,7 +136,7 @@ class Template implements Stringable
             throw new RenderingException(sprintf('The controller of the template "%s" must return an array of variables, %s returned', $this->name, get_debug_type($controllerVars)));
         }
 
-        if (($overridden = array_intersect(array_keys($controllerVars), ['page', ...(isset($vars['item']) ? ['item'] : []), ...array_keys($this->vars)])) !== []) {
+        if (($overridden = array_intersect(array_keys($controllerVars), ['page', ...array_keys($this->vars)])) !== []) {
             throw new RenderingException(sprintf('The controller of the template "%s" cannot override the following variables: "%s"', $this->name, implode('", "', $overridden)));
         }
 

@@ -170,14 +170,12 @@ final class PageController extends AbstractController
      */
     private function getPageResponse(Page $page, ?ResponseStatus $responseStatus = null): Response
     {
-        $current = $this->app->currentPage();
-        $requestedPage = $current instanceof Page ? $current : $this->app->setCurrentPage($page);
+        $requestedPage = $this->app->currentPage() ?? $this->app->setCurrentPage($page);
 
         $output = $requestedPage->render();
 
         // The template controller may have changed the current page (e.g. to the error page)
-        $current = $this->app->currentPage();
-        $page = $current instanceof Page ? $current : $requestedPage;
+        $page = $this->app->currentPage() ?? $requestedPage;
 
         $this->events->dispatch(new PageOutputEvent($page, $output));
 

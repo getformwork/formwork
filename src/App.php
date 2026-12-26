@@ -9,7 +9,6 @@ use Formwork\Commands\Commands;
 use Formwork\Config\Config;
 use Formwork\Content\ContentServiceProvider;
 use Formwork\Content\ContentTypes;
-use Formwork\Content\Item;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Events\ExceptionThrownEvent;
@@ -82,9 +81,9 @@ final class App
     private bool $loaded = false;
 
     /**
-     * Get the page or the item being displayed, if any
+     * Get the page being displayed, if any
      */
-    private Page|Item|null $currentPage = null;
+    private ?Page $currentPage = null;
 
     /**
      * @param string $rootPath Installation root path
@@ -263,27 +262,21 @@ final class App
     }
 
     /**
-     * Get the page being displayed, if any. It can also be an item of another content type with its own route
+     * Get the page being displayed, if any
      *
      * @since 3.0.0
      */
-    public function currentPage(): Page|Item|null
+    public function currentPage(): ?Page
     {
         return $this->currentPage;
     }
 
     /**
-     * Set the page or the item being displayed
-     *
-     * @template T of Page|Item
-     *
-     * @param T $page
-     *
-     * @return T
+     * Set the page being displayed
      *
      * @since 3.0.0
      */
-    public function setCurrentPage(Page|Item $page): Page|Item
+    public function setCurrentPage(Page $page): Page
     {
         return $this->currentPage = $page;
     }
@@ -439,8 +432,6 @@ final class App
 
         // Plugin routes go before the system ones, which end with the route of the pages
         $this->plugins()->loadRoutes($this->router(), 'site');
-
-        $this->contentTypes()->loadRoutes($this->router());
 
         $this->router()->loadFromFile($this->config()->getString('system.routes.files.system'));
 

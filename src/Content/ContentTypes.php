@@ -4,8 +4,6 @@ namespace Formwork\Content;
 
 use Closure;
 use Formwork\Collections\AbstractCollection;
-use Formwork\Controllers\ItemsController;
-use Formwork\Router\Router;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
 use Formwork\Utils\Str;
@@ -75,33 +73,6 @@ final class ContentTypes
         }
 
         return array_values(array_unique($names));
-    }
-
-    /**
-     * Add the routes of the content types whose items have their own pages
-     *
-     * If an item does not exist the route does not match
-     *
-     * @internal
-     */
-    public function loadRoutes(Router $router): void
-    {
-        foreach ($this->names() as $name) {
-            // The other content types are not created if they are not needed
-            if (!$this->schemes->has("content.{$name}") || $this->schemes->get("content.{$name}")->options()->get('route') === null) {
-                continue;
-            }
-
-            $items = $this->get($name);
-
-            if ($items instanceof Items && ($route = $items->route()) !== null) {
-                $router->addRoute("content.{$name}", $route)
-                    ->action(ItemsController::class . '@load')
-                    ->actionParameters(['items' => $items])
-                    ->methods('GET', 'POST')
-                    ->where('id', static fn(string $value): bool => $items->has($value));
-            }
-        }
     }
 
     /**
