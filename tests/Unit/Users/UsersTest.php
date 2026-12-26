@@ -10,11 +10,13 @@ use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Events\UserAfterDeleteEvent;
 use Formwork\Users\Events\UserAfterSaveEvent;
 use Formwork\Users\Events\UserBeforeDeleteEvent;
 use Formwork\Users\Events\UserBeforeSaveEvent;
+use Formwork\Users\Exceptions\DefaultUserImageDeletionException;
+use Formwork\Users\Exceptions\EmailAlreadyUsedException;
+use Formwork\Users\Exceptions\UsernameAlreadyUsedException;
 use Formwork\Users\RoleCollection;
 use Formwork\Users\User;
 use Formwork\Users\UserCollection;
@@ -253,9 +255,9 @@ final class UsersTest extends TestCase
         $this->writeAccount(['username' => 'user', 'fullname' => 'Test User']);
 
         // On case-insensitive file systems the account would be overwritten even if the case is different
-        $translatedException = $this->captureException(TranslatedException::class, fn() => $this->users()->save($this->makeUser(['username' => $username, 'fullname' => 'Another User'])));
+        $exception = $this->captureException(UsernameAlreadyUsedException::class, fn() => $this->users()->save($this->makeUser(['username' => $username, 'fullname' => 'Another User'])));
 
-        $this->assertSame('user.cannotCreate.alreadyExists', $translatedException->getLanguageString());
+        $this->assertSame('user.cannotCreate.alreadyExists', $exception->getLanguageString());
         $this->assertSame('Test User', $this->readAccount('user')['fullname']);
         $this->assertSame(['user'], $this->users()->all()->keys());
     }
@@ -278,9 +280,9 @@ final class UsersTest extends TestCase
         $user = $this->user($users, 'another-user');
         $user->set('email', $email);
 
-        $translatedException = $this->captureException(TranslatedException::class, static fn() => $users->save($user));
+        $exception = $this->captureException(EmailAlreadyUsedException::class, static fn() => $users->save($user));
 
-        $this->assertSame('user.cannotChangeEmail.alreadyUsed', $translatedException->getLanguageString());
+        $this->assertSame('user.cannotChangeEmail.alreadyUsed', $exception->getLanguageString());
         $this->assertSame('another-user@example.test', $this->readAccount('another-user')['email']);
     }
 
@@ -408,7 +410,7 @@ final class UsersTest extends TestCase
         $this->writeAccount(['username' => 'user']);
         $users = $this->users();
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(DefaultUserImageDeletionException::class);
         $users->deleteImage($this->user($users, 'user'));
     }
 

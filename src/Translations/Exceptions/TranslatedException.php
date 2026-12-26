@@ -5,7 +5,7 @@ namespace Formwork\Translations\Exceptions;
 use Exception;
 use Throwable;
 
-class TranslatedException extends Exception
+abstract class TranslatedException extends Exception
 {
     /**
      * @param string     $message        Exception message

@@ -2,10 +2,14 @@
 
 namespace Formwork\Tests\Unit\Http;
 
+use Formwork\Http\Exceptions\DestinationPathTooLongException;
+use Formwork\Http\Exceptions\FileAlreadyExistsException;
+use Formwork\Http\Exceptions\FileNameTooLongException;
+use Formwork\Http\Exceptions\UploadedFileMoveException;
+use Formwork\Http\Exceptions\UploadFailedException;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -42,9 +46,9 @@ final class UploadedFileTest extends TestCase
         $this->assertFalse($uploadedFile->isUploaded());
         $this->assertSame($error === UPLOAD_ERR_NO_FILE, $uploadedFile->isEmpty());
 
-        $translatedException = $this->captureException(TranslatedException::class, static fn() => $uploadedFile->move(TESTS_TMP_PATH, 'file.txt'));
-        $this->assertSame($translation, $translatedException->getLanguageString());
-        $this->assertStringContainsString($message, $translatedException->getMessage());
+        $exception = $this->captureException(UploadFailedException::class, static fn() => $uploadedFile->move(TESTS_TMP_PATH, 'file.txt'));
+        $this->assertSame($translation, $exception->getLanguageString());
+        $this->assertStringContainsString($message, $exception->getMessage());
     }
 
     /**
@@ -63,7 +67,7 @@ final class UploadedFileTest extends TestCase
 
     public function testMoveRejectsTooLongFileNames(): void
     {
-        $this->expectException(TranslatedException::class);
+        $this->expectException(FileNameTooLongException::class);
         $this->expectExceptionMessageIsOrContains('File name too long');
 
         $this->uploadedFile(UPLOAD_ERR_OK)->move(TESTS_TMP_PATH, str_repeat('a', FileSystem::MAX_NAME_LENGTH + 1));
@@ -71,7 +75,7 @@ final class UploadedFileTest extends TestCase
 
     public function testMoveRejectsTooLongDestinationPaths(): void
     {
-        $this->expectException(TranslatedException::class);
+        $this->expectException(DestinationPathTooLongException::class);
         $this->expectExceptionMessageIsOrContains('Destination path too long');
 
         $this->uploadedFile(UPLOAD_ERR_OK)->move(str_repeat('a/', (int) (FileSystem::MAX_PATH_LENGTH / 2)), 'file.txt');
@@ -79,9 +83,9 @@ final class UploadedFileTest extends TestCase
 
     public function testMoveAcceptsFileNamesOfTheMaximumLength(): void
     {
-        $translatedException = $this->captureException(TranslatedException::class, fn() => $this->uploadedFile(UPLOAD_ERR_OK)->move(TESTS_TMP_PATH, str_repeat('a', FileSystem::MAX_NAME_LENGTH)));
+        $exception = $this->captureException(UploadedFileMoveException::class, fn() => $this->uploadedFile(UPLOAD_ERR_OK)->move(TESTS_TMP_PATH, str_repeat('a', FileSystem::MAX_NAME_LENGTH)));
         // The name is accepted, then PHP refuses to move a file that was not uploaded through HTTP
-        $this->assertSame('upload.error.cannotMoveToDestination', $translatedException->getLanguageString());
+        $this->assertSame('upload.error.cannotMoveToDestination', $exception->getLanguageString());
     }
 
     public function testMoveDoesNotReplaceAnExistingFileUnlessOverwriteIsEnabled(): void
@@ -89,11 +93,11 @@ final class UploadedFileTest extends TestCase
         FileSystem::write(TESTS_TMP_PATH . '/existing.txt', 'existing');
         $uploadedFile = $this->uploadedFile(UPLOAD_ERR_OK);
 
-        $exception = $this->captureException(TranslatedException::class, static fn() => $uploadedFile->move(TESTS_TMP_PATH, 'existing.txt'));
+        $exception = $this->captureException(FileAlreadyExistsException::class, static fn() => $uploadedFile->move(TESTS_TMP_PATH, 'existing.txt'));
         $this->assertSame('upload.error.alreadyExists', $exception->getLanguageString());
 
         // Not an HTTP upload, so PHP refuses the move after the checks above have passed
-        $exception = $this->captureException(TranslatedException::class, static fn() => $uploadedFile->move(TESTS_TMP_PATH, 'existing.txt', overwrite: true));
+        $exception = $this->captureException(UploadedFileMoveException::class, static fn() => $uploadedFile->move(TESTS_TMP_PATH, 'existing.txt', overwrite: true));
         $this->assertSame('upload.error.cannotMoveToDestination', $exception->getLanguageString());
 
         $this->assertSame('existing', FileSystem::read(TESTS_TMP_PATH . '/existing.txt'));

@@ -6,10 +6,15 @@ use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Files\Events\FileAfterReplaceEvent;
 use Formwork\Files\Events\FileAfterUploadEvent;
+use Formwork\Files\Exceptions\DestinationNotAllowedException;
+use Formwork\Files\Exceptions\InvalidFileNameException;
+use Formwork\Files\Exceptions\InvalidSvgException;
+use Formwork\Files\Exceptions\MimeTypeNotAllowedException;
+use Formwork\Http\Exceptions\UploadException;
+use Formwork\Http\Exceptions\UploadFailedException;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Images\Image;
 use Formwork\Sanitizer\SvgSanitizer;
-use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\MimeType;
@@ -53,6 +58,8 @@ class FileUploader
      * Upload a file to the destination and return the corresponding File instance
      *
      * @param ?array<string> $allowedMimeTypes
+     *
+     * @throws UploadException If the file cannot be uploaded
      */
     public function upload(UploadedFile $uploadedFile, string $destinationPath, ?string $name = null, ?array $allowedMimeTypes = null, bool $overwrite = false): File
     {
@@ -65,7 +72,7 @@ class FileUploader
             : MimeType::toExtension($mimeType);
 
         if (($slug = Str::slug($name ?? pathinfo($uploadedFile->clientName(), PATHINFO_FILENAME))) === '') {
-            throw new TranslatedException('Invalid file name', 'upload.error.fileName');
+            throw new InvalidFileNameException();
         }
 
         $file = $this->store($uploadedFile, $destinationPath, "{$slug}.{$extension}", $mimeType, $overwrite);
@@ -77,6 +84,8 @@ class FileUploader
 
     /**
      * Replace the given file with an uploaded one of the same MIME type, keeping its name
+     *
+     * @throws UploadException If the file cannot be uploaded
      *
      * @since 2.4.0
      */
@@ -96,20 +105,21 @@ class FileUploader
      *
      * @param array<string> $allowedMimeTypes
      *
-     * @throws TranslatedException If the file was not uploaded or its MIME type is not allowed
+     * @throws UploadFailedException       If the file was not uploaded
+     * @throws MimeTypeNotAllowedException If the MIME type of the file is not allowed
      *
      * @since 2.4.0
      */
     protected function validateUploadedFile(UploadedFile $uploadedFile, array $allowedMimeTypes): string
     {
         if (!$uploadedFile->isUploaded()) {
-            throw new TranslatedException(sprintf('Cannot upload file "%s": %s', $uploadedFile->fieldName(), $uploadedFile->getErrorMessage()), $uploadedFile->getErrorTranslationString());
+            throw new UploadFailedException($uploadedFile);
         }
 
         $mimeType = MimeType::fromFile($uploadedFile->tempPath());
 
         if (!in_array($mimeType, $allowedMimeTypes, true)) {
-            throw new TranslatedException(sprintf('Invalid mime type %s for file uploads', $mimeType), 'upload.error.mimeType');
+            throw new MimeTypeNotAllowedException($mimeType);
         }
 
         return $mimeType;
@@ -118,7 +128,8 @@ class FileUploader
     /**
      * Move an uploaded file to the destination with the given filename and return the corresponding File instance
      *
-     * @throws TranslatedException If the destination is not allowed
+     * @throws DestinationNotAllowedException If the destination is not allowed
+     * @throws UploadException                If the file cannot be sanitized or moved
      *
      * @since 2.4.0
      */
@@ -127,7 +138,7 @@ class FileUploader
         $resolvedPath = FileSystem::resolvePath($destinationPath);
 
         if (!array_any($this->baseDestinations, fn(string $basePath) => Path::isRelativeTo($resolvedPath, FileSystem::resolvePath($basePath)))) {
-            throw new TranslatedException('Invalid destination path', 'upload.error.cannotMoveToDestination');
+            throw new DestinationNotAllowedException();
         }
 
         // Sanitize SVG images before they are moved, so that unsafe data never reaches the destination
@@ -156,14 +167,14 @@ class FileUploader
     /**
      * Sanitize an SVG image in place
      *
-     * @throws TranslatedException If the SVG image cannot be sanitized
+     * @throws InvalidSvgException If the SVG image cannot be sanitized
      */
     protected function sanitizeSvg(string $path): void
     {
         try {
             $data = new SvgSanitizer()->sanitize(FileSystem::read($path));
         } catch (InvalidArgumentException|UnexpectedValueException $e) {
-            throw new TranslatedException(sprintf('Cannot sanitize SVG image: %s', $e->getMessage()), 'upload.error.invalidSvg', previous: $e);
+            throw new InvalidSvgException($e);
         }
 
         FileSystem::write($path, $data);

@@ -10,11 +10,13 @@ use Formwork\Events\EventDispatcher;
 use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Http\Session\Session;
 use Formwork\Schemes\Schemes;
-use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Users\Events\UserAfterDeleteEvent;
 use Formwork\Users\Events\UserAfterSaveEvent;
 use Formwork\Users\Events\UserBeforeDeleteEvent;
 use Formwork\Users\Events\UserBeforeSaveEvent;
+use Formwork\Users\Exceptions\DefaultUserImageDeletionException;
+use Formwork\Users\Exceptions\EmailAlreadyUsedException;
+use Formwork\Users\Exceptions\UsernameAlreadyUsedException;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
@@ -133,9 +135,10 @@ class Users extends ContentType
     /**
      * Save a user
      *
-     * @throws LogicException      If the user has no username
-     * @throws TranslatedException If the username or the e-mail address are already used by another user
-     * @throws ValidationException If a modified value, or any value if the user is new, is not valid
+     * @throws LogicException               If the user has no username
+     * @throws UsernameAlreadyUsedException If the username is already used by another user
+     * @throws EmailAlreadyUsedException    If the e-mail address is already used by another user
+     * @throws ValidationException          If a modified value, or any value if the user is new, is not valid
      */
     public function save(User $user): void
     {
@@ -188,12 +191,12 @@ class Users extends ContentType
     /**
      * Delete the image of a user, who is saved without it
      *
-     * @throws TranslatedException If the user has no image
+     * @throws DefaultUserImageDeletionException If the user has no image
      */
     public function deleteImage(User $user): void
     {
         if ($user->image() === null) {
-            throw new TranslatedException('Cannot delete default user image', 'user.image.cannotDelete.defaultImage');
+            throw new DefaultUserImageDeletionException();
         }
 
         $user->set('image', null);
@@ -267,21 +270,21 @@ class Users extends ContentType
     /**
      * Ensure that no other user has the same username, also with a different case as files may not be distinguished by it
      *
-     * @throws TranslatedException If the username is already used
+     * @throws UsernameAlreadyUsedException If the username is already used
      */
     private function checkUsername(User $user, string $username): void
     {
         $existingUsername = array_find($this->store->ids(), static fn(string $id): bool => strcasecmp($id, $username) === 0);
 
         if ($existingUsername !== null && $this->find($existingUsername) !== $user) {
-            throw new TranslatedException(sprintf('Cannot save the user "%s", the username is already used', $username), 'user.cannotCreate.alreadyExists');
+            throw new UsernameAlreadyUsedException($username);
         }
     }
 
     /**
      * Ensure that no other user has the same e-mail address, only if it has been changed
      *
-     * @throws TranslatedException If the e-mail address is already used
+     * @throws EmailAlreadyUsedException If the e-mail address is already used
      */
     private function checkEmail(User $user, string $username, ?string $previousEmail): void
     {
@@ -293,7 +296,7 @@ class Users extends ContentType
 
         foreach ($this->store->all() as $id => $data) {
             if ($id !== $username && strcasecmp((string) ($data['email'] ?? ''), $email) === 0) {
-                throw new TranslatedException(sprintf('Cannot change the email of the user "%s", the address is already used', $username), 'user.cannotChangeEmail.alreadyUsed');
+                throw new EmailAlreadyUsedException($username);
             }
         }
     }

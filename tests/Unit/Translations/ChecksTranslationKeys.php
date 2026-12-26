@@ -35,8 +35,11 @@ trait ChecksTranslationKeys
 
                 preg_match_all('/->translate\(\s*[\'"]([A-Za-z0-9_.]+)[\'"]/', $contents, $matches);
 
-                // Language strings of translated exceptions
-                preg_match_all('/new TranslatedException\((?:[^;]*?),\s*\'([a-z][A-Za-z0-9_.]+)\'\s*[,)]/s', $contents, $exceptionMatches);
+                // Language strings of translated exceptions, which pass them to the constructor after the message
+                $exceptionMatches = [1 => []];
+                if (str_ends_with($file, 'Exception.php')) {
+                    preg_match_all('/parent::__construct\([^;]*?,\s*\'([a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)\'\s*[,)]/s', $contents, $exceptionMatches);
+                }
 
                 foreach ([...$matches[1], ...$exceptionMatches[1]] as $key) {
                     // Keys ending with a dot are completed at runtime

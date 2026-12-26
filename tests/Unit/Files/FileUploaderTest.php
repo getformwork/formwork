@@ -7,16 +7,20 @@ use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Files\Events\FileAfterReplaceEvent;
 use Formwork\Files\Events\FileAfterUploadEvent;
+use Formwork\Files\Exceptions\DestinationNotAllowedException;
+use Formwork\Files\Exceptions\InvalidFileNameException;
+use Formwork\Files\Exceptions\InvalidSvgException;
+use Formwork\Files\Exceptions\MimeTypeNotAllowedException;
 use Formwork\Files\File;
 use Formwork\Files\FileFactory;
 use Formwork\Files\FileUploader;
 use Formwork\Files\FileUriGenerator;
+use Formwork\Http\Exceptions\UploadFailedException;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Translations\Exceptions\TranslatedException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,7 +43,7 @@ final class FileUploaderTest extends TestCase
         $uploadedFile = $this->uploadedFile($error, 'big.jpg');
         $fileUploader = new FileUploader($this->config(['jpg']), new FileFactory(new Container(), $this->config(['jpg'])));
 
-        $exception = $this->captureException(TranslatedException::class, fn(): File => $fileUploader->upload($uploadedFile, TESTS_TMP_PATH));
+        $exception = $this->captureException(UploadFailedException::class, fn(): File => $fileUploader->upload($uploadedFile, TESTS_TMP_PATH));
 
         $this->assertSame($languageString, $exception->getLanguageString());
     }
@@ -65,7 +69,7 @@ final class FileUploaderTest extends TestCase
         $uploadedFile = $this->uploadedFile(UPLOAD_ERR_OK, 'payload.bin', $temp);
         $fileUploader = new FileUploader($this->config(['jpg']), new FileFactory(new Container(), $this->config(['jpg'])));
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(MimeTypeNotAllowedException::class);
         $this->expectExceptionMessageIsOrContains('Invalid mime type text/plain');
         $fileUploader->upload($uploadedFile, TESTS_TMP_PATH);
     }
@@ -77,7 +81,7 @@ final class FileUploaderTest extends TestCase
         $uploadedFile = $this->uploadedFile(UPLOAD_ERR_OK, 'payload.txt', $temp);
         $fileUploader = new FileUploader($this->config(['txt'], ['/allowed']), new FileFactory(new Container(), $this->config(['txt'], ['/allowed'])));
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(DestinationNotAllowedException::class);
         $this->expectExceptionMessageIsOrContains('Invalid destination path');
         $fileUploader->upload($uploadedFile, '/outside');
     }
@@ -92,7 +96,7 @@ final class FileUploaderTest extends TestCase
             new FileFactory(new Container(), $this->config(['txt'])),
         );
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(DestinationNotAllowedException::class);
         $this->expectExceptionMessageIsOrContains('Invalid destination path');
         $fileUploader->upload($this->movableUpload($temp, 'payload.txt'), TESTS_TMP_PATH . '/allowed/../outside');
     }
@@ -107,7 +111,7 @@ final class FileUploaderTest extends TestCase
             new FileFactory(new Container(), $this->config(['txt'])),
         );
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(DestinationNotAllowedException::class);
         $this->expectExceptionMessageIsOrContains('Invalid destination path');
         $fileUploader->upload($this->movableUpload($temp, 'payload.txt'), TESTS_TMP_PATH . '/allowed-evil');
     }
@@ -168,7 +172,7 @@ final class FileUploaderTest extends TestCase
         $uploadedFile = $this->movableUpload($temp, 'image.jpg');
         $fileUploader = new FileUploader($this->config(['jpg']), new FileFactory(new Container(), $this->config(['jpg'])));
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(MimeTypeNotAllowedException::class);
         $this->expectExceptionMessageIsOrContains('Invalid mime type text/plain');
         $fileUploader->upload($uploadedFile, TESTS_TMP_PATH);
     }
@@ -184,7 +188,7 @@ final class FileUploaderTest extends TestCase
 
         $restricted = new FileUploader($this->config(['txt']), new FileFactory(new Container(), $this->config(['txt'])));
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(MimeTypeNotAllowedException::class);
         $this->expectExceptionMessageIsOrContains('Invalid mime type text/plain');
         $restricted->upload($this->movableUpload($temp, 'payload.txt'), TESTS_TMP_PATH, allowedMimeTypes: ['image/png']);
     }
@@ -199,7 +203,7 @@ final class FileUploaderTest extends TestCase
         $uploaded->method('clientName')->willReturn('!!!.txt');
         $fileFactory = new FileFactory($this->fileFactoryContainer(new File(TESTS_TMP_PATH . '/payload.txt')), $this->config(['txt']));
 
-        $this->expectException(TranslatedException::class);
+        $this->expectException(InvalidFileNameException::class);
         $this->expectExceptionMessageIsOrContains('Invalid file name');
         new FileUploader($this->config(['txt']), $fileFactory)->upload($uploaded, TESTS_TMP_PATH);
     }
@@ -228,9 +232,9 @@ final class FileUploaderTest extends TestCase
         FileSystem::createDirectory(TESTS_TMP_PATH . '/uploads');
         $fileUploader = new FileUploader($this->config(['svg'], [TESTS_TMP_PATH]), App::instance()->getService(FileFactory::class));
 
-        $translatedException = $this->captureException(TranslatedException::class, fn() => $fileUploader->upload($this->movableUpload($temp, 'icon.svg'), TESTS_TMP_PATH . '/uploads'));
+        $exception = $this->captureException(InvalidSvgException::class, fn() => $fileUploader->upload($this->movableUpload($temp, 'icon.svg'), TESTS_TMP_PATH . '/uploads'));
 
-        $this->assertSame('upload.error.invalidSvg', $translatedException->getLanguageString());
+        $this->assertSame('upload.error.invalidSvg', $exception->getLanguageString());
         $this->assertFileDoesNotExist(TESTS_TMP_PATH . '/uploads/icon.svg');
     }
 
@@ -298,9 +302,9 @@ final class FileUploaderTest extends TestCase
         $fileFactory = App::instance()->getService(FileFactory::class);
         $fileUploader = new FileUploader($this->config(['txt', 'svg']), $fileFactory);
 
-        $translatedException = $this->captureException(TranslatedException::class, fn() => $fileUploader->replace($this->movableUpload($temp, 'image.svg'), $fileFactory->make(TESTS_TMP_PATH . '/files/notes.txt')));
+        $exception = $this->captureException(MimeTypeNotAllowedException::class, fn() => $fileUploader->replace($this->movableUpload($temp, 'image.svg'), $fileFactory->make(TESTS_TMP_PATH . '/files/notes.txt')));
 
-        $this->assertSame('upload.error.mimeType', $translatedException->getLanguageString());
+        $this->assertSame('upload.error.mimeType', $exception->getLanguageString());
         $this->assertSame('old content', FileSystem::read(TESTS_TMP_PATH . '/files/notes.txt'));
     }
 
