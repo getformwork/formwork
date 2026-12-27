@@ -1,0 +1,158 @@
+date.distance.ago: 'před %s'
+date.distance.in: 'za %s'
+date.duration.days: ['den', 'dny']
+date.duration.hours: ['hod.', 'hod.']
+date.duration.minutes: ['min.', 'min.']
+date.duration.months: ['měs.', 'měs.']
+date.duration.seconds: ['sek.', 'sek.']
+date.duration.weeks: ['týd.', 'týd.']
+date.duration.years: ['rok', 'roky']
+date.months.long: ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec']
+date.months.short: ['Led', 'Úno', 'Bře', 'Dub', 'Kvě', 'Čer', 'Čvc', 'Srp', 'Zář', 'Říj', 'Lis', 'Pro']
+date.never: nikdy
+date.noDate: Žádné datum
+date.now: nyní
+date.today: Dnes
+date.weekdays.long: ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota']
+date.weekdays.short: ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So']
+fields.array.add: Přidat
+fields.array.remove: Odebrat
+fields.date.nextHour: Další hodina
+fields.date.nextMinute: Další minuta
+fields.date.nextMonth: Další měsíc
+fields.date.previousHour: Předchozí hodina
+fields.date.previousMinute: Předchozí minuta
+fields.date.previousMonth: Předchozí měsíc
+fields.error.invalidEmail: Neplatná e-mailová adresa
+fields.error.invalidValue: Neplatná hodnota
+fields.error.patternMismatch: Hodnota neodpovídá požadovanému vzoru
+fields.error.requiredValue: Pole je povinné
+fields.error.stepMismatch: Hodnota neodpovídá požadovanému kroku %s
+fields.error.tooManyItems: Maximální počet položek je %d
+fields.error.valueAlreadyExists: Hodnota již existuje
+fields.error.valueTooLarge: Hodnota je větší než %s
+fields.error.valueTooLong: Hodnota je delší než požadovaných %d znaků
+fields.error.valueTooShort: Hodnota je kratší než požadovaných %d znaků
+fields.error.valueTooSmall: Hodnota je menší než %s
+fields.file.none: (Žádný)
+fields.file.uploadLabel: <strong>Klikněte</strong> pro výběr souboru k nahrání nebo <strong>přetáhněte</strong> ho sem
+fields.image.none: (Žádný)
+fields.select.empty: Žádné odpovídající možnosti
+fields.tags.remove: Odebrat
+file.metadata: Metadata
+file.metadata.alternativeText: Alternativní text
+page.attributes: Atributy
+page.cacheable: Kešovatelné
+page.content: Obsah
+page.files: Soubory
+page.image: Obrázek
+page.listed: Zveřejněno
+page.listed.description: Zveřejněné stránky jsou viditelné v menu
+page.noFiles: Žádné soubory
+page.noImage: Žádný obrázek
+page.none: (Žádný)
+page.noTags: Žádné štítky
+page.notListed: Nezveřejněno
+page.notRoutable: Nedostupné z adresy
+page.options: Možnosti
+page.page: Stránka
+page.parent: Nadřazená stránka
+page.postsPerPage: Příspěvků na stránku
+page.publishDate: Datum zveřejnění
+page.routable: Přístupné z adresy
+page.routable.description: Stránky přístupné z adresy jsou dostupné z jejich URL
+page.slug: URL část
+page.slug.suggestion: pouze písmena, čísla a pomlčky
+page.status: Stav
+page.status.notPublished: Nezveřejněno
+page.status.published: Zveřejněno
+page.status.published.description: Zveřejněné stránky jsou viditelné na webu a přístupné z jejich URL
+page.summary: Shrnutí
+page.tags: Štítky
+page.template: Šablona
+page.text: Text
+page.title: Název
+page.unpublishDate: Datum zrušení zveřejnění
+plugin.author: Autor
+plugin.description: Popis
+plugin.homepage: Domovská stránka
+plugin.license: Licence
+plugin.plugin: Plugin
+plugin.status: Stav
+plugin.status.disabled: Zakázáno
+plugin.status.enabled: Povolen
+plugin.title: Název
+plugin.version: Verze
+site.advanced: Pokročilé možnosti
+site.advanced.aliases: Alias
+site.advanced.aliases.alias: Alias
+site.advanced.aliases.description: Alias cesty webu pro mapování vlastních URI na konkrétní stránky
+site.advanced.aliases.route: Cesta
+site.advanced.metadata: HTML metadata
+site.advanced.metadata.content: Obsah
+site.advanced.metadata.description: HTML metadata pro přidání jako `<meta>` tagy do `<head>` stránky, například vlastnosti OpenGraph pro náhledy na sociálních sítích
+site.advanced.metadata.name: Název
+site.info: Info
+site.info.author: Autor
+site.info.description: Popis
+site.info.language: Jazyk
+site.info.title: Název
+site.maintenance: Údržba
+site.maintenance.enabled: Režim údržby
+site.maintenance.enabled.disabled: Zakázáno
+site.maintenance.enabled.enabled: Povoleno
+site.maintenance.page: Stránka údržby
+site.pages: Stránky
+site.pages.defaultTemplate: Výchozí šablona
+site.pages.taxonomies: Taxonomie
+site.pages.taxonomies.description: Taxonomie pro organizaci stránek, k použití v kontrolerech šablon pro filtrování stránek
+site.pages.taxonomies.noTaxonomies: Žádné taxonomie
+site.statistics: Statistiky
+site.statistics.enabled: Sledovat návštěvy stránek
+site.statistics.enabled.disabled: Zakázáno
+site.statistics.enabled.enabled: Povoleno
+site.statistics.trackLocalhost: Sledovat návštěvy z localhost
+site.statistics.trackLocalhost.disabled: Zakázáno
+site.statistics.trackLocalhost.enabled: Povoleno
+site.statistics.visitsDelay: Zpoždění návštěv
+site.statistics.visitsDelay.description: Zpoždění mezi návštěvami od stejného uživatele na stejné stránce, aby byly počítány jako různé
+upload.error: Nelze nahrát soubor. %s.
+upload.error.alreadyExists: Soubor se stejným názvem již existuje
+upload.error.cannotMoveToDestination: Nelze přesunout nahraný soubor do cílového umístění
+upload.error.cannotWrite: Nelze zapsat soubor na disk
+upload.error.destinationTooLong: Cílová cesta je příliš dlouhá
+upload.error.fileName: Neplatný název souboru
+upload.error.fileNameTooLong: Název souboru je příliš dlouhý
+upload.error.hiddenFiles: Nelze nahrát skryté soubory začínající tečkou
+upload.error.invalidSvg: Neplatný SVG obrázek
+upload.error.mimeType: Typ souboru není povolen
+upload.error.noFile: Nebyl nahrán žádný soubor
+upload.error.noTemp: Chybí dočasná složka
+upload.error.partial: Nahraný soubor byl nahrán pouze částečně
+upload.error.phpExtension: Nahrávání souboru bylo zastaveno rozšířením
+upload.error.size: Nahraný soubor překračuje maximální povolenou velikost
+user.colorScheme: Barevné schéma
+user.colorScheme.auto: Automaticky
+user.colorScheme.dark: Tmavé
+user.colorScheme.light: Světlé
+user.email: Email
+user.fullname: Celé jméno
+user.image: Obrázek
+user.language: Jazyk
+user.password: Heslo
+user.password.placeholder: Zadejte nové heslo pro změnu...
+user.role: Role
+user.role.admin: Administrátor
+user.role.editor: Editor
+user.role.user: Uživatel
+user.user: Uživatel
+user.username: Uživatelské jméno
+zip.error.alreadyExists: Archiv již existuje
+zip.error.cannotOpen: Nelze otevřít archiv
+zip.error.cannotRead: Nelze číst archiv
+zip.error.inconsistentArchive: Nekonzistentní archiv
+zip.error.invalidArgument: Neplatný argument
+zip.error.memoryFailure: Chyba paměti
+zip.error.notFound: Archiv nenalezen
+zip.error.notZipArchive: Není ZIP archiv
+zip.error.unspecified: Neurčená chyba
