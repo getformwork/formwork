@@ -1,11 +1,11 @@
 date.distance.ago: 'před %s'
 date.distance.in: 'za %s'
 date.duration.days: ['den', 'dny']
-date.duration.hours: ['hodina', 'hodiny']
-date.duration.minutes: ['minuta', 'minuty']
-date.duration.months: ['měsíc', 'měsíce']
-date.duration.seconds: ['sekunda', 'sekundy']
-date.duration.weeks: ['týden', 'týdny']
+date.duration.hours: ['hod.', 'hod.']
+date.duration.minutes: ['min.', 'min.']
+date.duration.months: ['měs.', 'měs.']
+date.duration.seconds: ['sek.', 'sek.']
+date.duration.weeks: ['týd.', 'týd.']
 date.duration.years: ['rok', 'roky']
 date.months.long: ['Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec', 'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec']
 date.months.short: ['Led', 'Úno', 'Bře', 'Dub', 'Kvě', 'Čer', 'Čvc', 'Srp', 'Zář', 'Říj', 'Lis', 'Pro']
