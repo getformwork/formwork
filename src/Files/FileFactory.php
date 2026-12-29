@@ -53,7 +53,7 @@ final class FileFactory
         $class = $this->container->build($class, $parameters);
 
         $instance = isset($method)
-            ? $this->container->call(Closure::fromCallable($class->$method(...)), $parameters)
+            ? $this->container->call(Closure::fromCallable($class->{$method}(...)), $parameters)
             : $class;
 
         if (!$instance instanceof File) {

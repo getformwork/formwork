@@ -495,7 +495,7 @@ class Router
              */
             [$controller, $method] = explode('@', $action, 2);
             $class = $this->container->build($controller, $actionParameters);
-            return $class->$method(...);
+            return $class->{$method}(...);
         }
 
         if (is_callable($action)) {

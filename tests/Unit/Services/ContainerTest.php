@@ -682,7 +682,7 @@ final class ContainerTest extends TestCase
         $container->define(CircularBFixture::class);
 
         $this->expectException(ServiceResolutionException::class);
-        $this->expectExceptionMessageIsOrContains('Already resolving "Formwork\Tests\Unit\Services\Fixtures\CircularAFixture". Resolution stack: "Formwork\Tests\Unit\Services\Fixtures\CircularAFixture", "Formwork\Tests\Unit\Services\Fixtures\CircularBFixture"');
+        $this->expectExceptionMessageIsOrContains(sprintf('Already resolving "%1$s". Resolution stack: "%1$s", "%2$s"', CircularAFixture::class, CircularBFixture::class));
         $container->get(CircularAFixture::class);
     }
 

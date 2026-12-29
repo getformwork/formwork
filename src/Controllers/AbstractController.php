@@ -97,11 +97,11 @@ abstract class AbstractController
      */
     protected function forward(string $controller, string $action, array $parameters = []): Response
     {
-        if (!is_subclass_of($controller, AbstractController::class)) {
-            throw new InvalidArgumentException(sprintf('Controllers must extend %s', AbstractController::class));
+        if (!is_subclass_of($controller, self::class)) {
+            throw new InvalidArgumentException(sprintf('Controllers must extend %s', self::class));
         }
         $instance = $this->container->build($controller);
-        return $this->container->call($instance->$action(...), $parameters);
+        return $this->container->call($instance->{$action}(...), $parameters);
     }
 
     /**

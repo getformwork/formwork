@@ -102,7 +102,7 @@ enum ResponseStatus: string
     /**
      * Get the response status from a status code
      */
-    public static function fromCode(int $code): ResponseStatus
+    public static function fromCode(int $code): self
     {
         foreach (self::cases() as $case) {
             if ($case->code() === $code) {

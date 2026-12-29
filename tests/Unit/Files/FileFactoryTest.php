@@ -156,7 +156,7 @@ final class FileFactoryTest extends TestCase
         $config = new Config(['system' => ['files' => ['metadataExtension' => '.meta.yaml']]], resolved: true);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessageIsOrContains('only instances of Formwork\Files\File are allowed');
+        $this->expectExceptionMessageIsOrContains(sprintf('only instances of %s are allowed', File::class));
         new FileFactory($container, $config)->make($path);
     }
 

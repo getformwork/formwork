@@ -205,7 +205,7 @@ final class ViewTest extends TestCase
         $view = $this->view('plain', ['name' => 'x']);
 
         $this->expectException(RenderingException::class);
-        $view->$method(...$arguments);
+        $view->{$method}(...$arguments);
     }
 
     /**

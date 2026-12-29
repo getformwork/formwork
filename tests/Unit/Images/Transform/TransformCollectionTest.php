@@ -21,7 +21,7 @@ final class TransformCollectionTest extends TestCase
         $transformCollection->add(new Resize(50, null, ResizeMode::Contain));
         $transformCollection->add(new Desaturate());
 
-        $this->assertSame('Resize(width: 50, height: null, resizeMode: \Formwork\Images\Transform\ResizeMode::Contain)|Desaturate()', $transformCollection->getSpecifier());
+        $this->assertSame(sprintf('Resize(width: 50, height: null, resizeMode: \%s::Contain)|Desaturate()', ResizeMode::class), $transformCollection->getSpecifier());
     }
 
     public function testEmptyCollectionsHaveEmptySpecifiers(): void

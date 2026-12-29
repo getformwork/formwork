@@ -621,8 +621,8 @@ final class FileSystem
         }
         if (!$overwrite) {
             self::assertExists($destination, false);
-        } elseif (FileSystem::exists($destination)) {
-            FileSystem::delete($destination, true);
+        } elseif (self::exists($destination)) {
+            self::delete($destination, true);
         }
         return self::createLink(self::readLink($source), $destination, false);
     }

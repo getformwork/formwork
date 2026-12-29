@@ -52,7 +52,7 @@ final class FileCollectionTest extends TestCase
     public function testCollectionRejectsNonFileItems(): void
     {
         $this->expectException(TypeError::class);
-        $this->expectExceptionMessageIsOrContains('must be of type Formwork\Files\File, string given');
+        $this->expectExceptionMessageIsOrContains(sprintf('must be of type %s, string given', File::class));
 
         new FileCollection($this->unchecked(['not a File']));
     }

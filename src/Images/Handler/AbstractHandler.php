@@ -63,7 +63,7 @@ abstract class AbstractHandler implements HandlerInterface
         FileSystem::write($path, $this->data);
     }
 
-    public function process(?TransformCollection $transformCollection = null, ?string $handler = null): AbstractHandler
+    public function process(?TransformCollection $transformCollection = null, ?string $handler = null): self
     {
         if (!$this->supportsTransforms()) {
             throw new RuntimeException(sprintf('Image handler of type %s does not support transforms for the current image', static::class));

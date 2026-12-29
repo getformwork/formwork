@@ -12,7 +12,7 @@ use Stringable;
  */
 class Translation
 {
-    protected ?Translation $fallback = null;
+    protected ?self $fallback = null;
 
     /**
      * @param array<string, list<string>|string> $data
@@ -25,7 +25,7 @@ class Translation
     /**
      * Set the fallback translation
      */
-    public function setFallback(?Translation $fallbackTranslation): void
+    public function setFallback(?self $fallbackTranslation): void
     {
         $this->fallback = $fallbackTranslation;
     }

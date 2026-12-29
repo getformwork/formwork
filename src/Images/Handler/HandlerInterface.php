@@ -26,14 +26,14 @@ interface HandlerInterface
      *
      * @param array<string, mixed> $options
      */
-    public static function fromPath(string $path, array $options = []): HandlerInterface;
+    public static function fromPath(string $path, array $options = []): self;
 
     /**
      * Create an image handler from a GD image
      *
      * @param array<string, mixed> $options
      */
-    public static function fromGdImage(GdImage $gdImage, array $options = []): HandlerInterface;
+    public static function fromGdImage(GdImage $gdImage, array $options = []): self;
 
     /**
      * Get the image info as an array

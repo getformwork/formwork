@@ -247,9 +247,9 @@ class Scheme implements Arrayable
      * @throws InvalidArgumentException If the scheme ID is invalid or not found
      * @throws RecursionException       If there is recursion in scheme extension
      */
-    public function extend(Scheme|string $scheme): void
+    public function extend(self|string $scheme): void
     {
-        $id = $scheme instanceof Scheme ? $scheme->id : $scheme;
+        $id = $scheme instanceof self ? $scheme->id : $scheme;
 
         if ($id === $this->id) {
             throw new InvalidArgumentException(sprintf('Scheme "%s" cannot be extended by itself', $this->id));
@@ -262,7 +262,7 @@ class Scheme implements Arrayable
         self::$extending[$this->id] = true;
 
         try {
-            $base = $scheme instanceof Scheme ? $scheme : $this->schemes->get($id);
+            $base = $scheme instanceof self ? $scheme : $this->schemes->get($id);
             $this->extendWith($base->data);
         } finally {
             unset(self::$extending[$this->id]);
@@ -294,7 +294,7 @@ class Scheme implements Arrayable
      *
      * @since 2.3.0
      */
-    public function getExtendedScheme(): ?Scheme
+    public function getExtendedScheme(): ?self
     {
         return isset($this->data['extend']) ? $this->schemes->get($this->data['extend']) : null;
     }
@@ -306,15 +306,15 @@ class Scheme implements Arrayable
      *
      * @since 2.4.0
      */
-    public function extendsScheme(Scheme|string $scheme): bool
+    public function extendsScheme(self|string $scheme): bool
     {
-        $id = $scheme instanceof Scheme ? $scheme->id : $scheme;
+        $id = $scheme instanceof self ? $scheme->id : $scheme;
 
         $extended = $this->getExtendedScheme();
 
         $visited = [$this->id => true];
 
-        while ($extended instanceof Scheme) {
+        while ($extended instanceof self) {
             $extendedId = $extended->id;
 
             if (isset($visited[$extendedId])) {

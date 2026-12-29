@@ -1,6 +1,9 @@
 <?php
 
+use Formwork\Controllers\AssetsController;
 use Formwork\Controllers\ErrorsControllerInterface;
+use Formwork\Controllers\FilesController;
+use Formwork\Controllers\PageController;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
@@ -19,49 +22,49 @@ return [
     'routes' => [
         'index' => [
             'path'    => '/',
-            'action'  => 'Formwork\Controllers\PageController@load',
+            'action'  => PageController::class . '@load',
             'methods' => ['GET', 'POST'],
         ],
         'index.pagination' => [
             'path'   => '/page/{paginationPage:number}/',
-            'action' => 'Formwork\Controllers\PageController@load',
+            'action' => PageController::class . '@load',
         ],
         'assets' => [
             'path'  => '/assets/{type}/{id}/{name}/',
             'where' => [
                 'type' => ['images'],
             ],
-            'action' => 'Formwork\Controllers\AssetsController@asset',
+            'action' => AssetsController::class . '@asset',
         ],
         'assets.template' => [
             'path'   => '/site/templates/assets/{file:all}/',
-            'action' => 'Formwork\Controllers\AssetsController@template',
+            'action' => AssetsController::class . '@template',
         ],
         'files' => [
             'path'   => '/files/{name}/',
-            'action' => 'Formwork\Controllers\FilesController@file',
+            'action' => FilesController::class . '@file',
         ],
         'taxonomy.pagination' => [
             'path'  => '/{page:all}/{taxonomy}/{taxonomyTerm:slug}/page/{paginationPage:number}/',
             'where' => [
                 'taxonomy' => fn($value, Site $site) => in_array($value, Arr::from($site->get('taxonomies')), true),
             ],
-            'action' => 'Formwork\Controllers\PageController@load',
+            'action' => PageController::class . '@load',
         ],
         'taxonomy' => [
             'path'  => '/{page:all}/{taxonomy}/{taxonomyTerm:slug}/',
             'where' => [
                 'taxonomy' => fn($value, Site $site) => in_array($value, Arr::from($site->get('taxonomies')), true),
             ],
-            'action' => 'Formwork\Controllers\PageController@load',
+            'action' => PageController::class . '@load',
         ],
         'page.pagination' => [
             'path'   => '/{page:all}/page/{paginationPage:number}/',
-            'action' => 'Formwork\Controllers\PageController@load',
+            'action' => PageController::class . '@load',
         ],
         'page' => [
             'path'    => '/{page:all}/',
-            'action'  => 'Formwork\Controllers\PageController@load',
+            'action'  => PageController::class . '@load',
             'methods' => ['GET', 'POST'],
         ],
     ],

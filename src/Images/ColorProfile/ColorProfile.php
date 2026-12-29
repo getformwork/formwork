@@ -182,7 +182,7 @@ class ColorProfile
     /**
      * Create a color profile from a file
      */
-    public static function fromFile(string $path): ColorProfile
+    public static function fromFile(string $path): self
     {
         return new self(FileSystem::read($path));
     }

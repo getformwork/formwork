@@ -447,7 +447,7 @@ class Request
     /**
      * Create a new Request instance from PHP globals
      */
-    public static function fromGlobals(): Request
+    public static function fromGlobals(): self
     {
         return new self(
             $_POST,

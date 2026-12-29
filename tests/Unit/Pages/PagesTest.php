@@ -149,8 +149,8 @@ final class PagesTest extends TestCase
         ]);
 
         foreach (['published' => ['/a/', '/c/', '/d/'], 'listed' => ['/a/', '/b/', '/d/'], 'routable' => ['/a/', '/b/', '/c/']] as $method => $expected) {
-            $this->assertSame($expected, $pages->query()->$method()->get()->keys(), $method);
-            $this->assertSame($expected, $pages->all()->$method()->keys(), $method);
+            $this->assertSame($expected, $pages->query()->{$method}()->get()->keys(), $method);
+            $this->assertSame($expected, $pages->all()->{$method}()->keys(), $method);
         }
 
         $this->assertSame(['/a/'], $pages->query()->published()->listed()->routable()->get()->keys());

@@ -404,7 +404,7 @@ class Image extends File
      * @throws UnsupportedTypeException    If the image type is unsupported
      * @throws UnsupportedFeatureException If the image does not support transforms or the conversion to another type
      */
-    public function process(?string $mimeType = null, bool $forceCache = false, bool $ignoreUnsupportedTransforms = false): Image
+    public function process(?string $mimeType = null, bool $forceCache = false, bool $ignoreUnsupportedTransforms = false): self
     {
         $mimeType ??= $this->mimeType();
 
@@ -430,7 +430,7 @@ class Image extends File
             $this->saveAs($path, $mimeType);
         }
 
-        $image = new Image($path, $this->options, $this->data);
+        $image = new self($path, $this->options, $this->data);
 
         unset($this->handler);
 
@@ -440,7 +440,7 @@ class Image extends File
     /**
      * Convert the image to GIF
      */
-    public function toGif(): Image
+    public function toGif(): self
     {
         return $this->process('image/gif');
     }
@@ -448,7 +448,7 @@ class Image extends File
     /**
      * Convert the image to JPEG
      */
-    public function toJpeg(): Image
+    public function toJpeg(): self
     {
         return $this->process('image/jpeg');
     }
@@ -456,7 +456,7 @@ class Image extends File
     /**
      * Convert the image to PNG
      */
-    public function toPng(): Image
+    public function toPng(): self
     {
         return $this->process('image/png');
     }
@@ -464,7 +464,7 @@ class Image extends File
     /**
      * Convert the image to WebP
      */
-    public function toWebp(): Image
+    public function toWebp(): self
     {
         return $this->process('image/webp');
     }
@@ -472,7 +472,7 @@ class Image extends File
     /**
      * Convert the image to AVIF
      */
-    public function toAvif(): Image
+    public function toAvif(): self
     {
         return $this->process('image/avif');
     }

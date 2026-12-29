@@ -164,7 +164,7 @@ class Page extends Model implements Stringable
     /**
      * Parent page, `null` for the pages of the first level or `false` if not determined yet
      */
-    protected Page|false|null $parent = false;
+    protected self|false|null $parent = false;
 
     /**
      * Collection of page children
@@ -620,7 +620,7 @@ class Page extends Model implements Stringable
      * Get the parent page, or `null` for the pages of the first level
      */
     #[Getter]
-    public function parent(): ?Page
+    public function parent(): ?self
     {
         if ($this->parent !== false) {
             return $this->parent;
@@ -646,7 +646,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page is the parent of the given one
      */
-    public function isParentOf(Page $page): bool
+    public function isParentOf(self $page): bool
     {
         return $page->parent() === $this;
     }
@@ -679,7 +679,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page is a child of the given one
      */
-    public function isChildOf(Page $page): bool
+    public function isChildOf(self $page): bool
     {
         return $this->parent() === $page;
     }
@@ -718,7 +718,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page is a descendant of the given one
      */
-    public function isDescendantOf(Page $page): bool
+    public function isDescendantOf(self $page): bool
     {
         return $this->ancestors()->contains($page);
     }
@@ -756,7 +756,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page is an ancestor of the given one
      */
-    public function isAncestorOf(Page $page): bool
+    public function isAncestorOf(self $page): bool
     {
         return $page->isDescendantOf($this);
     }
@@ -781,7 +781,7 @@ class Page extends Model implements Stringable
     /**
      * Check if the page is a sibling of the given one
      */
-    public function isSiblingOf(Page $page): bool
+    public function isSiblingOf(self $page): bool
     {
         return $page->siblings()->contains($this);
     }
@@ -808,7 +808,7 @@ class Page extends Model implements Stringable
      *
      * @return Page|null Previous page, or `null` if the page is the first
      */
-    public function previousSibling(): ?Page
+    public function previousSibling(): ?self
     {
         /** @var ?Page */
         return $this->inclusiveSiblings()->nth($this->index() - 1);
@@ -819,7 +819,7 @@ class Page extends Model implements Stringable
      *
      * @return Page|null Next page, or `null` if the page is the last
      */
-    public function nextSibling(): ?Page
+    public function nextSibling(): ?self
     {
         /** @var ?Page */
         return $this->inclusiveSiblings()->nth($this->index() + 1);

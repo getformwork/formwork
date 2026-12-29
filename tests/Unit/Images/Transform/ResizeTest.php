@@ -16,7 +16,7 @@ final class ResizeTest extends TestCase
 {
     public function testSpecifierListsTheArgumentsOfTheTransform(): void
     {
-        $this->assertSame('Resize(width: 50, height: 25, resizeMode: \Formwork\Images\Transform\ResizeMode::Cover)', new Resize(50, 25)->getSpecifier());
+        $this->assertSame(sprintf('Resize(width: 50, height: 25, resizeMode: \%s::Cover)', ResizeMode::class), new Resize(50, 25)->getSpecifier());
     }
 
     public function testMissingDimensionsAreComputedForEachImage(): void

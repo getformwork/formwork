@@ -299,7 +299,7 @@ class View
      *
      * @throws FileNotFoundException If the layout view file is not found
      */
-    protected function createLayoutView(string $name, array $vars = []): View
+    protected function createLayoutView(string $name, array $vars = []): self
     {
         [$namespace, $name] = $this->parseViewName($name);
         $layout = $namespace ? "@{$namespace}.layouts.{$name}" : "layouts.{$name}";
