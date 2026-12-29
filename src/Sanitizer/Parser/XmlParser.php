@@ -2,41 +2,54 @@
 
 namespace Formwork\Sanitizer\Parser;
 
-use DOMDocument;
-use DOMDocumentFragment;
-use DOMNode;
+use Dom\DocumentFragment;
+use Dom\Node;
+use Dom\XMLDocument;
+use DOMException;
 use RuntimeException;
+use UnexpectedValueException;
 
-class PhpDomParser implements DomParserInterface
+/**
+ * Parses XML markup into a document fragment
+ *
+ * @since 3.0.0
+ */
+class XmlParser implements DomParserInterface
 {
-    protected DOMDocument $dom;
-
+    /**
+     * @throws RuntimeException If the `dom` extension is not loaded
+     */
     public function __construct()
     {
         if (!extension_loaded('dom')) {
             throw new RuntimeException(sprintf('Class %s requires the extension "dom" to be enabled', static::class));
         }
-
-        $this->dom = new DOMDocument();
     }
 
-    public function parse(string $string): ?DOMDocumentFragment
+    public function parse(string $string): ?DocumentFragment
     {
-        $domDocumentFragment = $this->dom->createDocumentFragment();
-
-        if (!@$domDocumentFragment->appendXML($this->removeProlog($string))) {
+        try {
+            // Unlike with `DocumentFragment::appendXml()`, namespace declarations are kept where they are
+            $document = @XMLDocument::createFromString('<fragment>' . $this->removeProlog($string) . '</fragment>', LIBXML_NONET);
+        } catch (DOMException) {
             return null;
         }
 
-        return $domDocumentFragment;
+        $documentFragment = $document->createDocumentFragment();
+        $documentFragment->append(...$document->documentElement->childNodes ?? []);
+
+        return $documentFragment;
     }
 
-    public function serialize(?DOMNode $domNode = null): string
+    public function serialize(Node $node): string
     {
-        if ($domNode instanceof DOMDocument) {
-            $domNode = $domNode->firstElementChild;
+        $document = $node->ownerDocument;
+
+        if (!($document instanceof XMLDocument) || ($xml = $document->saveXml($node)) === false) {
+            throw new UnexpectedValueException('Cannot serialize the node as XML');
         }
-        return (string) $this->dom->saveXML($domNode);
+
+        return $xml;
     }
 
     /**

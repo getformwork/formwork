@@ -2,31 +2,46 @@
 
 namespace Formwork\Sanitizer\Parser;
 
-use DOMDocumentFragment;
-use DOMNode;
-use Masterminds\HTML5;
+use Dom\DocumentFragment;
+use Dom\HTMLDocument;
+use Dom\Node;
 use RuntimeException;
 
-class Html5Parser implements DomParserInterface
+/**
+ * Parses markup as browsers do with the content of `<body>`
+ *
+ * @since 3.0.0
+ */
+class HtmlParser implements DomParserInterface
 {
-    protected HTML5 $dom;
+    protected readonly HTMLDocument $document;
 
+    /**
+     * @throws RuntimeException If the `dom` extension is not loaded
+     */
     public function __construct()
     {
         if (!extension_loaded('dom')) {
             throw new RuntimeException(sprintf('Class %s requires the extension "dom" to be enabled', static::class));
         }
 
-        $this->dom = new HTML5();
+        $this->document = HTMLDocument::createEmpty();
     }
 
-    public function parse(string $string): ?DOMDocumentFragment
+    public function parse(string $string): DocumentFragment
     {
-        return $this->dom->loadHTMLFragment($string);
+        $body = $this->document->createElement('body');
+        $body->innerHTML = $string;
+
+        $documentFragment = $this->document->createDocumentFragment();
+        $documentFragment->append(...$body->childNodes);
+
+        return $documentFragment;
     }
 
-    public function serialize(?DOMNode $domNode = null): string
+    public function serialize(Node $node): string
     {
-        return $this->dom->saveHTML($domNode);
+        // The content of `<template>` elements is serialized too, even if it is not among their child nodes
+        return $this->document->saveHtml($node);
     }
 }

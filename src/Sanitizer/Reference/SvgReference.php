@@ -2,6 +2,9 @@
 
 namespace Formwork\Sanitizer\Reference;
 
+/**
+ * Lists the elements and attributes allowed in SVG
+ */
 class SvgReference
 {
     public const string NAMESPACE_URI = 'http://www.w3.org/2000/svg';
@@ -300,6 +303,7 @@ class SvgReference
         'xlink:title',
         'xml:space',
         'xmlns',
+        'xmlns:xlink',
         'y',
         'y1',
         'y2',

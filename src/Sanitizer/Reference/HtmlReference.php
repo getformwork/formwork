@@ -2,6 +2,9 @@
 
 namespace Formwork\Sanitizer\Reference;
 
+/**
+ * Lists the elements and attributes allowed in HTML
+ */
 class HtmlReference
 {
     /**
@@ -122,7 +125,6 @@ class HtmlReference
         'table',
         'tbody',
         'td',
-        'template',
         'textarea',
         'tfoot',
         'th',
