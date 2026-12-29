@@ -19,7 +19,7 @@ final class EventTest extends TestCase
 
     public function testPropagationIsNotStoppedByDefault(): void
     {
-        $this->assertFalse((new Event('name', []))->isPropagationStopped());
+        $this->assertFalse(new Event('name', [])->isPropagationStopped());
     }
 
     public function testPropagationCanBeStopped(): void

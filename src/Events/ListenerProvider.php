@@ -6,6 +6,8 @@ use Closure;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 /**
+ * Holds the listeners registered for each event
+ *
  * @since 2.3.0
  */
 class ListenerProvider implements ListenerProviderInterface
@@ -31,7 +33,7 @@ class ListenerProvider implements ListenerProviderInterface
     }
 
     /**
-     * Get the listeners for a given event object
+     * Get the listeners for the given event object
      *
      * @return iterable<Closure>
      */

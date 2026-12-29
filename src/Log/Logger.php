@@ -12,13 +12,15 @@ use Psr\Log\LogLevel;
 use Stringable;
 
 /**
+ * Records messages and errors to the configured log handlers
+ *
  * @since 2.3.0
  */
 class Logger extends AbstractLogger implements LoggerInterface
 {
-    public const DEFAULT_CHANNEL = 'default';
+    public const string DEFAULT_CHANNEL = 'default';
 
-    public const LOG_LEVELS = [
+    public const array LOG_LEVELS = [
         LogLevel::EMERGENCY => 0,
         LogLevel::ALERT     => 1,
         LogLevel::CRITICAL  => 2,
@@ -40,7 +42,7 @@ class Logger extends AbstractLogger implements LoggerInterface
      * @since 2.4.0
      */
     public function __construct(
-        private string $channel = self::DEFAULT_CHANNEL,
+        private readonly string $channel = self::DEFAULT_CHANNEL,
     ) {}
 
     /**
@@ -62,7 +64,7 @@ class Logger extends AbstractLogger implements LoggerInterface
     }
 
     /**
-     * Log with an arbitrary level
+     * Log a message with an arbitrary level
      *
      * @param LogLevel::* $level
      */
@@ -78,13 +80,13 @@ class Logger extends AbstractLogger implements LoggerInterface
             throw new InvalidArgumentException(sprintf('Invalid log level: "%s"', $level));
         }
 
-        $datetime = new DateTimeImmutable(sprintf('@%.6F', microtime(true)));
+        $dateTime = new DateTimeImmutable(sprintf('@%.6F', microtime(true)));
 
         foreach ($this->handlers as $handler) {
             if ($handler instanceof ChannelAwareHandlerInterface) {
-                $handler->handle($datetime, (string) $level, (string) $message, $context, $this->channel);
+                $handler->handle($dateTime, (string) $level, (string) $message, $context, $this->channel);
             } else {
-                $handler->handle($datetime, (string) $level, (string) $message, $context);
+                $handler->handle($dateTime, (string) $level, (string) $message, $context);
             }
         }
     }

@@ -5,6 +5,8 @@ namespace Formwork\Log;
 use Formwork\Log\Handler\HandlerInterface;
 
 /**
+ * Provides the logger of each channel, sharing the configured log handlers
+ *
  * @since 2.4.0
  */
 class LoggerManager

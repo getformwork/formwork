@@ -9,6 +9,8 @@ use InvalidArgumentException;
 use Psr\Log\LogLevel;
 
 /**
+ * Base class of all log handlers, which select the entries by level and channel
+ *
  * @since 2.3.0
  */
 abstract class AbstractHandler implements HandlerInterface
@@ -18,9 +20,9 @@ abstract class AbstractHandler implements HandlerInterface
      * @param list<string> $channels Channels handled by the handler, all channels if empty
      */
     public function __construct(
-        protected FormatterInterface $formatter,
-        protected string $level = LogLevel::DEBUG,
-        protected array $channels = [],
+        protected readonly FormatterInterface $formatter,
+        protected readonly string $level = LogLevel::DEBUG,
+        protected readonly array $channels = [],
     ) {
         // @phpstan-ignore isset.offset
         if (!isset(Logger::LOG_LEVELS[$level])) {
@@ -31,10 +33,10 @@ abstract class AbstractHandler implements HandlerInterface
     /**
      * @inheritDoc
      */
-    abstract public function handle(DateTimeInterface $datetime, string $level, string $message, array $context): void;
+    abstract public function handle(DateTimeInterface $dateTime, string $level, string $message, array $context): void;
 
     /**
-     * Determine if the handler should handle a log record with the given level
+     * Check if the handler should handle a log record with the given level
      *
      * @param LogLevel::* $level
      */
@@ -48,7 +50,7 @@ abstract class AbstractHandler implements HandlerInterface
     }
 
     /**
-     * Determine if the handler should handle a log record of the given channel
+     * Check if the handler should handle a log record of the given channel
      *
      * @since 2.4.0
      */

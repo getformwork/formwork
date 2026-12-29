@@ -20,7 +20,7 @@ final class LoggerTest extends TestCase
 {
     public function testDefaultChannelIsDefault(): void
     {
-        $this->assertSame('default', (new Logger())->channel());
+        $this->assertSame('default', new Logger()->channel());
     }
 
     public function testRecordsCarryTheChannelOfTheLogger(): void
@@ -43,7 +43,7 @@ final class LoggerTest extends TestCase
              */
             public array $messages = [];
 
-            public function handle(DateTimeInterface $datetime, string $level, string $message, array $context): void
+            public function handle(DateTimeInterface $dateTime, string $level, string $message, array $context): void
             {
                 $this->messages[] = $message;
             }
@@ -60,7 +60,7 @@ final class LoggerTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        (new Logger())->info('message');
+        new Logger()->info('message');
     }
 
     public function testRecordsAreForwardedToTheHandlers(): void
@@ -72,12 +72,12 @@ final class LoggerTest extends TestCase
         $logger->log(LogLevel::WARNING, 'Something happened', ['key' => 'value']);
 
         $this->assertCount(1, $recordingHandler->records);
-        [$datetime, $level, $message, $context, $channel] = $recordingHandler->records[0];
+        [$dateTime, $level, $message, $context, $channel] = $recordingHandler->records[0];
         $this->assertSame('default', $channel);
         $this->assertSame('warning', $level);
         $this->assertSame('Something happened', $message);
         $this->assertSame(['key' => 'value'], $context);
-        $this->assertInstanceOf(DateTimeImmutable::class, $datetime);
+        $this->assertInstanceOf(DateTimeImmutable::class, $dateTime);
     }
 
     public function testEveryHandlerReceivesTheRecordInOrder(): void

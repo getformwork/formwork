@@ -1,6 +1,6 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Log;
 
 use Formwork\Config\Config;
 use Formwork\Log\Formatter\JsonFormatter;
@@ -9,8 +9,8 @@ use Formwork\Log\Handler\FileHandler;
 use Formwork\Log\Handler\StderrHandler;
 use Formwork\Log\Logger;
 use Formwork\Log\LoggerManager;
+use Formwork\Log\LogServiceProvider;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\LoggerServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
@@ -19,9 +19,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionProperty;
 
-#[CoversClass(LoggerServiceLoader::class)]
+#[CoversClass(LogServiceProvider::class)]
 #[UsesTempDirectory]
-final class LoggerServiceLoaderTest extends TestCase
+final class LoggerServiceTest extends TestCase
 {
     public function testLoggerWithoutHandlersIsCreated(): void
     {
@@ -102,11 +102,11 @@ final class LoggerServiceLoaderTest extends TestCase
     {
         $logger = $this->load([$config]);
 
-        $handlers = (new ReflectionProperty(Logger::class, 'handlers'))->getValue($logger);
+        $handlers = new ReflectionProperty(Logger::class, 'handlers')->getValue($logger);
 
         $this->assertCount(1, $handlers);
         $this->assertInstanceOf($handler, $handlers[0]);
-        $this->assertInstanceOf($formatter, (new ReflectionProperty($handlers[0], 'formatter'))->getValue($handlers[0]));
+        $this->assertInstanceOf($formatter, new ReflectionProperty($handlers[0], 'formatter')->getValue($handlers[0]));
     }
 
     /**
@@ -147,7 +147,7 @@ final class LoggerServiceLoaderTest extends TestCase
     public function testUnknownHandlerTypesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown log handler type: syslog');
+        $this->expectExceptionMessageIsOrContains('Unknown log handler type: syslog');
 
         $this->load([['type' => 'syslog']]);
     }
@@ -155,7 +155,7 @@ final class LoggerServiceLoaderTest extends TestCase
     public function testHandlersWithoutATypeAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown log handler type: ');
+        $this->expectExceptionMessageIsOrContains('Unknown log handler type: ');
 
         $this->load([['path' => TESTS_TMP_PATH . '/app.log']]);
     }
@@ -163,7 +163,7 @@ final class LoggerServiceLoaderTest extends TestCase
     public function testUnknownFormattersAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unknown log formatter: xml');
+        $this->expectExceptionMessageIsOrContains('Unknown log formatter: xml');
 
         $this->load([['type' => 'file', 'path' => TESTS_TMP_PATH . '/app.log', 'formatter' => 'xml']]);
     }
@@ -182,9 +182,10 @@ final class LoggerServiceLoaderTest extends TestCase
     private function loadManager(array $handlers): LoggerManager
     {
         $container = new Container();
+        new LogServiceProvider()->register($container);
         $container->define(Container::class, $container);
-        $config = new Config(['system' => ['logs' => ['handlers' => $handlers]]], resolved: true);
+        $container->define(Config::class, new Config(['system' => ['logs' => ['handlers' => $handlers]]], resolved: true));
 
-        return (new LoggerServiceLoader($container, $config))->load($container);
+        return $container->get(LoggerManager::class);
     }
 }

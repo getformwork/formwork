@@ -18,14 +18,14 @@ final class EventDispatcherTest extends TestCase
     {
         $event = new Event('event', []);
 
-        $this->assertSame($event, (new EventDispatcher())->dispatch($event));
+        $this->assertSame($event, new EventDispatcher()->dispatch($event));
     }
 
     public function testEventsWithoutListenersAreReturnedUntouched(): void
     {
         $event = new Event('event', ['a' => 1]);
 
-        $result = (new EventDispatcher())->dispatch($event);
+        $result = new EventDispatcher()->dispatch($event);
 
         $this->assertSame(['a' => 1], $result->data());
         $this->assertFalse($result->isPropagationStopped());
@@ -211,7 +211,7 @@ final class EventDispatcherTest extends TestCase
             $called = true;
         });
 
-        (new EventDispatcher($listenerProvider))->dispatch(new Event('event', []));
+        new EventDispatcher($listenerProvider)->dispatch(new Event('event', []));
 
         $this->assertTrue($called);
     }

@@ -1,12 +1,13 @@
 <?php
 
-namespace Formwork\Cms\Events;
+namespace Formwork\Events;
 
-use Formwork\Events\Event;
 use Formwork\Http\Request;
 use Throwable;
 
 /**
+ * Dispatched when an exception is thrown, with the exception and the request
+ *
  * @since 2.3.0
  */
 class ExceptionThrownEvent extends Event

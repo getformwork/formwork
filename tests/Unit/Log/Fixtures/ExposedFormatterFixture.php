@@ -7,7 +7,7 @@ use Formwork\Log\Formatter\AbstractFormatter;
 
 final class ExposedFormatterFixture extends AbstractFormatter
 {
-    public function format(DateTimeInterface $datetime, string $level, string $message, array $context): string
+    public function format(DateTimeInterface $dateTime, string $level, string $message, array $context): string
     {
         return $this->interpolate($message, $context);
     }

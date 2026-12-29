@@ -6,24 +6,29 @@ use DateTimeInterface;
 use Formwork\Log\Logger;
 
 /**
+ * Formats log entries as lines of text
+ *
  * @since 2.3.0
  */
 class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterInterface
 {
-    public const DATE_FORMAT = 'Y-m-d H:i:s.u';
+    public const string DATE_FORMAT = 'Y-m-d H:i:s.u';
 
+    /**
+     * @param bool $withContext Whether to include the context of the log entries
+     */
     public function __construct(
-        private bool $withContext = true,
+        private readonly bool $withContext = true,
     ) {}
 
     /**
      * @inheritDoc
      */
-    public function format(DateTimeInterface $datetime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): string
+    public function format(DateTimeInterface $dateTime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): string
     {
         return sprintf(
             '[%s] %s.%s: %s',
-            $datetime->format(self::DATE_FORMAT),
+            $dateTime->format(self::DATE_FORMAT),
             $channel,
             strtoupper($level),
             rtrim(implode(' ', [
@@ -34,7 +39,7 @@ class TextFormatter extends AbstractFormatter implements ChannelAwareFormatterIn
     }
 
     /**
-     * Format the context array as JSON or empty string if the context is empty
+     * Format the context as JSON, or return an empty string if it is empty
      *
      * @param array<mixed> $context
      */

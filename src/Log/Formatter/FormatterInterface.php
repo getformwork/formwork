@@ -6,6 +6,8 @@ use DateTimeInterface;
 use Psr\Log\LogLevel;
 
 /**
+ * Interface for log formatters
+ *
  * @since 2.3.0
  */
 interface FormatterInterface
@@ -16,5 +18,5 @@ interface FormatterInterface
      * @param LogLevel::*  $level
      * @param array<mixed> $context
      */
-    public function format(DateTimeInterface $datetime, string $level, string $message, array $context): string;
+    public function format(DateTimeInterface $dateTime, string $level, string $message, array $context): string;
 }

@@ -22,14 +22,14 @@ final class JsonFormatterTest extends TestCase
 
     public function testChannelIsIncludedInTheEntry(): void
     {
-        $entry = $this->decode((new JsonFormatter())->format($this->date, 'info', 'message', [], 'panel'));
+        $entry = $this->decode(new JsonFormatter()->format($this->date, 'info', 'message', [], 'panel'));
 
         $this->assertSame('panel', $entry['channel']);
     }
 
     public function testEntriesAreJsonObjects(): void
     {
-        $entry = $this->decode((new JsonFormatter())->format($this->date, 'info', 'message', ['a' => 1]));
+        $entry = $this->decode(new JsonFormatter()->format($this->date, 'info', 'message', ['a' => 1]));
 
         $this->assertSame(['datetime', 'channel', 'level', 'message', 'context'], array_keys($entry));
         $this->assertSame('2025-01-02T03:04:05.123456+00:00', $entry['datetime']);
@@ -40,14 +40,14 @@ final class JsonFormatterTest extends TestCase
 
     public function testLevelIsPreservedAsGiven(): void
     {
-        $entry = $this->decode((new JsonFormatter())->format($this->date, 'warning', 'message', []));
+        $entry = $this->decode(new JsonFormatter()->format($this->date, 'warning', 'message', []));
 
         $this->assertSame('warning', $entry['level']);
     }
 
     public function testPlaceholdersAreInterpolatedAndContextIsPreserved(): void
     {
-        $entry = $this->decode((new JsonFormatter())->format($this->date, 'info', 'User {username}', ['username' => 'user']));
+        $entry = $this->decode(new JsonFormatter()->format($this->date, 'info', 'User {username}', ['username' => 'user']));
 
         $this->assertSame('User user', $entry['message']);
         $this->assertSame(['username' => 'user'], $entry['context']);
@@ -55,7 +55,7 @@ final class JsonFormatterTest extends TestCase
 
     public function testEntriesAreSingleLines(): void
     {
-        $line = (new JsonFormatter())->format($this->date, 'info', "line one\nline two\r", ['text' => "a\nb"]);
+        $line = new JsonFormatter()->format($this->date, 'info', "line one\nline two\r", ['text' => "a\nb"]);
 
         $this->assertDoesNotMatchRegularExpression('/[\r\n]/', $line);
         $this->assertSame('line one\nline two\r', $this->decode($line)['message']);
@@ -63,28 +63,28 @@ final class JsonFormatterTest extends TestCase
 
     public function testEmptyContextIsAnEmptyList(): void
     {
-        $line = (new JsonFormatter())->format($this->date, 'info', 'message', []);
+        $line = new JsonFormatter()->format($this->date, 'info', 'message', []);
 
         $this->assertSame([], $this->decode($line)['context']);
     }
 
     public function testUnicodeAndSlashesAreNotEscapedNeedlessly(): void
     {
-        $line = (new JsonFormatter())->format($this->date, 'info', 'è /path', []);
+        $line = new JsonFormatter()->format($this->date, 'info', 'è /path', []);
 
         $this->assertSame('è /path', $this->decode($line)['message']);
     }
 
     public function testDatesInTheContextUseTheJsonDateFormat(): void
     {
-        $entry = $this->decode((new JsonFormatter())->format($this->date, 'info', 'message', ['when' => $this->date]));
+        $entry = $this->decode(new JsonFormatter()->format($this->date, 'info', 'message', ['when' => $this->date]));
 
         $this->assertSame('2025-01-02T03:04:05.123456+00:00', $entry['context']['when']);
     }
 
     public function testExceptionsAreDescribedInTheContext(): void
     {
-        $entry = $this->decode((new JsonFormatter())->format($this->date, 'error', 'message', [
+        $entry = $this->decode(new JsonFormatter()->format($this->date, 'error', 'message', [
             'exception' => new RuntimeException('failure', 3, new LogicException('cause')),
         ]));
 
@@ -97,7 +97,7 @@ final class JsonFormatterTest extends TestCase
 
     public function testInvalidUtf8DoesNotMakeLoggingFail(): void
     {
-        $line = (new JsonFormatter())->format($this->date, 'info', "invalid \xff byte", ['value' => "\xff"]);
+        $line = new JsonFormatter()->format($this->date, 'info', "invalid \xff byte", ['value' => "\xff"]);
 
         // Invalid bytes are replaced with U+FFFD
         $decoded = json_decode($line, true);
@@ -107,7 +107,7 @@ final class JsonFormatterTest extends TestCase
 
     public function testNonFiniteNumbersDoNotMakeLoggingFail(): void
     {
-        $line = (new JsonFormatter())->format($this->date, 'info', 'message', ['value' => INF, 'other' => NAN]);
+        $line = new JsonFormatter()->format($this->date, 'info', 'message', ['value' => INF, 'other' => NAN]);
 
         // Values that JSON cannot represent are replaced with 0
         $this->assertSame(['value' => 0, 'other' => 0], json_decode($line, true)['context'] ?? null);

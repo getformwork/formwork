@@ -3,8 +3,8 @@
 namespace Formwork\Tests\Unit\Log\Fixtures;
 
 use DateTimeInterface;
-use Formwork\Log\Logger;
 use Formwork\Log\Handler\ChannelAwareHandlerInterface;
+use Formwork\Log\Logger;
 
 final class RecordingHandlerFixture implements ChannelAwareHandlerInterface
 {
@@ -13,8 +13,8 @@ final class RecordingHandlerFixture implements ChannelAwareHandlerInterface
      */
     public array $records = [];
 
-    public function handle(DateTimeInterface $datetime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): void
+    public function handle(DateTimeInterface $dateTime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): void
     {
-        $this->records[] = [$datetime, $level, $message, $context, $channel];
+        $this->records[] = [$dateTime, $level, $message, $context, $channel];
     }
 }

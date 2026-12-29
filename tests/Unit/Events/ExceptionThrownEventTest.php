@@ -1,9 +1,9 @@
 <?php
 
-namespace Formwork\Tests\Unit\Cms\Events;
+namespace Formwork\Tests\Unit\Events;
 
 use Exception;
-use Formwork\Cms\Events\ExceptionThrownEvent;
+use Formwork\Events\ExceptionThrownEvent;
 use Formwork\Http\Request;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,7 +29,7 @@ final class ExceptionThrownEventTest extends TestCase
         $exception = new Exception('failure');
         $request = $this->request();
 
-        $data = (new ExceptionThrownEvent($exception, $request))->data();
+        $data = new ExceptionThrownEvent($exception, $request)->data();
 
         $this->assertSame(['throwable' => $exception, 'request' => $request], $data);
     }

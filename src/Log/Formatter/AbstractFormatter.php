@@ -13,14 +13,16 @@ use Throwable;
 use UnitEnum;
 
 /**
+ * Base class of all log formatters
+ *
  * @since 2.3.0
  */
 abstract class AbstractFormatter implements FormatterInterface
 {
-    abstract public function format(DateTimeInterface $datetime, string $level, string $message, array $context): string;
+    abstract public function format(DateTimeInterface $dateTime, string $level, string $message, array $context): string;
 
     /**
-     * Interpolate context values into the message placeholders
+     * Interpolate the context values into the message placeholders
      *
      * @param array<mixed> $context
      */
@@ -48,7 +50,7 @@ abstract class AbstractFormatter implements FormatterInterface
                     $type = "object {$type}";
                 }
 
-                $replacements[$placeholder] = "[$type]";
+                $replacements[$placeholder] = "[{$type}]";
             }
         }
 
@@ -131,7 +133,7 @@ abstract class AbstractFormatter implements FormatterInterface
         }
 
         if (is_resource($data)) {
-            return "[$type]";
+            return "[{$type}]";
         }
 
         return "[unknown {$type}]";

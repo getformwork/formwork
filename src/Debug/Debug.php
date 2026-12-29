@@ -3,13 +3,19 @@
 namespace Formwork\Debug;
 
 use Closure;
-use Formwork\Traits\StaticClass;
+use Error;
+use ErrorException;
+use Formwork\Utils\StaticClass;
 use Formwork\Utils\Str;
 use ReflectionFunction;
 use ReflectionReference;
+use Throwable;
 use UnexpectedValueException;
 use UnitEnum;
 
+/**
+ * Dumps values and traces errors to help debugging
+ */
 final class Debug
 {
     use StaticClass;
@@ -283,7 +289,9 @@ final class Debug
     }
 
     /**
-     * Dump data to string
+     * Dump data to a string
+     *
+     * @param bool $dumpStylesIfNeeded Whether to output the styles, if they have not been already
      *
      * @throws UnexpectedValueException If an unexpected value type is encountered during debugging
      */
@@ -301,184 +309,249 @@ final class Debug
     }
 
     /**
+     * Get the trace of a throwable, beginning with the line where it was thrown
+     *
+     * @since 3.0.0
+     *
+     * @return array<array{file?: string, line?: int, function?: string, class?: string, object?: object, type?: string, args?: list<mixed>}>
+     */
+    public static function trace(Throwable $throwable): array
+    {
+        $trace = $throwable->getTrace();
+
+        $file = $throwable->getFile();
+        $line = $throwable->getLine();
+
+        if ($throwable instanceof Error || $throwable instanceof ErrorException) {
+            // Skip the error handler which converted the error to an exception
+            if ($throwable instanceof ErrorException && ($trace[0]['function'] ?? null) === 'handleError') {
+                array_shift($trace);
+            }
+
+            if (isset($trace[0], $trace[0]['file'], $trace[0]['line']) && $trace[0]['file'] === $file && $trace[0]['line'] === $line) {
+                return $trace;
+            }
+        }
+
+        array_unshift($trace, [
+            'file' => $file,
+            'line' => $line,
+        ]);
+
+        return $trace;
+    }
+
+    /**
      * Output data
      *
      * @throws UnexpectedValueException If an unexpected value type is encountered during debugging
      */
     private static function outputData(mixed $data, int $indent = 0): string
     {
-        switch (gettype($data)) {
-            case 'boolean':
-                return '<span class="__type-bool">' . ($data ? 'true' : 'false') . '</span>';
+        return match (gettype($data)) {
+            'boolean'                       => '<span class="__type-bool">' . ($data ? 'true' : 'false') . '</span>',
+            'double', 'integer'             => '<span class="__type-number">' . (is_float($data) && is_nan($data) ? 'NAN' : $data) . '</span>',
+            'string'                        => self::outputString($data, $indent),
+            'NULL'                          => '<span class="__type-null">null</span>',
+            'array'                         => self::outputArray($data, $indent),
+            'object'                        => self::outputObject($data, $indent),
+            'resource', 'resource (closed)' => sprintf('<span class="__type-name">resource</span>(<span class="__type-name">%s</span> <span class="__note">#%d</span>)', get_resource_type($data), get_resource_id($data)),
+            default                         => throw new UnexpectedValueException('Unexpected value for debug'),
+        };
+    }
 
-            case 'double':
-            case 'integer':
-                return '<span class="__type-number">' . (is_float($data) && is_nan($data) ? 'NAN' : $data) . '</span>';
+    /**
+     * Output a string, on multiple lines if it has line breaks
+     */
+    private static function outputString(string $data, int $indent): string
+    {
+        $prefix = mb_check_encoding($data, 'UTF-8') ? '' : 'b';
+        $multiline = (bool) preg_match('/\n|\r/', $data);
 
-            case 'string':
-                $binary = !mb_check_encoding($data, 'UTF-8');
-                $multiline = (bool) preg_match('/\n|\r/', $data);
+        $data = Str::escape($data);
 
-                $data = Str::escape($data);
-
-                if ($multiline && ($lines = preg_split('/^|[\r\n]+/', $data))) {
-                    return '<span class="__type-string">' . ($binary ? 'b' : '') . '"""' . implode("\n" . str_repeat(' ', $indent + self::INDENT_SPACES), $lines) . "\n" . str_repeat(' ', $indent) . '"""</span>';
-                }
-                return '<span class="__type-string">' . ($binary ? 'b' : '') . '"' . $data . '"</span>';
-
-            case 'NULL':
-                return '<span class="__type-null">null</span>';
-
-            case 'array':
-                if ($data === []) {
-                    return sprintf("<span class=\"__type-array\">array</span>(<span class=\"__note\">0</span>) [\n%s]</span>", str_repeat(' ', $indent));
-                }
-
-                $parts = [];
-                $associative = !array_is_list($data);
-
-                foreach ($data as $key => $value) {
-                    // Guard against `$a['self'] = &$a`
-                    $referenceId = ReflectionReference::fromArrayElement($data, $key)?->getId();
-
-                    if ($referenceId !== null && in_array($referenceId, self::$arrayRefs, true)) {
-                        $output = '<span class="__note">*RECURSION*</span>';
-                    } else {
-                        if ($referenceId !== null) {
-                            self::$arrayRefs[] = $referenceId;
-                        }
-                        try {
-                            $output = self::outputData($value, $indent + self::INDENT_SPACES);
-                        } finally {
-                            if ($referenceId !== null) {
-                                array_pop(self::$arrayRefs);
-                            }
-                        }
-                    }
-
-                    $parts[] = str_repeat(' ', $indent + self::INDENT_SPACES)
-                        . ($associative ? self::outputData($key) . ' => ' : '')
-                        . ($referenceId !== null ? '<span class="__note" title="Reference">&</span>' : '')
-                        . $output
-                        . ',';
-                }
-
-                return sprintf("<span class=\"__type-array\">array</span>(<span class=\"__note\">%d</span>) [<span class=\"__formwork-dump-toggle\" onclick=\"__formwork_dump_toggle(this)\" data-target=\"__formwork-dump-id-%2\$d\">▼</span>\n<div class=\"__formwork-dump-collapsed\" id=\"__formwork-dump-id-%d\">%s</div>%s]", count($data), ++self::$counter, implode("\n", $parts), str_repeat(' ', $indent));
-
-            case 'object':
-                if ($data instanceof UnitEnum) {
-                    return sprintf('<span class="__type-name">%s</span>::<span class="__type-name">%s</span>', $data::class, $data->name);
-                }
-
-                $id = spl_object_id($data);
-
-                $class = $data::class;
-                $parts = [];
-
-                // Objects already dumped are referenced instead of being dumped again
-                if (in_array($id, self::$refs, true)) {
-                    return sprintf('<span class="__type-name">%s</span>(<span class="__note">#%d</span>) { <span class="__ref"><a href="#__formwork-dump-ref-%2$d" title="Go to reference">...</a></span> }</span>', Str::escape($class), $id);
-                }
-
-                self::$refs[] = $id;
-
-                if ($data instanceof Closure) {
-                    $reflectionFunction = new ReflectionFunction($data);
-
-                    $parameters = [];
-
-                    $typeFormatter = fn(string $type) => preg_replace_callback('/\??([^|&]+)/', fn(array $matches) => match ($matches[1]) {
-                        'bool', 'true', 'false', 'int', 'float', 'string', 'null', 'array', 'mixed', 'void', 'never', 'callable', 'iterable', 'resource' => sprintf('<span class="__type-keyword">%s</span>', $matches[0]),
-                        default                                                                                                                          => sprintf('<span class="__type-name">%s</span>', $matches[0]),
-                    }, $type);
-
-                    foreach ($reflectionFunction->getParameters() as $reflectionParameter) {
-                        $type = $reflectionParameter->getType();
-                        $parameters[] = $type
-                            ? sprintf('%s %s%s<span class="__type-property">$%s</span>', $typeFormatter((string) $type), $reflectionParameter->isVariadic() ? '...' : '', $reflectionParameter->isPassedByReference() ? '&' : '', $reflectionParameter->getName())
-                            : sprintf('%s%s<span class="__type-property">$%s</span>', $reflectionParameter->isVariadic() ? '...' : '', $reflectionParameter->isPassedByReference() ? '&' : '', $reflectionParameter->getName());
-                    }
-
-                    $returnType = $reflectionFunction->getReturnType();
-
-                    $signature = $returnType
-                        ? sprintf('<span class="__type-name">Closure</span>(%s): %s', implode(', ', $parameters), $typeFormatter((string) $returnType))
-                        : sprintf('<span class="__type-name">Closure</span>(%s)', implode(', ', $parameters));
-
-                    $meta = [
-                        'file'  => $reflectionFunction->getFileName(),
-                        'line'  => $reflectionFunction->getStartLine(),
-                        'scope' => $reflectionFunction->isStatic() ? null : $reflectionFunction->getClosureScopeClass()?->getName(),
-                        'class' => $reflectionFunction->isStatic() ? null : $reflectionFunction->getClosureCalledClass()?->getName(),
-                        'this'  => $reflectionFunction->getClosureThis(),
-                    ];
-
-                    foreach ($meta as $property => $value) {
-                        if ($value === null || $value === false) {
-                            continue;
-                        }
-                        $parts[] = str_repeat(' ', $indent + self::INDENT_SPACES)
-                            . '<span class="__type-property">' . $property . '</span>' . ': '
-                            . self::outputData($value, $indent + self::INDENT_SPACES);
-                    }
-
-                    if ($parts === []) {
-                        return sprintf(
-                            "%s (<span class=\"__ref\" id=\"__formwork-dump-ref-%d\">#%2\$d</span>) {\n%s}",
-                            $signature,
-                            $id,
-                            str_repeat(' ', $indent),
-                        );
-                    }
-
-                    return sprintf(
-                        "%s (<span class=\"__ref\" id=\"__formwork-dump-ref-%d\">#%2\$d</span>) {<span class=\"__formwork-dump-toggle\" onclick=\"__formwork_dump_toggle(this)\" data-target=\"__formwork-dump-id-%3\$d\">▼</span>\n<div class=\"__formwork-dump-collapsed\" id=\"__formwork-dump-id-%d\">%s</div>%s}",
-                        $signature,
-                        $id,
-                        ++self::$counter,
-                        implode("\n", $parts),
-                        str_repeat(' ', $indent),
-                    );
-                }
-
-                foreach ((array) $data as $property => $value) {
-                    if (str_starts_with($property, "\0*\0")) {
-                        $property = '<span class="__visibility __visibility-protected" title="Protected property">protected</span><span class="__type-property">' . Str::escape(substr($property, 3)) . '</span>';
-                    } elseif (str_starts_with($property, "\0{$class}\0")) {
-                        $property = '<span class="__visibility __visibility-private" title="Private property">private</span><span class="__type-property">' . Str::escape(substr($property, strlen("\0{$class}\0"))) . '</span>';
-                    } else {
-                        $property = '<span class="__visibility __visibility-public" title="Public property">public</span><span class="__type-property">' . Str::escape($property) . '</span>';
-                    }
-
-                    $parts[] = str_repeat(' ', $indent + self::INDENT_SPACES)
-                        . $property . ': '
-                        . self::outputData($value, $indent + self::INDENT_SPACES);
-                }
-
-                if ($parts === []) {
-                    return sprintf(
-                        "<span class=\"__type-name\">%s</span>(<span class=\"__ref\" id=\"__formwork-dump-ref-%d\">#%2\$d</span>) {\n%s}",
-                        Str::escape($class),
-                        $id,
-                        str_repeat(' ', $indent),
-                    );
-                }
-
-                return sprintf(
-                    "<span class=\"__type-name\">%s</span>(<span class=\"__ref\" id=\"__formwork-dump-ref-%d\">#%2\$d</span>) {<span class=\"__formwork-dump-toggle\" onclick=\"__formwork_dump_toggle(this)\" data-target=\"__formwork-dump-id-%3\$d\">▼</span>\n<div class=\"__formwork-dump-collapsed\" id=\"__formwork-dump-id-%d\">%s</div>%s}",
-                    Str::escape($class),
-                    $id,
-                    ++self::$counter,
-                    implode("\n", $parts),
-                    str_repeat(' ', $indent),
-                );
-
-            case 'resource':
-            case 'resource (closed)':
-                return sprintf('<span class="__type-name">resource</span>(<span class="__type-name">%s</span> <span class="__note">#%d</span>)', get_resource_type($data), get_resource_id($data));
+        if ($multiline && ($lines = preg_split('/^|[\r\n]+/', $data))) {
+            return '<span class="__type-string">' . $prefix . '"""' . implode("\n" . str_repeat(' ', $indent + self::INDENT_SPACES), $lines) . "\n" . str_repeat(' ', $indent) . '"""</span>';
         }
 
-        throw new UnexpectedValueException('Unexpected value for debug');
+        return '<span class="__type-string">' . $prefix . '"' . $data . '"</span>';
+    }
+
+    /**
+     * Output an array with its items
+     *
+     * @param array<mixed> $data
+     */
+    private static function outputArray(array $data, int $indent): string
+    {
+        if ($data === []) {
+            return sprintf("<span class=\"__type-array\">array</span>(<span class=\"__note\">0</span>) [\n%s]</span>", str_repeat(' ', $indent));
+        }
+
+        $parts = [];
+        $associative = !array_is_list($data);
+
+        foreach ($data as $key => $value) {
+            // Guard against `$a['self'] = &$a`
+            $referenceId = ReflectionReference::fromArrayElement($data, $key)?->getId();
+
+            $parts[] = str_repeat(' ', $indent + self::INDENT_SPACES)
+                . ($associative ? self::outputData($key) . ' => ' : '')
+                . ($referenceId !== null ? '<span class="__note" title="Reference">&</span>' : '')
+                . self::outputArrayItem($value, $referenceId, $indent + self::INDENT_SPACES)
+                . ',';
+        }
+
+        return sprintf('<span class="__type-array">array</span>(<span class="__note">%d</span>) [%s%s]', count($data), self::outputCollapsed($parts), str_repeat(' ', $indent));
+    }
+
+    /**
+     * Output the value of an array item, unless it is a reference to an array which contains it
+     */
+    private static function outputArrayItem(mixed $value, ?string $referenceId, int $indent): string
+    {
+        if ($referenceId === null) {
+            return self::outputData($value, $indent);
+        }
+
+        if (in_array($referenceId, self::$arrayRefs, true)) {
+            return '<span class="__note">*RECURSION*</span>';
+        }
+
+        self::$arrayRefs[] = $referenceId;
+
+        try {
+            return self::outputData($value, $indent);
+        } finally {
+            array_pop(self::$arrayRefs);
+        }
+    }
+
+    /**
+     * Output an object, or a link to it if it has been already dumped
+     */
+    private static function outputObject(object $data, int $indent): string
+    {
+        if ($data instanceof UnitEnum) {
+            return sprintf('<span class="__type-name">%s</span>::<span class="__type-name">%s</span>', $data::class, $data->name);
+        }
+
+        $id = spl_object_id($data);
+
+        // Objects already dumped are referenced instead of being dumped again
+        if (in_array($id, self::$refs, true)) {
+            return sprintf('<span class="__type-name">%s</span>(<span class="__note">#%d</span>) { <span class="__ref"><a href="#__formwork-dump-ref-%2$d" title="Go to reference">...</a></span> }</span>', Str::escape($data::class), $id);
+        }
+
+        self::$refs[] = $id;
+
+        if ($data instanceof Closure) {
+            $reflectionFunction = new ReflectionFunction($data);
+            $name = self::outputClosureSignature($reflectionFunction) . ' ';
+            $properties = self::closureProperties($reflectionFunction);
+        } else {
+            $name = sprintf('<span class="__type-name">%s</span>', Str::escape($data::class));
+            $properties = self::objectProperties($data);
+        }
+
+        $parts = [];
+
+        foreach ($properties as [$property, $value]) {
+            $parts[] = str_repeat(' ', $indent + self::INDENT_SPACES) . $property . ': ' . self::outputData($value, $indent + self::INDENT_SPACES);
+        }
+
+        return sprintf(
+            '%s(<span class="__ref" id="__formwork-dump-ref-%d">#%2$d</span>) {%s%s}',
+            $name,
+            $id,
+            $parts === [] ? "\n" : self::outputCollapsed($parts),
+            str_repeat(' ', $indent),
+        );
+    }
+
+    /**
+     * Output the button to show and hide some lines, followed by the lines
+     *
+     * @param list<string> $lines
+     */
+    private static function outputCollapsed(array $lines): string
+    {
+        return sprintf("<span class=\"__formwork-dump-toggle\" onclick=\"__formwork_dump_toggle(this)\" data-target=\"__formwork-dump-id-%1\$d\">▼</span>\n<div class=\"__formwork-dump-collapsed\" id=\"__formwork-dump-id-%1\$d\">%2\$s</div>", ++self::$counter, implode("\n", $lines));
+    }
+
+    /**
+     * Get the properties of an object, with their visibility
+     *
+     * @return iterable<array{string, mixed}>
+     */
+    private static function objectProperties(object $data): iterable
+    {
+        $privatePrefix = "\0" . $data::class . "\0";
+
+        foreach ((array) $data as $property => $value) {
+            [$visibility, $name] = match (true) {
+                str_starts_with($property, "\0*\0")        => ['protected', substr($property, 3)],
+                str_starts_with($property, $privatePrefix) => ['private', substr($property, strlen($privatePrefix))],
+                default                                    => ['public', $property],
+            };
+
+            yield [sprintf('<span class="__visibility __visibility-%s" title="%s property">%1$s</span><span class="__type-property">%s</span>', $visibility, ucfirst($visibility), Str::escape($name)), $value];
+        }
+    }
+
+    /**
+     * Get the information about a closure which is available
+     *
+     * @return iterable<array{string, mixed}>
+     */
+    private static function closureProperties(ReflectionFunction $reflectionFunction): iterable
+    {
+        $properties = [
+            'file'  => $reflectionFunction->getFileName(),
+            'line'  => $reflectionFunction->getStartLine(),
+            'scope' => $reflectionFunction->isStatic() ? null : $reflectionFunction->getClosureScopeClass()?->getName(),
+            'class' => $reflectionFunction->isStatic() ? null : $reflectionFunction->getClosureCalledClass()?->getName(),
+            'this'  => $reflectionFunction->getClosureThis(),
+        ];
+
+        foreach ($properties as $property => $value) {
+            if ($value !== null && $value !== false) {
+                yield ['<span class="__type-property">' . $property . '</span>', $value];
+            }
+        }
+    }
+
+    /**
+     * Output the parameters and the return type of a closure
+     */
+    private static function outputClosureSignature(ReflectionFunction $reflectionFunction): string
+    {
+        $parameters = [];
+
+        foreach ($reflectionFunction->getParameters() as $reflectionParameter) {
+            $type = $reflectionParameter->getType();
+
+            $parameters[] = ($type !== null ? self::outputType((string) $type) . ' ' : '')
+                . ($reflectionParameter->isVariadic() ? '...' : '')
+                . ($reflectionParameter->isPassedByReference() ? '&' : '')
+                . '<span class="__type-property">$' . $reflectionParameter->getName() . '</span>';
+        }
+
+        $returnType = $reflectionFunction->getReturnType();
+
+        return sprintf('<span class="__type-name">Closure</span>(%s)', implode(', ', $parameters))
+            . ($returnType !== null ? ': ' . self::outputType((string) $returnType) : '');
+    }
+
+    /**
+     * Output a type, distinguishing keywords from class names
+     */
+    private static function outputType(string $type): string
+    {
+        return (string) preg_replace_callback('/\??([^|&]+)/', static fn(array $matches): string => match ($matches[1]) {
+            'bool', 'true', 'false', 'int', 'float', 'string', 'null', 'array', 'mixed', 'void', 'never', 'callable', 'iterable', 'resource' => sprintf('<span class="__type-keyword">%s</span>', $matches[0]),
+            default                                                                                                                          => sprintf('<span class="__type-name">%s</span>', $matches[0]),
+        }, $type);
     }
 
     /**

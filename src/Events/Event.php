@@ -7,6 +7,8 @@ use Formwork\Data\Traits\DataMultipleSetter;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
+ * Base class of all events: it holds the name and the data of an event
+ *
  * @since 2.3.0
  */
 class Event implements StoppableEventInterface
@@ -17,18 +19,16 @@ class Event implements StoppableEventInterface
     protected bool $propagationStopped = false;
 
     /**
-     * Create a new Event instance
-     *
      * @param string               $name Event name
      * @param array<string, mixed> $data Event data
      */
-    public function __construct(protected string $name, array $data)
+    public function __construct(protected readonly string $name, array $data)
     {
         $this->data = $data;
     }
 
     /**
-     * Get event name
+     * Get the event name
      */
     public function name(): string
     {
@@ -36,7 +36,7 @@ class Event implements StoppableEventInterface
     }
 
     /**
-     * Get event data
+     * Get the event data
      *
      * @return array<string, mixed>
      */
@@ -46,7 +46,7 @@ class Event implements StoppableEventInterface
     }
 
     /**
-     * Stop event propagation
+     * Stop the event propagation
      */
     public function stopPropagation(): void
     {

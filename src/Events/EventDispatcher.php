@@ -7,12 +7,14 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 /**
+ * Registers event listeners and dispatches events to them
+ *
  * @since 2.3.0
  */
 class EventDispatcher implements EventDispatcherInterface
 {
     public function __construct(
-        private ListenerProvider $listenerProvider = new ListenerProvider(),
+        private readonly ListenerProvider $listenerProvider = new ListenerProvider(),
     ) {}
 
     /**
@@ -32,7 +34,7 @@ class EventDispatcher implements EventDispatcherInterface
      *
      * @template TEvent of Event|object
      *
-     * @param TEvent $event The event to dispatch
+     * @param TEvent $event Event to dispatch
      *
      * @return TEvent The Event that was passed, now modified by listeners
      */

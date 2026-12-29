@@ -7,7 +7,7 @@ use Formwork\Log\Logger;
 use Psr\Log\LogLevel;
 
 /**
- * Formatter that also includes the channel of the log entries
+ * Interface for formatters that also include the channel of the log entries
  *
  * @since 2.4.0
  */
@@ -19,5 +19,5 @@ interface ChannelAwareFormatterInterface extends FormatterInterface
      * @param LogLevel::*  $level
      * @param array<mixed> $context
      */
-    public function format(DateTimeInterface $datetime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): string;
+    public function format(DateTimeInterface $dateTime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): string;
 }

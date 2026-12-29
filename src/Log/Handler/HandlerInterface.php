@@ -6,6 +6,8 @@ use DateTimeInterface;
 use Psr\Log\LogLevel;
 
 /**
+ * Interface for log handlers
+ *
  * @since 2.3.0
  */
 interface HandlerInterface
@@ -16,5 +18,5 @@ interface HandlerInterface
      * @param LogLevel::*  $level
      * @param array<mixed> $context
      */
-    public function handle(DateTimeInterface $datetime, string $level, string $message, array $context): void;
+    public function handle(DateTimeInterface $dateTime, string $level, string $message, array $context): void;
 }

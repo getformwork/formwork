@@ -12,7 +12,7 @@ final class ExposedHandlerFixture extends AbstractHandler
      */
     public array $handled = [];
 
-    public function handle(DateTimeInterface $datetime, string $level, string $message, array $context): void
+    public function handle(DateTimeInterface $dateTime, string $level, string $message, array $context): void
     {
         if ($this->shouldHandle($level)) {
             $this->handled[] = $level;

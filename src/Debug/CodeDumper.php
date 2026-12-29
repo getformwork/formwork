@@ -2,8 +2,8 @@
 
 namespace Formwork\Debug;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\FileSystem;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use PhpToken;
 use ReflectionException;
@@ -13,6 +13,9 @@ use RuntimeException;
 use SensitiveParameter;
 use SensitiveParameterValue;
 
+/**
+ * Displays highlighted source code, such as the lines of a backtrace
+ */
 final class CodeDumper
 {
     use StaticClass;
@@ -196,7 +199,7 @@ final class CodeDumper
     private static bool $stylesDumped = false;
 
     /**
-     * Dump a file line with context
+     * Dump a file line with its context
      */
     public static function dumpLine(string $file, int $line, int $contextLines = 5): void
     {
@@ -280,7 +283,7 @@ final class CodeDumper
     }
 
     /**
-     * Dump styles
+     * Dump the styles
      */
     private static function dumpStyles(): void
     {
@@ -326,7 +329,7 @@ final class CodeDumper
                     array_shift($closeTags);
                 } else {
                     $openTags[] = $match[0];
-                    array_unshift($closeTags, "</$match[1]>");
+                    array_unshift($closeTags, "</{$match[1]}>");
                 }
                 return '';
             }, $lines[$i]);

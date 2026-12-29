@@ -20,7 +20,7 @@ final class CodeDumperTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new ReflectionProperty(CodeDumper::class, 'stylesDumped'))->setValue(null, false);
+        new ReflectionProperty(CodeDumper::class, 'stylesDumped')->setValue(null, false);
     }
 
     public function testLinesAroundTheTargetAreShown(): void
@@ -121,7 +121,7 @@ final class CodeDumperTest extends TestCase
     public function testFramesWithoutFileOrLineAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Backtrace frame must contain "file" and "line" keys');
+        $this->expectExceptionMessageIsOrContains('Backtrace frame must contain "file" and "line" keys');
 
         CodeDumper::dumpBacktraceFrame(['function' => 'foo']);
     }

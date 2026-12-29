@@ -7,7 +7,7 @@ use Formwork\Log\Logger;
 use Psr\Log\LogLevel;
 
 /**
- * Handler that also receives the channel of the log entries
+ * Interface for handlers that also receive the channel of the log entries
  *
  * @since 2.4.0
  */
@@ -19,5 +19,5 @@ interface ChannelAwareHandlerInterface extends HandlerInterface
      * @param LogLevel::*  $level
      * @param array<mixed> $context
      */
-    public function handle(DateTimeInterface $datetime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): void;
+    public function handle(DateTimeInterface $dateTime, string $level, string $message, array $context, string $channel = Logger::DEFAULT_CHANNEL): void;
 }

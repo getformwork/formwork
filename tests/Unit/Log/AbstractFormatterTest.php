@@ -27,7 +27,7 @@ final class AbstractFormatterTest extends TestCase
     #[DataProvider('interpolationProvider')]
     public function testPlaceholdersAreReplacedWithTheContext(string $message, array $context, string $expected): void
     {
-        $this->assertSame($expected, (new ExposedFormatterFixture())->interpolateMessage($message, $context));
+        $this->assertSame($expected, new ExposedFormatterFixture()->interpolateMessage($message, $context));
     }
 
     /**
@@ -78,13 +78,13 @@ final class AbstractFormatterTest extends TestCase
 
     public function testPlainEnumsAreInterpolatedByName(): void
     {
-        $this->assertSame('Case', (new ExposedFormatterFixture())->interpolateMessage('{e}', ['e' => PlainEnumFixture::Case]));
+        $this->assertSame('Case', new ExposedFormatterFixture()->interpolateMessage('{e}', ['e' => PlainEnumFixture::Case]));
     }
 
     #[DataProvider('scalarProvider')]
     public function testScalarsAreNormalizedUnchanged(mixed $value): void
     {
-        $this->assertSame($value, (new ExposedFormatterFixture())->normalizeData($value));
+        $this->assertSame($value, new ExposedFormatterFixture()->normalizeData($value));
     }
 
     /**
@@ -104,7 +104,7 @@ final class AbstractFormatterTest extends TestCase
     {
         $date = new DateTimeImmutable('2025-01-02 03:04:05 UTC');
 
-        $result = (new ExposedFormatterFixture())->normalizeData(['a' => 1, 'b' => ['c' => $date, 'd' => STDIN]]);
+        $result = new ExposedFormatterFixture()->normalizeData(['a' => 1, 'b' => ['c' => $date, 'd' => STDIN]]);
 
         $this->assertSame(['a' => 1, 'b' => ['c' => '2025-01-02T03:04:05+00:00', 'd' => '[resource (stream)]']], $result);
     }
@@ -113,27 +113,27 @@ final class AbstractFormatterTest extends TestCase
     {
         $data = ['a' => ['b' => ['c' => ['d' => ['e' => 'deep']]]]];
 
-        $this->assertSame(['a' => ['b' => ['c' => ['d' => '[array]']]]], (new ExposedFormatterFixture())->normalizeData($data));
+        $this->assertSame(['a' => ['b' => ['c' => ['d' => '[array]']]]], new ExposedFormatterFixture()->normalizeData($data));
     }
 
     public function testDepthIsConfigurable(): void
     {
         $data = ['a' => ['b' => 'c']];
 
-        $this->assertSame(['a' => '[array]'], (new ExposedFormatterFixture())->normalizeData($data, depth: 1));
-        $this->assertSame('[array]', (new ExposedFormatterFixture())->normalizeData($data, depth: 0));
+        $this->assertSame(['a' => '[array]'], new ExposedFormatterFixture()->normalizeData($data, depth: 1));
+        $this->assertSame('[array]', new ExposedFormatterFixture()->normalizeData($data, depth: 0));
     }
 
     public function testObjectsBeyondTheDepthAreSummarized(): void
     {
-        $this->assertSame('[object stdClass]', (new ExposedFormatterFixture())->normalizeData(new stdClass(), depth: 0));
+        $this->assertSame('[object stdClass]', new ExposedFormatterFixture()->normalizeData(new stdClass(), depth: 0));
     }
 
     public function testDateTimesAreFormatted(): void
     {
         $date = new DateTimeImmutable('2025-01-02 03:04:05.5 UTC');
 
-        $this->assertSame('2025-01-02', (new ExposedFormatterFixture())->normalizeData($date, 'Y-m-d'));
+        $this->assertSame('2025-01-02', new ExposedFormatterFixture()->normalizeData($date, 'Y-m-d'));
     }
 
     public function testObjectsAreWrappedWithTheirClassName(): void
@@ -142,7 +142,7 @@ final class AbstractFormatterTest extends TestCase
             public string $name = 'public';
         };
 
-        $this->assertSame([get_debug_type($object) => $object], (new ExposedFormatterFixture())->normalizeData($object));
+        $this->assertSame([get_debug_type($object) => $object], new ExposedFormatterFixture()->normalizeData($object));
     }
 
     public function testArraySerializableObjectsAreConvertedToArrays(): void
@@ -159,7 +159,7 @@ final class AbstractFormatterTest extends TestCase
             }
         };
 
-        $this->assertSame([get_debug_type($object) => ['name' => 'value']], (new ExposedFormatterFixture())->normalizeData($object));
+        $this->assertSame([get_debug_type($object) => ['name' => 'value']], new ExposedFormatterFixture()->normalizeData($object));
     }
 
     public function testStringableObjectsAreConvertedToStrings(): void
@@ -171,7 +171,7 @@ final class AbstractFormatterTest extends TestCase
             }
         };
 
-        $this->assertSame([get_debug_type($object) => 'as string'], (new ExposedFormatterFixture())->normalizeData($object));
+        $this->assertSame([get_debug_type($object) => 'as string'], new ExposedFormatterFixture()->normalizeData($object));
     }
 
     public function testJsonSerializableObjectsUseTheirSerialization(): void
@@ -186,19 +186,19 @@ final class AbstractFormatterTest extends TestCase
             }
         };
 
-        $this->assertSame([get_debug_type($object) => ['serialized' => true]], (new ExposedFormatterFixture())->normalizeData($object));
+        $this->assertSame([get_debug_type($object) => ['serialized' => true]], new ExposedFormatterFixture()->normalizeData($object));
     }
 
     public function testArrayObjectsAreWrappedWithTheirClassName(): void
     {
-        $result = (new ExposedFormatterFixture())->normalizeData(new ArrayObject([1, 2]));
+        $result = new ExposedFormatterFixture()->normalizeData(new ArrayObject([1, 2]));
 
         $this->assertArrayHasKey(ArrayObject::class, (array) $result);
     }
 
     public function testThrowablesAreNormalizedWithoutLeakingArguments(): void
     {
-        $result = (new ExposedFormatterFixture())->normalizeData($this->failure());
+        $result = new ExposedFormatterFixture()->normalizeData($this->failure());
 
         $this->assertSame(RuntimeException::class, $result['class']);
         $this->assertSame('failure', $result['message']);
@@ -212,7 +212,7 @@ final class AbstractFormatterTest extends TestCase
     {
         $runtimeException = new RuntimeException('outer', 1, new LogicException('inner', 2));
 
-        $result = (new ExposedFormatterFixture())->normalizeData($runtimeException);
+        $result = new ExposedFormatterFixture()->normalizeData($runtimeException);
 
         $this->assertSame(LogicException::class, $result['previous']['class']);
         $this->assertSame('inner', $result['previous']['message']);
@@ -221,7 +221,7 @@ final class AbstractFormatterTest extends TestCase
 
     public function testResourcesAreSummarized(): void
     {
-        $this->assertSame('[resource (stream)]', (new ExposedFormatterFixture())->normalizeData(STDIN));
+        $this->assertSame('[resource (stream)]', new ExposedFormatterFixture()->normalizeData(STDIN));
     }
 
     public function testClosedResourcesAreSummarized(): void
@@ -230,7 +230,7 @@ final class AbstractFormatterTest extends TestCase
         $this->assertIsResource($resource);
         fclose($resource);
 
-        $this->assertSame('[unknown resource (closed)]', (new ExposedFormatterFixture())->normalizeData($resource));
+        $this->assertSame('[unknown resource (closed)]', new ExposedFormatterFixture()->normalizeData($resource));
     }
 
     private function failure(): RuntimeException
