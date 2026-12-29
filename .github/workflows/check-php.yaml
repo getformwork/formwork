@@ -3,13 +3,13 @@ name: Check PHP
 on:
   push:
     branches:
-      - 2.x
+      - 3.x
     paths:
       - "**.php"
 
   pull_request:
     branches:
-      - 2.x
+      - 3.x
     paths:
       - "**.php"
 
@@ -35,7 +35,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # master
         with:
-          php-version: "8.3"
+          php-version: "8.4"
           tools: composer
 
       - name: Get Composer cache directory
