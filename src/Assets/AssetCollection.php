@@ -2,21 +2,19 @@
 
 namespace Formwork\Assets;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Groups assets together and filters stylesheets, scripts and images
+ *
  * @extends AbstractCollection<Asset>
  */
+#[Collection(dataType: Asset::class, associative: true, mutable: true)]
 class AssetCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Asset::class;
-
-    protected bool $mutable = true;
-
     /**
-     * Get stylesheets from the collection
+     * Get the stylesheets from the collection
      */
     public function stylesheets(): static
     {
@@ -26,7 +24,7 @@ class AssetCollection extends AbstractCollection
     }
 
     /**
-     * Get scripts from the collection
+     * Get the scripts from the collection
      */
     public function scripts(): static
     {
@@ -36,7 +34,7 @@ class AssetCollection extends AbstractCollection
     }
 
     /**
-     * Get images from the collection
+     * Get the images from the collection
      */
     public function images(): static
     {

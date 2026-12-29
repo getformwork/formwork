@@ -3,9 +3,9 @@
 namespace Formwork\Tests\Unit\Assets;
 
 use Formwork\Assets\Asset;
-use Formwork\Assets\Exceptions\AssetNotFoundException;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
+use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -26,14 +26,14 @@ final class AssetTest extends TestCase
 
     public function testMissingFilesAreRejected(): void
     {
-        $this->expectException(AssetNotFoundException::class);
+        $this->expectException(FileNotFoundException::class);
 
         new Asset(TESTS_TMP_PATH . '/assets/missing.css', '/assets/missing.css');
     }
 
     public function testDirectoriesAreNotAssets(): void
     {
-        $this->expectException(AssetNotFoundException::class);
+        $this->expectException(FileNotFoundException::class);
 
         new Asset(TESTS_TMP_PATH . '/assets', '/assets');
     }
@@ -47,7 +47,7 @@ final class AssetTest extends TestCase
 
     public function testUriIsNormalized(): void
     {
-        $this->assertSame('/assets/style.css', (new Asset($this->path, '/assets//style.css'))->uri());
+        $this->assertSame('/assets/style.css', new Asset($this->path, '/assets//style.css')->uri());
     }
 
     public function testVersionIsTheHexModificationTime(): void
@@ -79,7 +79,7 @@ final class AssetTest extends TestCase
 
     public function testMimeTypeIsDetectedFromTheFile(): void
     {
-        $this->assertSame('text/css', (new Asset($this->path, '/assets/style.css'))->mimeType());
+        $this->assertSame('text/css', new Asset($this->path, '/assets/style.css')->mimeType());
     }
 
     public function testContentIsReadFromDisk(): void

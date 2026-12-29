@@ -2,18 +2,18 @@
 
 namespace Formwork\Files;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 use Formwork\Utils\Arr;
 
 /**
+ * Groups the files of a page, a user or the site by name
+ *
  * @extends AbstractCollection<File>
  */
+#[Collection(dataType: File::class, associative: true)]
 class FileCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = File::class;
-
     /**
      * @param array<string, File>|list<File> $data
      */

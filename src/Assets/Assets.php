@@ -3,11 +3,15 @@
 namespace Formwork\Assets;
 
 use Formwork\Assets\Exceptions\AssetResolutionException;
+use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
 
+/**
+ * Resolves assets from their namespaces and collects them for output
+ */
 class Assets
 {
     /**
@@ -20,7 +24,7 @@ class Assets
     /**
      * Asset collection
      */
-    private AssetCollection $collection;
+    private readonly AssetCollection $collection;
 
     public function __construct()
     {
@@ -28,7 +32,7 @@ class Assets
     }
 
     /**
-     * Set assets resolution paths
+     * Set the resolution paths of the assets
      *
      * @param array<string, array{path: string, uri: string}> $paths
      *
@@ -48,17 +52,19 @@ class Assets
      * Add an asset to the collection
      *
      * @param array<string, mixed> $meta Asset metadata
+     *
+     * @throws FileNotFoundException    If the asset file does not exist
+     * @throws AssetResolutionException If the key is not valid or its namespace is not defined
      */
     public function add(string $key, array $meta = []): void
     {
         if (!$this->collection->has($key)) {
-            ['path' => $path, 'uri' => $uri] = $this->resolve($key);
-            $this->collection->set($key, new Asset($path, $uri, $meta));
+            $this->collection->set($key, $this->make($key, $meta));
         }
     }
 
     /**
-     * Return whether the collection has an asset with the given key
+     * Check if the collection has an asset with the given key
      *
      * @since 2.2.0
      */
@@ -68,20 +74,18 @@ class Assets
     }
 
     /**
-     * Get an asset from the collection
+     * Get an asset, from the collection if it has been added
+     *
+     * @throws FileNotFoundException    If the asset file does not exist
+     * @throws AssetResolutionException If the key is not valid or its namespace is not defined
      */
     public function get(string $key): Asset
     {
-        if (!$this->collection->has($key)) {
-            ['path' => $path, 'uri' => $uri] = $this->resolve($key);
-            $this->collection->set($key, new Asset($path, $uri));
-        }
-        /** @var Asset */
-        return $this->collection->get($key);
+        return $this->collection->get($key) ?? $this->make($key);
     }
 
     /**
-     * Get stylesheets from the assets collection
+     * Get the stylesheets from the assets collection
      */
     public function stylesheets(): AssetCollection
     {
@@ -89,7 +93,7 @@ class Assets
     }
 
     /**
-     * Get scripts from the assets collection
+     * Get the scripts from the assets collection
      */
     public function scripts(): AssetCollection
     {
@@ -97,7 +101,7 @@ class Assets
     }
 
     /**
-     * Get images from the assets collection
+     * Get the images from the assets collection
      */
     public function images(): AssetCollection
     {
@@ -105,7 +109,9 @@ class Assets
     }
 
     /**
-     * Resolve asset path and URI from key, supporting namespaced syntax
+     * Resolve the path and the URI of an asset from its key, supporting the namespaced syntax
+     *
+     * @throws AssetResolutionException If the key is not valid or its namespace is not defined
      *
      * @return array{path: string, uri: string}
      *
@@ -133,5 +139,19 @@ class Assets
         }
 
         throw new AssetResolutionException(sprintf('Cannot resolve asset with key "%s": namespace "%s" not defined', $key, $namespace));
+    }
+
+    /**
+     * Create an asset from its key
+     *
+     * @param array<string, mixed> $meta Asset metadata
+     *
+     * @throws FileNotFoundException    If the asset file does not exist
+     * @throws AssetResolutionException If the key is not valid or its namespace is not defined
+     */
+    private function make(string $key, array $meta = []): Asset
+    {
+        ['path' => $path, 'uri' => $uri] = $this->resolve($key);
+        return new Asset($path, $uri, $meta);
     }
 }

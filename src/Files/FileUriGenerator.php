@@ -2,24 +2,50 @@
 
 namespace Formwork\Files;
 
-use Formwork\Cms\UriGenerator;
+use Closure;
 use Formwork\Config\Config;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Http\Request;
+use Formwork\Router\UriGenerator;
 use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
 use RuntimeException;
 
+/**
+ * Generates the URIs of files from their path
+ */
 class FileUriGenerator
 {
+    /**
+     * Functions giving the URI of the files in other directories, by path
+     *
+     * @var array<string, Closure(File): string>
+     */
+    protected array $generators = [];
+
     public function __construct(
-        protected Config $config,
-        protected Request $request,
-        protected UriGenerator $uriGenerator,
+        protected readonly Config $config,
+        protected readonly Request $request,
+        protected readonly UriGenerator $uriGenerator,
     ) {}
 
     /**
-     * Generate URI for the given File
+     * Add the function giving the URI of the files in a directory, e.g. the one of a plugin
+     *
+     * @param Closure(File): string $generator
+     *
+     * @since 3.0.0
+     */
+    public function add(string $path, Closure $generator): void
+    {
+        $this->generators[$path] = $generator;
+    }
+
+    /**
+     * Generate the URI for the given file
+     *
+     * @throws FileUriGenerationException If the file is in a directory with no URI
+     * @throws RuntimeException           If the ordering numbers cannot be removed from the path due to a regex error
      */
     public function generate(File $file): string
     {
@@ -39,13 +65,10 @@ class FileUriGenerator
             return $this->uriGenerator->path(Path::join([$uriPath, rawurlencode(basename($path))]));
         }
 
-        if (Path::isRelativeTo($path, $this->config->getString('system.users.paths.images'))) {
-            return $this->uriGenerator->route('panel.users.images', ['image' => rawurlencode(basename($path))]);
-        }
-
-        if (Path::isRelativeTo($path, $panelAssetsPath = $this->config->getString('system.panel.paths.assets'))) {
-            // Slashes are restored after encoding, since they separate the segments of the path
-            return $this->uriGenerator->path(Path::join(['panel/assets/', str_replace('%2F', '/', rawurlencode(Path::makeRelative($path, $panelAssetsPath)))]));
+        foreach ($this->generators as $generatorPath => $generator) {
+            if (Path::isRelativeTo($path, $generatorPath)) {
+                return $generator($file);
+            }
         }
 
         throw new FileUriGenerationException(sprintf('Cannot generate uri for "%s": missing file generator', $file->name()));

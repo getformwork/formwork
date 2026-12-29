@@ -3,43 +3,111 @@
 namespace Formwork\Tests\Unit\Files;
 
 use Closure;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Files\File;
+use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
-use Formwork\Files\FileUriGenerator;
+use Formwork\Log\Logger;
+use Formwork\Parsers\Exceptions\ParseException;
+use Formwork\Parsers\Yaml;
 use Formwork\Services\Container;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Files\Fixtures\AssociatedFileFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
+#[CoversClass(File::class)]
 #[CoversClass(FileFactory::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class FileFactoryTest extends TestCase
 {
-    public function testMakeBuildsAFileLoadsMetadataAndInjectsTheUriGenerator(): void
+    public function testMakeBuildsAFileAndLoadsItsMetadata(): void
     {
         $path = TESTS_TMP_PATH . '/sample.txt';
         FileSystem::write($path, 'hello');
         FileSystem::write($path . '.meta.yaml', "caption: Example\n");
         $file = new File($path);
-        $uriGenerator = $this->createMock(FileUriGenerator::class);
-        $uriGenerator->expects($this->once())->method('generate')->with($file)->willReturn('/files/sample.txt');
         $container = $this->createMock(Container::class);
         $container->expects($this->once())->method('build')->with(File::class, ['path' => $path])->willReturn($file);
-        $container->expects($this->once())->method('get')->with(FileUriGenerator::class)->willReturn($uriGenerator);
         $config = new Config(['system' => ['files' => ['metadataExtension' => '.meta.yaml']]], resolved: true);
 
-        $result = (new FileFactory($container, $config))->make($path);
+        $result = new FileFactory($container, $config)->make($path);
 
         $this->assertSame($file, $result);
         $this->assertSame('Example', $result->get('caption'));
-        $this->assertSame('/files/sample.txt', $result->uri());
+    }
+
+    public function testInvalidMetadataAreIgnoredWithoutLosingThem(): void
+    {
+        $path = TESTS_TMP_PATH . '/sample.txt';
+        FileSystem::write($path, 'hello');
+        FileSystem::write($path . '.meta.yaml', "caption: [Example\n");
+
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects($this->once())->method('warning')->willThrowException(new RuntimeException('Cannot write'));
+        TestApplication::replaceService(Logger::class, $logger);
+
+        $file = App::instance()->getService(FileFactory::class)->make($path);
+
+        $this->assertNull($file->get('caption'));
+
+        $file->set('caption', 'New');
+
+        try {
+            $file->save();
+            $this->fail('Expected a parse exception');
+        } catch (ParseException) {
+            $this->assertSame("caption: [Example\n", FileSystem::read($path . '.meta.yaml'));
+        }
+    }
+
+    public function testMetadataDoNotReplaceThePropertiesOfTheFile(): void
+    {
+        $path = TESTS_TMP_PATH . '/sample.txt';
+        FileSystem::write($path, 'hello');
+        FileSystem::write($path . '.meta.yaml', "name: Other\nscheme: other\nsize: big\ncaption: Example\n");
+
+        $file = App::instance()->getService(FileFactory::class)->make($path);
+
+        $this->assertSame('sample.txt', $file->get('name'));
+        $this->assertSame('5 B', $file->get('size'));
+        $this->assertSame('files.file', $file->scheme()->id());
+        $this->assertSame('Example', $file->get('caption'));
+
+        $file->set('caption', 'New');
+        $file->save();
+
+        $this->assertSame(['name' => 'Other', 'scheme' => 'other', 'size' => 'big', 'caption' => 'New'], Yaml::parseFile($path . '.meta.yaml'));
+    }
+
+    public function testFilesOfADirectoryAreCreatedIfTheirExtensionIsAllowed(): void
+    {
+        FileSystem::createDirectory(TESTS_TMP_PATH . '/files');
+
+        foreach (['b.png', 'a.jpg', 'c.txt', 'page.md', 'a.jpg.meta.yaml', 'without-extension'] as $name) {
+            FileSystem::write(TESTS_TMP_PATH . '/files/' . $name, '');
+        }
+
+        $config = new Config(['system' => ['files' => [
+            'metadataExtension' => '.meta.yaml',
+            'allowedExtensions' => ['.png', '.jpg', '.md', '.yaml'],
+        ]]], resolved: true);
+
+        $fileFactory = new FileFactory(App::instance()->getService(Container::class), $config);
+
+        $names = static fn(FileCollection $files): array => array_values($files->map(static fn(File $file): string => $file->name())->toArray());
+
+        $this->assertSame(['a.jpg', 'b.png', 'page.md'], $names($fileFactory->makeFromDirectory(TESTS_TMP_PATH . '/files')));
+        $this->assertSame(['a.jpg', 'b.png'], $names($fileFactory->makeFromDirectory(TESTS_TMP_PATH . '/files', '.md')));
+        $this->assertSame([], $names($fileFactory->makeFromDirectory(TESTS_TMP_PATH . '/missing')));
     }
 
     public function testMakeBuildsTheDefaultFileClassWhenTheMimeTypeHasNoAssociation(): void
@@ -49,7 +117,6 @@ final class FileFactoryTest extends TestCase
         $file = new File($path);
         $container = $this->createMock(Container::class);
         $container->expects($this->once())->method('build')->with(File::class, ['path' => $path])->willReturn($file);
-        $container->method('get')->willReturn($this->createStub(FileUriGenerator::class));
 
         $fileFactory = new FileFactory($container, $this->config(), ['image/png' => AssociatedFileFixture::class]);
 
@@ -63,7 +130,6 @@ final class FileFactoryTest extends TestCase
         $associatedFile = new AssociatedFileFixture($path);
         $container = $this->createMock(Container::class);
         $container->expects($this->once())->method('build')->with(AssociatedFileFixture::class, ['path' => $path])->willReturn($associatedFile);
-        $container->method('get')->willReturn($this->createStub(FileUriGenerator::class));
 
         $fileFactory = new FileFactory($container, $this->config(), ['text/plain' => AssociatedFileFixture::class]);
 
@@ -79,8 +145,8 @@ final class FileFactoryTest extends TestCase
         $config = new Config(['system' => ['files' => ['metadataExtension' => '.meta.yaml']]], resolved: true);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('only instances of Formwork\Files\File are allowed');
-        (new FileFactory($container, $config))->make($path);
+        $this->expectExceptionMessageIsOrContains('only instances of Formwork\Files\File are allowed');
+        new FileFactory($container, $config)->make($path);
     }
 
     public function testMakeCallsTheAssociatedFactoryMethodOnTheBuiltObject(): void
@@ -92,7 +158,6 @@ final class FileFactoryTest extends TestCase
         $container->expects($this->once())->method('build')->with(AssociatedFileFixture::class, ['path' => $path])->willReturn($associatedFile);
         $container->expects($this->once())->method('call')
             ->willReturnCallback(static fn(Closure $factory, array $parameters): mixed => $factory(...$parameters));
-        $container->method('get')->willReturn($this->createStub(FileUriGenerator::class));
 
         $fileFactory = new FileFactory($container, $this->config(), ['text/plain' => [AssociatedFileFixture::class, 'fromPath']]);
         $file = $fileFactory->make($path);

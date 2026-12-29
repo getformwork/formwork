@@ -2,11 +2,13 @@
 
 namespace Formwork\Files;
 
+use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Contracts\Arrayable;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\Exceptions\FileUriGenerationException;
-use Formwork\Model\Model;
+use Formwork\Parsers\Exceptions\ParseException;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
@@ -15,6 +17,9 @@ use Formwork\Utils\MimeType;
 use RuntimeException;
 use Stringable;
 
+/**
+ * Represents a file and provides its name, type, size and URI
+ */
 class File extends Model implements Arrayable, Stringable
 {
     /**
@@ -25,12 +30,12 @@ class File extends Model implements Arrayable, Stringable
     /**
      * File name
      */
-    protected string $name;
+    protected readonly string $name;
 
     /**
      * File extension
      */
-    protected string $extension;
+    protected readonly string $extension;
 
     /**
      * File MIME type
@@ -64,14 +69,11 @@ class File extends Model implements Arrayable, Stringable
      */
     protected string $contentHash;
 
-    #[Getter(export: false)]
-    protected FileUriGenerator $uriGenerator;
-
     /**
      * @param string $path File path
      */
     public function __construct(
-        protected string $path,
+        protected readonly string $path,
     ) {
         $this->name = basename($path);
         $this->extension = FileSystem::extension($path);
@@ -83,7 +85,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file path
+     * Get the file path
      */
     #[Getter]
     public function path(): string
@@ -92,7 +94,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file name
+     * Get the file name
      */
     #[Getter]
     public function name(): string
@@ -101,7 +103,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file extension
+     * Get the file extension
      */
     #[Getter]
     public function extension(): string
@@ -110,7 +112,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file MIME type
+     * Get the file MIME type
      */
     #[Getter]
     public function mimeType(): string
@@ -119,7 +121,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file type in a human-readable format (`archive`, `audio`, `document`, `image`, `pdf`, `presentation`, `spreadsheet`, `text`, `video` or `null` if unknown)
+     * Get the file type in a human-readable format (`archive`, `audio`, `document`, `image`, `pdf`, `presentation`, `spreadsheet`, `text`, `video` or `null` if unknown)
      *
      * Image, audio and video types are restricted to the supported formats
      *
@@ -162,7 +164,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file size
+     * Get the file size in a human-readable format
      */
     #[Getter]
     public function size(): string
@@ -171,7 +173,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file last modified time
+     * Get the file last modified time
      */
     #[Getter]
     public function lastModifiedTime(): int
@@ -180,7 +182,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file hash
+     * Get the file hash
      */
     #[Getter(export: false)]
     public function hash(): string
@@ -189,7 +191,7 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Get file content hash
+     * Get the file content hash
      *
      * @throws RuntimeException If file hash calculation fails
      */
@@ -206,51 +208,27 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Set URI generator
+     * Get the file URI
      *
-     * @internal
-     */
-    #[Setter]
-    public function setUriGenerator(FileUriGenerator $uriGenerator): void
-    {
-        $this->uriGenerator = $uriGenerator;
-    }
-
-    /**
-     * Get file URI
-     *
-     * @throws FileUriGenerationException If URI generator is not set
+     * @throws FileUriGenerationException If the file is in a directory with no URI
      */
     public function uri(): string
     {
-        if (!isset($this->uriGenerator)) {
-            throw new FileUriGenerationException('Cannot generate file uri: generator not set');
-        }
-        return $this->uriGenerator->generate($this);
+        return $this->app()->getService(FileUriGenerator::class)->generate($this);
     }
 
     /**
-     * Get file absolute URI
+     * Get the file absolute URI
      *
-     * @throws FileUriGenerationException If URI generator is not set
+     * @throws FileUriGenerationException If the file is in a directory with no URI
      */
     public function absoluteUri(): string
     {
-        if (!isset($this->uriGenerator)) {
-            throw new FileUriGenerationException('Cannot generate file absolute uri: generator not set');
-        }
-        return $this->uriGenerator->generateAbsolute($this);
-    }
-
-    public function toArray(): array
-    {
-        // Use `convertToArray(false)` to avoid including all properties implicitly
-        // as before Formwork 2.4.0
-        return $this->convertToArray(includeAllProperties: false);
+        return $this->app()->getService(FileUriGenerator::class)->generateAbsolute($this);
     }
 
     /**
-     * Set file scheme
+     * Set the file scheme
      */
     #[Setter]
     public function setScheme(Scheme $scheme): void
@@ -273,7 +251,28 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Save file metadata
+     * Fill the file with its metadata
+     *
+     * Metadata with the same name of a property, e.g. `name` or `size`, are kept but do not replace it
+     *
+     * @param array<string, mixed> $data
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function fill(array $data): void
+    {
+        foreach ($data as $key => $value) {
+            Arr::set($this->data, $key, $value);
+        }
+    }
+
+    /**
+     * Save the file metadata
+     *
+     * @throws ParseException      If the existing metadata are not valid
+     * @throws ValidationException If a modified value is not valid
      *
      * @since 2.4.0
      */
@@ -283,29 +282,35 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Write file metadata to the specified path
+     * Write the file metadata to the given path
+     *
+     * @throws ParseException If the existing metadata are not valid
      */
     protected function writeMetadata(string $path): void
     {
-        $data = Arr::exclude(
-            $this->data,
-            Arr::undot($this->scheme()->defaults()),
-        );
+        $this->validate(onlyModified: true);
 
-        $metaFile = $path . $this->app()->config()->getString('system.files.metadataExtension');
+        $data = $this->toStoredData();
+
+        $metadataFile = $path . $this->app()->config()->getString('system.files.metadataExtension');
+
+        // Metadata which are not valid have been ignored, but they must not be lost
+        if (FileSystem::exists($metadataFile)) {
+            Yaml::parseFile($metadataFile);
+        }
 
         if ($data === []) {
-            if (FileSystem::exists($metaFile)) {
-                FileSystem::delete($metaFile);
+            if (FileSystem::exists($metadataFile)) {
+                FileSystem::delete($metadataFile);
             }
             return;
         }
 
-        FileSystem::write($metaFile, Yaml::encode($data));
+        FileSystem::write($metadataFile, Yaml::encode($data));
     }
 
     /**
-     * Match MIME type with an array of extensions
+     * Match a MIME type with an array of extensions
      *
      * @param list<string> $extensions
      */

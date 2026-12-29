@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Files\File;
 
 /**
+ * Dispatched after a file has been renamed, with its previous path
+ *
  * @since 2.5.0
  */
 class FileAfterRenameEvent extends Event

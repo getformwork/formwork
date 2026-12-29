@@ -2,21 +2,24 @@
 
 namespace Formwork\Assets;
 
-use Formwork\Assets\Exceptions\AssetNotFoundException;
+use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Uri;
 
+/**
+ * Represents a single asset file, such as a stylesheet or script
+ */
 class Asset
 {
     /**
      * Asset file path
      */
-    private string $path;
+    private readonly string $path;
 
     /**
      * Asset URI
      */
-    private string $uri;
+    private readonly string $uri;
 
     /**
      * Asset version (based on last modification time)
@@ -36,7 +39,7 @@ class Asset
     /**
      * @param array<string, mixed> $meta Asset metadata
      *
-     * @throws AssetNotFoundException If the asset file is not found
+     * @throws FileNotFoundException If the asset file is not found
      */
     public function __construct(string $path, string $uri, private array $meta = [])
     {
@@ -44,12 +47,12 @@ class Asset
         $this->uri = Uri::normalize($uri);
 
         if (!FileSystem::isFile($this->path, assertExists: false)) {
-            throw new AssetNotFoundException(sprintf('Asset file "%s" not found', $this->path));
+            throw new FileNotFoundException(sprintf('Asset file "%s" not found', $this->path));
         }
     }
 
     /**
-     * Get asset path
+     * Get the asset path
      */
     public function path(): string
     {
@@ -57,7 +60,9 @@ class Asset
     }
 
     /**
-     * Get asset URI
+     * Get the asset URI
+     *
+     * @param bool $includeVersion Whether to add the version to the URI
      */
     public function uri(bool $includeVersion = false): string
     {
@@ -69,7 +74,7 @@ class Asset
     }
 
     /**
-     * Get asset version
+     * Get the asset version
      */
     public function version(): string
     {
@@ -77,7 +82,7 @@ class Asset
     }
 
     /**
-     * Get asset integrity hash
+     * Get the asset integrity hash
      */
     public function integrityHash(): string
     {
@@ -85,7 +90,7 @@ class Asset
     }
 
     /**
-     * Get asset MIME type
+     * Get the asset MIME type
      */
     public function mimeType(): string
     {
@@ -93,7 +98,7 @@ class Asset
     }
 
     /**
-     * Get asset content
+     * Get the asset content
      */
     public function content(): string
     {
@@ -101,7 +106,7 @@ class Asset
     }
 
     /**
-     * Get asset content as base64 encoded string
+     * Get the asset content as a base64 encoded string
      */
     public function toBase64(): string
     {
@@ -109,7 +114,7 @@ class Asset
     }
 
     /**
-     * Get asset metadata value by key
+     * Get the asset metadata value by key
      *
      * @since 2.2.0
      */

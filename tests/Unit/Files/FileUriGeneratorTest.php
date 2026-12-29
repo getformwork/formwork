@@ -2,12 +2,12 @@
 
 namespace Formwork\Tests\Unit\Files;
 
-use Formwork\Cms\UriGenerator;
 use Formwork\Config\Config;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Files\File;
 use Formwork\Files\FileUriGenerator;
 use Formwork\Http\Request;
+use Formwork\Router\UriGenerator;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,7 +39,7 @@ final class FileUriGeneratorTest extends TestCase
         $uri = $this->createMock(UriGenerator::class);
         $uri->expects($this->once())->method('path')->with('/about/team/team.txt')->willReturn('/about/team/team.txt');
 
-        $this->assertSame('/about/team/team.txt', $this->generator($config, $uri)->generate(new File('/site/pages/1-about/2-team/team.txt')));
+        $this->assertSame('/about/team/team.txt', $this->generator($config, $uri)->generate(new File('/site/content/pages/1-about/2-team/team.txt')));
     }
 
     public function testGeneratesPageContentPathsForNestedFilesInPageDirectories(): void
@@ -49,20 +49,19 @@ final class FileUriGeneratorTest extends TestCase
 
         $this->assertSame(
             '/blog/2024/post/cover.jpg',
-            $this->generator($this->config(), $uri)->generate(new File('/site/pages/3-blog/1-2024/post/cover.jpg')),
+            $this->generator($this->config(), $uri)->generate(new File('/site/content/pages/3-blog/1-2024/post/cover.jpg')),
         );
     }
 
-    public function testGeneratesUserImageAndPanelAssetPaths(): void
+    public function testGeneratesTheUrisOfAddedDirectories(): void
     {
-        $config = $this->config();
-        $uri = $this->createMock(UriGenerator::class);
-        $uri->expects($this->once())->method('path')->with('panel/assets/icons/menu.svg')->willReturn('/panel/assets/icons/menu.svg');
-        $uri->expects($this->once())->method('route')->with('panel.users.images', ['image' => 'avatar.png'])->willReturn('/panel/users/images/avatar.png');
+        $fileUriGenerator = $this->generator($this->config(), $this->createStub(UriGenerator::class));
+        $fileUriGenerator->add('/plugins/gallery/photos', static fn(File $file): string => '/gallery/' . $file->name());
 
-        $generator = $this->generator($config, $uri);
-        $this->assertSame('/panel/users/images/avatar.png', $generator->generate(new File('/site/users/images/avatar.png')));
-        $this->assertSame('/panel/assets/icons/menu.svg', $generator->generate(new File('/panel/assets/icons/menu.svg')));
+        $this->assertSame('/gallery/photo.jpg', $fileUriGenerator->generate(new File('/plugins/gallery/photos/photo.jpg')));
+
+        $this->expectException(FileUriGenerationException::class);
+        $fileUriGenerator->generate(new File('/plugins/gallery/photos-private/photo.jpg'));
     }
 
     #[DataProvider('encodedFileNameProvider')]
@@ -82,9 +81,7 @@ final class FileUriGeneratorTest extends TestCase
     {
         yield 'site files' => ['/site/files/My photo #1.png', '/files/My%20photo%20%231.png'];
         yield 'processed images' => ['/assets/images/abc/My photo #1.png', '/assets/images/abc/My%20photo%20%231.png'];
-        yield 'pages' => ['/site/pages/1-about/My photo #1.png', '/about/My%20photo%20%231.png'];
-        yield 'user images' => ['/site/users/images/My photo #1.png', '/panel.users.images/My%20photo%20%231.png'];
-        yield 'panel assets' => ['/panel/assets/my icons/menu #1.svg', 'panel/assets/my%20icons/menu%20%231.svg'];
+        yield 'pages' => ['/site/content/pages/1-about/My photo #1.png', '/about/My%20photo%20%231.png'];
     }
 
     public function testUnknownPathRaisesTheDomainException(): void
@@ -92,7 +89,7 @@ final class FileUriGeneratorTest extends TestCase
         $generator = $this->generator($this->config(), $this->createStub(UriGenerator::class));
 
         $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('missing file generator');
+        $this->expectExceptionMessageIsOrContains('missing file generator');
         $generator->generate(new File('/outside/file.txt'));
     }
 
@@ -129,9 +126,7 @@ final class FileUriGeneratorTest extends TestCase
     {
         yield 'site files' => ['/site/files-private/secret.png'];
         yield 'processed images' => ['/assets/images-cache/abc/thumb.jpg'];
-        yield 'pages' => ['/site/pages-draft/about/team.txt'];
-        yield 'user images' => ['/site/users/images-private/avatar.png'];
-        yield 'panel assets' => ['/panel/assets-source/icons/menu.svg'];
+        yield 'pages' => ['/site/content/pages-draft/about/team.txt'];
     }
 
     private function config(): Config
@@ -139,9 +134,7 @@ final class FileUriGeneratorTest extends TestCase
         return new Config(['system' => [
             'files'  => ['paths' => ['site' => '/site/files']],
             'images' => ['processPath' => '/assets/images'],
-            'pages'  => ['path' => '/site/pages'],
-            'users'  => ['paths' => ['images' => '/site/users/images']],
-            'panel'  => ['paths' => ['assets' => '/panel/assets']],
+            'pages'  => ['path' => '/site/content/pages'],
         ]], resolved: true);
     }
 

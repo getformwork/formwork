@@ -57,11 +57,26 @@ final class AssetsTest extends TestCase
         $this->assertSame('/panel/assets/js/app.js', $asset->uri());
     }
 
-    public function testAssetsAreCreatedOnceAndShared(): void
+    public function testAddedAssetsAreCreatedOnceAndShared(): void
     {
+        $this->assets->add('css/site.css');
+
         $this->assertSame($this->assets->get('css/site.css'), $this->assets->get('css/site.css'));
         $this->assertTrue($this->assets->has('css/site.css'));
         $this->assertFalse($this->assets->has('logo.svg'));
+    }
+
+    public function testReadingAnAssetDoesNotAddIt(): void
+    {
+        $this->assets->get('@panel/js/app.js')->uri();
+
+        $this->assertFalse($this->assets->has('@panel/js/app.js'));
+        $this->assertCount(0, $this->assets->scripts());
+
+        $this->assets->add('@panel/js/app.js', ['module' => true]);
+
+        $this->assertTrue($this->assets->get('@panel/js/app.js')->getMeta('module'));
+        $this->assertCount(1, $this->assets->scripts());
     }
 
     public function testAddRegistersAnAssetWithMetadata(): void
@@ -94,7 +109,7 @@ final class AssetsTest extends TestCase
     public function testUnknownNamespacesAreRejected(): void
     {
         $this->expectException(AssetResolutionException::class);
-        $this->expectExceptionMessage('namespace "unknown" not defined');
+        $this->expectExceptionMessageIsOrContains('namespace "unknown" not defined');
 
         $this->assets->get('@unknown/file.css');
     }
@@ -102,7 +117,7 @@ final class AssetsTest extends TestCase
     public function testNamespaceWithoutPathIsRejected(): void
     {
         $this->expectException(AssetResolutionException::class);
-        $this->expectExceptionMessage('invalid namespaced syntax');
+        $this->expectExceptionMessageIsOrContains('invalid namespaced syntax');
 
         $this->assets->get('@panel');
     }
@@ -111,7 +126,7 @@ final class AssetsTest extends TestCase
     {
         $this->expectException(AssetResolutionException::class);
 
-        (new Assets())->get('file.css');
+        new Assets()->get('file.css');
     }
 
     public function testResolutionPathsCanBeExtendedWithoutLosingPreviousOnes(): void

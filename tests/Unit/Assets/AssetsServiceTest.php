@@ -1,20 +1,20 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Assets;
 
 use Formwork\Assets\Assets;
-use Formwork\Cms\UriGenerator;
 use Formwork\Config\Config;
+use Formwork\CoreServiceProvider;
+use Formwork\Router\UriGenerator;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\AssetsServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(AssetsServiceLoader::class)]
+#[CoversClass(CoreServiceProvider::class)]
 #[UsesTempDirectory]
-final class AssetsServiceLoaderTest extends TestCase
+final class AssetsServiceTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -53,10 +53,10 @@ final class AssetsServiceLoaderTest extends TestCase
         $uriGenerator->method('path')->willReturnCallback(static fn(string $path): string => '/base' . $path);
 
         $container = new Container();
+        new CoreServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Config::class, new Config(['system' => ['templates' => ['path' => TESTS_TMP_PATH . '/templates']]], resolved: true));
         $container->define(UriGenerator::class, $uriGenerator);
-        $container->define(Assets::class)->loader(AssetsServiceLoader::class);
 
         return $container;
     }

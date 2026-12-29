@@ -2,15 +2,15 @@
 
 namespace Formwork\Tests\Unit\Files;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
-use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Files\File;
 use Formwork\Files\FileUriGenerator;
 use Formwork\Parsers\Yaml;
 use Formwork\Schemes\Scheme;
-use Formwork\Schemes\Schemes;
+use Formwork\Schemes\SchemeFactory;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -18,7 +18,6 @@ use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ZipArchive;
 
 #[CoversClass(File::class)]
 #[UsesApplication]
@@ -64,7 +63,7 @@ final class FileTest extends TestCase
         $path = TESTS_TMP_PATH . '/' . $filename;
         FileSystem::write($path, $content);
 
-        $this->assertSame($expectedType, (new File($path))->type());
+        $this->assertSame($expectedType, new File($path)->type());
     }
 
     /**
@@ -78,7 +77,7 @@ final class FileTest extends TestCase
         yield 'markdown' => ['note.md', '# Title', 'text'];
         yield 'image' => ['picture.png', $png, 'image'];
         yield 'pdf' => ['report.pdf', '%PDF-1.4', 'pdf'];
-        yield 'zip archive' => ['bundle.zip', self::zipContent(), 'archive'];
+        yield 'zip archive' => ['bundle.zip', base64_decode('UEsDBBQAAAAAAAAAIQCpMMX+BwAAAAcAAAAJAAAAZW50cnkudHh0Y29udGVudFBLAQIUAxQAAAAAAAAAIQCpMMX+BwAAAAcAAAAJAAAAAAAAAAAAAACAAQAAAABlbnRyeS50eHRQSwUGAAAAAAEAAQA3AAAALgAAAAAA', true), 'archive'];
         yield 'gzip archive' => ['bundle.gz', (string) gzencode('content'), 'archive'];
         yield 'content wins over the extension' => ['picture.txt', $png, 'image'];
         yield 'unknown binary file' => ['blob.bin', "\0\1\2", null];
@@ -134,30 +133,13 @@ final class FileTest extends TestCase
         $this->assertSame('text', $file->type());
     }
 
-    public function testUriRequiresAGenerator(): void
-    {
-        $file = new File(TESTS_TMP_PATH . '/sample.txt');
-        $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('generator not set');
-        $file->uri();
-    }
-
-    public function testAbsoluteUriRequiresGenerator(): void
-    {
-        $file = new File(TESTS_TMP_PATH . '/sample.txt');
-
-        $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('Cannot generate file absolute uri: generator not set');
-        $file->absoluteUri();
-    }
-
-    public function testUriMethodsUseTheConfiguredGenerator(): void
+    public function testUriMethodsUseTheGeneratorOfTheApplication(): void
     {
         $file = new File(TESTS_TMP_PATH . '/sample.txt');
         $generator = $this->createMock(FileUriGenerator::class);
         $generator->expects($this->once())->method('generate')->with($file)->willReturn('/files/sample.txt');
         $generator->expects($this->once())->method('generateAbsolute')->with($file)->willReturn('https://example.test/files/sample.txt');
-        $file->setUriGenerator($generator);
+        TestApplication::replaceService(FileUriGenerator::class, $generator);
 
         $this->assertSame('/files/sample.txt', $file->uri());
         $this->assertSame('https://example.test/files/sample.txt', $file->absoluteUri());
@@ -197,7 +179,7 @@ final class FileTest extends TestCase
         FileSystem::write($path, 'hello');
         FileSystem::write($meta, "title: stale\n");
 
-        (new File($path))->save();
+        new File($path)->save();
 
         $this->assertFileDoesNotExist($meta);
     }
@@ -223,28 +205,25 @@ final class FileTest extends TestCase
         );
     }
 
-    public function testSaveStoresOnlyValuesDifferentFromTheSchemeDefaults(): void
+    public function testSaveStoresTheDefaultValuesToo(): void
     {
         $path = TESTS_TMP_PATH . '/sample.txt';
         $meta = $path . '.meta.yaml';
         FileSystem::write($path, 'hello');
-
-        // `FieldFactory` is registered lazily by the schemes service loader
-        $this->app()->getService(Schemes::class);
 
         $fieldCollection = new FieldCollection([
             'caption' => $this->app()->getService(FieldFactory::class)->make('caption', ['type' => 'text', 'default' => 'untitled']),
         ]);
         $scheme = $this->createStub(Scheme::class);
         $scheme->method('fields')->willReturn($fieldCollection);
-        $scheme->method('defaults')->willReturn($fieldCollection->extract('default'));
+        $scheme->method('defaultValues')->willReturn($fieldCollection->extract('default'));
 
         $file = new File($path);
         $file->setScheme($scheme);
         $file->set('caption', 'untitled');
         $file->save();
 
-        $this->assertFileDoesNotExist($meta);
+        $this->assertSame(['caption' => 'untitled'], Yaml::parseFile($meta));
 
         $file->set('caption', 'A custom caption');
         $file->save();
@@ -252,17 +231,21 @@ final class FileTest extends TestCase
         $this->assertSame(['caption' => 'A custom caption'], Yaml::parseFile($meta));
     }
 
-    private static function zipContent(): string
+    public function testArraysReplaceTheDefaultOnesAsAWhole(): void
     {
-        $path = (string) tempnam(sys_get_temp_dir(), 'zip');
-        $zipArchive = new ZipArchive();
-        $zipArchive->open($path, ZipArchive::OVERWRITE);
-        $zipArchive->addFromString('entry.txt', 'content');
-        $zipArchive->close();
-        $content = (string) file_get_contents($path);
-        unlink($path);
+        $path = TESTS_TMP_PATH . '/sample.txt';
+        FileSystem::write($path, 'hello');
 
-        return $content;
+        $file = new File($path);
+        $file->setScheme($this->app()->getService(SchemeFactory::class)->make('files.custom', ['fields' => [
+            'credits' => ['type' => 'array', 'default' => ['a', 'b', 'c']],
+        ]]));
+
+        foreach ([['a', 'c'], ['c', 'b', 'a'], [], ['a', 'b', 'c']] as $value) {
+            $file->set('credits', $value);
+            $file->save();
+            $this->assertSame(['credits' => $value], Yaml::parseFile($path . '.meta.yaml'));
+        }
     }
 
     private function app(): App
