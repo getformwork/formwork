@@ -2,20 +2,22 @@
 
 namespace PhpCsFixer;
 
-$finder = Finder::create()
-    ->in(dirname(__DIR__))
-    ->exclude(['cache', 'formwork/views', 'panel/node_modules', 'panel/views', 'site/plugins', 'site/templates'])
-    ->notPath('/^tests\/.+\/Fixtures\//');
-
-$config = new Config();
-
-return $config
+return new Config()
+    ->setFinder(
+        Finder::create()
+            ->in(__DIR__)
+            ->ignoreVCSIgnored(true)
+            ->notPath('/^views\//')
+            ->notPath('/^tests\/(.+\/)?Fixtures\/(.+\/)?(code|templates|views)\//')
+    )
     ->setRules([
         '@auto' => true,
         'align_multiline_comment' => true,
-        'binary_operator_spaces' => ['default' => 'single_space', 'operators' => ['=>' => 'align_single_space_minimal']],
+        'binary_operator_spaces' => ['operators' => ['=>' => 'align_single_space_minimal']],
         'class_attributes_separation' => true,
+        'explicit_string_variable' => true,
         'fully_qualified_strict_types' => ['import_symbols' => true],
+        'global_namespace_import' => true,
         'include' => true,
         'multiline_whitespace_before_semicolons' => true,
         'native_function_casing' => true,
@@ -51,6 +53,4 @@ return $config
         'single_quote' => true,
         'string_implicit_backslashes' => true,
         'trailing_comma_in_multiline' => ['after_heredoc' => true, 'elements' => ['arguments', 'array_destructuring', 'arrays', 'match', 'parameters']],
-    ])
-    ->setFinder($finder)
-    ->setCacheFile(__DIR__ . '/.php-cs-fixer.cache');
+    ]);
