@@ -4,23 +4,26 @@ namespace Formwork\Schemes;
 
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
-use Formwork\Exceptions\RecursionException;
+use Formwork\Fields\Exceptions\RecursionException;
+use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
 use Formwork\Fields\Layout\Layout;
-use Formwork\Translations\Translation;
 use Formwork\Translations\Translations;
 use Formwork\Utils\Arr;
-use Formwork\Utils\Str;
 use InvalidArgumentException;
+use UnexpectedValueException;
 
+/**
+ * Defines the options, layout and fields of a content type
+ */
 class Scheme implements Arrayable
 {
     use DataArrayable;
 
     /**
      * @var array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,
@@ -36,33 +39,23 @@ class Scheme implements Arrayable
      *
      * @final
      */
-    protected array $defaults;
+    protected array $defaultValues = [];
 
     /**
-     * Scheme IDs currently being extended.
+     * Scheme IDs currently being extended
      *
      * @var array<string, true>
      */
     protected static array $extending = [];
 
     /**
-     * Scheme path
-     */
-    protected string $path;
-
-    /**
-     * Scheme title
-     */
-    protected string $title;
-
-    /**
      * Scheme options
      */
-    protected SchemeOptions $options;
+    protected readonly SchemeOptions $options;
 
     /**
      * @param array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,
@@ -74,11 +67,11 @@ class Scheme implements Arrayable
      * @throws RecursionException       If there is recursion in scheme extension
      */
     public function __construct(
-        protected string $id,
+        protected readonly string $id,
         array $data,
-        protected Translations $translations,
-        protected Schemes $schemes,
-        protected FieldFactory $fieldFactory,
+        protected readonly Translations $translations,
+        protected readonly Schemes $schemes,
+        protected readonly FieldFactory $fieldFactory,
     ) {
         $this->data = $data;
 
@@ -90,7 +83,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Get scheme options
+     * Get the scheme options
      */
     public function options(): SchemeOptions
     {
@@ -98,7 +91,7 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Get scheme id
+     * Get the scheme ID
      */
     public function id(): string
     {
@@ -106,36 +99,19 @@ class Scheme implements Arrayable
     }
 
     /**
-     * Get scheme title
+     * Get the scheme title
      */
     public function title(): string
     {
-        if (isset($this->title)) {
-            return $this->title;
-        }
-
-        if (!isset($this->data['title'])) {
-            return $this->title = $this->id;
-        }
-
-        $title = $this->data['title'];
-
-        try {
-            $title = $this->translate($title, $this->translations->getCurrent());
-        } catch (InvalidArgumentException) {
-            // Fall back to the first title available if the translation cannot be resolved
-            if (is_array($title)) {
-                $title = reset($title) ?: $this->id;
-            }
-        }
-
-        return $this->title = $title;
+        return $this->translations->getCurrent()->interpolate($this->data['title'] ?? $this->id);
     }
 
     /**
      * Create a field collection from the scheme definition
      *
      * The returned collection is a new instance on each call
+     *
+     * @throws InvalidArgumentException If the type of a field does not exist
      */
     public function fields(): FieldCollection
     {
@@ -159,23 +135,113 @@ class Scheme implements Arrayable
     }
 
     /**
+     * Create a single field from the scheme definition, or return `null` if the scheme does not have it
+     *
+     * Unlike `fields()`, the other fields are not created
+     *
+     * @param FieldCollection|null $parentCollection Collection containing the other fields of the scheme
+     *
+     * @throws InvalidArgumentException If the type of the field does not exist
+     *
+     * @since 3.0.0
+     */
+    public function field(string $name, ?FieldCollection $parentCollection = null): ?Field
+    {
+        $data = $this->data['fields'][$name] ?? null;
+
+        return $data !== null ? $this->fieldFactory->make($name, $data, $parentCollection) : null;
+    }
+
+    /**
+     * Check if the scheme has a field with the given name
+     *
+     * @since 3.0.0
+     */
+    public function hasField(string $name): bool
+    {
+        return isset($this->data['fields'][$name]);
+    }
+
+    /**
+     * Get the directions by field from an option like `children.sort`, which has `asc` or `desc` for each field
+     *
+     * @throws UnexpectedValueException If a direction is not valid
+     *
+     * @return array<string, SORT_ASC|SORT_DESC>
+     *
+     * @since 3.0.0
+     */
+    public function sortOption(string $option): array
+    {
+        return Arr::map($this->options()->get($option, []), fn(mixed $direction, string $field): int => match ($direction) {
+            'asc'   => SORT_ASC,
+            'desc'  => SORT_DESC,
+            default => throw new UnexpectedValueException(sprintf('Invalid option "%s.%s" in the scheme "%s", "asc" or "desc" expected', $option, $field, $this->id)),
+        });
+    }
+
+    /**
+     * Get the names of the scheme fields
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function fieldNames(): array
+    {
+        return array_keys($this->data['fields'] ?? []);
+    }
+
+    /**
      * Get the default values of the scheme fields
      *
-     * Unlike `fields()`, the result is cached until the scheme is extended
+     * The values depend only on the scheme. The ones given by an expression with `default@` are not included, as they are
+     * the initial values of new elements
+     *
+     * Unlike `fields()`, the values are cached until the scheme is extended
+     *
+     * @throws InvalidArgumentException If the type of a field does not exist
      *
      * @return array<string, mixed>
      *
      * @since 2.4.0
      */
-    public function defaults(): array
+    public function defaultValues(): array
     {
-        return $this->defaults ??= $this->fields()->extract('default');
+        return Arr::map(
+            Arr::reject($this->data['fields'] ?? [], static fn(array $data): bool => isset($data['default@'])),
+            fn(array $data, string $name): mixed => $this->defaultValue($name),
+        );
+    }
+
+    /**
+     * Get the default value of a field, or the given one if the scheme does not have it
+     *
+     * Only the requested field is created, so a type which does not exist prevents only the use of its fields
+     *
+     * @throws InvalidArgumentException If the type of the field does not exist
+     *
+     * @since 3.0.0
+     */
+    public function defaultValue(string $name, mixed $default = null): mixed
+    {
+        $data = $this->data['fields'][$name] ?? null;
+
+        if ($data === null) {
+            return $default;
+        }
+
+        if (!array_key_exists($name, $this->defaultValues)) {
+            $this->defaultValues[$name] = isset($data['default@']) ? null : $this->fieldFactory->make($name, $data)->defaultValue();
+        }
+
+        return $this->defaultValues[$name];
     }
 
     /**
      * Extend the scheme with another scheme
      *
-     * @param Scheme|string $scheme Scheme instance or scheme id to extend with
+     * @param Scheme|string $scheme Scheme instance or scheme ID to extend with
      *
      * @throws InvalidArgumentException If the scheme tries to extend itself
      * @throws InvalidArgumentException If the scheme ID is invalid or not found
@@ -207,7 +273,7 @@ class Scheme implements Arrayable
      * Extend the scheme with an array of data
      *
      * @param array{
-     *     title?: array<string, string>|string,
+     *     title?: string,
      *     extend?: string,
      *     options?: array<string, mixed>,
      *     layout?: array<string, mixed>,
@@ -220,7 +286,7 @@ class Scheme implements Arrayable
     {
         // @phpstan-ignore assign.propertyType
         $this->data = Arr::extend($data, $this->data);
-        unset($this->defaults);
+        $this->defaultValues = [];
     }
 
     /**
@@ -264,41 +330,5 @@ class Scheme implements Arrayable
         }
 
         return false;
-    }
-
-    /**
-     * Translate a value
-     */
-    protected function translate(mixed $value, Translation $translation): mixed
-    {
-        $language = $translation->code();
-
-        if (is_array($value)) {
-            if (isset($value[$language])) {
-                $value = $value[$language];
-            } elseif ($value !== []) {
-                // Fall back to the value of the fallback language, or to the first value available
-                $value = $value[$this->translations->getFallback()->code()] ?? reset($value);
-            }
-        } elseif (!is_string($value)) {
-            return $value;
-        }
-
-        // Safe interpolation (returns the placeholder if translation is not found)
-        $interpolate = fn($value) => is_string($value)
-            ? Str::interpolate($value, function (string $key) use ($translation): string {
-                try {
-                    return $translation->translate($key);
-                } catch (InvalidArgumentException) {
-                    return '{{' . $key . '}}';
-                }
-            })
-            : $value;
-
-        if (is_array($value)) {
-            return Arr::map($value, $interpolate);
-        }
-
-        return $interpolate($value);
     }
 }

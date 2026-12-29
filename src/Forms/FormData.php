@@ -7,14 +7,16 @@ use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataCountableIterator;
 use Formwork\Data\Traits\DataMultipleGetter;
-use Iterator;
+use IteratorAggregate;
 
 /**
- * @implements Iterator<array-key, mixed>
+ * Holds the values submitted through a form
+ *
+ * @implements IteratorAggregate<array-key, mixed>
  *
  * @since 2.3.0
  */
-class FormData implements Arrayable, Countable, Iterator
+class FormData implements Arrayable, Countable, IteratorAggregate
 {
     use DataArrayable;
     use DataCountableIterator;
@@ -29,7 +31,7 @@ class FormData implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether data is present
+     * Check if there is no data
      */
     public function isEmpty(): bool
     {

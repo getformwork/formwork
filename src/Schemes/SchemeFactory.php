@@ -4,7 +4,10 @@ namespace Formwork\Schemes;
 
 use Formwork\Services\Container;
 
-final class SchemeFactory
+/**
+ * Creates schemes from their data
+ */
+final readonly class SchemeFactory
 {
     public function __construct(
         private Container $container,
@@ -17,10 +20,6 @@ final class SchemeFactory
      */
     public function make(string $id, array $data = []): Scheme
     {
-        if (str_starts_with($id, 'pages.') && isset($data['options']['allowTags'])) {
-            trigger_error('The Scheme option "allowTags" is deprecated since Formwork 2.2.0, use "allowTaxonomy"', E_USER_DEPRECATED);
-            $data['options']['allowTaxonomy'] = $data['options']['allowTags'];
-        }
-        return $this->container->build(Scheme::class, compact('id', 'data'));
+        return $this->container->build(Scheme::class, ['id' => $id, 'data' => $data]);
     }
 }

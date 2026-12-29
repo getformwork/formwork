@@ -2,9 +2,11 @@
 
 namespace Formwork\Forms;
 
+use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Files\File;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\ResponseStatus;
@@ -12,6 +14,8 @@ use Formwork\Utils\Arr;
 use LogicException;
 
 /**
+ * Processes and validates the data submitted through a form
+ *
  * @since 2.3.0
  */
 class Form
@@ -27,26 +31,23 @@ class Form
 
     private ?string $defaultUploadsDestination = null;
 
-    /**
-     * @var array<string, mixed>
-     */
-    private array $requestData = [];
-
     private FormData $formData;
 
     public function __construct(
-        private string $name,
-        private FieldCollection $fields,
-        private FileUploader $fileUploader,
+        private readonly string $name,
+        private readonly FieldCollection $fields,
+        private readonly FileUploader $fileUploader,
     ) {}
 
     /**
-     * Process the form submission from the given request
+     * Process the form submission from the given request. The query string is ignored
      *
-     * @param bool $uploadFiles   Whether to process file uploads
-     * @param bool $preserveEmpty Whether to preserve the value of empty fields
+     * Disabled fields always keep their value and are not in the form data. The same applies to the fields which
+     * the form does not display, because they are not visible or not in the layout, if they are missing from the request
+     *
+     * @param bool $uploadFiles Whether to process file uploads
      */
-    public function processRequest(Request $request, bool $uploadFiles = true, bool $preserveEmpty = true): static
+    public function processRequest(Request $request, bool $uploadFiles = true): static
     {
         if ($this->submitted) {
             throw new LogicException(sprintf('Form "%s" has already been processed.', $this->name));
@@ -55,28 +56,27 @@ class Form
         if ($request->method() === RequestMethod::POST) {
             $this->submitted = true;
 
-            // Get request data (merged from query, input, and files)
-            $this->requestData = Arr::extend(
-                $request->query()->toArray(),
-                $request->input()->toArray(),
-                $request->files()->toArray(),
-            );
+            $data = Arr::extend($request->input()->toArray(), $request->files()->toArray());
 
-            // Set field values from request data
-            // (explicitly use a `null` default to correctly handle fields missing from the request)
-            $this->fields->setValues($this->requestData, null);
+            $fields = $this->fields->filter(fn(Field $field): bool => !$field->isDisabled()
+                && ($this->isDisplayed($field) || Arr::has($data, $field->name())));
+
+            // Displayed fields missing from the request are empty, like the checkboxes which are not checked
+            foreach ($fields as $field) {
+                $field->set('value', Arr::get($data, $field->name()));
+            }
 
             // Validate all fields
-            $this->valid = $this->fields->isValid();
+            $this->valid = $fields->isValid();
 
             // Process uploads only if validation passed
             if ($this->valid && $uploadFiles) {
-                $this->processUploads();
+                $this->processUploads($fields);
             }
 
             // Set form data (must be done after validation and uploads)
-            $this->formData = new FormData($this->fields
-                ->filter(fn($field) => $field->type() !== 'upload' && ($preserveEmpty || !$field->isEmpty()))
+            $this->formData = new FormData($fields
+                ->filter(static fn(Field $field): bool => !$field instanceof UploadField)
                 ->extract('value'));
         }
 
@@ -84,7 +84,7 @@ class Form
     }
 
     /**
-     * Set default uploads destination for upload fields
+     * Set the default destination of upload fields
      */
     public function setDefaultUploadsDestination(?string $path): static
     {
@@ -93,7 +93,7 @@ class Form
     }
 
     /**
-     * Get form data
+     * Get the form data
      */
     public function data(): FormData
     {
@@ -121,7 +121,7 @@ class Form
     }
 
     /**
-     * Get appropriate HTTP response status based on form validity
+     * Get the appropriate HTTP response status based on form validity
      */
     public function getResponseStatus(): ResponseStatus
     {
@@ -147,7 +147,7 @@ class Form
     }
 
     /**
-     * Get uploaded files
+     * Get the uploaded files
      *
      * @return array<File>
      */
@@ -160,12 +160,20 @@ class Form
     }
 
     /**
-     * Handle file uploads for all upload fields
+     * Check if a field is visible and in the layout, if there is one
      */
-    private function processUploads(): void
+    private function isDisplayed(Field $field): bool
     {
-        foreach ($this->fields->filterBy('type', 'upload') as $field) {
-            if ($field->isEmpty()) {
+        return $field->isVisible() && ($this->fields->layout()?->hasField($field->name()) ?? true);
+    }
+
+    /**
+     * Handle the uploads of the given upload fields
+     */
+    private function processUploads(FieldCollection $fields): void
+    {
+        foreach ($fields as $field) {
+            if (!$field instanceof UploadField || $field->isEmpty()) {
                 continue;
             }
 

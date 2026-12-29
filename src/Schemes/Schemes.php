@@ -7,22 +7,27 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use InvalidArgumentException;
 
+/**
+ * Loads the available schemes and retrieves them by ID
+ */
 class Schemes
 {
     /**
-     * Scheme objects storage
+     * Schemes already created by ID
      *
      * @var array<string, Scheme>
      */
-    protected array $storage = [];
+    protected array $schemes = [];
 
     /**
+     * Paths of the scheme files by ID
+     *
      * @var array<string, string>
      */
-    protected array $data = [];
+    protected array $paths = [];
 
     public function __construct(
-        protected SchemeFactory $schemeFactory,
+        protected readonly SchemeFactory $schemeFactory,
     ) {}
 
     /**
@@ -31,13 +36,13 @@ class Schemes
     public function load(string $id, string $path): void
     {
         if (FileSystem::isReadable($path) && FileSystem::extension($path) === 'yaml') {
-            $this->data[$id] = $path;
-            unset($this->storage[$id]);
+            $this->paths[$id] = $path;
+            unset($this->schemes[$id]);
         }
     }
 
     /**
-     * Load scheme files from a path
+     * Load the scheme files from a path
      */
     public function loadFromPath(string $path): void
     {
@@ -48,15 +53,27 @@ class Schemes
     }
 
     /**
-     * Return whether a scheme matching the given id is available
+     * Check if a scheme with the given ID is available
      */
     public function has(string $id): bool
     {
-        return isset($this->data[$id]);
+        return isset($this->paths[$id]);
     }
 
     /**
-     * Get a scheme from id
+     * Get the IDs of all the available schemes, without loading them
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function ids(): array
+    {
+        return array_keys($this->paths);
+    }
+
+    /**
+     * Get a scheme by ID
      *
      * @throws InvalidArgumentException If the scheme ID is invalid or not found
      */
@@ -66,17 +83,17 @@ class Schemes
             throw new InvalidArgumentException(sprintf('Invalid scheme "%s"', $id));
         }
 
-        if (isset($this->storage[$id])) {
-            return $this->storage[$id];
+        if (isset($this->schemes[$id])) {
+            return $this->schemes[$id];
         }
 
-        $data = Yaml::parseFile($this->data[$id]);
+        $data = Yaml::parseFile($this->paths[$id]);
 
-        return $this->storage[$id] = $this->schemeFactory->make($id, $data);
+        return $this->schemes[$id] = $this->schemeFactory->make($id, $data);
     }
 
     /**
-     * Get multiple schemes from ids
+     * Get multiple schemes by ID
      *
      * @param list<string> $ids
      *
@@ -94,7 +111,7 @@ class Schemes
     }
 
     /**
-     * Get all loaded schemes
+     * Get all the loaded schemes
      *
      * @return array<string, Scheme>
      *
@@ -102,6 +119,6 @@ class Schemes
      */
     public function getAll(): array
     {
-        return $this->getMultiple(array_keys($this->data));
+        return $this->getMultiple(array_keys($this->paths));
     }
 }

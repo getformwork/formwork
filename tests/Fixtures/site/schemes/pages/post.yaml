@@ -1,0 +1,19 @@
+title: Post
+
+extend: pages.page
+
+options:
+    children: false
+
+fields:
+    summary:
+        type: markdown
+        label: Summary
+
+    coverImage:
+        type: image
+        label: Cover image
+
+    taxonomy.tag:
+        type: tags
+        label: Tags

@@ -1,0 +1,49 @@
+title: User
+
+layout:
+    sections:
+        user:
+            fields: [fullname, email, password, language, role, colorScheme, image]
+
+fields:
+    fullname:
+        type: text
+        label: Full name
+        required: true
+
+    email:
+        type: email
+        label: Email
+        required: true
+
+    password:
+        type: password
+        label: Password
+        minLength: 8
+
+    language:
+        type: select
+        label: Language
+        required: true
+        options@: translations.available()
+        default: en
+
+    role:
+        type: select
+        label: Role
+        options@: site.content('users').availableRoles
+        default: user
+
+    colorScheme:
+        type: togglegroup
+        default: auto
+        label: Color scheme
+        options:
+            light: Light
+            dark: Dark
+            auto: Auto
+
+    image:
+        type: upload
+        label: Image
+        accept: .jpg, .jpeg, .png, .gif

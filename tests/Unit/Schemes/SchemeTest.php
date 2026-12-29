@@ -2,13 +2,16 @@
 
 namespace Formwork\Tests\Unit\Schemes;
 
-use Formwork\Exceptions\RecursionException;
+use Formwork\Fields\Exceptions\RecursionException;
+use Formwork\Fields\Field;
+use Formwork\Fields\FieldCollection;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\CountedFieldFixture;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use UnexpectedValueException;
 
 #[CoversClass(Scheme::class)]
 #[UsesTempDirectory]
@@ -58,40 +61,9 @@ final class SchemeTest extends TestCase
         $this->assertSame('English only', $this->makeScheme('post', ['title' => '{{only.english}}'])->title());
     }
 
-    public function testTitleCanBeDefinedPerLanguage(): void
-    {
-        $scheme = $this->makeScheme('post', ['title' => ['en' => 'Post', 'it' => 'Articolo']]);
-        $this->translations->setCurrent('it');
-
-        $this->assertSame('Articolo', $scheme->title());
-    }
-
     public function testTitleWithUnknownTranslationKeyIsPreservedVerbatim(): void
     {
         $this->assertSame('{{no.such.key}}', $this->makeScheme('post', ['title' => '{{no.such.key}}'])->title());
-    }
-
-    public function testPerLanguageTitleWithUnknownTranslationKeyIsHandled(): void
-    {
-        $scheme = $this->makeScheme('post', ['title' => ['en' => '{{no.such.key}}']]);
-
-        $this->assertSame('{{no.such.key}}', $scheme->title());
-    }
-
-    public function testPerLanguageTitleWithoutTheCurrentLanguageUsesTheFallbackLanguage(): void
-    {
-        $this->setUpSchemes('it');
-
-        $scheme = $this->makeScheme('post', ['title' => ['de' => 'Artikel', 'en' => 'Post']]);
-
-        $this->assertSame('Post', $scheme->title());
-    }
-
-    public function testPerLanguageTitleWithoutTheCurrentAndTheFallbackLanguagesUsesTheFirstOne(): void
-    {
-        $scheme = $this->makeScheme('post', ['title' => ['it' => 'Articolo', 'de' => 'Artikel']]);
-
-        $this->assertSame('Articolo', $scheme->title());
     }
 
     public function testTitlesThatAreNotStringsAreNotTranslated(): void
@@ -103,13 +75,15 @@ final class SchemeTest extends TestCase
         $this->assertSame('2024', $scheme->title());
     }
 
-    public function testTitleIsComputedOnce(): void
+    public function testTitleFollowsTheCurrentLanguageAfterItIsRead(): void
     {
         $scheme = $this->makeScheme('post', ['title' => '{{greeting}}']);
-        $first = $scheme->title();
+
+        $this->assertSame('Hello', $scheme->title());
+
         $this->translations->setCurrent('it');
 
-        $this->assertSame($first, $scheme->title());
+        $this->assertSame('Ciao', $scheme->title());
     }
 
     public function testOptionsAreExposed(): void
@@ -158,13 +132,13 @@ final class SchemeTest extends TestCase
     {
         $fields = $this->makeScheme('post', ['fields' => ['title' => ['type' => 'text']]])->fields();
 
-        $this->assertSame($fields, $fields->get('title')?->parent());
+        $this->assertSame($fields, $fields->get('title')?->parentCollection());
     }
 
     public function testFieldDefaultsComeFromTheFieldTypeConfig(): void
     {
         $fields = $this->makeScheme('post', ['fields' => [
-            'headline' => ['type' => 'headline'],
+            'headline' => ['type' => 'title'],
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
         ]])->fields();
 
@@ -179,9 +153,9 @@ final class SchemeTest extends TestCase
             'fields' => ['a' => ['type' => 'text'], 'b' => ['type' => 'text']],
         ])->fields();
 
-        $sections = $fields->layout()->sections();
+        $sections = $fields->layout()?->sections();
 
-        $this->assertSame(['default'], $sections->keys());
+        $this->assertSame(['default'], $sections?->keys());
         $this->assertSame('Post', $sections->get('default')?->label());
         $this->assertSame(['a', 'b'], $sections->get('default')->get('fields'));
     }
@@ -190,7 +164,7 @@ final class SchemeTest extends TestCase
     {
         $fields = $this->makeScheme('post', ['fields' => ['a' => ['type' => 'text']]])->fields();
 
-        $this->assertSame('default', $fields->layout()->sections()->get('default')?->label());
+        $this->assertSame('default', $fields->layout()?->sections()->get('default')?->label());
     }
 
     public function testCustomLayoutIsUsed(): void
@@ -202,7 +176,7 @@ final class SchemeTest extends TestCase
             'fields' => ['a' => ['type' => 'text']],
         ])->fields();
 
-        $this->assertSame(['main'], $fields->layout()->sections()->keys());
+        $this->assertSame(['main'], $fields->layout()?->sections()->keys());
         $this->assertSame('Main section', $fields->layout()->sections()->get('main')?->label());
     }
 
@@ -214,7 +188,7 @@ final class SchemeTest extends TestCase
             'layout' => ['sections' => ['main' => ['label' => '{{section.main}}']]],
         ])->fields();
 
-        $this->assertSame('Sezione principale', $fields->layout()->sections()->get('main')?->label());
+        $this->assertSame('Sezione principale', $fields->layout()?->sections()->get('main')?->label());
     }
 
     public function testFieldsAndLayoutFollowTheCurrentLanguageAfterTheyAreBuilt(): void
@@ -227,7 +201,7 @@ final class SchemeTest extends TestCase
         $this->translations->setCurrent('it');
 
         $this->assertSame('Ciao', $fields->get('title')?->label());
-        $this->assertSame('Sezione principale', $fields->layout()->sections()->get('main')?->label());
+        $this->assertSame('Sezione principale', $fields->layout()?->sections()->get('main')?->label());
     }
 
     public function testSchemeWithoutFieldsProducesAnEmptyCollection(): void
@@ -237,35 +211,109 @@ final class SchemeTest extends TestCase
         $this->assertCount(0, $fields);
     }
 
-    // defaults()
+    // defaultValues()
 
     public function testDefaultsAreTheFieldDefaultsKeyedByName(): void
     {
         $scheme = $this->makeScheme('post', ['fields' => [
-            'headline' => ['type' => 'headline'],
+            'headline' => ['type' => 'title'],
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
             'plain'    => ['type' => 'text'],
         ]]);
 
         $this->assertSame(
             ['headline' => 'Untitled', 'explicit' => 'Mine', 'plain' => ''],
-            $scheme->defaults(),
+            $scheme->defaultValues(),
         );
     }
 
     public function testDefaultsMatchTheExtractedFieldDefaults(): void
     {
         $scheme = $this->makeScheme('post', ['fields' => [
-            'headline' => ['type' => 'headline'],
+            'headline' => ['type' => 'title'],
             'explicit' => ['type' => 'title', 'default' => 'Mine'],
         ]]);
 
-        $this->assertSame($scheme->fields()->extract('default'), $scheme->defaults());
+        $this->assertSame($scheme->fields()->extract('default'), $scheme->defaultValues());
+    }
+
+    public function testATypeWhichDoesNotExistPreventsOnlyTheUseOfItsFields(): void
+    {
+        $scheme = $this->makeScheme('post', ['fields' => [
+            'title'   => ['type' => 'title'],
+            'gallery' => ['type' => 'gallery', 'required' => true],
+        ]]);
+
+        $this->assertSame(['title', 'gallery'], $scheme->fieldNames());
+        $this->assertSame('Untitled', $scheme->field('title')?->value());
+        $this->assertSame('Untitled', $scheme->defaultValue('title'));
+
+        foreach ([
+            $scheme->fields(...),
+            $scheme->defaultValues(...),
+            static fn(): ?Field => $scheme->field('gallery'),
+            static fn(): mixed => $scheme->defaultValue('gallery'),
+        ] as $use) {
+            try {
+                $use();
+                $this->fail('Fields whose type does not exist should not be created.');
+            } catch (InvalidArgumentException $invalidArgumentException) {
+                $this->assertSame('Field type "gallery" does not exist', $invalidArgumentException->getMessage());
+            }
+        }
+    }
+
+    public function testSingleFieldsAreCreatedWithoutTheOtherOnes(): void
+    {
+        CountedFieldFixture::$instances = 0;
+
+        $scheme = $this->makeScheme('post', ['fields' => [
+            'title'   => ['type' => 'title', 'label' => 'Title'],
+            'counted' => ['type' => 'counted'],
+        ]]);
+
+        $fieldCollection = new FieldCollection();
+        $field = $scheme->field('title', $fieldCollection);
+
+        $this->assertSame('Title', $field?->label());
+        $this->assertSame($fieldCollection, $field->parentCollection());
+        $this->assertSame(0, CountedFieldFixture::$instances);
+    }
+
+    public function testFieldsMissingFromTheSchemeAreNull(): void
+    {
+        $scheme = $this->makeScheme('post', []);
+
+        $this->assertFalse($scheme->hasField('title'));
+        $this->assertNull($scheme->field('title'));
+    }
+
+    public function testFieldNamesIncludeTheOnesOfTheExtendingData(): void
+    {
+        $scheme = $this->makeScheme('post', ['fields' => ['title' => ['type' => 'title']]]);
+
+        $this->assertSame(['title'], $scheme->fieldNames());
+
+        $scheme->extendWith(['fields' => ['subtitle' => ['type' => 'title']]]);
+
+        $this->assertTrue($scheme->hasField('subtitle'));
+        $this->assertCount(2, $scheme->fieldNames());
+    }
+
+    public function testDefaultsDoNotIncludeTheValuesGivenByAnExpression(): void
+    {
+        $scheme = $this->makeScheme('post', ['fields' => [
+            'title'    => ['type' => 'title', 'default@' => 'page.title'],
+            'subtitle' => ['type' => 'title', 'default' => 'Subtitle', 'default@' => 'page.title'],
+            'summary'  => ['type' => 'title', 'default' => 'Summary'],
+        ]]);
+
+        $this->assertSame(['summary' => 'Summary'], $scheme->defaultValues());
     }
 
     public function testDefaultsOfASchemeWithoutFieldsAreEmpty(): void
     {
-        $this->assertSame([], $this->makeScheme('post', [])->defaults());
+        $this->assertSame([], $this->makeScheme('post', [])->defaultValues());
     }
 
     public function testDefaultsAreNotAffectedByFieldValues(): void
@@ -274,36 +322,32 @@ final class SchemeTest extends TestCase
 
         $scheme->fields()->get('title')?->set('value', 'changed');
 
-        $this->assertSame(['title' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['title' => 'Untitled'], $scheme->defaultValues());
     }
 
     public function testDefaultsAreBuiltOnlyOnce(): void
     {
-        // The field type definition is evaluated every time a field of that type is created,
-        // so each evaluation appends a byte to a file
-        $counter = $this->fieldsPath . '/counted.count';
-        FileSystem::write($this->fieldsPath . '/counted.php', "<?php\nreturn function () {\n    file_put_contents(" . var_export($counter, true) . ", '.', FILE_APPEND);\n    return ['default' => 'Counted'];\n};\n");
-        FileSystem::write($counter, '');
+        CountedFieldFixture::$instances = 0;
 
         $scheme = $this->makeScheme('post', ['fields' => ['title' => ['type' => 'counted']]]);
 
-        $this->assertSame(['title' => 'Counted'], $scheme->defaults());
-        $this->assertSame(['title' => 'Counted'], $scheme->defaults());
-        $this->assertSame(1, strlen(FileSystem::read($counter)));
+        $this->assertSame(['title' => 'Counted'], $scheme->defaultValues());
+        $this->assertSame(['title' => 'Counted'], $scheme->defaultValues());
+        $this->assertSame(1, CountedFieldFixture::$instances);
 
         $scheme->fields();
-        $this->assertSame(2, strlen(FileSystem::read($counter)), 'fields() is not cached.');
+        $this->assertSame(2, CountedFieldFixture::$instances, 'fields() is not cached.');
     }
 
     public function testDefaultsAreRefreshedWhenTheSchemeIsExtendedWithData(): void
     {
         $scheme = $this->makeScheme('child', ['fields' => ['own' => ['type' => 'title']]]);
 
-        $this->assertSame(['own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['own' => 'Untitled'], $scheme->defaultValues());
 
         $scheme->extendWith(['fields' => ['inherited' => ['type' => 'text', 'default' => 'Base']]]);
 
-        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaultValues());
     }
 
     public function testDefaultsAreRefreshedWhenTheSchemeExtendsAnotherScheme(): void
@@ -311,11 +355,11 @@ final class SchemeTest extends TestCase
         $base = $this->makeScheme('base', ['fields' => ['inherited' => ['type' => 'text', 'default' => 'Base']]]);
         $scheme = $this->makeScheme('child', ['fields' => ['own' => ['type' => 'title']]]);
 
-        $this->assertSame(['own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['own' => 'Untitled'], $scheme->defaultValues());
 
         $scheme->extend($base);
 
-        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaults());
+        $this->assertSame(['inherited' => 'Base', 'own' => 'Untitled'], $scheme->defaultValues());
     }
 
     public function testOwnDefaultsWinOverTheExtendedOnes(): void
@@ -323,8 +367,8 @@ final class SchemeTest extends TestCase
         $this->writeScheme('base', "fields:\n  title:\n    type: text\n    default: Base\n");
         $this->writeScheme('child', "extend: base\nfields:\n  title:\n    default: Child\n");
 
-        $this->assertSame(['title' => 'Child'], $this->schemes->get('child')->defaults());
-        $this->assertSame(['title' => 'Base'], $this->schemes->get('base')->defaults());
+        $this->assertSame(['title' => 'Child'], $this->schemes->get('child')->defaultValues());
+        $this->assertSame(['title' => 'Base'], $this->schemes->get('base')->defaultValues());
     }
 
     public function testExtendingDoesNotChangeTheBaseDefaults(): void
@@ -332,11 +376,11 @@ final class SchemeTest extends TestCase
         $base = $this->makeScheme('base', ['fields' => ['inherited' => ['type' => 'text', 'default' => 'Base']]]);
         $scheme = $this->makeScheme('child', ['fields' => ['own' => ['type' => 'title']]]);
 
-        $this->assertSame(['inherited' => 'Base'], $base->defaults());
+        $this->assertSame(['inherited' => 'Base'], $base->defaultValues());
 
         $scheme->extend($base);
 
-        $this->assertSame(['inherited' => 'Base'], $base->defaults());
+        $this->assertSame(['inherited' => 'Base'], $base->defaultValues());
     }
 
     // Extension
@@ -391,7 +435,7 @@ final class SchemeTest extends TestCase
     public function testExtendingAnUnknownSchemeIsRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid scheme "ghost"');
+        $this->expectExceptionMessageIsOrContains('Invalid scheme "ghost"');
 
         $this->makeScheme('child', ['extend' => 'ghost']);
     }
@@ -399,7 +443,7 @@ final class SchemeTest extends TestCase
     public function testASchemeCannotExtendItself(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('cannot be extended by itself');
+        $this->expectExceptionMessageIsOrContains('cannot be extended by itself');
 
         $this->makeScheme('self', ['extend' => 'self']);
     }
@@ -409,7 +453,7 @@ final class SchemeTest extends TestCase
         $scheme = $this->makeScheme('self', []);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Scheme "self" cannot be extended by itself');
+        $this->expectExceptionMessageIsOrContains('Scheme "self" cannot be extended by itself');
 
         $scheme->extend($scheme);
     }
@@ -420,7 +464,7 @@ final class SchemeTest extends TestCase
         $this->writeScheme('b', "extend: a\n");
 
         $this->expectException(RecursionException::class);
-        $this->expectExceptionMessage('Recursion in the extension of the scheme');
+        $this->expectExceptionMessageIsOrContains('Recursion in the extension of the scheme');
 
         $this->schemes->get('a');
     }
@@ -519,6 +563,18 @@ final class SchemeTest extends TestCase
     public function testExtendsSchemeIsFalseWithoutExtension(): void
     {
         $this->assertFalse($this->makeScheme('plain', [])->extendsScheme('anything'));
+    }
+
+    public function testDirectionsOfSortingAreReadFromAnOption(): void
+    {
+        $scheme = $this->makeScheme('sorted', ['options' => ['children' => ['sort' => ['date' => 'desc', 'title' => 'asc']], 'sort' => ['title' => 'up']]]);
+
+        $this->assertSame(['date' => SORT_DESC, 'title' => SORT_ASC], $scheme->sortOption('children.sort'));
+        $this->assertSame([], $scheme->sortOption('missing'));
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid option "sort.title" in the scheme "sorted"');
+        $scheme->sortOption('sort');
     }
 
     public function testToArrayReturnsTheMergedDefinition(): void

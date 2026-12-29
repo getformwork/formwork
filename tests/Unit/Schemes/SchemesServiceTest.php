@@ -1,46 +1,34 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Schemes;
 
-use Closure;
 use Formwork\Config\Config;
-use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\CoreServiceProvider;
 use Formwork\Fields\FieldFactory;
 use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\SchemesServiceLoader;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
-use ReflectionProperty;
 
-#[CoversClass(SchemesServiceLoader::class)]
+#[CoversClass(CoreServiceProvider::class)]
 #[UsesTempDirectory]
-final class SchemesServiceLoaderTest extends TestCase
+final class SchemesServiceTest extends TestCase
 {
-    private ?Closure $originalLoader = null;
+    use BuildsTranslations;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->originalLoader = (new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized() ? DynamicFieldValue::$varsLoader : null;
 
         FileSystem::createDirectory(TESTS_TMP_PATH . '/schemes/system/pages', recursive: true);
         FileSystem::createDirectory(TESTS_TMP_PATH . '/schemes/site', recursive: true);
         FileSystem::write(TESTS_TMP_PATH . '/schemes/system/pages/page.yaml', "title: System page\n");
         FileSystem::write(TESTS_TMP_PATH . '/schemes/system/default.yaml', "title: Default\n");
-        FileSystem::write(TESTS_TMP_PATH . '/dynamic-vars.php', "<?php\nreturn fn() => ['answer' => 42, 'object' => new stdClass()];\n");
-    }
-
-    protected function tearDown(): void
-    {
-        if ($this->originalLoader !== null) {
-            DynamicFieldValue::$varsLoader = $this->originalLoader;
-        }
-        parent::tearDown();
     }
 
     public function testSystemSchemesAreLoaded(): void
@@ -65,27 +53,6 @@ final class SchemesServiceLoaderTest extends TestCase
         $this->assertSame('Default', $schemes->get('default')->title());
     }
 
-    public function testDynamicFieldVariablesAreLoadedOnceFromTheConfiguredFile(): void
-    {
-        $this->resolve();
-
-        $vars = (DynamicFieldValue::$varsLoader)();
-
-        $this->assertSame(42, $vars['answer']);
-        $this->assertSame($vars['object'], (DynamicFieldValue::$varsLoader)()['object']);
-    }
-
-    public function testEachLoadGetsItsOwnDynamicFieldVariables(): void
-    {
-        $this->resolve();
-        $first = (DynamicFieldValue::$varsLoader)();
-
-        $this->resolve();
-        $second = (DynamicFieldValue::$varsLoader)();
-
-        $this->assertNotSame($first['object'], $second['object']);
-    }
-
     private function resolve(): Schemes
     {
         $container = $this->container();
@@ -101,16 +68,14 @@ final class SchemesServiceLoaderTest extends TestCase
     private function container(): Container
     {
         $config = new Config(['system' => [
-            'schemes'      => ['paths' => ['system' => TESTS_TMP_PATH . '/schemes/system', 'site' => TESTS_TMP_PATH . '/schemes/site']],
-            'fields'       => ['path' => TESTS_TMP_PATH . '/fields', 'dynamic' => ['vars' => ['file' => TESTS_TMP_PATH . '/dynamic-vars.php']]],
-            'translations' => ['fallback' => 'en'],
+            'schemes' => ['paths' => ['system' => TESTS_TMP_PATH . '/schemes/system', 'site' => TESTS_TMP_PATH . '/schemes/site']],
         ]], resolved: true);
 
         $container = new Container();
+        new CoreServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Config::class, $config);
-        $container->define(Translations::class, new Translations($config));
-        $container->define(Schemes::class)->loader(SchemesServiceLoader::class);
+        $container->define(Translations::class, $this->translationsWith([]));
 
         return $container;
     }

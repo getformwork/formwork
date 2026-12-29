@@ -1,0 +1,18 @@
+title: Blog
+
+extend: pages.page
+
+options:
+    icon: page-listing
+    allowPagination: true
+    allowTaxonomy: true
+    children:
+        templates: [post]
+        sort:
+            publishDate: desc
+
+fields:
+    postsPerPage:
+        type: number
+        label: Posts per page
+        default: 5

@@ -30,16 +30,18 @@ fields:
         label: '{{user.language}}'
         icon: translate
         required: true
-        translate: [label]
-        options@: formwork.panel.availableTranslations
+        options@: translations.available()
+        default: en
 
     role:
         type: select
         label: '{{user.role}}'
-        options@: site.users.availableRoles
+        options@: site.content('users').availableRoles
+        default: user
 
     colorScheme:
         type: togglegroup
+        default: auto
         label: '{{user.colorScheme}}'
         options:
             light: '{{user.colorScheme.light}}'

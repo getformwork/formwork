@@ -1,0 +1,4 @@
+title: Pages
+
+# Options of the first level, the same a page has for its children, e.g. `children.sort` or `children.orderable`
+options: {}

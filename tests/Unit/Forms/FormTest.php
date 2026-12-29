@@ -2,18 +2,19 @@
 
 namespace Formwork\Tests\Unit\Forms;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Files\File;
-use Formwork\Files\Services\FileUploader;
+use Formwork\Files\FileUploader;
 use Formwork\Forms\Form;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\ResponseStatus;
-use Formwork\Schemes\Schemes;
+use Formwork\Schemes\SchemeFactory;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use LogicException;
@@ -22,6 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 #[CoversClass(Form::class)]
+#[CoversClass(UploadField::class)]
 #[UsesApplication]
 final class FormTest extends TestCase
 {
@@ -31,10 +33,6 @@ final class FormTest extends TestCase
     {
         parent::setUp();
         $this->app = App::instance();
-
-        // `FieldFactory` is registered lazily by the schemes service loader,
-        // so make sure it is available regardless of the test execution order
-        $this->app->getService(Schemes::class);
     }
 
     public function testNameAndFieldsAreAvailable(): void
@@ -65,7 +63,7 @@ final class FormTest extends TestCase
         $form = $this->createForm('contact');
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Form "contact" has not been submitted yet.');
+        $this->expectExceptionMessageIsOrContains('Form "contact" has not been submitted yet.');
 
         $form->data();
     }
@@ -75,7 +73,7 @@ final class FormTest extends TestCase
         $form = $this->createForm('contact');
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Form "contact" has not been submitted yet.');
+        $this->expectExceptionMessageIsOrContains('Form "contact" has not been submitted yet.');
 
         $form->uploadedFiles();
     }
@@ -99,7 +97,7 @@ final class FormTest extends TestCase
         $this->assertFalse($form->isValid());
         $this->assertSame(ResponseStatus::OK, $form->getResponseStatus());
         /** @var array<string, mixed> $values */
-        $values = (new FieldCollection($fields))->extract('value');
+        $values = new FieldCollection($fields)->extract('value');
         $this->assertSame(['name' => 'original'], $values);
     }
 
@@ -121,30 +119,21 @@ final class FormTest extends TestCase
         $form->processRequest($request);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Form "contact" has already been processed.');
+        $this->expectExceptionMessageIsOrContains('Form "contact" has already been processed.');
 
         $form->processRequest($request);
     }
 
-    public function testRequestInputOverridesQueryData(): void
+    public function testTheQueryStringIsIgnored(): void
     {
-        $fields = [
-            'name' => $this->createField('name', [
-                'type' => 'text',
-            ]),
-        ];
+        $form = $this->createForm('contact', [
+            'name'       => $this->createField('name', ['type' => 'text']),
+            'subscribed' => $this->createField('subscribed', ['type' => 'checkbox']),
+        ]);
 
-        $form = $this->createForm('contact', $fields);
+        $form->processRequest($this->createRequest(RequestMethod::POST, input: ['name' => 'input'], query: ['name' => 'query', 'subscribed' => '1']));
 
-        $form->processRequest(
-            $this->createRequest(
-                RequestMethod::POST,
-                input: ['name' => 'input'],
-                query: ['name' => 'query'],
-            ),
-        );
-
-        $this->assertSame(['name' => 'input'], $form->data()->toArray());
+        $this->assertSame(['name' => 'input', 'subscribed' => false], $form->data()->toArray());
     }
 
     public function testMissingTextFieldSetsEmptyValue(): void
@@ -294,51 +283,54 @@ final class FormTest extends TestCase
         $this->assertSame([], $form->uploadedFiles());
     }
 
-    public function testPreserveEmptyPreservesEmptyFields(): void
+    public function testDisabledFieldsMissingFromTheRequestKeepTheirValue(): void
     {
-        $fields = [
-            'name' => $this->createField('name', [
-                'type' => 'text',
-            ]),
-        ];
+        $form = $this->createForm('contact', [
+            'name'  => $this->createField('name', ['type' => 'text']),
+            'email' => $this->createField('email', ['type' => 'email', 'required' => true, 'disabled' => true]),
+            'role'  => $this->createField('role', ['type' => 'text', 'disabled' => true, 'value' => 'editor']),
+        ]);
 
-        $form = $this->createForm('contact', $fields);
+        $form->processRequest($this->createRequest(RequestMethod::POST, input: ['name' => 'Test User']));
 
-        $form->processRequest($this->createRequest(RequestMethod::POST), preserveEmpty: true);
-
-        $this->assertSame(['name' => ''], $form->data()->toArray());
+        $this->assertTrue($form->isValid());
+        $this->assertSame(['name' => 'Test User'], $form->data()->toArray());
+        $this->assertSame('editor', $form->fields()->get('role')?->value());
     }
 
-    public function testPreserveEmptyFalseRemovesEmptyFields(): void
+    public function testDisabledFieldsInTheRequestAreIgnored(): void
     {
-        $fields = [
-            'name' => $this->createField('name', [
-                'type' => 'text',
-            ]),
-        ];
+        $form = $this->createForm('contact', [
+            'role' => $this->createField('role', ['type' => 'text', 'disabled' => true, 'value' => 'editor']),
+        ]);
 
-        $form = $this->createForm('contact', $fields);
-
-        $form->processRequest($this->createRequest(RequestMethod::POST), preserveEmpty: false);
+        $form->processRequest($this->createRequest(RequestMethod::POST, input: ['role' => 'admin']));
 
         $this->assertSame([], $form->data()->toArray());
+        $this->assertSame('editor', $form->fields()->get('role')?->value());
     }
 
-    public function testPreserveEmptyFalseChangesOnlyTheFormDataProjection(): void
+    public function testFieldsWhichAreNotDisplayedKeepTheirValueIfMissingFromTheRequest(): void
     {
-        $fields = [
-            'name'    => $this->createField('name', ['type' => 'text']),
-            'message' => $this->createField('message', ['type' => 'text']),
-        ];
-        $form = $this->createForm('contact', $fields);
+        $fieldCollection = $this->app->getService(SchemeFactory::class)->make('forms.contact', [
+            'layout' => ['sections' => ['main' => ['fields' => ['name', 'subscribed', 'note', 'token']]]],
+            'fields' => [
+                'name'       => ['type' => 'text'],
+                'subscribed' => ['type' => 'checkbox'],
+                'note'       => ['type' => 'text', 'visible' => false],
+                'token'      => ['type' => 'text', 'visible' => false],
+                'reference'  => ['type' => 'text'],
+            ],
+        ])->fields();
+        $fieldCollection->setValues(['name' => 'Test User', 'subscribed' => true, 'note' => 'Note', 'token' => 'abc', 'reference' => '123']);
 
-        $form->processRequest($this->createRequest(
-            RequestMethod::POST,
-            input: ['name' => 'Another User'],
-        ), preserveEmpty: false);
+        $form = new Form('contact', $fieldCollection, $this->createStub(FileUploader::class));
+        $form->processRequest($this->createRequest(RequestMethod::POST, input: ['name' => 'Changed User', 'token' => 'def']));
 
-        $this->assertSame(['name' => 'Another User'], $form->data()->toArray());
-        $this->assertSame('', $form->fields()->get('message')?->value());
+        $this->assertTrue($form->isValid());
+        $this->assertSame(['name' => 'Changed User', 'subscribed' => false, 'token' => 'def'], $form->data()->toArray());
+        $this->assertSame('Note', $form->fields()->get('note')?->value());
+        $this->assertSame('123', $form->fields()->get('reference')?->value());
     }
 
     public function testSetDefaultUploadsDestinationReturnsTheSameForm(): void
@@ -540,7 +532,7 @@ final class FormTest extends TestCase
         $form = $this->createForm('contact', $fields);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('No destination specified for file upload.');
+        $this->expectExceptionMessageIsOrContains('No destination specified for file upload.');
 
         $form->processRequest($this->createRequest(RequestMethod::POST, files: [
             'attachment' => $this->uploadData(),

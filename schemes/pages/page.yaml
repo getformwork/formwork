@@ -26,7 +26,7 @@ layout:
 
         status:
             label: '{{page.status}}'
-            fields: [published, publishDate, unpublishDate, routable, listed, cacheable]
+            fields: [status, publishDate, unpublishDate, routable, listed, cacheable]
             tab: options
 
         attributes:
@@ -46,11 +46,13 @@ fields:
         type: markdown
         label: '{{page.text}}'
 
-    published:
-        type: checkbox
-        label: '{{page.status.published}}'
-        description: '{{page.status.published.description}}'
-        default: true
+    status:
+        type: select
+        label: '{{page.status}}'
+        description: '{{page.status.description}}'
+        options@: site.content('pages').availableStatuses
+        required: true
+        default: published
 
     publishDate:
         type: date
@@ -86,16 +88,16 @@ fields:
         label: '{{page.slug}}'
         suggestion: '{{page.slug.suggestion}}'
         required: true
-        readonly@: page.isIndexOrErrorPage
+        readonly@: page.isLocked
         source: title
         autoUpdate: false
 
     parent:
         type: page
         label: '{{page.parent}}'
-        required: true
-        collection@: site.descendants.allowingChildren.withoutPageAndDescendants(page)
+        collection@: site.content('pages').where('allowsChildren', true).get.withoutPageAndDescendants(page)
         allowSite: true
+        disabled@: page.isLocked
 
     template:
         type: template
