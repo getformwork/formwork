@@ -599,7 +599,7 @@ final class Arr
      * @param array<TKey, TValue>             $array
      * @param callable(TValue, TKey): TReturn $callback
      *
-     * @return array<string, list<TValue>>
+     * @return array<array-key, list<TValue>>
      */
     public static function group(array $array, callable $callback): array
     {

@@ -423,7 +423,7 @@ abstract class AbstractCollection implements Arrayable, Countable, IteratorAggre
     /**
      * Group the collection items using a callback
      *
-     * @return array<string, list<T>>
+     * @return array<array-key, list<T>>
      */
     public function group(callable $callback): array
     {
@@ -526,7 +526,7 @@ abstract class AbstractCollection implements Arrayable, Countable, IteratorAggre
      *
      * @param T|null $default
      *
-     * @return array<string, list<T|null>>
+     * @return array<array-key, list<T|null>>
      */
     public function groupBy(string $key, mixed $default = null): array
     {
