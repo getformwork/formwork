@@ -1,22 +1,25 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Plugins;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
+use Formwork\CoreServiceProvider;
 use Formwork\Events\EventDispatcher;
+use Formwork\Log\Handler\FileHandler;
+use Formwork\Log\Handler\HandlerInterface;
+use Formwork\Log\Logger;
 use Formwork\Plugins\Plugins;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\PluginsServiceLoader;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Plugins\BuildsPlugins;
+use Formwork\Tests\Unit\Log\Fixtures\RecordingHandlerFixture;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(PluginsServiceLoader::class)]
+#[CoversClass(CoreServiceProvider::class)]
 #[UsesTempDirectory]
-final class PluginsServiceLoaderTest extends TestCase
+final class PluginsServiceTest extends TestCase
 {
     use BuildsPlugins;
 
@@ -76,6 +79,35 @@ final class PluginsServiceLoaderTest extends TestCase
         $this->assertSame(['loaderFine'], $plugins->keys());
     }
 
+    public function testReasonsOfSkippedPluginsAreLogged(): void
+    {
+        FileSystem::createDirectory($this->pluginsPath . '/loader-missing');
+        FileSystem::createDirectory($this->pluginsPath . '/loader-syntax');
+        FileSystem::write($this->pluginsPath . '/loader-syntax/loader-syntax.php', "<?php\nclass {\n");
+        $this->makePluginDirectory('loader-logged');
+
+        $handler = new RecordingHandlerFixture();
+        $this->assertSame(['loaderLogged'], $this->resolve(handler: $handler)->keys());
+
+        $records = array_column($handler->records, 3);
+        $reasons = array_column($records, 'reason', 'plugin');
+        ksort($reasons);
+
+        $this->assertSame(['loader-missing', 'loader-syntax'], array_keys($reasons));
+        $this->assertStringContainsString('loader-missing.php" not found', (string) $reasons['loader-missing']);
+        $this->assertStringContainsString('syntax error', (string) $reasons['loader-syntax']);
+        $this->assertSame(['warning', 'warning'], array_column($handler->records, 1));
+    }
+
+    public function testErrorsWritingTheLogDoNotBringTheSiteDown(): void
+    {
+        FileSystem::createDirectory($this->pluginsPath . '/loader-unlogged');
+        FileSystem::write(TESTS_TMP_PATH . '/not-a-directory', '');
+
+        // The log cannot be written in a file
+        $this->assertCount(0, $this->resolve(handler: new FileHandler(TESTS_TMP_PATH . '/not-a-directory/formwork.log')));
+    }
+
     public function testFilesInThePluginsDirectoryAreIgnored(): void
     {
         FileSystem::write($this->pluginsPath . '/README.md', '# Plugins');
@@ -91,16 +123,20 @@ final class PluginsServiceLoaderTest extends TestCase
         $this->assertFalse($this->resolve()->get('loaderLazy')?->isInitialized());
     }
 
-    private function resolve(bool $enabled = true, ?string $path = null): Plugins
+    private function resolve(bool $enabled = true, ?string $path = null, HandlerInterface $handler = new RecordingHandlerFixture()): Plugins
     {
         $config = new Config(['system' => ['plugins' => ['enabled' => $enabled, 'path' => $path ?? $this->pluginsPath]]], resolved: true);
 
+        $logger = new Logger(Logger::DEFAULT_CHANNEL);
+        $logger->addHandler($handler);
+
         $container = new Container();
+        new CoreServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(App::class, App::instance());
         $container->define(Config::class, $config);
         $container->define(EventDispatcher::class, new EventDispatcher());
-        $container->define(Plugins::class)->loader(PluginsServiceLoader::class);
+        $container->define(Logger::class, $logger);
 
         return $container->get(Plugins::class);
     }

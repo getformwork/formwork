@@ -9,16 +9,18 @@ use Formwork\Utils\Str;
 use RuntimeException;
 
 /**
+ * Creates plugins from their directory
+ *
  * @since 2.3.0
  */
 class PluginFactory
 {
-    public function __construct(private Container $container) {}
+    public function __construct(private readonly Container $container) {}
 
     /**
      * Create a new Plugin instance
      *
-     * @throws RuntimeException if the plugin class file or class is not found
+     * @throws RuntimeException If the plugin class file or class is not found
      */
     public function make(string $path): Plugin
     {

@@ -2,16 +2,16 @@
 
 namespace Formwork\Tests\Unit\Plugins\Events;
 
+use Formwork\Plugins\Events\PluginConfigSavedEvent;
 use Formwork\Plugins\Events\PluginDisabledEvent;
 use Formwork\Plugins\Events\PluginEnabledEvent;
-use Formwork\Plugins\Events\PluginOptionsSavedEvent;
 use Formwork\Plugins\Plugin;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(PluginDisabledEvent::class)]
 #[CoversClass(PluginEnabledEvent::class)]
-#[CoversClass(PluginOptionsSavedEvent::class)]
+#[CoversClass(PluginConfigSavedEvent::class)]
 final class PluginEventsTest extends TestCase
 {
     public function testEnabledAndDisabledEventsExposeThePlugin(): void
@@ -24,14 +24,14 @@ final class PluginEventsTest extends TestCase
         }
     }
 
-    public function testOptionsSavedEventExposesThePluginAndItsOptions(): void
+    public function testConfigSavedEventExposesThePluginAndItsConfig(): void
     {
         $plugin = $this->createStub(Plugin::class);
 
-        $event = new PluginOptionsSavedEvent($plugin, ['key' => 'value']);
+        $event = new PluginConfigSavedEvent($plugin, ['key' => 'value']);
 
-        $this->assertSame('pluginOptionsSaved', $event->name());
+        $this->assertSame('pluginConfigSaved', $event->name());
         $this->assertSame($plugin, $event->plugin());
-        $this->assertSame(['key' => 'value'], $event->options());
+        $this->assertSame(['key' => 'value'], $event->config());
     }
 }

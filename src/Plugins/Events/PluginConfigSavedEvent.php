@@ -6,16 +6,18 @@ use Formwork\Events\Event;
 use Formwork\Plugins\Plugin;
 
 /**
+ * Dispatched when the options of a plugin have been saved
+ *
  * @since 2.5.0
  */
-class PluginOptionsSavedEvent extends Event
+class PluginConfigSavedEvent extends Event
 {
     /**
-     * @param array<string, mixed> $options
+     * @param array<string, mixed> $config
      */
-    public function __construct(Plugin $plugin, array $options)
+    public function __construct(Plugin $plugin, array $config)
     {
-        parent::__construct('pluginOptionsSaved', ['plugin' => $plugin, 'options' => $options]);
+        parent::__construct('pluginConfigSaved', ['plugin' => $plugin, 'config' => $config]);
     }
 
     /**
@@ -27,12 +29,12 @@ class PluginOptionsSavedEvent extends Event
     }
 
     /**
-     * Get the saved options, which override the defaults of the plugin manifest
+     * Get the saved config, which overrides the defaults of the plugin manifest
      *
      * @return array<string, mixed>
      */
-    public function options(): array
+    public function config(): array
     {
-        return $this->data['options'];
+        return $this->data['config'];
     }
 }

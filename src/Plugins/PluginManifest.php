@@ -7,6 +7,8 @@ use Throwable;
 use UnexpectedValueException;
 
 /**
+ * Holds the metadata declared in the `plugin.yaml` file of a plugin
+ *
  * @since 2.3.0
  */
 class PluginManifest implements Arrayable
@@ -30,6 +32,8 @@ class PluginManifest implements Arrayable
 
     /**
      * @param array<string, mixed> $data
+     *
+     * @throws UnexpectedValueException If a property or its value is not valid
      */
     public function __construct(array $data)
     {

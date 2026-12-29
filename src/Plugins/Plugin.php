@@ -3,29 +3,30 @@
 namespace Formwork\Plugins;
 
 use Composer\Autoload\ClassLoader;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Parsers\Yaml;
-use Formwork\Plugins\Controllers\AssetsController;
-use Formwork\Plugins\Exceptions\PluginInitializationException;
 use Formwork\Schemes\Scheme;
 use Formwork\Services\Container;
+use Formwork\Services\ServiceProviderInterface;
+use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
-use Formwork\View\ViewFactory;
 use InvalidArgumentException;
 use ReflectionMethod;
-use Throwable;
+use UnexpectedValueException;
 
 /**
+ * Provides the base for plugins, handling their manifest, scheme, services and event listeners
+ *
  * @since 2.3.0
  */
-class Plugin implements Arrayable
+abstract class Plugin implements Arrayable, ServiceProviderInterface
 {
     /**
-     * Plugin id
+     * Plugin ID
      */
-    protected string $id;
+    protected readonly string $id;
 
     /**
      * Whether the plugin has been initialized
@@ -43,9 +44,8 @@ class Plugin implements Arrayable
     protected PluginManifest $manifest;
 
     final public function __construct(
-        protected string $path,
-        private Container $container,
-        protected App $app,
+        protected readonly string $path,
+        protected readonly App $app,
     ) {
         $this->id = basename($this->path);
 
@@ -111,6 +111,12 @@ class Plugin implements Arrayable
 
             if (FileSystem::exists($path)) {
                 $schemes->load("plugins.{$this->id}", $path);
+
+                // The labels of the scheme are in the translations of the plugin, not loaded until it is enabled
+                if (FileSystem::isDirectory($translationsPath = FileSystem::joinPaths($this->path(), 'translations'), assertExists: false)) {
+                    $this->app->translations()->loadFromPath($translationsPath);
+                }
+
                 $scheme = $schemes->get("plugins.{$this->id}");
             }
         }
@@ -127,6 +133,8 @@ class Plugin implements Arrayable
 
     /**
      * Get the plugin manifest
+     *
+     * @throws UnexpectedValueException If a property of the manifest or its value is not valid
      */
     final public function manifest(): PluginManifest
     {
@@ -137,30 +145,36 @@ class Plugin implements Arrayable
     }
 
     /**
-     * Method called when the plugin is initialized
+     * Get the default config of the plugin, defined in its manifest, with the references resolved
+     *
+     * @return array<string, mixed>
+     *
+     * @since 3.0.0
      */
-    final public function initialize(): void
+    final public function defaultConfig(): array
     {
-        if ($this->initialized) {
-            return;
-        }
-
-        try {
-            $this->loadConfig();
-            $this->loadSchemes();
-            $this->loadTranslations();
-            $this->loadViews($this->container);
-            $this->loadAssets();
-            $this->loadServices($this->container);
-        } catch (Throwable $e) {
-            throw new PluginInitializationException(sprintf('Failed initialization for plugin "%s"', $this->name()), $e->getCode(), previous: $e);
-        }
-
-        $this->initialized = true;
+        return $this->app->config()->resolveValues(Arr::undot($this->manifest()->config()), [
+            '%ROOT_PATH%'   => $this->app->rootPath(),
+            '%SYSTEM_PATH%' => $this->app->systemPath(),
+        ]);
     }
 
     /**
-     * Return whether the plugin is enabled
+     * Define the services of the plugin
+     *
+     * @since 3.0.0
+     */
+    public function register(Container $container): void {}
+
+    /**
+     * Method called when the services of the core and of all the enabled plugins are defined
+     *
+     * @since 3.0.0
+     */
+    public function boot(App $app): void {}
+
+    /**
+     * Check if the plugin is enabled
      */
     final public function isEnabled(): bool
     {
@@ -168,11 +182,25 @@ class Plugin implements Arrayable
     }
 
     /**
-     * Return whether the plugin has been initialized
+     * Check if the plugin has been initialized
      */
     final public function isInitialized(): bool
     {
         return $this->initialized;
+    }
+
+    /**
+     * Boot the plugin, unless it has already been initialized
+     */
+    final public function initialize(): void
+    {
+        if ($this->initialized) {
+            return;
+        }
+
+        $this->boot($this->app);
+
+        $this->initialized = true;
     }
 
     /**
@@ -192,17 +220,17 @@ class Plugin implements Arrayable
      */
     public function getEventListeners(): array
     {
-        $handlers = [];
+        $eventListeners = [];
 
         foreach (get_class_methods($this) as $method) {
             $reflection = new ReflectionMethod($this, $method);
             if ($reflection->isPublic() && $this->isEventListenerMethod($method)) {
                 $eventName = lcfirst(Str::after($method, 'on'));
-                $handlers[$eventName] = $method;
+                $eventListeners[$eventName] = $method;
             }
         }
 
-        return $handlers;
+        return $eventListeners;
     }
 
     /**
@@ -223,7 +251,9 @@ class Plugin implements Arrayable
     }
 
     /**
-     * Load plugin manifest
+     * Load the plugin manifest
+     *
+     * @throws UnexpectedValueException If a property of the manifest or its value is not valid
      */
     protected function loadManifest(): void
     {
@@ -234,84 +264,15 @@ class Plugin implements Arrayable
             ? Yaml::parseFile($manifestPath)
             : [];
 
-        $this->manifest = new PluginManifest($data);
-    }
-
-    /**
-     * Load plugin configuration into application config
-     */
-    protected function loadConfig(): void
-    {
-        foreach ($this->manifest()->config() as $key => $value) {
-            if (!$this->app->config()->has("plugins.{$this->name()}.{$key}")) {
-                $this->app->config()->set("plugins.{$this->name()}.{$key}", $value);
-            }
+        try {
+            $this->manifest = new PluginManifest($data);
+        } catch (UnexpectedValueException $e) {
+            throw new UnexpectedValueException(sprintf('Invalid manifest of plugin "%s": %s', $this->id, $e->getMessage()), $e->getCode(), previous: $e);
         }
     }
 
     /**
-     * Load plugin schemes
-     */
-    protected function loadSchemes(): void
-    {
-        $schemesPath = FileSystem::joinPaths($this->path(), 'schemes');
-        if (FileSystem::isDirectory($schemesPath, assertExists: false)) {
-            $this->app->schemes()->loadFromPath($schemesPath);
-        }
-    }
-
-    /**
-     * Load plugin translations
-     */
-    protected function loadTranslations(): void
-    {
-        $translationsPath = FileSystem::joinPaths($this->path(), 'translations');
-        if (FileSystem::isDirectory($translationsPath, assertExists: false)) {
-            $this->app->translations()->loadFromPath($translationsPath);
-        }
-    }
-
-    /**
-     * Load plugin views
-     */
-    protected function loadViews(Container $container): void
-    {
-        $viewsPath = FileSystem::joinPaths($this->path(), 'views');
-        if (FileSystem::isDirectory($viewsPath, assertExists: false)) {
-            $container->get(ViewFactory::class)->setResolutionPaths([$this->namespace() => $viewsPath]);
-        }
-    }
-
-    /**
-     * Load plugin assets
-     */
-    protected function loadAssets(): void
-    {
-        $assetsPath = FileSystem::joinPaths($this->path(), 'assets');
-        if (FileSystem::isDirectory($assetsPath, assertExists: false)) {
-            $this->app->assets()->setResolutionPaths([
-                $this->namespace() => [
-                    'path' => $assetsPath,
-                    'uri'  => $this->app->uri()->path("/plugins/{$this->id()}/assets"),
-                ],
-            ]);
-
-            $this->app->router()->addRoute("{$this->namespace()}.assets", "/plugins/{$this->id()}/assets/{type:alpha}/{file:all}/")
-                ->methods('GET')
-                ->action(AssetsController::class . '@asset')
-                ->actionParameters(['plugin' => $this]);
-        }
-    }
-
-    /**
-     * Load plugin services
-     *
-     * @since 2.3.2
-     */
-    protected function loadServices(Container $container): void {}
-
-    /**
-     * Determine if a name is a valid event listener method
+     * Check if a name is the one of an event listener method
      */
     private function isEventListenerMethod(string $name): bool
     {

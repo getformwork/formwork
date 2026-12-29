@@ -13,13 +13,15 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 
 /**
+ * Responds with the asset files of plugins
+ *
  * @since 2.3.0
  */
 final class AssetsController extends AbstractController
 {
     public function __construct(
-        private Container $container,
-        private Plugin $plugin,
+        private readonly Container $container,
+        private readonly Plugin $plugin,
     ) {
         $this->container->call(parent::__construct(...));
     }
@@ -29,7 +31,7 @@ final class AssetsController extends AbstractController
      */
     public function asset(RouteParams $routeParams): Response
     {
-        $assetsPath = FileSystem::joinPaths($this->config->getString('system.plugins.path'), $this->plugin->id(), 'assets');
+        $assetsPath = FileSystem::joinPaths($this->plugin->path(), 'assets');
         $path = FileSystem::joinPaths($assetsPath, $routeParams->get('type'), $routeParams->get('file'));
 
         if (Path::isRelativeTo($path, $assetsPath) && FileSystem::isFile($path, assertExists: false)) {

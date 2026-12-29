@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Plugins\Plugins;
 
 /**
+ * Dispatched after all the enabled plugins have been initialized
+ *
  * @since 2.3.0
  */
 class PluginsInitializedEvent extends Event

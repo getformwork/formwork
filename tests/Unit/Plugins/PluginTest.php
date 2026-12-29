@@ -2,18 +2,14 @@
 
 namespace Formwork\Tests\Unit\Plugins;
 
-use Formwork\Cms\App;
-use Formwork\Plugins\Exceptions\PluginInitializationException;
+use Formwork\App;
 use Formwork\Plugins\Plugin;
-use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\View\ViewFactory;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionProperty;
 use UnexpectedValueException;
 
 #[CoversClass(Plugin::class)]
@@ -43,7 +39,7 @@ final class PluginTest extends TestCase
 
     public function testTrailingSlashesInThePathDoNotChangeTheId(): void
     {
-        $plugin = new Plugin($this->pluginsPath . '/slash-demo/', new Container(), App::instance());
+        $plugin = new class ($this->pluginsPath . '/slash-demo/', App::instance()) extends Plugin {};
 
         $this->assertSame('slash-demo', $plugin->id());
     }
@@ -68,9 +64,9 @@ final class PluginTest extends TestCase
     public function testInvalidIdsAreRejected(string $id): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid plugin id');
+        $this->expectExceptionMessageIsOrContains('Invalid plugin id');
 
-        new Plugin('/some/path/' . $id, new Container(), App::instance());
+        new class ('/some/path/' . $id, App::instance()) extends Plugin {};
     }
 
     // Manifest
@@ -82,6 +78,16 @@ final class PluginTest extends TestCase
         $this->assertSame('Demo', $plugin->manifest()->title());
         $this->assertSame('2.0.0', $plugin->manifest()->version());
         $this->assertSame(['greeting' => 'hi'], $plugin->manifest()->config());
+    }
+
+    public function testInvalidManifestsAreReportedWithThePlugin(): void
+    {
+        $plugin = $this->makePlugin('manifest-invalid', '', ['plugin.yaml' => "requires: x\n"]);
+
+        $this->expectException(UnexpectedValueException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid manifest of plugin "manifest-invalid": Invalid property "requires"');
+
+        $plugin->manifest();
     }
 
     public function testManifestIsLoadedOnce(): void
@@ -104,7 +110,7 @@ final class PluginTest extends TestCase
         $plugin = $this->makePlugin('manifest-invalid', '', ['plugin.yaml' => "unknown: yes\n"]);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid property "unknown"');
+        $this->expectExceptionMessageIsOrContains('Invalid property "unknown"');
 
         $plugin->manifest();
     }
@@ -176,120 +182,25 @@ final class PluginTest extends TestCase
         $this->assertTrue($plugin->isEnabled());
     }
 
-    // Initialization
-
-    public function testInitializationMarksThePluginAsInitialized(): void
+    public function testPluginsAreBootedOnce(): void
     {
-        $plugin = $this->makePlugin('init-demo');
+        $plugin = new class ($this->pluginsPath . '/init-demo', App::instance()) extends Plugin {
+            public int $boots = 0;
+
+            public function boot(App $app): void
+            {
+                $this->boots++;
+            }
+        };
 
         $this->assertFalse($plugin->isInitialized());
+
         $plugin->initialize();
+        $plugin->initialize();
+
+        $this->assertSame(1, $plugin->boots);
         $this->assertTrue($plugin->isInitialized());
-    }
-
-    public function testInitializationIsIdempotent(): void
-    {
-        $plugin = $this->makePlugin('init-twice', <<<'PHP'
-                public int $services = 0;
-
-                protected function loadServices(\Formwork\Services\Container $container): void
-                {
-                    ++$this->services;
-                }
-            PHP);
-
-        $plugin->initialize();
-        $plugin->initialize();
-
-        $this->assertSame(1, (new ReflectionProperty($plugin, 'services'))->getValue($plugin));
-    }
-
-    public function testManifestConfigIsLoadedAsDefaults(): void
-    {
-        $plugin = $this->makePlugin('configdemo', '', ['plugin.yaml' => "config:\n  greeting: hi\n  nested:\n    a: 1\n"]);
-
-        $plugin->initialize();
-
-        $this->assertSame('hi', App::instance()->config()->get('plugins.configdemo.greeting'));
-        $this->assertSame(1, App::instance()->config()->get('plugins.configdemo.nested.a'));
-    }
-
-    public function testUserConfigWinsOverManifestDefaults(): void
-    {
-        $plugin = $this->makePlugin('configoverride', '', ['plugin.yaml' => "config:\n  greeting: default\n  other: kept\n"]);
-        App::instance()->config()->set('plugins.configoverride.greeting', 'custom');
-
-        $plugin->initialize();
-
-        $this->assertSame('custom', App::instance()->config()->get('plugins.configoverride.greeting'));
-        $this->assertSame('kept', App::instance()->config()->get('plugins.configoverride.other'));
-    }
-
-    public function testManifestConfigIsStoredWhereIsEnabledAndTheSettingsPanelLookForIt(): void
-    {
-        $plugin = $this->makePlugin('config-hyphen', '', ['plugin.yaml' => "config:\n  greeting: hi\n"]);
-        $plugin->initialize();
-
-        $this->assertSame('hi', App::instance()->config()->get("plugins.{$plugin->name()}.greeting"), 'Defaults must live under the same key as "enabled"');
-    }
-
-    public function testInitializationFailuresAreWrapped(): void
-    {
-        $plugin = $this->makePlugin('init-broken', '', ['plugin.yaml' => "unknown: yes\n"]);
-
-        $pluginInitializationException = $this->captureException(PluginInitializationException::class, static fn() => $plugin->initialize());
-        $this->assertStringContainsString('initBroken', $pluginInitializationException->getMessage());
-        $this->assertInstanceOf(UnexpectedValueException::class, $pluginInitializationException->getPrevious());
-
-        $this->assertFalse($plugin->isInitialized());
-    }
-
-    public function testAssetsAreRegisteredWhenTheDirectoryExists(): void
-    {
-        $plugin = $this->makePlugin('assets-demo', '', ['assets/css/style.css' => 'body {}']);
-
-        $plugin->initialize();
-
-        $asset = App::instance()->assets()->get('@plugin:assets-demo/css/style.css');
-        $this->assertStringEndsWith('/plugins/assets-demo/assets/css/style.css', $asset->uri());
-        $this->assertSame('body {}', $asset->content());
-    }
-
-    public function testSchemesTranslationsAndViewsOfThePluginAreLoaded(): void
-    {
-        $plugin = $this->makePlugin('resources-demo', '', [
-            'schemes/plugins/resources-demo.yaml' => "title: Resources\nfields:\n  greeting:\n    type: text\n",
-            'translations/en.yaml'                => "resources-demo.greeting: Hello from the plugin\n",
-            'views/view.php'                      => 'View',
-        ]);
-
-        $viewFactory = $this->createMock(ViewFactory::class);
-        $viewFactory->expects($this->once())->method('setResolutionPaths')->with(['plugin:resources-demo' => $plugin->path() . '/views']);
-        $container = (new ReflectionProperty(Plugin::class, 'container'))->getValue($plugin);
-        $container->define(ViewFactory::class, $viewFactory);
-
-        // The plugin loads its resources into the services of the application, which are restored afterwards
-        $services = [App::instance()->schemes(), App::instance()->translations()];
-        $state = [];
-
-        foreach ($services as $service) {
-            foreach (['storage', 'data'] as $property) {
-                $state[] = [$service, $property, (new ReflectionProperty($service, $property))->getValue($service)];
-            }
-        }
-
-        try {
-            $plugin->initialize();
-
-            $this->assertTrue(App::instance()->schemes()->has('plugins.resources-demo'));
-            $this->assertTrue(App::instance()->translations()->get('en')->has('resources-demo.greeting'));
-            // The scheme loaded with the plugin is used
-            $this->assertSame(App::instance()->schemes()->get('plugins.resources-demo'), $plugin->scheme());
-        } finally {
-            foreach ($state as [$service, $property, $value]) {
-                (new ReflectionProperty($service, $property))->setValue($service, $value);
-            }
-        }
+        $this->assertTrue($plugin->toArray()['initialized']);
     }
 
     // Scheme
@@ -302,6 +213,17 @@ final class PluginTest extends TestCase
         $this->assertSame($plugin->scheme(), $plugin->scheme());
     }
 
+    public function testLabelsOfTheSchemeAreTranslatedAlsoWhenThePluginIsDisabled(): void
+    {
+        $plugin = $this->makePlugin('scheme-labels', '', [
+            'schemes/plugins/scheme-labels.yaml' => "title: '{{schemeLabels.title}}'\nfields: []\n",
+            'translations/en.yaml'               => "schemeLabels.title: Labels\n",
+        ]);
+
+        $this->assertFalse($plugin->isEnabled());
+        $this->assertSame('Labels', $plugin->scheme()->title());
+    }
+
     public function testSchemeIsLoadedFromThePluginAndAlwaysExtendsTheBaseScheme(): void
     {
         $plugin = $this->makePlugin('scheme-custom', '', ['schemes/plugins/scheme-custom.yaml' => "title: Custom\nfields:\n  greeting:\n    type: text\n"]);
@@ -311,5 +233,8 @@ final class PluginTest extends TestCase
         $this->assertSame('plugins.scheme-custom', $scheme->id());
         $this->assertContains('greeting', $scheme->fields()->keys());
         $this->assertContains('enabled', $scheme->fields()->keys(), 'The base plugin scheme provides the "enabled" field');
+
+        // The scheme is loaded only once, even by another instance of the plugin
+        $this->assertSame($scheme, $this->makePlugin('scheme-custom')->scheme());
     }
 }

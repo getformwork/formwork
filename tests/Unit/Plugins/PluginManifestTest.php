@@ -54,13 +54,13 @@ final class PluginManifestTest extends TestCase
             'license'     => null,
             'version'     => '1.0.0',
             'config'      => [],
-        ], (new PluginManifest(['title' => 'Demo', 'version' => '1.0.0']))->toArray());
+        ], new PluginManifest(['title' => 'Demo', 'version' => '1.0.0'])->toArray());
     }
 
     public function testUnknownPropertiesAreRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid property "unknown"');
+        $this->expectExceptionMessageIsOrContains('Invalid property "unknown"');
 
         new PluginManifest(['unknown' => 'value']);
     }
@@ -68,7 +68,7 @@ final class PluginManifestTest extends TestCase
     public function testInvalidTypesAreReportedAsInvalidValues(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid value for property "config"');
+        $this->expectExceptionMessageIsOrContains('Invalid value for property "config"');
 
         new PluginManifest(['config' => 'not-an-array']);
     }

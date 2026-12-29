@@ -2,16 +2,15 @@
 
 namespace Formwork\Plugins;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Groups plugins by name
+ *
  * @extends AbstractCollection<Plugin>
  *
  * @since 2.3.0
  */
-class PluginCollection extends AbstractCollection
-{
-    protected bool $associative = true;
-
-    protected ?string $dataType = Plugin::class;
-}
+#[Collection(dataType: Plugin::class, associative: true)]
+class PluginCollection extends AbstractCollection {}
