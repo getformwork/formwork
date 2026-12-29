@@ -2,18 +2,14 @@
 
 namespace Formwork\Tests\Unit\Commands;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Commands\CommandInterface;
-use Formwork\Services\Container;
-use Formwork\Tests\Unit\Commands\Fixtures\OfflineClientFixture;
 use Formwork\Tests\Unit\Commands\Fixtures\StandardStreamsFixture;
-use Formwork\Updater\Updater;
 use Formwork\Utils\FileSystem;
 use League\CLImate\CLImate;
 use League\CLImate\Util\Writer\Buffer;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
@@ -32,22 +28,18 @@ trait ProvidesCommandAssertions
      * Each expectation is a string that must be printed, a `/regular expression/` that must match, or a string
      * prefixed with `!` that must not be printed.
      *
-     * @param class-string<CommandInterface>             $command
-     * @param list<string>                               $arguments
-     * @param list<string>                               $expectations
-     * @param array{backups?: int, brokenBackups?: bool} $setup        Number of dummy backups to create, or `brokenBackups` to make the backup path unusable
-     * @param string                                     $scenario     Release served to the updater: `uptodate`, `outdated`, `install`, `unreachable` (none by default)
+     * @param class-string<CommandInterface> $command
+     * @param list<string>                   $arguments
+     * @param list<string>                   $expectations
      */
-    protected function assertCommand(string $command, array $arguments, int $exitCode, array $expectations = [], array $setup = [], string $scenario = 'none'): void
+    protected function assertCommand(string $command, array $arguments, int $exitCode, array $expectations = []): void
     {
         $app = App::instance();
         $app->load();
 
-        $this->prepareCommand($app, $setup, $scenario);
-
         $buffer = new Buffer();
 
-        $instance = new $command($this->bufferedConsole($buffer));
+        $instance = new $command($app, $this->bufferedConsole($buffer));
 
         [$code, $captured] = StandardStreamsFixture::capture(static fn(): int => $instance(['bin/formwork test', ...$arguments]));
 
@@ -57,9 +49,8 @@ trait ProvidesCommandAssertions
     /**
      * Create a console writing standard output and error, without colors, to the given buffer
      */
-    protected function bufferedConsole(Buffer $buffer): CLImate
+    protected function bufferedConsole(Buffer $buffer, CLImate $climate = new CLImate()): CLImate
     {
-        $climate = new CLImate();
         $climate->output->add('out', $buffer)->defaultTo('out');
         $climate->output->add('error', $buffer);
         $climate->forceAnsiOff();
@@ -68,14 +59,17 @@ trait ProvidesCommandAssertions
     }
 
     /**
-     * Run `bin/formwork` in a separate process, as it terminates the script and runs the commands with their own console
+     * Run `bin/formwork` over the installation of the tests, in a separate process as it terminates the script and
+     * runs the commands with their own console
      *
      * @param list<string> $arguments
      * @param list<string> $expectations
      */
     protected function assertBinary(array $arguments, int $exitCode, array $expectations = []): void
     {
-        $process = new Process([(new PhpExecutableFinder())->find() ?: 'php', dirname(__DIR__, 3) . '/bin/formwork', ...$arguments]);
+        $vendorPath = $this->createVendor(App::instance()->rootPath());
+
+        $process = new Process([new PhpExecutableFinder()->find() ?: 'php', $vendorPath . '/bin/formwork', ...$arguments]);
         $process->setTimeout(60);
         $process->run();
 
@@ -85,54 +79,41 @@ trait ProvidesCommandAssertions
     #[After]
     protected function removeCommandFiles(): void
     {
-        $root = App::instance()->rootPath();
+        $vendorPath = App::instance()->rootPath() . '/vendor';
 
-        foreach (['backup', 'updates.json', 'update.zip'] as $file) {
-            if (FileSystem::exists("{$root}/{$file}")) {
-                FileSystem::delete("{$root}/{$file}", recursive: true);
-            }
+        if (FileSystem::exists($vendorPath)) {
+            FileSystem::delete($vendorPath, recursive: true);
         }
     }
 
     /**
-     * @param array{backups?: int, brokenBackups?: bool} $setup
+     * Create the files written by Composer when Formwork is installed in the `vendor` directory of a site
      */
-    private function prepareCommand(App $app, array $setup, string $scenario): void
+    private function createVendor(string $rootPath): string
     {
-        $path = $app->rootPath() . '/backup';
+        $vendorPath = $rootPath . '/vendor';
+        $systemPath = App::instance()->systemPath();
 
-        if (($setup['backups'] ?? 0) > 0) {
-            FileSystem::createDirectory($path, recursive: true);
-        }
+        FileSystem::createDirectory($vendorPath . '/bin', recursive: true);
+        FileSystem::createDirectory($vendorPath . '/composer');
 
-        for ($i = 1; $i <= ($setup['backups'] ?? 0); ++$i) {
-            file_put_contents("{$path}/seeded-{$i}.zip", str_repeat('x', 1024 * $i));
-            touch("{$path}/seeded-{$i}.zip", time() - 3600 * (10 - $i));
-        }
+        FileSystem::write($vendorPath . '/composer/installed.php', <<<'PHP'
+            <?php return ['root' => ['name' => 'example/site', 'install_path' => __DIR__ . '/../../'], 'versions' => []];
+            PHP);
 
-        if ($setup['brokenBackups'] ?? false) {
-            file_put_contents($path, 'not a directory');
-        }
+        FileSystem::write($vendorPath . '/autoload.php', <<<PHP
+            <?php
+            require '{$systemPath}/vendor/autoload.php';
+            (new Composer\\Autoload\\ClassLoader(__DIR__))->register(true);
+            PHP);
 
-        if ($scenario === 'none') {
-            return;
-        }
+        FileSystem::write($vendorPath . '/bin/formwork', <<<PHP
+            <?php
+            \$GLOBALS['_composer_autoload_path'] = __DIR__ . '/../autoload.php';
+            include '{$systemPath}/bin/formwork';
+            PHP);
 
-        OfflineClientFixture::$scenario = $scenario;
-
-        // The updater is replaced by one served by the offline client, even if it has already been resolved
-        $container = $app->getService(Container::class);
-        $resolved = new ReflectionProperty(Container::class, 'resolved');
-        $resolved->setValue($container, array_diff_key($resolved->getValue($container), [Updater::class => true]));
-
-        $root = $app->rootPath();
-
-        $container->define(Updater::class, new Updater([
-            ...$app->config()->getArray('system.updates'),
-            'registryFile'        => $root . '/updates.json',
-            'tempFile'            => $root . '/update.zip',
-            'cleanupAfterInstall' => false,
-        ], $root, new OfflineClientFixture()));
+        return $vendorPath;
     }
 
     /**

@@ -2,23 +2,23 @@
 
 namespace Formwork\Commands;
 
+use Formwork\App;
 use Formwork\Cache\CacheManager;
 use Formwork\Cache\CountableCache;
 use Formwork\Cache\FilesCache;
-use Formwork\Cms\App;
-use Formwork\Services\Loaders\ConfigServiceLoader;
+use Formwork\Config\ConfigLoader;
 use Formwork\Utils\FileSystem;
 use League\CLImate\CLImate;
 use League\CLImate\Exceptions\InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 
 /**
+ * Clears the caches and shows their stats from the command line
+ *
  * @since 2.1.0
  */
 final class CacheCommand implements CommandInterface
 {
-    private App $app;
-
     private ?LoggerInterface $logger = null;
 
     /**
@@ -36,8 +36,10 @@ final class CacheCommand implements CommandInterface
         ],
     ];
 
-    public function __construct(private CLImate $climate = new CLImate())
-    {
+    public function __construct(
+        private readonly App $app,
+        private readonly CLImate $climate = new CLImate(),
+    ) {
         $this->climate->arguments->add([
             'action' => [
                 'description' => 'Cache action to perform (clear, invalidate, stats)',
@@ -61,7 +63,6 @@ final class CacheCommand implements CommandInterface
     {
         $argv ??= $_SERVER['argv'] ?? [];
 
-        $this->app = App::instance();
         $this->app->load();
 
         if ($this->app->hasService('logger.cache')) {
@@ -200,7 +201,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Output config cache stats
+     * Output the config cache stats
      */
     private function configCacheStats(): void
     {
@@ -214,7 +215,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Output images cache stats
+     * Output the images cache stats
      */
     private function imagesCacheStats(): void
     {
@@ -229,7 +230,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Output stats of a cache of the cache manager
+     * Output the stats of a cache of the cache manager
      *
      * @param non-empty-string $name
      */
@@ -247,7 +248,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Clear specified caches
+     * Clear the given caches
      *
      * @param array<non-empty-string> $types
      */
@@ -273,7 +274,7 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Clear images cache
+     * Clear the images cache
      */
     private function clearImagesCache(): void
     {
@@ -296,10 +297,7 @@ final class CacheCommand implements CommandInterface
         $this->cacheManager()->get($name)->clear();
 
         if ($name === 'pages') {
-            $site = $this->app->site();
-            if ($site->contentPath() !== null) {
-                FileSystem::touch($site->contentPath());
-            }
+            $this->invalidatePagesCache();
         }
     }
 
@@ -313,21 +311,18 @@ final class CacheCommand implements CommandInterface
     }
 
     /**
-     * Clear config cache
+     * Clear the config cache
      */
     private function clearConfigCache(): void
     {
-        ConfigServiceLoader::clearCache($this->app->rootPath());
+        ConfigLoader::clearCache($this->app->rootPath());
     }
 
     /**
-     * Invalidate pages cache
+     * Invalidate the pages cache
      */
     private function invalidatePagesCache(): void
     {
-        $site = $this->app->site();
-        if ($site->contentPath() !== null) {
-            FileSystem::touch($site->contentPath());
-        }
+        FileSystem::touch($this->app->site()->content('pages')->path());
     }
 }

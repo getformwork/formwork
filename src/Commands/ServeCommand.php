@@ -3,13 +3,17 @@
 namespace Formwork\Commands;
 
 use DateTimeImmutable;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Utils\Constraint;
 use League\CLImate\CLImate;
+use RuntimeException;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 use UnexpectedValueException;
 
+/**
+ * Runs the development server from the command line
+ */
 final class ServeCommand implements CommandInterface
 {
     /**
@@ -59,8 +63,10 @@ final class ServeCommand implements CommandInterface
      */
     private int $exitCode = 0;
 
-    public function __construct(private CLImate $climate = new CLImate())
-    {
+    public function __construct(
+        private readonly App $app,
+        private readonly CLImate $climate = new CLImate(),
+    ) {
         // Fix clear command for terminals that don't clear the scrollback buffer with the default clear command
         $this->climate->style->addCommand('clear', "\033[H\033[2J\033[3J");
     }
@@ -137,14 +143,16 @@ final class ServeCommand implements CommandInterface
     {
         $this->startTime = microtime(true);
 
-        $php = (new PhpExecutableFinder())->find();
+        if (($php = new PhpExecutableFinder()->find()) === false) {
+            throw new RuntimeException('Cannot find the PHP executable');
+        }
 
         $this->process = new Process([
             $php,
             '-S',
             "{$this->formatHost($this->host)}:{$this->port}",
-            'formwork/server.php',
-        ], dirname(__DIR__, 3), null, null, 0);
+            $this->app->systemPath() . '/server.php',
+        ], $this->app->rootPath(), null, null, 0);
 
         $this->process->run(function ($type, $buffer): void {
             $this->handleOutput($type, explode("\n", $buffer));
@@ -171,133 +179,170 @@ final class ServeCommand implements CommandInterface
 
             [, $date, $message] = $matches;
 
-            $date = (new DateTimeImmutable($date));
-
-            switch (true) {
-                case str_contains($line, 'Development Server ('):
-                    $this->climate->clear();
-                    $this->climate->br();
-                    $this->climate->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold> Server <dark_gray>ready in %s</dark_gray>', App::VERSION, $this->formatTime(microtime(true) - $this->startTime)));
-                    $this->climate->br();
-                    $this->climate->out(sprintf('PHP runtime <bold>%s</bold>', preg_replace('/^PHP (\d+\.\d+\.\d+[^ ]*) Development Server.+/', '$1', $message)));
-                    $this->climate->br();
-                    $this->climate->out(sprintf('➜ Listening on <cyan>http://%s:<bold>%s</bold>/</cyan>', $this->formatHost($this->host), $this->port));
-                    $this->climate->br();
-
-                    if (in_array($this->host, self::WILDCARD_HOSTS, true)) {
-                        foreach ($this->getLocalNetworkIps() as $localNetworkIp) {
-                            $this->climate->out(sprintf('➜ Remote address: <cyan>http://%s:<bold>%s</bold>/</cyan>', $this->formatHost($localNetworkIp), $this->port));
-                            $this->climate->br();
-                        }
-                    }
-
-                    $this->climate->out('<dark_gray>Press <bold>CTRL+C</bold> to stop</dark_gray>');
-                    $this->climate->br();
-                    break;
-
-                case str_contains($line, 'Accepted'):
-                    $acceptedTime = microtime(true);
-
-                    [, $requestPort] = $this->splitMessage($message);
-                    $requestPort ??= '';
-
-                    $this->requestData[$requestPort] = ['time' => $acceptedTime];
-
-                    break;
-
-                case str_contains($line, 'Closing'):
-                    $closingTime = microtime(true);
-
-                    [, $requestPort] = $this->splitMessage($message);
-                    $requestPort ??= '';
-
-                    // Connections closed without a request (e.g. browser preconnections) have nothing to log
-                    if (!isset($this->requestData[$requestPort]['info'])) {
-                        unset($this->requestData[$requestPort]);
-                        break;
-                    }
-
-                    if (!preg_match(
-                        '/^(?:\[(?<status>\d{3})\]: (?<method>[A-Z]+) (?<uri>[^ ]+)(?: -(?<description> .+))?|(?<message>.+))/',
-                        $this->requestData[$requestPort]['info'],
-                        $info,
-                        PREG_UNMATCHED_AS_NULL,
-                    )) {
-                        throw new UnexpectedValueException('Unexpected PHP Development Server message format');
-                    }
-
-                    $this->climate->out(sprintf(
-                        '<light_gray>%s</light_gray> %s <dark_gray>~%s</dark_gray>',
-                        $date->format('Y-m-d H:i:s'),
-                        $info['method']
-                            ? sprintf('%s <bold>%s</bold> %s%s', $this->colorStatus((int) $info['status']), $info['method'], $info['uri'], $info['description'])
-                            : $info['message'],
-                        $this->formatTime($closingTime - $this->requestData[$requestPort]['time']),
-                    ));
-
-                    break;
-
-                case str_contains($line, 'Failed to listen on'):
-                    $this->process->stop(0);
-
-                    if (!str_contains($message, 'Address already in use')) {
-                        $this->climate->to('error')->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold> Server <red>%s</red>', App::VERSION, lcfirst($message)));
-                        $this->exitCode = 1;
-                        return;
-                    }
-
-                    if ($this->retryAttempts-- > 0) {
-                        $this->port++;
-                        $this->start();
-                        break;
-                    }
-
-                    $this->climate->clear();
-                    $this->climate->br();
-                    $this->climate->to('error')->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold> Server <red>failed to listen on port <bold>%d</bold></red>', App::VERSION, $this->port));
-                    $this->climate->br();
-                    $this->climate->out('<dark_gray>Press <bold>CTRL+C</bold> to quit</dark_gray>');
-                    $this->climate->br();
-
-                    $input = $this->climate->input('➜ Enter another port:');
-                    $input->accept(fn(string $response) => ctype_digit($response));
-
-                    $this->port = (int) $input->prompt();
-
-                    $this->climate->clear();
-
-                    $this->start();
-
-                    return;
-
-                default:
-                    if (($data = $this->splitMessage($message)) !== []) {
-                        [, $requestPort, $requestInfo] = $data;
-                        $requestPort ??= '';
-                        $this->requestData[$requestPort]['info'] = $requestInfo;
-                    } else {
-                        // Unknown message format
-                        $this->outputRawLine($type, $line);
-                    }
-                    break;
+            if (str_starts_with($message, 'Failed to listen on ')) {
+                // The process has stopped, so there is nothing else to read
+                $this->handleListenFailure($message);
+                return;
             }
+
+            if (preg_match('/^PHP \S+ Development Server \(/', $message)) {
+                $this->outputServerInfo($message);
+                continue;
+            }
+
+            // The whole text after the client is compared, as routes and PHP errors may contain the same words
+            match ($this->splitMessage($message)[2] ?? null) {
+                'Accepted' => $this->handleAcceptedConnection($message),
+                'Closing'  => $this->handleClosedConnection($message, new DateTimeImmutable($date)),
+                default    => $this->handleRequest($type, $line, $message),
+            };
         }
     }
 
     /**
-     * Split request message into parts
+     * Output the version and the addresses of the server when it is ready
+     */
+    private function outputServerInfo(string $message): void
+    {
+        $this->climate->clear();
+        $this->climate->br();
+        $this->climate->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold> Server <dark_gray>ready in %s</dark_gray>', App::VERSION, $this->formatTime(microtime(true) - $this->startTime)));
+        $this->climate->br();
+        $this->climate->out(sprintf('PHP runtime <bold>%s</bold>', preg_replace('/^PHP (\d+\.\d+\.\d+[^ ]*) Development Server.+/', '$1', $message)));
+        $this->climate->br();
+        $this->climate->out(sprintf('➜ Listening on <cyan>http://%s:<bold>%s</bold>/</cyan>', $this->formatHost($this->host), $this->port));
+        $this->climate->br();
+
+        if (in_array($this->host, self::WILDCARD_HOSTS, true)) {
+            foreach ($this->getLocalNetworkIps() as $localNetworkIp) {
+                $this->climate->out(sprintf('➜ Remote address: <cyan>http://%s:<bold>%s</bold>/</cyan>', $this->formatHost($localNetworkIp), $this->port));
+                $this->climate->br();
+            }
+        }
+
+        $this->climate->out('<dark_gray>Press <bold>CTRL+C</bold> to stop</dark_gray>');
+        $this->climate->br();
+    }
+
+    /**
+     * Keep the time when a connection has been accepted
+     */
+    private function handleAcceptedConnection(string $message): void
+    {
+        $this->requestData[$this->requestPort($message)] = ['time' => microtime(true)];
+    }
+
+    /**
+     * Keep the information about a request until its connection is closed
+     *
+     * @param 'err'|'out' $type
+     */
+    private function handleRequest(string $type, string $line, string $message): void
+    {
+        if (($data = $this->splitMessage($message)) === []) {
+            // Unknown message format
+            $this->outputRawLine($type, $line);
+            return;
+        }
+
+        $this->requestData[$data[1] ?? '']['info'] = $data[2];
+    }
+
+    /**
+     * Log the request of a closed connection
+     */
+    private function handleClosedConnection(string $message, DateTimeImmutable $date): void
+    {
+        $closingTime = microtime(true);
+        $requestPort = $this->requestPort($message);
+
+        // Connections closed without a request (e.g. browser preconnections) have nothing to log
+        if (!isset($this->requestData[$requestPort]['info'])) {
+            unset($this->requestData[$requestPort]);
+            return;
+        }
+
+        if (!preg_match(
+            '/^(?:\[(?<status>\d{3})\]: (?<method>[A-Z]+) (?<uri>[^ ]+)(?: -(?<description> .+))?|(?<message>.+))/',
+            $this->requestData[$requestPort]['info'],
+            $info,
+            PREG_UNMATCHED_AS_NULL,
+        )) {
+            throw new UnexpectedValueException('Unexpected PHP Development Server message format');
+        }
+
+        $this->climate->out(sprintf(
+            '<light_gray>%s</light_gray> %s <dark_gray>~%s</dark_gray>',
+            $date->format('Y-m-d H:i:s'),
+            $info['method']
+                ? sprintf('%s <bold>%s</bold> %s%s', $this->colorStatus((int) $info['status']), $info['method'], $info['uri'], $info['description'])
+                : $info['message'],
+            $this->formatTime($closingTime - $this->requestData[$requestPort]['time']),
+        ));
+    }
+
+    /**
+     * Try the next port, or ask for another one, if the port is already in use; otherwise report the failure
+     */
+    private function handleListenFailure(string $message): void
+    {
+        $this->process->stop(0);
+
+        if (!str_contains($message, 'Address already in use')) {
+            $this->climate->to('error')->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold> Server <red>%s</red>', App::VERSION, lcfirst($message)));
+            $this->exitCode = 1;
+            return;
+        }
+
+        $this->port = $this->retryAttempts-- > 0 ? $this->port + 1 : $this->askPort();
+
+        $this->start();
+    }
+
+    /**
+     * Ask for another port when the ones already tried are in use
+     */
+    private function askPort(): int
+    {
+        $this->climate->clear();
+        $this->climate->br();
+        $this->climate->to('error')->out(sprintf('<bold>Formwork <cyan>%s</cyan></bold> Server <red>failed to listen on port <bold>%d</bold></red>', App::VERSION, $this->port));
+        $this->climate->br();
+        $this->climate->out('<dark_gray>Press <bold>CTRL+C</bold> to quit</dark_gray>');
+        $this->climate->br();
+
+        $input = $this->climate->input('➜ Enter another port:');
+        $input->accept(fn(string $response) => ctype_digit($response));
+
+        $port = (int) $input->prompt();
+
+        $this->climate->clear();
+
+        return $port;
+    }
+
+    /**
+     * Get the port of the client from a message, which identifies its connection
+     */
+    private function requestPort(string $message): string
+    {
+        return $this->splitMessage($message)[1] ?? '';
+    }
+
+    /**
+     * Split a request message into the host and the port of the client and the text after them
      *
      * @return list<?string>
      */
     private function splitMessage(string $message): array
     {
-        preg_match('/^(.+):(\d+) (.+)$/', $message, $matches, PREG_UNMATCHED_AS_NULL);
+        preg_match('/^(\S+):(\d+) (.+)$/', $message, $matches, PREG_UNMATCHED_AS_NULL);
         array_shift($matches);
         return $matches;
     }
 
     /**
-     * Colorize status code
+     * Colorize a status code
      */
     private function colorStatus(int $status): string
     {
@@ -318,7 +363,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Check if host is a valid IP address or hostname
+     * Check if a host is a valid IP address or hostname
      */
     private function isValidHost(string $host): bool
     {
@@ -326,7 +371,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Format host for display and binding
+     * Format a host for display and binding
      */
     private function formatHost(string $host): string
     {
@@ -337,7 +382,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Format time interval
+     * Format a time interval
      */
     private function formatTime(float $dt): string
     {
@@ -381,7 +426,7 @@ final class ServeCommand implements CommandInterface
     }
 
     /**
-     * Get local network IP addresses, excluding loopback interfaces
+     * Get the local network IP addresses, excluding loopback interfaces
      *
      * @return list<string>
      */
