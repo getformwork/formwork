@@ -63,7 +63,7 @@ class Parser implements ParserInterface
             $traverse = $this->parseBracketsNotation();
         }
 
-        // @phpstan-ignore-next-line
+        // @phpstan-ignore argument.type
         return new IdentifierNode($token->value(), $arguments, $traverse);
     }
 
@@ -73,7 +73,7 @@ class Parser implements ParserInterface
     protected function parseNumberToken(): NumberNode
     {
         $token = $this->tokenStream->expect(Token::TYPE_NUMBER);
-        // @phpstan-ignore-next-line
+        // @phpstan-ignore binaryOp.invalid
         return new NumberNode($token->value() + 0);
     }
 

@@ -25,21 +25,20 @@ class MetadataCollection extends AbstractCollection
     /**
      * Set multiple metadata
      *
-     * @param array<string, string> $keysAndValues
+     * @param array<string, Metadata|string> $keysAndValues
      */
-    // @phpstan-ignore method.childParameterType
     public function setMultiple(array $keysAndValues): void
     {
-        // @phpstan-ignore argument.type
-        parent::setMultiple($keysAndValues);
+        foreach ($keysAndValues as $key => $value) {
+            $this->set($key, $value);
+        }
     }
 
     /**
      * Set a metadata
      *
-     * @param string $value
+     * @param Metadata|string $value
      */
-    // @phpstan-ignore method.childParameterType
     public function set(string $key, $value): void
     {
         $this->data[$key] = new Metadata($key, $value);

@@ -95,6 +95,8 @@ final class Cookie
      */
     private static function removeSetCookieHeaders(string $name): ?string
     {
+        $result = null;
+
         $cookies = Arr::filter(headers_list(), function ($header) use ($name, &$result) {
             if (preg_match('/^Set-Cookie: (?<name>[^=]+)=/', $header, $matches, PREG_UNMATCHED_AS_NULL)) {
                 if ($matches['name'] === $name) {
@@ -112,8 +114,7 @@ final class Cookie
             header($cookie, replace: false);
         }
 
-        // @phpstan-ignore nullCoalesce.unnecessary
-        return $result ?? null;
+        return $result;
     }
 
     /**

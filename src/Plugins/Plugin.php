@@ -124,8 +124,7 @@ abstract class Plugin implements Arrayable, ServiceProviderInterface
         // Require that the scheme extends the base plugin scheme,
         // so that the `enabled` field is always present
         if (isset($scheme) && !$scheme->extendsScheme('plugins.plugin')) {
-            // @phpstan-ignore argument.type
-            $scheme->extendWith($schemes->get('plugins.plugin')->toArray());
+            $scheme->extend('plugins.plugin');
         }
 
         return $this->scheme = $scheme ?? $schemes->get('plugins.plugin');

@@ -790,13 +790,13 @@ abstract class AbstractCollection implements Arrayable, Countable, IteratorAggre
             throw new LogicException(sprintf('Value must be of type %s, %s given', $this->dataType(), get_debug_type($value)));
         }
 
-        if ($this->dataType() !== 'array') {
-            // Avoid dot notation traversal by setting the key before
-            // @phpstan-ignore assign.propertyType
-            $this->data[$key] = null;
+        // Only the arrays can be traversed with the dot notation
+        if ($this->dataType() === 'array') {
+            Arr::set($this->data, $key, $value);
+            return;
         }
 
-        Arr::set($this->data, $key, $value);
+        $this->data[$key] = $value;
     }
 
     /**
