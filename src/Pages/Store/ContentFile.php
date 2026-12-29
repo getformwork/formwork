@@ -69,29 +69,6 @@ class ContentFile extends File
     }
 
     /**
-     * Get the contents of a content file with the given data
-     *
-     * @internal
-     *
-     * @since 3.0.0
-     *
-     * @param array<string, mixed> $frontmatter
-     */
-    public static function format(array $frontmatter, string $content): string
-    {
-        $delimiter = self::DELIMITER . PHP_EOL;
-        $yaml = Yaml::encode($frontmatter);
-
-        // There is no newline after a multiline value at the end
-        if ($yaml !== '' && !str_ends_with($yaml, "\n")) {
-            $yaml .= "\n";
-        }
-
-        // Both the delimiters are needed even if the frontmatter is empty
-        return $delimiter . $yaml . $delimiter . $content;
-    }
-
-    /**
      * Load the data from the content file
      *
      * Files without a frontmatter have only the content

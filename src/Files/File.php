@@ -70,13 +70,16 @@ class File extends Model implements Arrayable, Stringable
     protected string $contentHash;
 
     /**
-     * @param string $path File path
+     * @param string               $path File path
+     * @param array<string, mixed> $data Metadata of the file. The ones with the same name of a property, e.g. `name` or `size`, are kept but do not replace it
      */
     public function __construct(
         protected readonly string $path,
+        array $data = [],
     ) {
         $this->name = basename($path);
         $this->extension = FileSystem::extension($path);
+        $this->data = Arr::undot($data);
     }
 
     public function __toString(): string
@@ -251,24 +254,6 @@ class File extends Model implements Arrayable, Stringable
     }
 
     /**
-     * Fill the file with its metadata
-     *
-     * Metadata with the same name of a property, e.g. `name` or `size`, are kept but do not replace it
-     *
-     * @param array<string, mixed> $data
-     *
-     * @internal
-     *
-     * @since 3.0.0
-     */
-    public function fill(array $data): void
-    {
-        foreach ($data as $key => $value) {
-            Arr::set($this->data, $key, $value);
-        }
-    }
-
-    /**
      * Save the file metadata
      *
      * @throws ParseException      If the existing metadata are not valid
@@ -288,9 +273,7 @@ class File extends Model implements Arrayable, Stringable
      */
     protected function writeMetadata(string $path): void
     {
-        $this->validate(onlyModified: true);
-
-        $data = $this->toStoredData();
+        $data = $this->validate(onlyModified: true);
 
         $metadataFile = $path . $this->app()->config()->getString('system.files.metadataExtension');
 

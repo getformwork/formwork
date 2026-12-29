@@ -29,6 +29,8 @@ final class FileFactory
     /**
      * Create a new File instance
      *
+     * The class associated to the MIME type, or its factory method, gets the path as `$path` and the metadata as `$data`
+     *
      * @throws RuntimeException If the class associated to the MIME type does not extend `File`
      */
     public function make(string $path): File
@@ -41,19 +43,22 @@ final class FileFactory
             [$class, $method] = $class;
         }
 
-        $class = $this->container->build($class, ['path' => $path]);
+        $metadataFile = $path . $this->config->getString('system.files.metadataExtension');
+
+        $parameters = [
+            'path' => $path,
+            'data' => FileSystem::exists($metadataFile) ? $this->readMetadata($metadataFile) : [],
+        ];
+
+        $class = $this->container->build($class, $parameters);
 
         $instance = isset($method)
-            ? $this->container->call(Closure::fromCallable($class->$method(...)), ['path' => $path])
+            ? $this->container->call(Closure::fromCallable($class->$method(...)), $parameters)
             : $class;
 
         if (!$instance instanceof File) {
             throw new RuntimeException(sprintf('Invalid object of type %s, only instances of %s are allowed', get_debug_type($instance), File::class));
         }
-
-        $metadataFile = $path . $this->config->getString('system.files.metadataExtension');
-
-        $instance->fill(FileSystem::exists($metadataFile) ? $this->readMetadata($metadataFile) : []);
 
         return $instance;
     }

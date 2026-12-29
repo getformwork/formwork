@@ -123,11 +123,9 @@ class Entries extends ContentType
             throw new InvalidValueException(sprintf('The id "%s" is already used by another entry of "%s"', $id, $this->name()), 'alreadyExists');
         }
 
-        $entry->validate(onlyModified: $existingId !== null);
+        $data = $entry->validate(onlyModified: $existingId !== null);
 
         $id ??= $this->newId($entry);
-
-        $data = $entry->toStoredData();
 
         if ($existingId === null) {
             $this->store->insert($id, $data);

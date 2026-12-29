@@ -59,12 +59,14 @@ class Image extends File
 
     /**
      * @param array<string, mixed> $options
+     * @param array<string, mixed> $data    Metadata of the image
      */
     public function __construct(
         string $path,
         protected readonly array $options,
+        array $data = [],
     ) {
-        parent::__construct($path);
+        parent::__construct($path, $data);
         $this->transforms = new TransformCollection();
     }
 
@@ -428,8 +430,7 @@ class Image extends File
             $this->saveAs($path, $mimeType);
         }
 
-        $image = new Image($path, $this->options);
-        $image->data = $this->data;
+        $image = new Image($path, $this->options, $this->data);
 
         unset($this->handler);
 

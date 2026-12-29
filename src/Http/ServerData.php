@@ -13,9 +13,7 @@ use Formwork\Utils\Str;
 class ServerData extends RequestData
 {
     /**
-     * Get the headers from the server data
-     *
-     * @internal
+     * Get the headers from the server data, with the names in uppercase and with underscores, e.g. `ACCEPT_LANGUAGE`
      *
      * @return array<string, string>
      */

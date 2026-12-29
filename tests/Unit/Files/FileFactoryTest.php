@@ -34,15 +34,11 @@ final class FileFactoryTest extends TestCase
         $path = TESTS_TMP_PATH . '/sample.txt';
         FileSystem::write($path, 'hello');
         FileSystem::write($path . '.meta.yaml', "caption: Example\n");
-        $file = new File($path);
-        $container = $this->createMock(Container::class);
-        $container->expects($this->once())->method('build')->with(File::class, ['path' => $path])->willReturn($file);
-        $config = new Config(['system' => ['files' => ['metadataExtension' => '.meta.yaml']]], resolved: true);
 
-        $result = new FileFactory($container, $config)->make($path);
+        $file = new FileFactory(App::instance()->getService(Container::class), $this->config())->make($path);
 
-        $this->assertSame($file, $result);
-        $this->assertSame('Example', $result->get('caption'));
+        $this->assertSame(File::class, $file::class);
+        $this->assertSame('Example', $file->get('caption'));
     }
 
     public function testInvalidMetadataAreIgnoredWithoutLosingThem(): void
@@ -116,7 +112,7 @@ final class FileFactoryTest extends TestCase
         FileSystem::write($path, 'hello');
         $file = new File($path);
         $container = $this->createMock(Container::class);
-        $container->expects($this->once())->method('build')->with(File::class, ['path' => $path])->willReturn($file);
+        $container->expects($this->once())->method('build')->with(File::class, ['path' => $path, 'data' => []])->willReturn($file);
 
         $fileFactory = new FileFactory($container, $this->config(), ['image/png' => AssociatedFileFixture::class]);
 
@@ -129,11 +125,26 @@ final class FileFactoryTest extends TestCase
         FileSystem::write($path, 'hello');
         $associatedFile = new AssociatedFileFixture($path);
         $container = $this->createMock(Container::class);
-        $container->expects($this->once())->method('build')->with(AssociatedFileFixture::class, ['path' => $path])->willReturn($associatedFile);
+        $container->expects($this->once())->method('build')->with(AssociatedFileFixture::class, ['path' => $path, 'data' => []])->willReturn($associatedFile);
 
         $fileFactory = new FileFactory($container, $this->config(), ['text/plain' => AssociatedFileFixture::class]);
 
         $this->assertSame($associatedFile, $fileFactory->make($path));
+    }
+
+    public function testMetadataAreGivenAlsoToTheAssociatedClassAndFactoryMethod(): void
+    {
+        $path = TESTS_TMP_PATH . '/sample.txt';
+        FileSystem::write($path, 'hello');
+        FileSystem::write($path . '.meta.yaml', "caption: Example\n");
+        $container = App::instance()->getService(Container::class);
+
+        foreach ([AssociatedFileFixture::class, [AssociatedFileFixture::class, 'fromPath']] as $association) {
+            $file = new FileFactory($container, $this->config(), ['text/plain' => $association])->make($path);
+
+            $this->assertInstanceOf(AssociatedFileFixture::class, $file);
+            $this->assertSame('Example', $file->get('caption'));
+        }
     }
 
     public function testMakeRejectsAContainerResultThatIsNotAFile(): void
@@ -155,7 +166,7 @@ final class FileFactoryTest extends TestCase
         FileSystem::write($path, 'hello');
         $associatedFile = new AssociatedFileFixture($path);
         $container = $this->createMock(Container::class);
-        $container->expects($this->once())->method('build')->with(AssociatedFileFixture::class, ['path' => $path])->willReturn($associatedFile);
+        $container->expects($this->once())->method('build')->with(AssociatedFileFixture::class, ['path' => $path, 'data' => []])->willReturn($associatedFile);
         $container->expects($this->once())->method('call')
             ->willReturnCallback(static fn(Closure $factory, array $parameters): mixed => $factory(...$parameters));
 

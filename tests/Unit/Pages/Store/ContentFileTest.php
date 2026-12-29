@@ -33,34 +33,6 @@ final class ContentFileTest extends TestCase
         $this->assertTrue($contentFile->isEmpty());
     }
 
-    /**
-     * @param array<string, mixed> $frontmatter
-     */
-    #[DataProvider('provideFrontmatters')]
-    public function testFormattedContentsCanBeReadAgain(array $frontmatter): void
-    {
-        $path = TESTS_TMP_PATH . '/page.md';
-        FileSystem::write($path, ContentFile::format($frontmatter, 'Content'));
-        $contentFile = new ContentFile($path);
-
-        $this->assertSame($frontmatter, $contentFile->frontmatter());
-        $this->assertSame('Content', $contentFile->content());
-    }
-
-    /**
-     * @return iterable<string, array{array<string, mixed>}>
-     */
-    public static function provideFrontmatters(): iterable
-    {
-        yield 'empty' => [[]];
-        yield 'values' => [['title' => 'Page', 'tags' => ['a', 'b']]];
-        yield 'delimiter in a value' => [['title' => '---']];
-        yield 'multiline value at the end' => [['title' => 'Page', 'text' => "First\nSecond"]];
-        yield 'multiline value ending with a newline' => [['title' => 'Page', 'text' => "First\nSecond\n"]];
-        yield 'multiline value ending with empty lines' => [['title' => 'Page', 'text' => "First\nSecond\n\n\n"]];
-        yield 'multiline value with a delimiter at the end' => [['title' => 'Page', 'text' => "First\n---\nSecond"]];
-    }
-
     public function testInvalidFrontmatterReportsTheFileAndTheLineOfTheContentFile(): void
     {
         $path = TESTS_TMP_PATH . '/page.md';

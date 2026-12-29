@@ -180,17 +180,20 @@ abstract class Model implements Arrayable
     }
 
     /**
-     * Validate the values of the fields and store them as they should be saved
+     * Validate the values of the fields and get the data to write in the file of the model
+     *
+     * The default values are written too, so that the model doesn't change with them, while empty values are left out if
+     * there is no default one. If nothing has been set since the model was loaded, the data are returned as they are
      *
      * @param bool $onlyModified Whether to validate only the values set since the model was loaded
      *
      * @throws ValidationException If a value is not valid
      *
-     * @internal
+     * @return array<string, mixed>
      *
      * @since 3.0.0
      */
-    public function validate(bool $onlyModified = false): void
+    public function validate(bool $onlyModified = false): array
     {
         $modifiedKeys = array_keys($this->modified);
 
@@ -217,22 +220,7 @@ abstract class Model implements Arrayable
             Arr::set($this->data, $name, $field->value());
             $this->modified[$name] = true;
         }
-    }
 
-    /**
-     * Get the data to write in the file of the model
-     *
-     * The default values are written too, so that the model doesn't change with them, while empty values are left out if
-     * there is no default one. If nothing has been set since the model was loaded, the data are returned as they are
-     *
-     * @return array<string, mixed>
-     *
-     * @internal
-     *
-     * @since 3.0.0
-     */
-    public function toStoredData(): array
-    {
         if ($this->modified === []) {
             return $this->data;
         }

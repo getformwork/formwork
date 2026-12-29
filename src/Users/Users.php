@@ -195,9 +195,7 @@ class Users extends ContentType
         $this->checkUsername($user, $username);
         $this->checkEmail($user, $username, $previousData['email'] ?? null);
 
-        $user->validate(onlyModified: $previousData !== null);
-
-        $data = $user->toStoredData();
+        $data = $user->validate(onlyModified: $previousData !== null);
 
         if ($previousData === null) {
             $this->store->insert($username, $data);

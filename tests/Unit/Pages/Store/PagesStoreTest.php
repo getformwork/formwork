@@ -189,6 +189,34 @@ final class PagesStoreTest extends TestCase
         $this->assertSame(['title' => 'T'], $store->find('/a/', null)['contentFile']?->frontmatter());
     }
 
+    /**
+     * @param array<string, mixed> $frontmatter
+     */
+    #[DataProvider('provideFrontmatters')]
+    public function testWrittenContentCanBeReadAgain(array $frontmatter): void
+    {
+        $store = $this->storeOf($this->pagesFromFiles([]));
+        $store->insert('/page/', 'default', null, $frontmatter, 'Content');
+        $contentFile = $store->find('/page/', null)['contentFile'];
+
+        $this->assertSame($frontmatter, $contentFile?->frontmatter());
+        $this->assertSame('Content', $contentFile->content());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>}>
+     */
+    public static function provideFrontmatters(): iterable
+    {
+        yield 'empty' => [[]];
+        yield 'values' => [['title' => 'Page', 'tags' => ['a', 'b']]];
+        yield 'delimiter in a value' => [['title' => '---']];
+        yield 'multiline value at the end' => [['title' => 'Page', 'text' => "First\nSecond"]];
+        yield 'multiline value ending with a newline' => [['title' => 'Page', 'text' => "First\nSecond\n"]];
+        yield 'multiline value ending with empty lines' => [['title' => 'Page', 'text' => "First\nSecond\n\n\n"]];
+        yield 'multiline value with a delimiter at the end' => [['title' => 'Page', 'text' => "First\n---\nSecond"]];
+    }
+
     public function testPagesAreUpdatedAndMoved(): void
     {
         $store = $this->storeOf($pages = $this->pagesFromFiles(['a/default.en.md' => self::PAGE, 'a/default.it.md' => self::PAGE]));

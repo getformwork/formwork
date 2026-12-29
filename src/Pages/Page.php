@@ -967,15 +967,11 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get the frontmatter to write when saving the page
-     *
-     * @internal
-     *
-     * @since 3.0.0
+     * Validate the values of the fields and get the frontmatter to write in the content file
      */
-    public function toStoredData(): array
+    public function validate(bool $onlyModified = false): array
     {
-        $data = [...parent::toStoredData(), 'status' => $this->status()];
+        $data = [...parent::validate($onlyModified), 'status' => $this->status()];
 
         foreach (self::IGNORED_FIELD_NAMES as $name) {
             unset($data[$name]);

@@ -17,14 +17,15 @@ final readonly class ImageFactory
      * Create a new Image instance
      *
      * @param array<string, mixed> $options
+     * @param array<string, mixed> $data    Metadata of the image
      */
-    public function make(string $path, array $options = []): Image
+    public function make(string $path, array $options = [], array $data = []): Image
     {
         /**
          * @var array<string, mixed>
          */
         $defaults = $this->config->getArray('system.images', []);
 
-        return new Image($path, [...$defaults, ...$options]);
+        return new Image($path, [...$defaults, ...$options], $data);
     }
 }

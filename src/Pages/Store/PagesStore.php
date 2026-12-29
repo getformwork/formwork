@@ -5,6 +5,7 @@ namespace Formwork\Pages\Store;
 use Formwork\Content\Exceptions\InvalidContentException;
 use Formwork\Content\Store\Reader;
 use Formwork\Pages\Page;
+use Formwork\Parsers\Yaml;
 use Formwork\Templates\Templates;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
@@ -284,7 +285,17 @@ final class PagesStore
      */
     private function write(string $relativePath, string $filename, array $frontmatter, string $content): void
     {
-        FileSystem::write($this->absolutePath($relativePath) . $filename, ContentFile::format($frontmatter, $content));
+        $yaml = Yaml::encode($frontmatter);
+
+        // There is no newline after a multiline value at the end
+        if ($yaml !== '' && !str_ends_with($yaml, "\n")) {
+            $yaml .= "\n";
+        }
+
+        // Both the delimiters are needed even if the frontmatter is empty
+        $delimiter = '---' . PHP_EOL;
+
+        FileSystem::write($this->absolutePath($relativePath) . $filename, $delimiter . $yaml . $delimiter . $content);
         FileSystem::touch($this->path);
     }
 

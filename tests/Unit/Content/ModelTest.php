@@ -429,21 +429,9 @@ final class ModelTest extends TestCase
         $modelFixture->validate(onlyModified: true);
     }
 
-    // toStoredData()
-
-    public function testToStoredDataDoesNotValidateNorChangeTheModel(): void
+    public function testValidateReturnsTheDataAsTheyAreIfNothingHasBeenSet(): void
     {
-        $modelFixture = $this->validatingModel([]);
-
-        $modelFixture->set('title', 'invalid');
-
-        $this->assertSame(['title' => 'invalid'], $modelFixture->toStoredData());
-        $this->assertSame(['title' => 'invalid'], $modelFixture->data());
-    }
-
-    public function testToStoredDataLeavesTheDataAsTheyAreIfNothingHasBeenSet(): void
-    {
-        $this->assertSame(['subtitle' => ''], $this->validatingModel(['subtitle' => ''])->toStoredData());
+        $this->assertSame(['subtitle' => ''], $this->validatingModel(['subtitle' => ''])->validate(onlyModified: true));
     }
 
     // __clone()

@@ -614,9 +614,7 @@ final class Pages extends ContentType
         }
 
         // Copies can have the same wrong values as the original page
-        $page->validate(onlyModified: $from !== null || $source !== null);
-
-        $frontmatter = $page->toStoredData();
+        $frontmatter = $page->validate(onlyModified: $from !== null || $source !== null);
         $content = str_replace("\r\n", "\n", $page->data()['content']);
 
         $relativePath = $this->pathToSave($page);
