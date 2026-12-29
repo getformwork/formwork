@@ -1,17 +1,19 @@
 <?php
 
-use Formwork\Cms\Site;
-use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Http\RedirectResponse;
 use Formwork\Http\Request;
+use Formwork\Http\RequestMethod;
+use Formwork\Http\RequestType;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Languages\Languages;
+use Formwork\Pages\PageResponseCache;
 use Formwork\Router\Router;
-use Formwork\Security\CsrfToken;
+use Formwork\Site;
 use Formwork\Utils\Arr;
 use Formwork\Utils\FileSystem;
-use Formwork\Utils\Str;
+use Formwork\Utils\Uri;
 
 return [
     'routes' => [
@@ -25,10 +27,9 @@ return [
             'action' => 'Formwork\Controllers\PageController@load',
         ],
         'assets' => [
-            /** @todo require the type param in Formwork >= 3.0.0 */
-            'path'  => '/assets/{type}?/{id}/{name}/',
+            'path'  => '/assets/{type}/{id}/{name}/',
             'where' => [
-                'type' => ['images', null],
+                'type' => ['images'],
             ],
             'action' => 'Formwork\Controllers\AssetsController@asset',
         ],
@@ -67,11 +68,7 @@ return [
 
     'filters' => [
         'request.validateSize' => [
-            'action' => static function (Config $config, Request $request, Router $router, ErrorsControllerInterface $errorsController) {
-                if ($config->getBool('system.panel.enabled') && $router->requestHasPrefix($config->getString('system.panel.root'))) {
-                    return;
-                }
-
+            'action' => static function (Request $request, ErrorsControllerInterface $errorsController) {
                 // Validate HTTP request Content-Length according to `post_max_size` directive
                 if ($request->contentLength() !== null) {
                     $maxSize = FileSystem::shorthandToBytes(ini_get('post_max_size') ?: '0');
@@ -86,12 +83,7 @@ return [
         ],
 
         'request.validateCsrf' => [
-            'action' => static function (Config $config, Request $request, Router $router, CsrfToken $csrfToken, ErrorsControllerInterface $errorsController) {
-                if ($config->getBool('system.panel.enabled') && $router->requestHasPrefix($config->getString('system.panel.root'))) {
-                    // CSRF validation is handled by a separate filter in the panel routes
-                    return;
-                }
-
+            'action' => static function (Request $request, CsrfToken $csrfToken, ErrorsControllerInterface $errorsController) {
                 $tokenName = (string) $request->input()->get('csrf-token-name', 'site');
                 $token = (string) $request->input()->get('csrf-token');
 
@@ -105,21 +97,31 @@ return [
         ],
 
         'language' => [
-            'action' => function (Config $config, Request $request, Router $router, Languages $languages) {
+            'action' => function (Request $request, Router $router, Languages $languages) {
                 if (!$languages->hasMultiple()) {
                     return;
                 }
                 if (($requested = $languages->requested()) !== null) {
-                    // @phpstan-ignore method.internal
-                    $router->setRequest(Str::removeStart($router->request(), '/' . $requested));
-                } elseif (($preferred = $languages->preferred()) !== null) {
-                    // Don't redirect if we are in Panel
-                    if ($config->getBool('system.panel.enabled') && $router->requestHasPrefix($config->getString('system.panel.root'))) {
-                        return;
-                    }
-                    return new RedirectResponse($request->root() . $preferred . $router->request());
+                    $router->setRequestPath(substr($router->requestPath(), strlen("/{$requested}")));
+                } elseif (
+                    ($preferred = $languages->preferred()) !== null
+                    // Only visits are redirected, as the data sent with other requests would be lost
+                    && in_array($request->method(), [RequestMethod::GET, RequestMethod::HEAD], true)
+                    && $request->type() === RequestType::Http
+                    // Files and assets are the same in all the languages
+                    && FileSystem::extension($router->requestPath()) === ''
+                ) {
+                    return new RedirectResponse(Uri::make(['query' => Uri::query($request->uri())], $request->root() . $preferred . $router->requestPath()));
                 }
             },
+            'methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+            'types'   => ['HTTP', 'XHR'],
+        ],
+
+        // The language must already be known, as it is part of the cache keys
+        'cache' => [
+            'action'  => static fn(PageResponseCache $pageResponseCache) => $pageResponseCache->get(),
+            'methods' => ['GET', 'HEAD'],
         ],
     ],
 ];

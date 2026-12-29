@@ -2,7 +2,7 @@
 
 namespace Formwork\Controllers;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Events\EventDispatcher;
 use Formwork\Fields\FieldCollection;
@@ -18,6 +18,9 @@ use Formwork\Utils\Str;
 use Formwork\View\ViewFactory;
 use InvalidArgumentException;
 
+/**
+ * Base class of all controllers, with the methods to render views, redirect and forward requests
+ */
 abstract class AbstractController
 {
     /**

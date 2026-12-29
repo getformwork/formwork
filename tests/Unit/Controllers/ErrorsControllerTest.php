@@ -2,11 +2,10 @@
 
 namespace Formwork\Tests\Unit\Controllers;
 
-use ErrorException;
-use Exception;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Controllers\ErrorsController;
 use Formwork\Http\JsonResponse;
+use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
@@ -14,19 +13,15 @@ use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
-use ReflectionMethod;
-use ReflectionProperty;
 use RuntimeException;
-use Throwable;
 
 #[CoversClass(ErrorsController::class)]
+#[CoversClass(Response::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class ErrorsControllerTest extends TestCase
 {
     use BuildsControllers;
-
-    private int $outputBufferLevel;
 
     private string|false $originalErrorLog;
 
@@ -36,9 +31,9 @@ final class ErrorsControllerTest extends TestCase
     {
         parent::setUp();
 
-        $this->outputBufferLevel = ob_get_level();
+        // Error responses discard every active output buffer, including the one of PHPUnit
+        $this->suspendOutputBuffering();
 
-        // Error responses discard every active output buffer, including the ones used by the test runner
         $this->errorLog = TESTS_TMP_PATH . '/error.log';
         FileSystem::write($this->errorLog, '');
         $this->originalErrorLog = ini_get('error_log');
@@ -47,9 +42,7 @@ final class ErrorsControllerTest extends TestCase
     protected function tearDown(): void
     {
         ini_set('error_log', $this->originalErrorLog === false ? '' : $this->originalErrorLog);
-        while (ob_get_level() < $this->outputBufferLevel) {
-            ob_start();
-        }
+        $this->resumeOutputBuffering();
         parent::tearDown();
     }
 
@@ -59,6 +52,7 @@ final class ErrorsControllerTest extends TestCase
 
         $this->assertSame(ResponseStatus::NotFound, $response->status());
         $this->assertStringContainsString('Not Found', $response->content());
+        $this->assertStringNotContainsString('something went wrong', $response->content());
     }
 
     public function testForbiddenHasItsStatus(): void
@@ -151,6 +145,7 @@ final class ErrorsControllerTest extends TestCase
 
     public function testPendingOutputIsDiscarded(): void
     {
+        ob_start();
         echo 'partial output that must not be sent';
         ob_start();
         echo 'more output';
@@ -158,65 +153,6 @@ final class ErrorsControllerTest extends TestCase
         $this->controller()->notFound();
 
         $this->assertSame(0, ob_get_level());
-    }
-
-    // Trace
-
-    public function testTraceStartsWithTheOriginOfTheException(): void
-    {
-        $exception = new Exception('origin');
-
-        $trace = $this->trace($exception);
-
-        $this->assertSame($exception->getFile(), $trace[0]['file']);
-        $this->assertSame($exception->getLine(), $trace[0]['line']);
-        $this->assertArrayNotHasKey('function', $trace[0]);
-        $this->assertCount(count($exception->getTrace()) + 1, $trace);
-    }
-
-    public function testTraceOfNullIsEmpty(): void
-    {
-        $this->assertSame([], $this->trace(null));
-    }
-
-    public function testErrorsWhoseFirstFrameIsTheOriginAreNotDuplicated(): void
-    {
-        $errorException = new ErrorException('warning', 0, E_WARNING, 'origin.php', 10);
-        $frame = ['file' => 'origin.php', 'line' => 10, 'function' => 'strlen'];
-
-        $trace = $this->trace($this->exceptionWithTrace($errorException, [$frame, ['file' => 'caller.php', 'line' => 3, 'function' => 'run']]));
-
-        $this->assertSame([$frame, ['file' => 'caller.php', 'line' => 3, 'function' => 'run']], $trace);
-    }
-
-    public function testApplicationErrorHandlerFrameIsRemoved(): void
-    {
-        $errorException = new ErrorException('warning', 0, E_WARNING, 'origin.php', 10);
-        $handler = ['class' => App::class, 'function' => 'handleError', 'type' => '->'];
-        $frame = ['file' => 'origin.php', 'line' => 10, 'function' => 'strlen'];
-
-        $trace = $this->trace($this->exceptionWithTrace($errorException, [$handler, $frame]));
-
-        $this->assertSame([$frame], $trace);
-    }
-
-    /**
-     * @param list<array<string, mixed>> $frames
-     */
-    private function exceptionWithTrace(ErrorException $errorException, array $frames): ErrorException
-    {
-        (new ReflectionProperty(Exception::class, 'trace'))->setValue($errorException, $frames);
-        return $errorException;
-    }
-
-    /**
-     * @return array<array<string, mixed>>
-     */
-    private function trace(?Throwable $throwable): array
-    {
-        $controller = $this->controller();
-
-        return (new ReflectionMethod($controller, 'getTrace'))->invoke($controller, $throwable);
     }
 
     private function controller(bool $debug = false, bool $xhr = false, string $ip = '203.0.113.7'): ErrorsController

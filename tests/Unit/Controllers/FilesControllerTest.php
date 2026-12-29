@@ -4,6 +4,7 @@ namespace Formwork\Tests\Unit\Controllers;
 
 use Formwork\Controllers\FilesController;
 use Formwork\Http\FileResponse;
+use Formwork\Http\Request;
 use Formwork\Http\ResponseStatus;
 use Formwork\Router\RouteParams;
 use Formwork\Tests\TestCase;
@@ -41,6 +42,16 @@ final class FilesControllerTest extends TestCase
 
         $this->assertInstanceOf(FileResponse::class, $response);
         $this->assertSame($this->filesPath . '/document.pdf', $this->fileOf($response));
+        $response->prepare(new Request(server: ['REQUEST_METHOD' => 'GET']));
+        $this->assertTrue($response->headers()->has('Etag'));
+        $this->assertTrue($response->headers()->has('Last-Modified'));
+    }
+
+    public function testMetadataAreNotServed(): void
+    {
+        FileSystem::write($this->filesPath . '/document.pdf.meta.yaml', 'note: private');
+
+        $this->assertSame(ResponseStatus::NotFound, $this->controller()->file(new RouteParams(['name' => 'document.pdf.meta.yaml']))->status());
     }
 
     public function testMissingFilesFallBackToTheErrorPage(): void

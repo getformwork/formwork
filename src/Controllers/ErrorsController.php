@@ -2,14 +2,14 @@
 
 namespace Formwork\Controllers;
 
-use Error;
-use ErrorException;
-use Formwork\Cms\App;
 use Formwork\Http\JsonResponse;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
 use Throwable;
 
+/**
+ * Responds with an error page when a request cannot be handled
+ */
 final class ErrorsController extends AbstractController implements ErrorsControllerInterface
 {
     /**
@@ -23,7 +23,6 @@ final class ErrorsController extends AbstractController implements ErrorsControl
 
         if ($this->config->getBool('system.debug.enabled') || $this->request->isLocalhost()) {
             $data['throwable'] = $throwable;
-            $data['traceResolver'] = $this->getTrace(...);
         }
 
         if ($this->request->isXmlHttpRequest()) {
@@ -44,7 +43,7 @@ final class ErrorsController extends AbstractController implements ErrorsControl
         }
 
         if ($throwable !== null) {
-            $this->logThrowable($throwable);
+            error_log("Uncaught {$throwable}");
         }
 
         return $response;
@@ -72,51 +71,5 @@ final class ErrorsController extends AbstractController implements ErrorsControl
     public function forbidden(): Response
     {
         return $this->error(ResponseStatus::Forbidden);
-    }
-
-    /**
-     * Log a throwable to the error log
-     */
-    private function logThrowable(Throwable $throwable): void
-    {
-        error_log("Uncaught {$throwable}");
-    }
-
-    /**
-     * Get full trace including the exception origin
-     *
-     * @return array<array{file?: string, line?: int, function?: string, class?: string, object?: object, type?: string, args?: list<mixed>}>
-     */
-    private function getTrace(?Throwable $throwable): array
-    {
-        if ($throwable === null) {
-            return [];
-        }
-
-        $trace = $throwable->getTrace();
-
-        $file = $throwable->getFile();
-        $line = $throwable->getLine();
-
-        if ($throwable instanceof Error || $throwable instanceof ErrorException) {
-            if (
-                isset($trace[0], $trace[0]['class'], $trace[0]['function'])
-                && $trace[0]['class'] === App::class
-                && $trace[0]['function'] === 'handleError'
-            ) {
-                array_shift($trace);
-            }
-
-            if (isset($trace[0], $trace[0]['file'], $trace[0]['line']) && $trace[0]['file'] === $file && $trace[0]['line'] === $line) {
-                return $trace;
-            }
-        }
-
-        array_unshift($trace, [
-            'file' => $file,
-            'line' => $line,
-        ]);
-
-        return $trace;
     }
 }

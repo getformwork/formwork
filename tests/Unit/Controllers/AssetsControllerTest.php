@@ -4,10 +4,8 @@ namespace Formwork\Tests\Unit\Controllers;
 
 use Formwork\Controllers\AssetsController;
 use Formwork\Http\FileResponse;
-use Formwork\Http\RedirectResponse;
 use Formwork\Http\ResponseStatus;
 use Formwork\Router\RouteParams;
-use Formwork\Router\Router;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -67,23 +65,6 @@ final class AssetsControllerTest extends TestCase
         $response = $this->controller()->asset(new RouteParams(['type' => 'images', 'id' => 'abc123', 'name' => '.']));
 
         $this->assertSame(ResponseStatus::NotFound, $response->status());
-    }
-
-    public function testRoutesWithoutTypeAreRedirectedWithADeprecation(): void
-    {
-        $router = $this->createStub(Router::class);
-        $router->method('rewrite')->willReturnCallback(static fn(array $params): string => '/assets/' . $params['type'] . '/abc123/photo.jpg/');
-        $controller = $this->controller($router);
-        $response = null;
-
-        $messages = $this->captureDeprecations(function () use ($controller, &$response): void {
-            $response = $controller->asset(new RouteParams(['id' => 'abc123', 'name' => 'photo.jpg']));
-        });
-
-        $this->assertCount(1, $messages);
-        $this->assertInstanceOf(RedirectResponse::class, $response);
-        $this->assertSame(ResponseStatus::MovedPermanently, $response->status());
-        $this->assertStringEndsWith('/assets/images/abc123/photo.jpg', (string) $response->headers()->get('Location'));
     }
 
     /**
@@ -157,11 +138,11 @@ final class AssetsControllerTest extends TestCase
     /**
      * @param array<string, mixed> $query
      */
-    private function controller(?Router $router = null, array $query = []): AssetsController
+    private function controller(array $query = []): AssetsController
     {
         return $this->makeController(AssetsController::class, [
             'images'    => ['processPath' => $this->processPath],
             'templates' => ['path' => $this->templatesPath],
-        ], $query, router: $router);
+        ], $query);
     }
 }

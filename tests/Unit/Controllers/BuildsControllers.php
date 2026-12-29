@@ -2,7 +2,7 @@
 
 namespace Formwork\Tests\Unit\Controllers;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Controllers\PageController;
 use Formwork\Events\EventDispatcher;
@@ -88,6 +88,6 @@ trait BuildsControllers
      */
     protected function fileOf(FileResponse $response): string
     {
-        return (string) (new ReflectionProperty($response, 'path'))->getValue($response);
+        return (string) new ReflectionProperty($response, 'path')->getValue($response);
     }
 }
