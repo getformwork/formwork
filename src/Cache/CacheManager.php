@@ -5,6 +5,9 @@ namespace Formwork\Cache;
 use InvalidArgumentException;
 use Psr\SimpleCache\CacheInterface;
 
+/**
+ * Gives access to the caches configured in the system options
+ */
 class CacheManager
 {
     /**
@@ -53,7 +56,7 @@ class CacheManager
     }
 
     /**
-     * Return whether a cache instance exists with the given name
+     * Check if a cache instance exists with the given name
      *
      * @param non-empty-string $name
      */

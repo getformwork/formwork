@@ -54,7 +54,7 @@ final class CacheManagerTest extends TestCase
         $cacheManager = new CacheManager(['pages' => new ArrayCache()]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Cache "missing" does not exist');
         $cacheManager->get('missing');
     }
 
@@ -86,7 +86,7 @@ final class CacheManagerTest extends TestCase
         $cacheManager = new CacheManager(['pages' => new ArrayCache()]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Cache "missing" does not exist');
 
         $cacheManager->getMultiple(['pages', 'missing']);
     }
@@ -113,8 +113,8 @@ final class CacheManagerTest extends TestCase
     public function testInvalidNamesAreRejected(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf('Cache name "%s" is not valid', $name));
-        (new CacheManager())->add($name, new ArrayCache());
+        $this->expectExceptionMessageIsOrContains(sprintf('Cache name "%s" is not valid', $name));
+        new CacheManager()->add($name, new ArrayCache());
     }
 
     /**
@@ -135,8 +135,8 @@ final class CacheManagerTest extends TestCase
     public function testReservedNamesAreRejected(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage(sprintf('Cache name "%s" is reserved', $name));
-        (new CacheManager())->add($name, new ArrayCache());
+        $this->expectExceptionMessageIsOrContains(sprintf('Cache name "%s" is reserved', $name));
+        new CacheManager()->add($name, new ArrayCache());
     }
 
     /**

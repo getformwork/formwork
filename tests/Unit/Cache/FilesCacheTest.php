@@ -163,14 +163,18 @@ final class FilesCacheTest extends TestCase
     }
 
     #[DataProvider('invalidFileContentProvider')]
-    public function testFilesWithoutAValidCacheItemAreReportedAsUnexpectedValues(string $content): void
+    public function testFilesWithoutAValidCacheItemAreIgnoredAndDeleted(string $content): void
     {
         $filesCache = $this->createCache();
         $filesCache->set('key', 'value');
-        FileSystem::write($this->fileOf($filesCache, 'key'), $content);
+        $file = $filesCache->path() . '/' . hash('sha256', 'key');
+        FileSystem::write($file, $content);
 
-        $this->expectException(UnexpectedValueException::class);
-        $filesCache->get('key');
+        $this->assertFalse($filesCache->has('key'));
+        $this->assertFileDoesNotExist($file);
+
+        $filesCache->set('key', 'new value');
+        $this->assertSame('new value', $filesCache->get('key'));
     }
 
     /**

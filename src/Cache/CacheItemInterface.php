@@ -4,27 +4,32 @@ namespace Formwork\Cache;
 
 use Formwork\Data\Contracts\ArraySerializable;
 
+/**
+ * Interface for cached items
+ */
 interface CacheItemInterface extends ArraySerializable
 {
     public function __construct(mixed $value, ?int $expirationTime, int $cachedTime);
 
     /**
-     * Return the cached value
+     * Get the cached value
      */
     public function value(): mixed;
 
     /**
-     * Return the expiration time
+     * Get the expiration time
+     *
+     * @return int|null Timestamp, or `null` if the item does not expire
      */
     public function expirationTime(): ?int;
 
     /**
-     * Return the caching time
+     * Get the caching time
      */
     public function cachedTime(): int;
 
     /**
-     * Return whether the cache item is expired
+     * Check if the cache item is expired
      *
      * @since 2.4.0
      */

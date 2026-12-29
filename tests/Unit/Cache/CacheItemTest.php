@@ -28,22 +28,22 @@ final class CacheItemTest extends TestCase
 
     public function testItemsWithAFutureExpirationTimeAreNotExpired(): void
     {
-        $this->assertFalse((new CacheItem('value', time() + 100, time()))->isExpired());
+        $this->assertFalse(new CacheItem('value', time() + 100, time())->isExpired());
     }
 
     public function testItemsWithAPastExpirationTimeAreExpired(): void
     {
-        $this->assertTrue((new CacheItem('value', time() - 100, time() - 200))->isExpired());
+        $this->assertTrue(new CacheItem('value', time() - 100, time() - 200)->isExpired());
     }
 
     public function testItemsExpireAtTheirExpirationTime(): void
     {
-        $this->assertTrue((new CacheItem('value', time(), time() - 10))->isExpired());
+        $this->assertTrue(new CacheItem('value', time(), time() - 10)->isExpired());
     }
 
     public function testItemsExpireWhenTheExpirationTimeIsZero(): void
     {
-        $this->assertTrue((new CacheItem('value', 0, 0))->isExpired());
+        $this->assertTrue(new CacheItem('value', 0, 0)->isExpired());
     }
 
     public function testItemsAreSerializedToArrays(): void
@@ -73,7 +73,7 @@ final class CacheItemTest extends TestCase
     public function testFalseyValuesSurviveTheRoundTrip(): void
     {
         foreach ([0, '', false, null, []] as $value) {
-            $this->assertSame($value, CacheItem::fromArray($this->unchecked((new CacheItem($value, null, 1))->toArray()))->value());
+            $this->assertSame($value, CacheItem::fromArray($this->unchecked(new CacheItem($value, null, 1)->toArray()))->value());
         }
     }
 }

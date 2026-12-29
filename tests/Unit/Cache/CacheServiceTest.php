@@ -1,13 +1,13 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Cache;
 
 use Formwork\Cache\ArrayCache;
 use Formwork\Cache\CacheManager;
+use Formwork\Cache\CacheServiceProvider;
 use Formwork\Cache\FilesCache;
 use Formwork\Config\Config;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\CacheServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use InvalidArgumentException;
@@ -15,9 +15,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use UnexpectedValueException;
 
-#[CoversClass(CacheServiceLoader::class)]
+#[CoversClass(CacheServiceProvider::class)]
 #[UsesTempDirectory]
-final class CacheServiceLoaderTest extends TestCase
+final class CacheServiceTest extends TestCase
 {
     public function testEveryConfiguredCacheIsAddedToTheManager(): void
     {
@@ -44,7 +44,7 @@ final class CacheServiceLoaderTest extends TestCase
         unset($options[$option]);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage(sprintf('Config value for key "system.cache.stores.plugin.%s" is not a string, got null', $option));
+        $this->expectExceptionMessageIsOrContains(sprintf('Config value for key "system.cache.stores.plugin.%s" is not a string, got null', $option));
 
         $this->manager(['plugin' => $options]);
     }
@@ -67,7 +67,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testEmptyPathsAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid "path" option for cache "pages": expected non-empty string');
+        $this->expectExceptionMessageIsOrContains('Invalid "path" option for cache "pages": expected non-empty string');
 
         $this->manager(['pages' => $this->filesOptions('')]);
     }
@@ -75,7 +75,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testUnknownHandlersAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache handler "redis" is not supported');
+        $this->expectExceptionMessageIsOrContains('Cache handler "redis" is not supported');
 
         $this->manager(['pages' => $this->arrayOptions(['handler' => 'redis'])]);
     }
@@ -83,7 +83,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testHandlerNamesAreMatchedExactly(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache handler "ARRAY" is not supported');
+        $this->expectExceptionMessageIsOrContains('Cache handler "ARRAY" is not supported');
 
         $this->manager(['pages' => $this->arrayOptions(['handler' => 'ARRAY'])]);
     }
@@ -121,48 +121,10 @@ final class CacheServiceLoaderTest extends TestCase
         $this->assertNull($second->defaultTtl());
     }
 
-    public function testDeprecatedCachePathIsUsedAsPathOfThePagesCache(): void
-    {
-        $deprecations = $this->captureDeprecations(function () use (&$cacheManager): void {
-            $cacheManager = $this->manager(
-                ['pages' => $this->filesOptions(TESTS_TMP_PATH . '/new'), 'other' => $this->filesOptions(TESTS_TMP_PATH . '/other')],
-                ['path' => TESTS_TMP_PATH . '/old'],
-            );
-        });
-
-        $this->assertSame(['The "system.cache.path" configuration option is deprecated since Formwork 2.4.0. Use "system.cache.stores.pages.path" instead.'], $deprecations);
-        $this->assertInstanceOf(CacheManager::class, $cacheManager);
-        $pages = $cacheManager->get('pages');
-        $other = $cacheManager->get('other');
-        $this->assertInstanceOf(FilesCache::class, $pages);
-        $this->assertInstanceOf(FilesCache::class, $other);
-        $this->assertSame(TESTS_TMP_PATH . '/old', $pages->path());
-        $this->assertSame(TESTS_TMP_PATH . '/other', $other->path());
-    }
-
-    public function testDeprecatedCacheTimeIsUsedAsTimeToLiveOfThePagesCache(): void
-    {
-        $deprecations = $this->captureDeprecations(function () use (&$cacheManager): void {
-            $cacheManager = $this->manager(
-                ['pages' => $this->arrayOptions(['ttl' => 60]), 'other' => $this->arrayOptions(['ttl' => 30])],
-                ['time' => 120],
-            );
-        });
-
-        $this->assertSame(['The "system.cache.time" configuration option is deprecated since Formwork 2.4.0. Use "system.cache.stores.pages.ttl" instead.'], $deprecations);
-        $this->assertInstanceOf(CacheManager::class, $cacheManager);
-        $pages = $cacheManager->get('pages');
-        $other = $cacheManager->get('other');
-        $this->assertInstanceOf(ArrayCache::class, $pages);
-        $this->assertInstanceOf(ArrayCache::class, $other);
-        $this->assertSame(120, $pages->defaultTtl());
-        $this->assertSame(30, $other->defaultTtl());
-    }
-
     public function testNonIntegerTimeToLiveIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Config value for key "system.cache.stores.pages.ttl" is not an integer, got string');
+        $this->expectExceptionMessageIsOrContains('Config value for key "system.cache.stores.pages.ttl" is not an integer, got string');
 
         $this->manager(['pages' => $this->arrayOptions(['ttl' => '60'])]);
     }
@@ -170,7 +132,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testNonArrayCacheConfigIsRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Config value for key "system.cache.stores.pages.handler" is not a string, got null');
+        $this->expectExceptionMessageIsOrContains('Config value for key "system.cache.stores.pages.handler" is not a string, got null');
 
         $this->manager(['pages' => 'files']);
     }
@@ -178,7 +140,7 @@ final class CacheServiceLoaderTest extends TestCase
     public function testInvalidCacheNamesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cache name "Invalid" is not valid');
+        $this->expectExceptionMessageIsOrContains('Cache name "Invalid" is not valid');
 
         $this->manager(['Invalid' => $this->arrayOptions()]);
     }
@@ -190,11 +152,12 @@ final class CacheServiceLoaderTest extends TestCase
     private function manager(array $cache, array $options = []): CacheManager
     {
         $container = new Container();
+        new CacheServiceProvider()->register($container);
         $container->define(Container::class, $container);
 
-        $config = new Config(['system' => ['cache' => [...['stores' => $cache], ...$options]]], resolved: true);
+        $container->define(Config::class, new Config(['system' => ['cache' => [...['stores' => $cache], ...$options]]], resolved: true));
 
-        return (new CacheServiceLoader($config))->load($container);
+        return $container->get(CacheManager::class);
     }
 
     /**

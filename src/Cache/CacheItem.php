@@ -2,16 +2,19 @@
 
 namespace Formwork\Cache;
 
+/**
+ * Holds a cached value with its caching and expiration times
+ */
 class CacheItem implements CacheItemInterface
 {
     public function __construct(
-        protected mixed $value,
-        protected ?int $expirationTime,
-        protected int $cachedTime,
+        protected readonly mixed $value,
+        protected readonly ?int $expirationTime,
+        protected readonly int $cachedTime,
     ) {}
 
     /**
-     * Return the cached value
+     * Get the cached value
      */
     public function value(): mixed
     {
@@ -19,7 +22,9 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Return the expiration time
+     * Get the expiration time
+     *
+     * @return int|null Timestamp, or `null` if the item does not expire
      */
     public function expirationTime(): ?int
     {
@@ -27,7 +32,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Return the caching time
+     * Get the caching time
      */
     public function cachedTime(): int
     {
@@ -35,7 +40,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Return whether the cache item is expired
+     * Check if the cache item is expired
      */
     public function isExpired(): bool
     {
@@ -55,7 +60,7 @@ class CacheItem implements CacheItemInterface
     }
 
     /**
-     * Create instance from array
+     * Create an instance from an array
      *
      * @param array{value: mixed, expirationTime: int, cachedTime: int} $data
      */

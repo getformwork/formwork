@@ -7,32 +7,32 @@ use DateTimeImmutable;
 use Formwork\Cache\Exceptions\InvalidKeyException;
 use Psr\SimpleCache\CacheInterface;
 
+/**
+ * Base class of all caches: it checks the keys and the expiration of the items, which are stored by its subclasses
+ */
 abstract class AbstractCache implements CacheInterface
 {
     public const string RESERVED_KEY_CHARACTERS = '{}()/\@:';
+
+    /**
+     * @param DateInterval|int|null $defaultTtl Cached data time-to-live
+     */
+    public function __construct(
+        protected readonly int|DateInterval|null $defaultTtl = null,
+    ) {}
 
     /**
      * Get the default time-to-live of cached items
      *
      * @since 2.4.0
      */
-    abstract public function defaultTtl(): int|DateInterval|null;
-
-    /**
-     * Fetch cached item
-     *
-     * @param non-empty-string $key
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible get() method instead
-     */
-    public function fetch(string $key): mixed
+    public function defaultTtl(): int|DateInterval|null
     {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible get() method instead', __METHOD__), E_USER_DEPRECATED);
-        return $this->get($key);
+        return $this->defaultTtl;
     }
 
     /**
-     * Get cached item
+     * Get a cached item
      *
      * @template TDefault of mixed
      *
@@ -43,61 +43,61 @@ abstract class AbstractCache implements CacheInterface
      *
      * @return mixed|TDefault
      */
-    abstract public function get(string $key, mixed $default = null): mixed;
-
-    /**
-     * Save data to cache
-     *
-     * @param non-empty-string $key
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible set() method instead
-     */
-    public function save(string $key, mixed $value, int|DateInterval|null $ttl = null): void
+    public function get(string $key, mixed $default = null): mixed
     {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible set() method instead', __METHOD__), E_USER_DEPRECATED);
-        $this->set($key, $value, $ttl);
+        return ($cacheItem = $this->getItem($key)) !== null
+            ? $cacheItem->value()
+            : $default;
     }
 
     /**
-     * Set data to cache
+     * Save data to the cache
      *
      * @param non-empty-string $key
      *
      * @throws InvalidKeyException If the key is not valid
      */
-    abstract public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool;
+    public function set(string $key, mixed $value, int|DateInterval|null $ttl = null): bool
+    {
+        $this->assertValidKey($key);
+
+        $cachedTime = time();
+        $expirationTime = ($ttl = $this->parseTtl($ttl ?? $this->defaultTtl)) !== null
+            ? $cachedTime + $ttl
+            : null;
+
+        $cacheItem = new CacheItem($value, $expirationTime, $cachedTime);
+
+        if ($cacheItem->isExpired()) {
+            $this->remove($key);
+        } else {
+            $this->write($key, $cacheItem);
+        }
+
+        return true;
+    }
 
     /**
-     * Delete cached item
+     * Delete a cached item
      *
      * @param non-empty-string $key
      *
      * @throws InvalidKeyException If the key is not valid
      */
-    abstract public function delete(string $key): bool;
+    public function delete(string $key): bool
+    {
+        $this->assertValidKey($key);
+        $this->remove($key);
+        return true;
+    }
 
     /**
-     * Clear cache
+     * Clear the cache
      */
     abstract public function clear(): bool;
 
     /**
-     * Fetch multiple items from cache
-     *
-     * @param list<non-empty-string> $keys
-     *
-     * @return array<non-empty-string, mixed>
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible getMultiple() method instead
-     */
-    public function fetchMultiple(array $keys): array
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible getMultiple() method instead', __METHOD__), E_USER_DEPRECATED);
-        return iterator_to_array($this->getMultiple($keys));
-    }
-
-    /**
-     * Get multiple items from cache
+     * Get multiple items from the cache
      *
      * @param iterable<non-empty-string> $keys
      *
@@ -112,19 +112,6 @@ abstract class AbstractCache implements CacheInterface
             $result[$key] = $this->get($key, $default);
         }
         return $result;
-    }
-
-    /**
-     * Save multiple cache items
-     *
-     * @deprecated since 2.4.0 Use PSR-16 compatible setMultiple() method instead
-     *
-     * @param array<non-empty-string, mixed> $keysAndValues
-     */
-    public function saveMultiple(iterable $keysAndValues): void
-    {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.4.0. Use PSR-16 compatible setMultiple() method instead', __METHOD__), E_USER_DEPRECATED);
-        $this->setMultiple($keysAndValues);
     }
 
     /**
@@ -160,16 +147,19 @@ abstract class AbstractCache implements CacheInterface
     }
 
     /**
-     * Return whether an item is cached
+     * Check if an item is cached
      *
      * @param non-empty-string $key
      *
      * @throws InvalidKeyException If the key is not valid
      */
-    abstract public function has(string $key): bool;
+    public function has(string $key): bool
+    {
+        return $this->getItem($key) !== null;
+    }
 
     /**
-     * Return whether multiple items are cached
+     * Check if multiple items are cached
      *
      * @param iterable<non-empty-string> $keys
      *
@@ -186,13 +176,18 @@ abstract class AbstractCache implements CacheInterface
     }
 
     /**
-     * Return the time when an item was cached
+     * Get the time when an item was cached
      *
      * @param non-empty-string $key
      *
      * @throws InvalidKeyException If the key is not valid
+     *
+     * @return int|null Timestamp, or `null` if the item is not cached
      */
-    abstract public function cachedTime(string $key): ?int;
+    public function cachedTime(string $key): ?int
+    {
+        return $this->getItem($key)?->cachedTime();
+    }
 
     /**
      * Get a cached item as a `CacheItemInterface` object
@@ -205,10 +200,43 @@ abstract class AbstractCache implements CacheInterface
      *
      * @throws InvalidKeyException If the key is not valid
      */
-    abstract public function getItem(string $key): ?CacheItemInterface;
+    public function getItem(string $key): ?CacheItemInterface
+    {
+        $this->assertValidKey($key);
+
+        $cacheItem = $this->read($key);
+
+        if ($cacheItem?->isExpired()) {
+            $this->remove($key);
+            return null;
+        }
+
+        return $cacheItem;
+    }
 
     /**
-     * Return whether a cache key is valid
+     * Read an item, or return `null` if it is not stored
+     *
+     * @since 3.0.0
+     */
+    abstract protected function read(string $key): ?CacheItemInterface;
+
+    /**
+     * Store an item, replacing the one with the same key
+     *
+     * @since 3.0.0
+     */
+    abstract protected function write(string $key, CacheItemInterface $cacheItem): void;
+
+    /**
+     * Remove an item, if it is stored
+     *
+     * @since 3.0.0
+     */
+    abstract protected function remove(string $key): void;
+
+    /**
+     * Check if a cache key is valid
      *
      * @since 2.4.0
      */
@@ -218,14 +246,28 @@ abstract class AbstractCache implements CacheInterface
     }
 
     /**
-     * Parse ttl value and return it as an integer
+     * Parse a time-to-live value and return it as an integer
      *
      * @since 2.4.0
+     *
+     * @return int|null Seconds, or `null` if there is no expiration
      */
     protected function parseTtl(int|DateInterval|null $ttl): ?int
     {
         return $ttl instanceof DateInterval
             ? ($now = new DateTimeImmutable())->add($ttl)->getTimestamp() - $now->getTimestamp()
             : $ttl;
+    }
+
+    /**
+     * Ensure that a cache key is valid
+     *
+     * @throws InvalidKeyException If the key is not valid
+     */
+    private function assertValidKey(string $key): void
+    {
+        if (!$this->isValidKey($key)) {
+            throw new InvalidKeyException(sprintf('Key "%s" is not valid', $key));
+        }
     }
 }
