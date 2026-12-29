@@ -2,24 +2,30 @@
 
 namespace Formwork\Tests\Unit\Users;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
-use Formwork\Files\FileFactory;
-use Formwork\Http\Request;
+use Formwork\Events\EventDispatcher;
+use Formwork\Http\Session\Session;
+use Formwork\Parsers\Yaml;
+use Formwork\Tests\BuildsTranslations;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Users\Fixtures\TestableUserFixture;
-use Formwork\Translations\Translations;
+use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Users\Permissions;
 use Formwork\Users\Role;
 use Formwork\Users\RoleCollection;
+use Formwork\Users\User;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
+use Psr\Log\LoggerInterface;
 
 /**
  * @mixin TestCase
  */
 trait BuildsUsers
 {
+    use BuildsTranslations;
+
     protected string $accountsPath;
 
     protected string $imagesPath;
@@ -30,40 +36,75 @@ trait BuildsUsers
         $this->imagesPath = FileSystem::joinPaths(TESTS_TMP_PATH, 'users', 'sandbox', 'images');
         FileSystem::createDirectory($this->accountsPath, recursive: true);
         FileSystem::createDirectory($this->imagesPath, recursive: true);
+
+        $config = clone App::instance()->config();
+        $config->set('system.users.paths.accounts', $this->accountsPath);
+        $config->set('system.users.paths.images', $this->imagesPath);
+
+        TestApplication::replaceService(Config::class, $config);
+        TestApplication::replaceService(RoleCollection::class, $this->roles());
     }
 
     protected function roles(): RoleCollection
     {
-        $translations = new Translations(new Config(['system' => ['translations' => ['fallback' => 'en']]], resolved: true));
+        $translations = $this->translationsWith([]);
 
         return new RoleCollection([
             'admin'  => new Role('admin', 'Administrator', new Permissions(['panel' => true]), $translations),
-            'editor' => new Role('editor', 'Editor', new Permissions(['panel' => true, 'panel.users' => false, 'panel.options' => false]), $translations),
+            'editor' => new Role('editor', 'Editor', new Permissions(['panel' => true, 'panel.users' => false, 'panel.config' => false]), $translations),
             'user'   => new Role('user', 'User', new Permissions(['panel' => false]), $translations),
         ]);
     }
 
-    protected function users(): Users
+    /**
+     * Get the users with the accounts in the sandbox
+     */
+    protected function users(?Session $session = null, ?EventDispatcher $eventDispatcher = null, ?RoleCollection $roleCollection = null, ?LoggerInterface $logger = null): Users
     {
-        return new Users([], $this->roles());
+        return new Users(
+            'users',
+            App::instance()->config(),
+            $roleCollection ?? App::instance()->getService(RoleCollection::class),
+            App::instance()->schemes(),
+            $session ?? new InMemorySessionFixture(),
+            $eventDispatcher ?? new EventDispatcher(),
+            $logger,
+        );
     }
 
     /**
+     * Create a user as if its account had been read
+     *
      * @param array<string, mixed> $data
      */
-    protected function makeUser(array $data, ?Users $users = null): TestableUserFixture
+    protected function makeUser(array $data): User
     {
-        $users ??= $this->users();
+        return new User(account: $data);
+    }
 
-        $config = new Config(['system' => ['users' => ['paths' => ['accounts' => $this->accountsPath, 'images' => $this->imagesPath]]]], resolved: true);
-        $request = new Request(server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']);
+    /**
+     * Write the account of a user
+     *
+     * @param array<string, mixed> $data
+     */
+    protected function writeAccount(array $data): void
+    {
+        Yaml::encodeToFile($data, FileSystem::joinPaths($this->accountsPath, "{$data['username']}.yaml"));
+    }
 
-        $user = new TestableUserFixture($data, $config, $request, App::instance()->getService(FileFactory::class), $users);
+    /**
+     * Read the account of a user
+     *
+     * @return array<string, mixed>
+     */
+    protected function readAccount(string $username): array
+    {
+        return Yaml::parseFile(FileSystem::joinPaths($this->accountsPath, "{$username}.yaml"));
+    }
 
-        if (isset($data['username'])) {
-            $users->set($data['username'], $user);
-        }
-
-        return $user;
+    protected function createImage(string $name, ?string $directory = null): void
+    {
+        $image = imagecreatetruecolor(4, 4);
+        imagepng($image, ($directory ?? $this->imagesPath) . '/' . $name);
     }
 }

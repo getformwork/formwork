@@ -6,6 +6,8 @@ use RuntimeException;
 use Throwable;
 
 /**
+ * Thrown when there are too many failed login attempts
+ *
  * @since 2.3.0
  */
 class RateLimitExceededException extends RuntimeException
@@ -17,7 +19,7 @@ class RateLimitExceededException extends RuntimeException
      */
     public function __construct(
         string $message = '',
-        protected int $resetTime = 0,
+        protected readonly int $resetTime = 0,
         int $code = 0,
         ?Throwable $previous = null,
     ) {
@@ -25,7 +27,7 @@ class RateLimitExceededException extends RuntimeException
     }
 
     /**
-     * Get reset time
+     * Get the reset time
      */
     public function getResetTime(): int
     {

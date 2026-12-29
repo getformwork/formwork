@@ -4,15 +4,18 @@ namespace Formwork\Users;
 
 use Formwork\Utils\Str;
 
+/**
+ * Checks whether a user role grants a given permission
+ */
 class Permissions
 {
     /**
      * @param array<string, bool> $permissions
      */
-    public function __construct(protected array $permissions) {}
+    public function __construct(protected readonly array $permissions) {}
 
     /**
-     * Return whether a permission is granted
+     * Check if a permission is granted
      */
     public function has(string $permission): bool
     {

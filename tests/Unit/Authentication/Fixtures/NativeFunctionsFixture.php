@@ -2,29 +2,30 @@
 
 namespace Formwork\Tests\Unit\Authentication\Fixtures;
 
+/**
+ * Keeps the requested delays instead of waiting
+ */
 final class NativeFunctionsFixture
 {
     /**
-     * @var array<string, bool>
+     * @var list<int>
      */
-    private static array $enabledFunctions = [
-        'usleep' => true,
-    ];
-
-    public static function enable(string $function): void
-    {
-        self::$enabledFunctions[$function] = true;
-    }
-
-    public static function disable(string $function): void
-    {
-        self::$enabledFunctions[$function] = false;
-    }
+    private static array $delays = [];
 
     public static function usleep(int $microseconds): void
     {
-        if (self::$enabledFunctions['usleep']) {
-            usleep($microseconds);
-        }
+        self::$delays[] = $microseconds;
+    }
+
+    /**
+     * Return the delays in microseconds requested since the last call
+     *
+     * @return list<int>
+     */
+    public static function takeDelays(): array
+    {
+        $delays = self::$delays;
+        self::$delays = [];
+        return $delays;
     }
 }

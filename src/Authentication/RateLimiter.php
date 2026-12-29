@@ -3,10 +3,12 @@
 namespace Formwork\Authentication;
 
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
+use Formwork\Data\Registry;
 use Formwork\Http\Request;
-use Formwork\Log\Registry;
 
 /**
+ * Limits the login attempts of a visitor in a period of time
+ *
  * @since 2.3.0
  */
 final class RateLimiter
@@ -14,7 +16,7 @@ final class RateLimiter
     /**
      * Hash which identifies the visitor making the access attempts
      */
-    private string $attemptHash;
+    private readonly string $attemptHash;
 
     /**
      * The number of access attempts
@@ -27,10 +29,10 @@ final class RateLimiter
     private int $lastAttemptTime;
 
     public function __construct(
-        private Registry $registry,
-        private int $limit,
-        private int $resetTime,
-        private string $rootPath,
+        private readonly Registry $registry,
+        private readonly int $limit,
+        private readonly int $resetTime,
+        private readonly string $rootPath,
         Request $request,
     ) {
         // Hash visitor IP address followed by the installation root path.
@@ -57,7 +59,7 @@ final class RateLimiter
     }
 
     /**
-     * Return whether attempts limit is reached
+     * Check if the attempts limit is reached
      */
     public function hasReachedLimit(): bool
     {
@@ -80,7 +82,7 @@ final class RateLimiter
     }
 
     /**
-     * Reset attempts registry
+     * Reset the registry of the attempts
      */
     public function resetAttempts(): void
     {

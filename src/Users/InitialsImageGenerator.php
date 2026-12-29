@@ -6,24 +6,20 @@ use Formwork\Utils\Str;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
-class InitialsImageGenerator
+/**
+ * Generates the images of users from the initials of their name
+ */
+final class InitialsImageGenerator
 {
     /**
-     * Cache for generated images
-     *
-     * @var array<string, string>
-     */
-    private static array $cache = [];
-
-    /**
-     * Generate a svg data URI for a user image with the initials of the given name
+     * Generate an SVG data URI for a user image with the initials of the given name
      */
     public static function generate(string $name): string
     {
         $backgroundColor = self::getBackgroundColor($name);
         $textColor = self::getTextColor($backgroundColor);
-        $uri = 'data:image/svg+xml,' . rawurlencode(self::generateSvg(self::getInitials($name), $backgroundColor, $textColor));
-        return self::$cache[$uri] ?? self::$cache[$uri] = $uri;
+
+        return 'data:image/svg+xml,' . rawurlencode(self::generateSvg(self::getInitials($name), $backgroundColor, $textColor));
     }
 
     private static function getInitials(string $name, int $length = 2): string

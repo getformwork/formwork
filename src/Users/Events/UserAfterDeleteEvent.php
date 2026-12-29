@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Users\User;
 
 /**
+ * Dispatched after a user has been deleted
+ *
  * @since 2.5.0
  */
 class UserAfterDeleteEvent extends Event

@@ -3,7 +3,8 @@
 namespace Formwork\Tests\Unit\Users;
 
 use Formwork\Tests\TestCase;
-use Formwork\Users\Utils\Password;
+use Formwork\Tests\Unit\Users\Fixtures\NativeFunctionsFixture;
+use Formwork\Users\Password;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,6 +12,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[CoversClass(Password::class)]
 final class PasswordTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        NativeFunctionsFixture::useDefaultCost(false);
+        parent::tearDown();
+    }
+
     public function testHashesVerifyTheirPassword(): void
     {
         $hash = Password::hash('correct horse battery staple');
@@ -40,10 +47,12 @@ final class PasswordTest extends TestCase
 
     public function testHashesUseAModernAlgorithm(): void
     {
-        $info = password_get_info(Password::hash('password'));
+        NativeFunctionsFixture::useDefaultCost();
 
-        $this->assertContains($info['algoName'], ['bcrypt', 'argon2i', 'argon2id']);
-        $this->assertFalse(password_needs_rehash(Password::hash('password'), PASSWORD_DEFAULT));
+        $hash = Password::hash('password');
+
+        $this->assertContains(password_get_info($hash)['algoName'], ['bcrypt', 'argon2i', 'argon2id']);
+        $this->assertFalse(password_needs_rehash($hash, PASSWORD_DEFAULT));
     }
 
     #[DataProvider('passwordProvider')]
@@ -66,7 +75,7 @@ final class PasswordTest extends TestCase
     public function testPasswordsWithANullByteAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Password cannot contain null bytes');
+        $this->expectExceptionMessageIsOrContains('Password cannot contain null bytes');
 
         Password::hash("pass\0word");
     }
@@ -74,7 +83,7 @@ final class PasswordTest extends TestCase
     public function testLongPasswordsAreNotSilentlyTruncated(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Password exceeds the maximum supported length');
+        $this->expectExceptionMessageIsOrContains('Password exceeds the maximum supported length');
 
         // bcrypt only accepts up to 72 bytes
         Password::hash(str_repeat('a', 80) . 'one');

@@ -27,7 +27,7 @@ final class RoleTest extends TestCase
 
     public function testPlainTitlesAreReturnedAsTheyAre(): void
     {
-        $this->assertSame('Editor', (new Role('editor', 'Editor', new Permissions([]), $this->translations()))->title());
+        $this->assertSame('Editor', new Role('editor', 'Editor', new Permissions([]), $this->translations())->title());
     }
 
     public function testTitlesAreTranslatedWithTheCurrentTranslation(): void
@@ -47,6 +47,11 @@ final class RoleTest extends TestCase
         $role = new Role('editor', 'Role: {{role.editor}}!', new Permissions([]), $this->translations());
 
         $this->assertSame('Role: Editor!', $role->title());
+    }
+
+    public function testTitlesWithUnknownKeysAreReturnedAsTheyAre(): void
+    {
+        $this->assertSame('{{role.missing}}', new Role('editor', '{{role.missing}}', new Permissions([]), $this->translations())->title());
     }
 
     private function translations(): Translations

@@ -4,8 +4,8 @@ namespace Formwork\Tests\Unit\Authentication;
 
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
 use Formwork\Authentication\RateLimiter;
+use Formwork\Data\Registry;
 use Formwork\Http\Request;
-use Formwork\Log\Registry;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
@@ -55,7 +55,7 @@ final class RateLimiterTest extends TestCase
 
         for ($attempt = 1; $attempt <= 3; $attempt++) {
             $limiter->assertAllowed();
-            $this->assertFalse($limiter->hasReachedLimit(), "Attempt $attempt");
+            $this->assertFalse($limiter->hasReachedLimit(), "Attempt {$attempt}");
         }
     }
 
@@ -159,7 +159,7 @@ final class RateLimiterTest extends TestCase
 
         for ($attempt = 0; $attempt < 10; $attempt++) {
             try {
-                $this->limiter($limit, host: "host-$attempt.test")->assertAllowed();
+                $this->limiter($limit, host: "host-{$attempt}.test")->assertAllowed();
             } catch (RateLimitExceededException) {
                 $rejected++;
             }
@@ -324,7 +324,7 @@ final class RateLimiterTest extends TestCase
     {
         $this->endRequests();
 
-        return (new Registry($this->registryFile))->toArray();
+        return new Registry($this->registryFile)->toArray();
     }
 
     private function storedAttempts(): int

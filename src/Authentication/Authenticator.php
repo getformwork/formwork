@@ -12,20 +12,20 @@ use SensitiveParameter;
 use Throwable;
 
 /**
+ * Logs users in and out
+ *
  * @since 2.3.0
  */
 class Authenticator
 {
-    public const string SESSION_LOGGED_USER_KEY = '_formwork_logged_user';
-
     public function __construct(
-        protected Users $users,
-        protected Session $session,
-        protected RateLimiter $rateLimiter,
+        protected readonly Users $users,
+        protected readonly Session $session,
+        protected readonly RateLimiter $rateLimiter,
     ) {}
 
     /**
-     * Login a user with given credentials
+     * Log in a user with the given credentials
      *
      * @throws AuthenticationFailedException If authentication fails
      * @throws RateLimitExceededException    If rate limit is exceeded
@@ -58,8 +58,7 @@ class Authenticator
         try {
             $this->rateLimiter->assertAllowed();
 
-            /** @var ?User */
-            $user = $this->users->find(fn(User $user) => $user->username() === $login || $user->email() === $login);
+            $user = $this->users->find($login) ?? $this->users->findByEmail($login);
 
             if (!$user?->verifyPassword($password)) {
                 throw new AuthenticationFailedException(sprintf('Authentication failed for "%s"', $login));
@@ -69,9 +68,9 @@ class Authenticator
             usleep(random_int(500, 1000) * 1000);
 
             throw $e;
-        } catch (Throwable $throwable) {
+        } catch (Throwable $e) {
             // Wrap any unexpected throwable into an AuthenticationFailedException
-            throw new AuthenticationFailedException(sprintf('Authentication failed for "%s"', $login), $throwable->getCode(), previous: $throwable);
+            throw new AuthenticationFailedException(sprintf('Authentication failed for "%s"', $login), $e->getCode(), previous: $e);
         }
 
         $this->rateLimiter->resetAttempts();
@@ -87,44 +86,23 @@ class Authenticator
     public function completeLogin(User $user): void
     {
         $this->session->regenerate();
-        $this->session->set(self::SESSION_LOGGED_USER_KEY, $user->username());
+        $this->session->set(Users::SESSION_LOGGED_USER_KEY, $user->username());
 
         $user->set('lastAccess', time());
-        $user->save();
+        $this->users->save($user);
     }
 
     /**
-     * Return whether a user is logged in
-     */
-    public function isLoggedIn(): bool
-    {
-        return $this->getUser() !== null;
-    }
-
-    /**
-     * Logout currently logged in user
+     * Log out the currently logged in user
+     *
+     * @throws UserNotLoggedException If no user is logged in
      */
     public function logout(): void
     {
-        if (!$this->isLoggedIn()) {
+        if ($this->users->current() === null) {
             throw new UserNotLoggedException('Cannot logout, no user is logged in');
         }
         $this->session->regenerate();
-        $this->session->remove(self::SESSION_LOGGED_USER_KEY);
-    }
-
-    /**
-     * Get currently logged in user if any
-     *
-     * No session is started for visitors who have none.
-     */
-    public function getUser(): ?User
-    {
-        if (!$this->session->isStarted() && !$this->session->hasPrevious()) {
-            return null;
-        }
-
-        $username = $this->session->get(self::SESSION_LOGGED_USER_KEY);
-        return $this->users->find(fn(User $user) => $user->username() === $username);
+        $this->session->remove(Users::SESSION_LOGGED_USER_KEY);
     }
 }

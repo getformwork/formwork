@@ -7,21 +7,18 @@ use Formwork\Authentication\Exceptions\AuthenticationFailedException;
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Authentication\RateLimiter;
+use Formwork\Data\Registry;
 use Formwork\Http\Request;
-use Formwork\Log\Registry;
-use Formwork\Parsers\Yaml;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use Formwork\Tests\Unit\Authentication\Fixtures\NativeFunctionsFixture;
 use Formwork\Tests\Unit\Users\BuildsPasswordHashes;
 use Formwork\Tests\Unit\Users\BuildsUsers;
-use Formwork\Tests\Unit\Users\Fixtures\TestableUserFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 #[CoversClass(Authenticator::class)]
 #[UsesApplication]
@@ -36,32 +33,19 @@ final class AuthenticatorTest extends TestCase
     private Users $users;
 
     /**
-     * @var array<string, TestableUserFixture>
-     */
-    private array $testUsers = [];
-
-    /**
      * @var list<Registry>
      */
     private array $registries = [];
-
-    public static function setUpBeforeClass(): void
-    {
-        parent::setUpBeforeClass();
-
-        NativeFunctionsFixture::disable('usleep');
-    }
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->setUpUsers();
         $this->session = new InMemorySessionFixture();
-        $this->users = $this->users();
-        $this->testUsers = array_map(fn(array $data): TestableUserFixture => $this->makeUser($data, $this->users), [
-            'user'         => ['username' => 'user', 'email' => 'user@example.test', 'role' => 'admin', 'hash' => self::hashPassword('correct-password')],
-            'another-user' => ['username' => 'another-user', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')],
-        ]);
+        $this->writeAccount(['username' => 'user', 'fullname' => 'Test User', 'email' => 'user@example.test', 'role' => 'admin', 'hash' => self::hashPassword('correct-password')]);
+        $this->writeAccount(['username' => 'another-user', 'fullname' => 'Another User', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')]);
+        $this->users = $this->users($this->session);
+        NativeFunctionsFixture::takeDelays();
     }
 
     protected function tearDown(): void
@@ -74,21 +58,28 @@ final class AuthenticatorTest extends TestCase
     {
         $user = $this->authenticator()->login('user', 'correct-password');
 
-        $this->assertSame($this->testUsers['user'], $user);
+        $this->assertSame($this->users->find('user'), $user);
     }
 
     public function testUsersCanLogInWithTheirEmail(): void
     {
         $user = $this->authenticator()->login('user@example.test', 'correct-password');
 
-        $this->assertSame($this->testUsers['user'], $user);
+        $this->assertSame($this->users->find('user'), $user);
+    }
+
+    public function testTheCaseOfTheEmailIsIgnored(): void
+    {
+        $user = $this->authenticator()->login('User@Example.test', 'correct-password');
+
+        $this->assertSame($this->users->find('user'), $user);
     }
 
     public function testLoginStoresTheUsernameInTheSession(): void
     {
         $this->authenticator()->login('user@example.test', 'correct-password');
 
-        $this->assertSame('user', $this->session->get(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertSame('user', $this->session->get(Users::SESSION_LOGGED_USER_KEY));
     }
 
     public function testVerifyingCredentialsDoesNotLogTheUserIn(): void
@@ -96,7 +87,7 @@ final class AuthenticatorTest extends TestCase
         $user = $this->authenticator()->verifyCredentials('user', 'correct-password');
 
         $this->assertSame('user', $user->username());
-        $this->assertFalse($this->session->has(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertFalse($this->session->has(Users::SESSION_LOGGED_USER_KEY));
         $this->assertSame(0, $this->session->regenerations);
     }
 
@@ -106,7 +97,7 @@ final class AuthenticatorTest extends TestCase
 
         $authenticator->completeLogin($authenticator->verifyCredentials('user', 'correct-password'));
 
-        $this->assertSame('user', $this->session->get(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertSame('user', $this->session->get(Users::SESSION_LOGGED_USER_KEY));
         $this->assertSame(1, $this->session->regenerations);
     }
 
@@ -123,8 +114,8 @@ final class AuthenticatorTest extends TestCase
 
         $this->authenticator()->login('user', 'correct-password');
 
-        $this->assertGreaterThanOrEqual($before, $this->testUsers['user']->data()['lastAccess']);
-        $this->assertGreaterThanOrEqual($before, Yaml::parseFile($this->accountsPath . '/user.yaml')['lastAccess'] ?? 0);
+        $this->assertGreaterThanOrEqual($before, ($this->users->find('user')?->data() ?? [])['lastAccess']);
+        $this->assertGreaterThanOrEqual($before, $this->readAccount('user')['lastAccess'] ?? 0);
     }
 
     public function testLoginResetsTheFailedAttempts(): void
@@ -143,7 +134,7 @@ final class AuthenticatorTest extends TestCase
     public function testWrongPasswordsAreRejected(): void
     {
         $this->expectException(AuthenticationFailedException::class);
-        $this->expectExceptionMessage('Authentication failed for "user"');
+        $this->expectExceptionMessageIsOrContains('Authentication failed for "user"');
         $this->authenticator()->login('user', 'wrong-password');
     }
 
@@ -151,14 +142,14 @@ final class AuthenticatorTest extends TestCase
     {
         $this->captureException(AuthenticationFailedException::class, fn() => $this->authenticator()->login('user', 'wrong-password'));
 
-        $this->assertFalse($this->session->has(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertFalse($this->session->has(Users::SESSION_LOGGED_USER_KEY));
         $this->assertSame(0, $this->session->regenerations);
     }
 
     public function testUnknownUsersAreRejectedLikeWrongPasswords(): void
     {
         $this->expectException(AuthenticationFailedException::class);
-        $this->expectExceptionMessage('Authentication failed for "nobody"');
+        $this->expectExceptionMessageIsOrContains('Authentication failed for "nobody"');
         $this->authenticator()->login('nobody', 'whatever');
     }
 
@@ -168,21 +159,19 @@ final class AuthenticatorTest extends TestCase
         $this->authenticator()->login('user', 'another-users-password');
     }
 
-    #[RunInSeparateProcess]
     public function testFailedLoginsAreSlowedDown(): void
     {
-        NativeFunctionsFixture::enable('usleep');
-
-        $start = microtime(true);
-
         $this->captureException(AuthenticationFailedException::class, fn() => $this->authenticator()->login('user', 'wrong-password'));
 
-        $this->assertGreaterThanOrEqual(0.45, microtime(true) - $start);
+        $delays = NativeFunctionsFixture::takeDelays();
+        $this->assertCount(1, $delays);
+        $this->assertGreaterThanOrEqual(500_000, $delays[0]);
+        $this->assertLessThanOrEqual(1_000_000, $delays[0]);
     }
 
     public function testUsersWithoutAPasswordCannotLogIn(): void
     {
-        $this->makeUser(['username' => 'editor', 'email' => 'editor@example.test', 'role' => 'editor'], $this->users);
+        $this->writeAccount(['username' => 'editor', 'email' => 'editor@example.test', 'role' => 'editor']);
 
         $this->expectException(AuthenticationFailedException::class);
         $this->authenticator()->login('editor', 'anything');
@@ -198,52 +187,12 @@ final class AuthenticatorTest extends TestCase
         $authenticator->login('user', 'correct-password');
     }
 
-    public function testNobodyIsLoggedInInitially(): void
-    {
-        $authenticator = $this->authenticator();
-
-        $this->assertFalse($authenticator->isLoggedIn());
-        $this->assertNull($authenticator->getUser());
-    }
-
-    public function testVisitorsWithoutAPreviousSessionAreNotLoggedIn(): void
-    {
-        $this->session->previous = false;
-        $this->session->set(Authenticator::SESSION_LOGGED_USER_KEY, 'bob');
-
-        $authenticator = $this->authenticator();
-
-        $this->assertNull($authenticator->getUser());
-        $this->assertFalse($authenticator->isLoggedIn());
-    }
-
     public function testLoggedInUsersAreRecognized(): void
     {
         $authenticator = $this->authenticator();
         $authenticator->login('user', 'correct-password');
 
-        $this->assertTrue($authenticator->isLoggedIn());
-        $this->assertSame($this->testUsers['user'], $authenticator->getUser());
-    }
-
-    public function testLoggedInStateComesFromTheSession(): void
-    {
-        $this->session->set(Authenticator::SESSION_LOGGED_USER_KEY, 'another-user');
-
-        $authenticator = $this->authenticator();
-
-        $this->assertTrue($authenticator->isLoggedIn());
-        $this->assertSame('another-user', $authenticator->getUser()?->username());
-    }
-
-    public function testSessionsOfDeletedUsersAreNotLoggedIn(): void
-    {
-        $this->session->set(Authenticator::SESSION_LOGGED_USER_KEY, 'ghost');
-
-        $authenticator = $this->authenticator();
-
-        $this->assertNull($authenticator->getUser());
-        $this->assertFalse($authenticator->isLoggedIn(), 'A session pointing to a missing user must not count as logged in');
+        $this->assertSame($this->users->find('user'), $this->users->current());
     }
 
     public function testLogoutRemovesTheUserFromTheSession(): void
@@ -253,9 +202,8 @@ final class AuthenticatorTest extends TestCase
 
         $authenticator->logout();
 
-        $this->assertFalse($authenticator->isLoggedIn());
-        $this->assertNull($authenticator->getUser());
-        $this->assertFalse($this->session->has(Authenticator::SESSION_LOGGED_USER_KEY));
+        $this->assertNull($this->users->current());
+        $this->assertFalse($this->session->has(Users::SESSION_LOGGED_USER_KEY));
     }
 
     public function testLogoutRegeneratesTheSession(): void

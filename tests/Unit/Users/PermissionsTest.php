@@ -32,7 +32,7 @@ final class PermissionsTest extends TestCase
     #[DataProvider('inheritanceProvider')]
     public function testPermissionsAreInheritedFromTheUpperLevel(array $map, string $permission, bool $expected): void
     {
-        $this->assertSame($expected, (new Permissions($map))->has($permission));
+        $this->assertSame($expected, new Permissions($map)->has($permission));
     }
 
     /**
@@ -42,7 +42,7 @@ final class PermissionsTest extends TestCase
     {
         yield 'granted by the parent' => [['panel' => true], 'panel.pages.create', true];
         yield 'denied by the parent' => [['panel' => false], 'panel.pages.create', false];
-        yield 'granted by the grandparent' => [['panel' => true], 'panel.options.updates.install', true];
+        yield 'granted by the grandparent' => [['panel' => true], 'panel.tools.updates.install', true];
         yield 'nearest level wins over the parent' => [['panel' => true, 'panel.pages' => false], 'panel.pages.create', false];
         yield 'exact permission wins over the parent' => [['panel' => false, 'panel.pages.create' => true], 'panel.pages.create', true];
         yield 'exact denial wins over the parent' => [['panel' => true, 'panel.pages.create' => false], 'panel.pages.create', false];
@@ -56,7 +56,7 @@ final class PermissionsTest extends TestCase
 
     public function testEmptyPermissionNamesAreNotGranted(): void
     {
-        $this->assertFalse((new Permissions(['panel' => true]))->has(''));
+        $this->assertFalse(new Permissions(['panel' => true])->has(''));
     }
 
     public function testPermissionNamesAreCaseSensitive(): void

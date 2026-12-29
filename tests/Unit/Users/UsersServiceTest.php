@@ -1,40 +1,46 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Users;
 
 use Closure;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
 use Formwork\Files\FileFactory;
-use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Session\Session;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Route;
+use Formwork\Router\RouteParams;
+use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\UsersServiceLoader;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Services\Loaders\Fixtures\PermissionActionsFixture;
+use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
+use Formwork\Tests\Unit\Users\Fixtures\PermissionActionsFixture;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Users\Attributes\Permission;
 use Formwork\Users\Permissions;
 use Formwork\Users\User;
-use Formwork\Users\UserFactory;
 use Formwork\Users\Users;
+use Formwork\Users\UsersServiceProvider;
 use Formwork\Utils\FileSystem;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-#[CoversClass(UsersServiceLoader::class)]
+#[CoversClass(UsersServiceProvider::class)]
+#[CoversClass(Permission::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
-final class UsersServiceLoaderTest extends TestCase
+final class UsersServiceTest extends TestCase
 {
+    use BuildsTranslations;
+
     private string $rolesPath;
 
     private string $accountsPath;
@@ -76,25 +82,26 @@ final class UsersServiceLoaderTest extends TestCase
 
         $users = $this->resolve();
 
-        $this->assertEqualsCanonicalizing(['user', 'another-user'], $users->keys());
-        $this->assertSame('user@example.test', $users->get('user')?->email());
+        $this->assertSame(['another-user', 'user'], $users->all()->keys());
+        $this->assertSame('user@example.test', $users->find('user')?->email());
     }
 
-    public function testAccountsAreIndexedByTheUsernameStoredInsideTheFile(): void
+    public function testTheUsernameIsTheNameOfTheAccountFile(): void
     {
         $this->writeAccount('renamed', 'original');
 
         $users = $this->resolve();
 
-        $this->assertTrue($users->has('original'));
-        $this->assertFalse($users->has('renamed'));
+        $this->assertNull($users->find('original'));
+        $this->assertSame('renamed', $users->find('renamed')?->username());
     }
 
-    public function testEmptyDirectoriesProduceAnEmptyCollection(): void
+    public function testThereAreNoUsersWithoutAccounts(): void
     {
         $users = $this->resolve();
 
-        $this->assertCount(0, $users);
+        $this->assertSame(0, $users->count());
+        $this->assertTrue($users->all()->isEmpty());
     }
 
     public function testNonYamlFilesInTheAccountsDirectoryAreIgnored(): void
@@ -103,7 +110,7 @@ final class UsersServiceLoaderTest extends TestCase
         FileSystem::write($this->accountsPath . '/.gitkeep', '');
         FileSystem::write($this->accountsPath . '/notes.txt', 'not an account');
 
-        $this->assertSame(['user'], array_keys($this->resolve()->toArray()));
+        $this->assertSame(['user'], $this->resolve()->all()->keys());
     }
 
     public function testNonYamlFilesInTheRolesDirectoryAreIgnored(): void
@@ -123,7 +130,7 @@ final class UsersServiceLoaderTest extends TestCase
 
     public function testActionsArePreservedWhenTheUserHasTheirPermission(): void
     {
-        $restricted = (new PermissionActionsFixture())->restricted(...);
+        $restricted = new PermissionActionsFixture()->restricted(...);
 
         $this->assertSame($restricted, $this->authorize($restricted, $this->userWith(['panel.test' => true])));
     }
@@ -134,7 +141,7 @@ final class UsersServiceLoaderTest extends TestCase
     #[DataProvider('missingPermissionsProvider')]
     public function testActionsAreForbiddenWhenTheUserLacksTheirPermission(array $permissions): void
     {
-        $restricted = (new PermissionActionsFixture())->restricted(...);
+        $restricted = new PermissionActionsFixture()->restricted(...);
 
         $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, $this->userWith($permissions))()->status());
     }
@@ -151,7 +158,7 @@ final class UsersServiceLoaderTest extends TestCase
 
     public function testActionsAreForbiddenWhenNobodyIsLoggedIn(): void
     {
-        $restricted = (new PermissionActionsFixture())->restricted(...);
+        $restricted = new PermissionActionsFixture()->restricted(...);
 
         $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, null)()->status());
     }
@@ -164,9 +171,18 @@ final class UsersServiceLoaderTest extends TestCase
         $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, null)()->status());
     }
 
+    public function testPermissionsCanDependOnTheParametersOfTheRoute(): void
+    {
+        $restricted = new PermissionActionsFixture()->restrictedByRoute(...);
+        $user = $this->userWith(['panel.content.events' => true]);
+
+        $this->assertSame($restricted, $this->authorize($restricted, $user, new RouteParams(['type' => 'events'])));
+        $this->assertSame(ResponseStatus::Forbidden, $this->authorize($restricted, $user, new RouteParams(['type' => 'notes']))()->status());
+    }
+
     public function testActionsWithoutAPermissionAreNeverReplacedNorLoadUsers(): void
     {
-        $open = (new PermissionActionsFixture())->open(...);
+        $open = new PermissionActionsFixture()->open(...);
 
         $this->assertSame($open, $this->authorize($open, null, usersAreAvailable: false));
     }
@@ -188,26 +204,25 @@ final class UsersServiceLoaderTest extends TestCase
     }
 
     /**
-     * Resolve the action of a route with the listener registered when the loader is defined
+     * Resolve the action of a route with the listener added to the event dispatcher
      */
-    private function authorize(Closure $action, ?User $user, bool $usersAreAvailable = true): Closure
+    private function authorize(Closure $action, ?User $user, ?RouteParams $routeParams = null, bool $usersAreAvailable = true): Closure
     {
         $users = $this->createStub(Users::class);
-        $users->method('loggedIn')->willReturn($user);
+        $users->method('current')->willReturn($user);
 
         $errors = $this->createStub(ErrorsControllerInterface::class);
         $errors->method('error')->willReturnCallback(static fn(ResponseStatus $responseStatus): Response => new Response('Error', $responseStatus));
 
-        $events = new EventDispatcher();
-
         $container = new Container();
-        $container->define(EventDispatcher::class, $events);
+        new UsersServiceProvider()->register($container);
+        $container->define(Container::class, $container);
+        $container->define(EventDispatcher::class);
         $container->define(Users::class, $usersAreAvailable ? $users : static fn() => throw new LogicException('Users must not be resolved'));
         $container->define(ErrorsControllerInterface::class, $errors);
+        $container->define(RouteParams::class, $routeParams ?? new RouteParams([]));
 
-        UsersServiceLoader::onDefined($container);
-
-        return $events->dispatch(new RouteActionResolvedEvent(new Route('test', '/test/'), $action))->action();
+        return $container->get(EventDispatcher::class)->dispatch(new RouteActionResolvedEvent(new Route('test', '/test/'), $action))->action();
     }
 
     private function resolve(): Users
@@ -218,19 +233,18 @@ final class UsersServiceLoaderTest extends TestCase
     private function container(): Container
     {
         $config = new Config(['system' => [
-            'translations' => ['fallback' => 'en'],
-            'users'        => ['paths' => ['roles' => $this->rolesPath, 'accounts' => $this->accountsPath, 'images' => TESTS_TMP_PATH . '/users/images']],
+            'users' => ['paths' => ['roles' => $this->rolesPath, 'accounts' => $this->accountsPath, 'images' => TESTS_TMP_PATH . '/users/images']],
         ]], resolved: true);
 
         $container = new Container();
+        new UsersServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(EventDispatcher::class);
         $container->define(Config::class, $config);
-        $container->define(Request::class, new Request(server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']));
-        $container->define(Translations::class, new Translations($config));
+        $container->define(Session::class, new InMemorySessionFixture());
+        $container->define(Schemes::class, App::instance()->schemes());
+        $container->define(Translations::class, $this->translationsWith([]));
         $container->define(FileFactory::class, App::instance()->getService(FileFactory::class));
-        $container->define(UserFactory::class);
-        $container->define(Users::class)->loader(UsersServiceLoader::class);
 
         return $container;
     }

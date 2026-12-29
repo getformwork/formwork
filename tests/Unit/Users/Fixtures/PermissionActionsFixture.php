@@ -1,6 +1,6 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders\Fixtures;
+namespace Formwork\Tests\Unit\Users\Fixtures;
 
 use Formwork\Users\Attributes\Permission;
 
@@ -11,6 +11,12 @@ final class PermissionActionsFixture
 {
     #[Permission('panel.test')]
     public function restricted(): string
+    {
+        return 'restricted';
+    }
+
+    #[Permission('panel.content.{{type}}.edit')]
+    public function restrictedByRoute(): string
     {
         return 'restricted';
     }

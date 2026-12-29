@@ -1,11 +1,14 @@
 <?php
 
-namespace Formwork\Users\Utils;
+namespace Formwork\Users;
 
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use SensitiveParameter;
 
+/**
+ * Helpers to hash and verify passwords
+ */
 final class Password
 {
     use StaticClass;
@@ -15,7 +18,7 @@ final class Password
     /**
      * Hash a password
      *
-     * @throws InvalidArgumentException if the password exceeds the maximum supported length
+     * @throws InvalidArgumentException If the password exceeds the maximum supported length
      */
     public static function hash(
         #[SensitiveParameter]
@@ -40,7 +43,7 @@ final class Password
     }
 
     /**
-     * Verify if given password matches an hash
+     * Check if a password matches a hash
      */
     public static function verify(
         #[SensitiveParameter]
