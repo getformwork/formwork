@@ -1,28 +1,28 @@
 <?php
 
-namespace Formwork\Model;
+namespace Formwork\Content;
 
 use BadMethodCallException;
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Data\Attributes\Getter;
-use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
-use Formwork\Model\Attributes\ReadonlyModelProperty;
+use Formwork\Fields\Types\UploadField;
 use Formwork\Schemes\Scheme;
 use Formwork\Utils\Arr;
+use Formwork\Utils\Constraint;
 use LogicException;
-use ReflectionAttribute;
-use ReflectionClass;
-use ReflectionProperty;
 
 /**
+ * Base class of pages, users, files, items and site: it holds data with the fields of a scheme
+ *
  * @template TData of array<string, mixed> = array<string, mixed>
  */
-class Model implements Arrayable
+abstract class Model implements Arrayable
 {
     /**
      * @use DataMultipleGetter<TData>
@@ -57,9 +57,11 @@ class Model implements Arrayable
     protected Scheme $scheme;
 
     /**
-     * Model fields
+     * Keys set since the model was loaded
+     *
+     * @var array<string, true>
      */
-    protected FieldCollection $fields;
+    protected array $modified = [];
 
     /**
      * @param list<mixed> $arguments
@@ -74,7 +76,17 @@ class Model implements Arrayable
     }
 
     /**
-     * Return the model identifier
+     * Get the default values of the keys which are not fields of the scheme
+     *
+     * @return array<string, mixed>
+     */
+    public static function defaults(): array
+    {
+        return [];
+    }
+
+    /**
+     * Get the model identifier
      */
     public function getModelIdentifier(): string
     {
@@ -82,7 +94,7 @@ class Model implements Arrayable
     }
 
     /**
-     * Return the model scheme
+     * Get the model scheme
      */
     #[Getter]
     public function scheme(): Scheme
@@ -91,44 +103,38 @@ class Model implements Arrayable
     }
 
     /**
-     * Return the model fields
+     * Get the model fields with the current values
      *
-     * The field collection is created lazily and cached for the lifetime of the model
+     * The fields are created again at every call, and changing them does not change the model: to change a value use `set()`.
+     * To read a value use `get()`, which creates only the field needed
      */
     #[Getter]
     public function fields(): FieldCollection
     {
-        if (isset($this->fields)) {
-            return $this->fields;
-        }
-
-        $this->fields = $this->scheme()->fields();
-        $this->fields->setModel($this);
-        $this->fields->setValues($this->data);
-
-        return $this->fields;
+        $fields = $this->scheme()->fields();
+        $fields->setModel($this);
+        $fields->setValues($this->data);
+        return $fields;
     }
 
     /**
-     * Return whether a key is present
+     * Check if a key is present
      */
     public function has(string $key): bool
     {
         if (isset($this->dataGetters()[$key])) {
             return true;
         }
-        if (property_exists($this, $key) && !(new ReflectionProperty($this, $key))->isPromoted()) {
-            trigger_error(sprintf('Checking the existence of the %s::$%s property implicitly with the has() method is deprecated since Formwork 2.4.0. Add the %s attribute to the property to explicitly allow this behavior', static::class, $key, Getter::class), E_USER_DEPRECATED);
+        if ($this->scheme()->hasField($key)) {
             return true;
         }
-        if ($this->fields()->has($key)) {
-            return true;
-        }
-        return Arr::has($this->data, $key);
+        return Arr::has($this->data, $key) || array_key_exists($key, static::defaults());
     }
 
     /**
-     * Get data by key returning a default value if key is not present
+     * Get a value by key, or the given default value if the key is not present
+     *
+     * Values are read from the getters first, then from the scheme fields and lastly from the raw data
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -139,42 +145,21 @@ class Model implements Arrayable
             };
         }
 
-        // Get values from property
-        if (property_exists($this, $key) && !(new ReflectionProperty($this, $key))->isPromoted()) {
-            // Call getter method if exists. We check property existence before
-            // to avoid using get to call methods arbitrarily
-            if (method_exists($this, $key)) {
-                trigger_error(sprintf('Using the implicit getter method %s::%s() is deprecated since Formwork 2.4.0. Add the %s attribute to the method to make it explicit', static::class, $key, Getter::class), E_USER_DEPRECATED);
-                return $this->{$key}();
-            }
-
-            trigger_error(sprintf('Getting the %s::$%s property implicitly with the get() method is deprecated since Formwork 2.4.0. Add the %s attribute to the property to explicitly allow this behavior', static::class, $key, Getter::class), E_USER_DEPRECATED);
-            return $this->{$key} ?? $default;
-        }
-
         // Get values from fields
-        if ($this->fields()->has($key)) {
-            /** @var Field */
-            $field = $this->fields()->get($key);
-
-            // If defined use the value returned by `return()`
-            if ($field->hasMethod('return')) {
-                return $field->return();
-            }
-
-            return $field->value();
+        if (($field = $this->field($key)) !== null) {
+            return $field->toValue();
         }
 
         // Get values from data
-        return Arr::get($this->data, $key, $default);
+        return Arr::get($this->data, $key, static::defaults()[$key] ?? $default);
     }
 
     /**
-     * Set a data value by key
+     * Set a value by key
      *
-     * This method updates both the data array and the corresponding field
-     * (if it exists). The field's validation may transform the value before
-     * it's stored in the data array.
+     * The value is converted by the corresponding field, if any, but it is not validated
+     *
+     * @throws LogicException If the key can only be read
      */
     public function set(string $key, mixed $value): void
     {
@@ -183,77 +168,97 @@ class Model implements Arrayable
                 'property' => $this->{$setter['name']} = $value,
                 'method'   => $this->{$setter['name']}($value),
             };
-            return;
-        }
-
-        if (isset($this->dataGetters()[$key])) {
+        } elseif (isset($this->dataGetters()[$key])) {
             throw new LogicException(sprintf('Cannot set getter-only key "%s"', $key));
+        } else {
+            $field = $this->field($key);
+            $field?->set('value', $value);
+            Arr::set($this->data, $key, $field === null ? $value : $field->value());
         }
 
-        if (property_exists($this, $key) && !(new ReflectionProperty($this, $key))->isPromoted()) {
-            if ($this->isReadonly($key)) {
-                throw new BadMethodCallException(sprintf('Cannot set readonly model property %s::$%s', static::class, $key));
+        $this->modified[$key] = true;
+    }
+
+    /**
+     * Validate the values of the fields and store them as they should be saved
+     *
+     * @param bool $onlyModified Whether to validate only the values set since the model was loaded
+     *
+     * @throws ValidationException If a value is not valid
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function validate(bool $onlyModified = false): void
+    {
+        $modifiedKeys = array_keys($this->modified);
+
+        foreach ($this->scheme()->fieldNames() as $name) {
+            // Keys with accessors are checked by their setters
+            if (isset($this->dataSetters()[$name]) || isset($this->dataGetters()[$name])) {
+                continue;
             }
 
-            // If defined use a setter
-            if (method_exists($this, $setter = 'set' . ucfirst($key))) {
-                trigger_error(sprintf('Using the implicit setter method %s::set%s() is deprecated since Formwork 2.4.0. Add the %s attribute to the method to make it explicit', static::class, ucfirst($key), Setter::class), E_USER_DEPRECATED);
-                $this->{$setter}($value);
-                return;
+            // A value is modified also by setting a part of it or the array containing it
+            if ($onlyModified && !array_any($modifiedKeys, static fn(string $key): bool => str_starts_with("{$name}.", "{$key}.") || str_starts_with("{$key}.", "{$name}."))) {
+                continue;
             }
 
-            trigger_error(sprintf('Setting the %s::$%s property implicitly with the set() method is deprecated since Formwork 2.4.0. Add the %s attribute to the property %s::$%s to explicitly allow this behavior', static::class, $key, Setter::class, static::class, $key), E_USER_DEPRECATED);
-            $this->{$key} = $value;
-            return;
-        }
+            $field = $this->field($name);
 
-        // Set value in the corresponding field if exists
-        // Note: This updates the field in $this->fields, which may not be
-        // the same instance as a cloned field collection used elsewhere
-        if (isset($this->fields) && $this->fields()->has($key)) {
-            /** @var Field */
-            $field = $this->fields()->get($key);
-            $field->set('value', $value);
+            // Uploaded files are not part of the data
+            if ($field === null || $field instanceof UploadField) {
+                continue;
+            }
+
             $field->validate();
 
-            // Update value according to field validation
-            $value = $field->value();
+            Arr::set($this->data, $name, $field->value());
+            $this->modified[$name] = true;
+        }
+    }
+
+    /**
+     * Get the data to write in the file of the model
+     *
+     * The default values are written too, so that the model doesn't change with them, while empty values are left out if
+     * there is no default one. If nothing has been set since the model was loaded, the data are returned as they are
+     *
+     * @return array<string, mixed>
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function toStoredData(): array
+    {
+        if ($this->modified === []) {
+            return $this->data;
         }
 
-        Arr::set($this->data, $key, $value);
+        $data = $this->data;
+        $defaults = static::defaults();
+        $emptyValues = [];
+
+        foreach (array_keys([...$defaults, ...$this->scheme()->defaultValues()]) as $name) {
+            $defaultValue = $this->scheme()->defaultValue($name, $defaults[$name] ?? null);
+            $value = Arr::get($data, $name, $defaultValue);
+
+            if (Constraint::isEmpty($value) && Constraint::isEmpty($defaultValue)) {
+                $emptyValues[$name] = $value;
+            } elseif ($this->scheme()->hasField($name)) {
+                Arr::set($data, $name, $value);
+            }
+        }
+
+        return Arr::exclude($data, Arr::undot($emptyValues));
     }
 
     /**
      * @return array<string, mixed>
      */
     public function toArray(): array
-    {
-        return $this->convertToArray(includeAllProperties: true);
-    }
-
-    /**
-     * Return the model data
-     *
-     * @return array<string, mixed>
-     */
-    #[Getter(export: false)]
-    public function data(): array
-    {
-        return $this->data;
-    }
-
-    /**
-     * Return the model data
-     *
-     * This is needed until Formwork 3.0.0 to bypass properties without accessors in models that were never exported (like File and Image)
-     *
-     * @internal
-     *
-     * @todo Remove in Formwork 3.0.0 as `toArray()` will be the same as calling `convertToArray(false)`
-     *
-     * @return array<string, mixed>
-     */
-    protected function convertToArray(bool $includeAllProperties = false): array
     {
         $data = $this->data;
 
@@ -269,28 +274,20 @@ class Model implements Arrayable
             };
         }
 
-        $properties = $includeAllProperties
-            ? array_diff(
-                Arr::map(
-                    Arr::reject((new ReflectionClass(static::class))->getProperties(), fn($p) => $p->isPromoted()),
-                    fn($p) => $p->getName(),
-                ),
-                array_keys($this->dataGetters()),
-                array_column($this->dataGetters(), 'name'),
-                ['data', 'dataAccessors'],
-            )
-            : [];
-
-        if (count($properties) > 0) {
-            trigger_error(sprintf('Getting the following properties implicitly with the toArray() method is deprecated since Formwork 2.4.0: %s. Add the %s(export: true) attribute to the properties to explicitly allow this behavior', implode(', ', array_map(fn($property) => static::class . '::$' . $property, $properties)), Getter::class), E_USER_DEPRECATED);
-        }
-
-        /** @var list<string> $properties */
-        $data += $this->getMultiple($properties);
-
         ksort($data);
 
         return $data;
+    }
+
+    /**
+     * Get the model data
+     *
+     * @return array<string, mixed>
+     */
+    #[Getter(export: false)]
+    public function data(): array
+    {
+        return $this->data;
     }
 
     /**
@@ -305,11 +302,25 @@ class Model implements Arrayable
     }
 
     /**
-     * Return whether a property has the `ReadonlyModelProperty` attribute
+     * Get a value as it would be written in the data, without using getters and fields
      */
-    private function isReadonly(string $property): bool
+    protected function rawValue(string $key): mixed
     {
-        $attributes = (new ReflectionProperty($this, $property))->getAttributes(ReadonlyModelProperty::class, ReflectionAttribute::IS_INSTANCEOF);
-        return $attributes !== [];
+        return Arr::get($this->data, $key, $this->scheme()->defaultValue($key, static::defaults()[$key] ?? null));
+    }
+
+    /**
+     * Create a field without the others
+     */
+    protected function field(string $name): ?Field
+    {
+        $field = $this->scheme()->field($name, FieldCollection::lazy($this));
+
+        // Without a value the field uses its default one
+        if (Arr::has($this->data, $name)) {
+            $field?->set('value', Arr::get($this->data, $name));
+        }
+
+        return $field;
     }
 }

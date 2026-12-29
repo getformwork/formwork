@@ -1,6 +1,6 @@
 <?php
 
-namespace Formwork\Tests\Unit\Model\Fixtures;
+namespace Formwork\Tests\Unit\Content\Fixtures;
 
 use Formwork\Data\Attributes\Getter;
 
