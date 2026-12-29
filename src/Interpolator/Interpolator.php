@@ -2,7 +2,10 @@
 
 namespace Formwork\Interpolator;
 
-class Interpolator
+/**
+ * Evaluates the expressions written in configuration files and schemes
+ */
+final class Interpolator
 {
     /**
      * Interpolate the given string

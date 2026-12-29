@@ -2,12 +2,15 @@
 
 namespace Formwork\Interpolator;
 
+/**
+ * Interface for expression tokenizers
+ */
 interface TokenizerInterface
 {
     public function __construct(string $input);
 
     /**
-     * Tokenize input
+     * Tokenize the input
      */
     public function tokenize(): TokenStream;
 

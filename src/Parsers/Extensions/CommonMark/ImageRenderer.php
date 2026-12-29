@@ -16,6 +16,9 @@ use League\Config\ConfigurationAwareInterface;
 use League\Config\ConfigurationInterface;
 use Stringable;
 
+/**
+ * Renders the images of a Markdown text
+ */
 final class ImageRenderer implements NodeRendererInterface, XmlNodeRendererInterface, ConfigurationAwareInterface
 {
     private ConfigurationInterface $configuration;

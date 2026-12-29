@@ -2,11 +2,11 @@
 
 namespace Formwork\Tests\Unit\Parsers;
 
+use Formwork\Parsers\Exceptions\ParseException;
 use Formwork\Parsers\Json;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
-use JsonException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Json::class)]
@@ -53,8 +53,8 @@ final class JsonTest extends TestCase
 
     public function testParseRejectsInvalidJson(): void
     {
-        $this->expectException(JsonException::class);
-        $this->expectExceptionMessage('Syntax error');
+        $this->expectException(ParseException::class);
+        $this->expectExceptionMessageIsOrContains('Syntax error');
 
         Json::parse('{"title": ');
     }

@@ -2,12 +2,12 @@
 
 namespace Formwork\Tests\Unit\Parsers;
 
+use Formwork\Parsers\Exceptions\ParseException;
 use Formwork\Parsers\Yaml;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Symfony\Component\Yaml\Exception\ParseException;
 
 #[CoversClass(Yaml::class)]
 #[UsesTempDirectory]
@@ -67,7 +67,6 @@ final class YamlTest extends TestCase
             Yaml::parseFile($path);
             $this->fail('Expected a parse exception');
         } catch (ParseException $e) {
-            $this->assertSame($path, $e->getParsedFile());
             $this->assertStringContainsString($path, $e->getMessage());
         }
     }

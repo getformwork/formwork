@@ -2,17 +2,20 @@
 
 namespace Formwork\Parsers\Extensions\CommonMark;
 
-use Formwork\Cms\Site;
+use Formwork\Site;
 use Formwork\Utils\Uri;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\Config\ConfigurationInterface;
 
+/**
+ * Resolves the URIs of links and images relative to a page
+ */
 class LinkBaseProcessor
 {
     public function __construct(
-        protected ConfigurationInterface $configuration,
+        protected readonly ConfigurationInterface $configuration,
     ) {}
 
     public function __invoke(DocumentParsedEvent $documentParsedEvent): void

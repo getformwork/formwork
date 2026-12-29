@@ -2,10 +2,13 @@
 
 namespace Formwork\Parsers;
 
-use Formwork\Utils\FileSystem;
-use Symfony\Component\Yaml\Exception\ParseException;
+use Formwork\Parsers\Exceptions\ParseException;
+use Symfony\Component\Yaml\Exception\ParseException as SymfonyParseException;
 use Symfony\Component\Yaml\Yaml as SymfonyYaml;
 
+/**
+ * Parses YAML strings and files into arrays and encodes data as YAML
+ */
 final class Yaml extends AbstractEncoder
 {
     /**
@@ -13,25 +16,23 @@ final class Yaml extends AbstractEncoder
      *
      * @param array<string, mixed> $options
      *
+     * @throws ParseException If the string is not valid YAML
+     *
      * @return array<string, mixed>
      */
     public static function parse(string $input, array $options = []): array
     {
-        return (array) SymfonyYaml::parse($input);
-    }
-
-    /**
-     * Parse a YAML file
-     *
-     * @param array<string, mixed> $options
-     */
-    public static function parseFile(string $file, array $options = []): mixed
-    {
         try {
-            return self::parse(FileSystem::read($file), $options);
-        } catch (ParseException $e) {
-            $e->setParsedFile($file);
-            throw $e;
+            return (array) SymfonyYaml::parse($input);
+        } catch (SymfonyParseException $e) {
+            $line = $e->getParsedLine();
+
+            // The line is added to the message by our exception, which may change it
+            $e->setParsedLine(-1);
+            $reason = $e->getMessage();
+            $e->setParsedLine($line);
+
+            throw new ParseException($reason, $line > 0 ? $line : null, previous: $e);
         }
     }
 

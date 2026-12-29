@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Represents the arguments of a method call
+ */
 class ArgumentsNode extends AbstractNode
 {
     public const string TYPE = 'arguments';

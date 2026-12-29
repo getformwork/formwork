@@ -2,6 +2,12 @@
 
 namespace Formwork\Parsers;
 
+use Formwork\Parsers\Exceptions\ParseException;
+use JsonException;
+
+/**
+ * Parses JSON strings and files into arrays and encodes data as JSON
+ */
 final class Json extends AbstractEncoder
 {
     /**
@@ -31,11 +37,17 @@ final class Json extends AbstractEncoder
      *
      * @param array<string, mixed> $options
      *
+     * @throws ParseException If the string is not valid JSON
+     *
      * @return array<mixed>
      */
     public static function parse(string $input, array $options = []): array
     {
-        return (array) json_decode($input, true, 512, self::DEFAULT_PARSE_FLAGS);
+        try {
+            return (array) json_decode($input, true, 512, self::DEFAULT_PARSE_FLAGS);
+        } catch (JsonException $e) {
+            throw new ParseException(sprintf('Invalid JSON: %s', $e->getMessage()), previous: $e);
+        }
     }
 
     /**

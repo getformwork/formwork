@@ -2,21 +2,23 @@
 
 namespace Formwork\Parsers;
 
-use Formwork\Utils\Arr;
 use InvalidArgumentException;
 use RuntimeException;
 
-class Csv extends AbstractEncoder
+/**
+ * Parses CSV strings and files into arrays and encodes data as CSV
+ */
+final class Csv extends AbstractEncoder
 {
-    public const SEPARATOR_COMMA = ',';
+    public const string SEPARATOR_COMMA = ',';
 
-    public const SEPARATOR_SEMICOLON = ';';
+    public const string SEPARATOR_SEMICOLON = ';';
 
-    public const SEPARATOR_TAB = "\t";
+    public const string SEPARATOR_TAB = "\t";
 
-    public const ENCLOSURE_DOUBLE_QUOTE = '"';
+    public const string ENCLOSURE_DOUBLE_QUOTE = '"';
 
-    public const ENCLOSURE_SINGLE_QUOTE = "'";
+    public const string ENCLOSURE_SINGLE_QUOTE = "'";
 
     private const array SUPPORTED_SEPARATORS = [
         self::SEPARATOR_COMMA,
@@ -43,6 +45,8 @@ class Csv extends AbstractEncoder
      * Parse a CSV string
      *
      * @param array{separator?: string, enclosure?: string} $options
+     *
+     * @throws RuntimeException If the temporary stream cannot be opened
      *
      * @return list<list<string|null>>
      */
@@ -85,6 +89,8 @@ class Csv extends AbstractEncoder
      * Encode data to CSV format
      *
      * @param array{separator?: string, enclosure?: string} $options
+     *
+     * @throws RuntimeException If the data is not an array of arrays or the temporary stream cannot be opened
      */
     public static function encode(mixed $data, array $options = []): string
     {
@@ -98,7 +104,7 @@ class Csv extends AbstractEncoder
             throw new InvalidArgumentException(sprintf('Unsupported CSV enclosure "%s"', $options['enclosure']));
         }
 
-        if (!is_array($data) || Arr::some($data, fn($record) => !is_array($record))) {
+        if (!is_array($data) || array_any($data, fn($record) => !is_array($record))) {
             throw new RuntimeException('Data must be an array of arrays to encode as CSV');
         }
 

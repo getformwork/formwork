@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Represents a string
+ */
 class StringNode extends AbstractNode
 {
     public const string TYPE = 'string';

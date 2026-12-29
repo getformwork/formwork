@@ -3,9 +3,10 @@
 namespace Formwork\Tests\Unit\Parsers\Extensions\CommonMark;
 
 use DOMDocument;
-use Formwork\Cms\Site;
+use DOMElement;
 use Formwork\Parsers\Extensions\CommonMark\ImageRenderer;
 use Formwork\Parsers\Markdown;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Image;
 use League\CommonMark\Node\Inline\Text;
@@ -71,7 +72,7 @@ final class ImageRendererTest extends TestCase
 
         $this->assertSame(0, $domDocument->getElementsByTagName('script')->length);
         $image = $domDocument->getElementsByTagName('img')->item(0);
-        $this->assertInstanceOf(\DOMElement::class, $image);
+        $this->assertInstanceOf(DOMElement::class, $image);
         $this->assertFalse($image->hasAttribute('onerror'));
     }
 

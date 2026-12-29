@@ -27,7 +27,7 @@ final class PhpTest extends TestCase
     public function testParsingPhpStringsIsNotAllowed(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Parsing a string of Php code is not allowed');
+        $this->expectExceptionMessageIsOrContains('Parsing a string of Php code is not allowed');
         Php::parse('<?php echo "Hello, World!";');
     }
 
@@ -89,14 +89,14 @@ final class PhpTest extends TestCase
                 'object' => (object) [
                     'key' => 'value'
                 ],
-                'enum' => \\$enumFixtureClass::Alpha,
-                'arraySerializable' => \\$arraySerializableClass::fromArray([
+                'enum' => \\{$enumFixtureClass}::Alpha,
+                'arraySerializable' => \\{$arraySerializableClass}::fromArray([
                     'key' => 'value'
                 ]),
-                'setStateImplementing' => \\$setStateImplementingClass::__set_state([
+                'setStateImplementing' => \\{$setStateImplementingClass}::__set_state([
                     'key' => 'value'
                 ]),
-                'serializable' => unserialize('$serialized')
+                'serializable' => unserialize('{$serialized}')
             ]
             PHP;
 
@@ -110,7 +110,7 @@ final class PhpTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Objects of class "Closure" cannot be encoded');
+        $this->expectExceptionMessageIsOrContains('Objects of class "Closure" cannot be encoded');
         Php::encode($data);
     }
 
@@ -120,7 +120,7 @@ final class PhpTest extends TestCase
         $this->assertIsResource($stream);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Data of type "resource" cannot be encoded');
+        $this->expectExceptionMessageIsOrContains('Data of type "resource" cannot be encoded');
 
         try {
             Php::encode(['resource' => $stream]);

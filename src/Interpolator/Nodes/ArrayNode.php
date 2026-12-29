@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Represents an array with its keys
+ */
 class ArrayNode extends AbstractNode
 {
     public const string TYPE = 'array';
@@ -11,7 +14,7 @@ class ArrayNode extends AbstractNode
      */
     public function __construct(
         array $value,
-        protected ArrayKeysNode $arrayKeysNode,
+        protected readonly ArrayKeysNode $arrayKeysNode,
     ) {
         $this->value = $value;
     }

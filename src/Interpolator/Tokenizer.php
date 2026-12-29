@@ -4,6 +4,9 @@ namespace Formwork\Interpolator;
 
 use Formwork\Interpolator\Errors\SyntaxError;
 
+/**
+ * Splits an expression into tokens
+ */
 class Tokenizer implements TokenizerInterface
 {
     /**
@@ -47,13 +50,13 @@ class Tokenizer implements TokenizerInterface
     protected int $position = 0;
 
     public function __construct(
-        protected string $input,
+        protected readonly string $input,
     ) {
         $this->length = strlen($input);
     }
 
     /**
-     * Tokenize input
+     * Tokenize the input
      */
     public function tokenize(): TokenStream
     {

@@ -2,19 +2,24 @@
 
 namespace Formwork\Parsers\Extensions\CommonMark;
 
-use Formwork\Cms\Site;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Site;
 use League\CommonMark\Environment\EnvironmentBuilderInterface;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\ConfigurableExtensionInterface;
 use League\Config\ConfigurationBuilderInterface;
 use Nette\Schema\Expect;
 
+/**
+ * Adds the features of Formwork to the CommonMark parser
+ */
 class FormworkExtension implements ConfigurableExtensionInterface
 {
     public function configureSchema(ConfigurationBuilderInterface $configurationBuilder): void
     {
         $configurationBuilder->addSchema('formwork', Expect::structure([
             'site'             => Expect::type(Site::class),
+            'files'            => Expect::type(AbstractCollection::class)->nullable(),
             'imageAltProperty' => Expect::string('alt'),
             'useCachedImages'  => Expect::bool(false),
             'baseRoute'        => Expect::string('/'),

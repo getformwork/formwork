@@ -4,6 +4,9 @@ namespace Formwork\Interpolator;
 
 use Stringable;
 
+/**
+ * Represents a token of an expression, with its type, value and position
+ */
 class Token implements Stringable
 {
     /**
@@ -37,9 +40,9 @@ class Token implements Stringable
     public const string TYPE_END = 'end';
 
     public function __construct(
-        protected string $type,
-        protected ?string $value,
-        protected int $position,
+        protected readonly string $type,
+        protected readonly ?string $value,
+        protected readonly int $position,
     ) {}
 
     public function __toString(): string
@@ -52,7 +55,7 @@ class Token implements Stringable
     }
 
     /**
-     * Get token type
+     * Get the token type
      */
     public function type(): string
     {
@@ -60,7 +63,7 @@ class Token implements Stringable
     }
 
     /**
-     * Get token value
+     * Get the token value
      */
     public function value(): ?string
     {
@@ -68,7 +71,7 @@ class Token implements Stringable
     }
 
     /**
-     * Get token position
+     * Get the token position
      */
     public function position(): int
     {
@@ -76,7 +79,7 @@ class Token implements Stringable
     }
 
     /**
-     * Test if token matches the given type and value
+     * Check if the token matches the given type and value
      */
     public function test(string $type, ?string $value = null): bool
     {

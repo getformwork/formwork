@@ -4,6 +4,9 @@ namespace Formwork\Interpolator;
 
 use Formwork\Interpolator\Nodes\AbstractNode;
 
+/**
+ * Interface for expression parsers
+ */
 interface ParserInterface
 {
     public function __construct(TokenStream $tokenStream);
@@ -14,7 +17,7 @@ interface ParserInterface
     public function parse(): AbstractNode;
 
     /**
-     * Parse a given TokenStream object
+     * Parse the given token stream
      */
     public static function parseTokenStream(TokenStream $tokenStream): AbstractNode;
 }

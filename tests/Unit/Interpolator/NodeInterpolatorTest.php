@@ -34,18 +34,28 @@ final class NodeInterpolatorTest extends TestCase
         $this->assertSame([1, 2], $this->interpolate('list', ['list' => [1, 2]]));
     }
 
+    public function testConstantsAreAvailableAsValues(): void
+    {
+        $vars = ['list' => fn(mixed ...$values): array => $values];
+
+        $this->assertSame([true, false, null], $this->interpolate('list(true, false, null)', $vars));
+        $this->assertSame([['a' => true]], $this->interpolate("list(['a' => true])", $vars));
+        // Variables with the same name have the precedence
+        $this->assertSame('custom', $this->interpolate('true', ['true' => 'custom']));
+    }
+
     public function testUndefinedVariablesAreReported(): void
     {
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage('Undefined variable "missing"');
+        $this->expectExceptionMessageIsOrContains('Undefined variable "missing"');
         $this->interpolate('missing', []);
     }
 
     public function testOnlyIdentifierNodesCanBeInterpolatedAtTheTopLevel(): void
     {
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage('Unexpected node of type number');
-        (new NodeInterpolator(new NumberNode(1), []))->interpolate();
+        $this->expectExceptionMessageIsOrContains('Unexpected node of type number');
+        new NodeInterpolator(new NumberNode(1), [])->interpolate();
     }
 
     #[DataProvider('arrayAccessProvider')]
@@ -76,7 +86,7 @@ final class NodeInterpolatorTest extends TestCase
     public function testUndefinedArrayKeysAreReported(string $expression, string $message): void
     {
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         $this->interpolate($expression, ['data' => ['key' => 'value', 'nested' => []]]);
     }
 
@@ -100,7 +110,7 @@ final class NodeInterpolatorTest extends TestCase
     public function testScalarsCannotBeTraversed(mixed $value, string $expression): void
     {
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage('cannot be traversed');
+        $this->expectExceptionMessageIsOrContains('cannot be traversed');
         $this->interpolate($expression, ['value' => $value]);
     }
 
@@ -125,8 +135,8 @@ final class NodeInterpolatorTest extends TestCase
         try {
             $result = $this->interpolate('empty.secret', $vars);
             $this->fail('Traversing null should fail, got: ' . var_export($result, true));
-        } catch (InterpolationException $exception) {
-            $this->assertStringNotContainsString('top level value', $exception->getMessage());
+        } catch (InterpolationException $e) {
+            $this->assertStringNotContainsString('top level value', $e->getMessage());
         }
     }
 
@@ -143,7 +153,7 @@ final class NodeInterpolatorTest extends TestCase
 
         try {
             $this->expectException(InterpolationException::class);
-            $this->expectExceptionMessage('Resources cannot be traversed');
+            $this->expectExceptionMessageIsOrContains('Resources cannot be traversed');
             $this->interpolate('stream.x', ['stream' => $resource]);
         } finally {
             fclose($resource);
@@ -288,7 +298,7 @@ final class NodeInterpolatorTest extends TestCase
         }];
 
         $this->expectException(DomainException::class);
-        $this->expectExceptionMessage('function failed');
+        $this->expectExceptionMessageIsOrContains('function failed');
         $this->interpolate('fail()', $vars);
     }
 
@@ -331,7 +341,7 @@ final class NodeInterpolatorTest extends TestCase
     public function testNonScalarArrayKeysAreRejected(string $expression): void
     {
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage('Invalid non-scalar array key');
+        $this->expectExceptionMessageIsOrContains('Invalid non-scalar array key');
         $this->interpolate($expression, ['identity' => static fn(mixed $value): mixed => $value, 'list' => [1], 'object' => new InterpolationTargetFixture()]);
     }
 
@@ -368,7 +378,7 @@ final class NodeInterpolatorTest extends TestCase
             null,
         );
 
-        $result = (new NodeInterpolator($identifierNode, ['join' => static fn(array $parts): string => implode('-', $parts)]))->interpolate();
+        $result = new NodeInterpolator($identifierNode, ['join' => static fn(array $parts): string => implode('-', $parts)])->interpolate();
 
         $this->assertSame('a-2', $result);
     }
@@ -379,8 +389,8 @@ final class NodeInterpolatorTest extends TestCase
         $identifierNode = new IdentifierNode('identity', new ArgumentsNode([$arrayNode]), null);
 
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage('Invalid array key type "arguments"');
-        (new NodeInterpolator($identifierNode, ['identity' => static fn(mixed $value): mixed => $value]))->interpolate();
+        $this->expectExceptionMessageIsOrContains('Invalid array key type "arguments"');
+        new NodeInterpolator($identifierNode, ['identity' => static fn(mixed $value): mixed => $value])->interpolate();
     }
 
     public function testTraversingWithAnInvalidNodeIsRejected(): void
@@ -388,8 +398,8 @@ final class NodeInterpolatorTest extends TestCase
         $identifierNode = new IdentifierNode('data', null, new ArgumentsNode([]));
 
         $this->expectException(InterpolationException::class);
-        $this->expectExceptionMessage('Invalid array key');
-        (new NodeInterpolator($identifierNode, ['data' => [1]]))->interpolate();
+        $this->expectExceptionMessageIsOrContains('Invalid array key');
+        new NodeInterpolator($identifierNode, ['data' => [1]])->interpolate();
     }
 
     /**
@@ -397,6 +407,6 @@ final class NodeInterpolatorTest extends TestCase
      */
     private function interpolate(string $expression, array $vars): mixed
     {
-        return (new NodeInterpolator(Parser::parseTokenStream(Tokenizer::tokenizeString($expression)), $vars))->interpolate();
+        return new NodeInterpolator(Parser::parseTokenStream(Tokenizer::tokenizeString($expression)), $vars)->interpolate();
     }
 }

@@ -12,10 +12,13 @@ use Formwork\Interpolator\Nodes\ImplicitArrayKeyNode;
 use Formwork\Interpolator\Nodes\NumberNode;
 use Formwork\Interpolator\Nodes\StringNode;
 
+/**
+ * Converts the tokens of an expression into nodes
+ */
 class Parser implements ParserInterface
 {
     public function __construct(
-        protected TokenStream $tokenStream,
+        protected readonly TokenStream $tokenStream,
     ) {}
 
     /**
@@ -29,7 +32,7 @@ class Parser implements ParserInterface
     }
 
     /**
-     * Parse a given TokenStream object
+     * Parse the given token stream
      */
     public static function parseTokenStream(TokenStream $tokenStream): AbstractNode
     {
@@ -84,7 +87,7 @@ class Parser implements ParserInterface
     }
 
     /**
-     * Parse dot notation
+     * Parse the dot notation
      */
     protected function parseDotNotation(): IdentifierNode
     {
@@ -93,7 +96,7 @@ class Parser implements ParserInterface
     }
 
     /**
-     * Parse brackets notation
+     * Parse the brackets notation
      */
     protected function parseBracketsNotation(): AbstractNode
     {
@@ -134,7 +137,7 @@ class Parser implements ParserInterface
     }
 
     /**
-     * Parse expression
+     * Parse an expression
      */
     protected function parseExpression(): AbstractNode
     {
@@ -162,7 +165,7 @@ class Parser implements ParserInterface
     }
 
     /**
-     * Parse array expression
+     * Parse an array expression
      */
     protected function parseArrayExpression(): ArrayNode
     {
@@ -202,7 +205,7 @@ class Parser implements ParserInterface
     }
 
     /**
-     * Unwrap a quoted string if it starts and ends with one of the specified quotes
+     * Unwrap a quoted string if it starts and ends with one of the given quotes
      */
     protected function unwrapString(string $string, string $delimiters): string
     {

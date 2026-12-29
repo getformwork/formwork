@@ -2,10 +2,10 @@
 
 namespace Formwork\Tests\Unit\Parsers\Extensions\CommonMark;
 
-use Formwork\Cms\Site;
 use Formwork\Parsers\Extensions\CommonMark\FormworkExtension;
 use Formwork\Parsers\Extensions\CommonMark\LinkBaseProcessor;
 use Formwork\Parsers\Markdown;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

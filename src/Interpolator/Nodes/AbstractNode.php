@@ -4,6 +4,9 @@ namespace Formwork\Interpolator\Nodes;
 
 use Stringable;
 
+/**
+ * Base class of all the nodes of an expression
+ */
 abstract class AbstractNode implements Stringable
 {
     /**
@@ -22,7 +25,7 @@ abstract class AbstractNode implements Stringable
     }
 
     /**
-     * Get node type
+     * Get the node type
      */
     public function type(): string
     {
@@ -30,7 +33,7 @@ abstract class AbstractNode implements Stringable
     }
 
     /**
-     * Get node value
+     * Get the node value
      */
     public function value(): mixed
     {

@@ -2,6 +2,9 @@
 
 namespace Formwork\Interpolator\Nodes;
 
+/**
+ * Represents the keys of an array
+ */
 class ArrayKeysNode extends AbstractNode
 {
     public const string TYPE = 'array keys';

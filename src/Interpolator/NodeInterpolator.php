@@ -12,20 +12,29 @@ use Formwork\Interpolator\Nodes\IdentifierNode;
 use Formwork\Interpolator\Nodes\ImplicitArrayKeyNode;
 use Formwork\Interpolator\Nodes\NumberNode;
 use Formwork\Interpolator\Nodes\StringNode;
-use InvalidArgumentException;
 
+/**
+ * Evaluates the nodes of an expression with the given variables
+ */
 class NodeInterpolator
 {
+    /**
+     * Values which are always available, unless there are variables with the same name
+     */
+    protected const array CONSTANTS = ['true' => true, 'false' => false, 'null' => null];
+
     /**
      * @param array<string, mixed> $vars
      */
     public function __construct(
-        protected AbstractNode $node,
-        protected array $vars,
+        protected readonly AbstractNode $node,
+        protected readonly array $vars,
     ) {}
 
     /**
      * Return the value interpolated from the node
+     *
+     * @throws InterpolationException If the node cannot be interpolated
      */
     public function interpolate(): mixed
     {
@@ -59,96 +68,129 @@ class NodeInterpolator
     protected function interpolateIdentifierNode(IdentifierNode $identifierNode, array|object|null $parent = null): mixed
     {
         $name = $identifierNode->value();
+        $arguments = $this->interpolateArguments($identifierNode);
 
-        $arguments = [];
+        $value = match (true) {
+            $parent === null  => $this->getVariable($name),
+            is_array($parent) => $this->getArrayItem($parent, $name),
+            default           => $this->getObjectMember($parent, $name, $arguments),
+        };
 
-        $traverse = $identifierNode->traverse();
-
-        if ($identifierNode->arguments() !== null) {
-            foreach ($identifierNode->arguments()->value() as $argument) {
-                $arguments[] = $this->interpolateNode($argument);
-            }
-        }
-
-        if ($parent === null) {
-            if (!array_key_exists($name, $this->vars)) {
-                throw new InterpolationException(sprintf('Undefined variable "%s"', $name));
-            }
-            $value = $this->vars[$name];
-        } elseif (is_array($parent)) {
-            if (!array_key_exists($name, $parent)) {
-                throw new InterpolationException(sprintf('Undefined array key "%s"', $name));
-            }
-            $value = $parent[$name];
-        } elseif (is_object($parent)) {
-            try {
-                switch (true) {
-                    case method_exists($parent, $name):
-                        $value = $parent->{$name}(...$arguments);
-                        break;
-
-                    case is_callable([$parent, '__call']):
-                        $value = $parent->__call($name, $arguments);
-                        break;
-
-                    case property_exists($parent, $name) && $identifierNode->arguments() === null:
-                        $value = $parent->{$name};
-                        break;
-
-                    case is_callable([$parent, '__get']) && $identifierNode->arguments() === null:
-                        $value = $parent->__get($name);
-                        break;
-
-                    case defined($parent::class . '::' . $name) && $identifierNode->arguments() === null:
-                        $value = $parent::{$name};
-                        break;
-
-                    default:
-                        throw new InterpolationException(sprintf('Undefined class method, property or constant %s::%s', $parent::class, $name));
-                }
-            } catch (Error $error) {
-                throw new InterpolationException(sprintf('Cannot access class method, property or constant %s::%s', $parent::class, $name), $error->getCode(), previous: $error);
-            }
-        } else {
-            throw new InvalidArgumentException(sprintf('%s() accepts only arrays and objects as $parent argument', __METHOD__));
-        }
-
-        if ($value instanceof Closure && $identifierNode->arguments() !== null) {
+        if ($value instanceof Closure && $arguments !== null) {
             $value = $value(...$arguments);
         }
 
-        if ($value === null && $traverse !== null) {
+        $traverse = $identifierNode->traverse();
+
+        return $traverse === null ? $value : $this->traverse($value, $traverse);
+    }
+
+    /**
+     * Interpolate the arguments of an identifier node
+     *
+     * @return list<mixed>|null Arguments, or `null` if the identifier is not called
+     */
+    protected function interpolateArguments(IdentifierNode $identifierNode): ?array
+    {
+        if ($identifierNode->arguments() === null) {
+            return null;
+        }
+
+        $arguments = [];
+
+        foreach ($identifierNode->arguments()->value() as $argument) {
+            $arguments[] = $this->interpolateNode($argument);
+        }
+
+        return $arguments;
+    }
+
+    /**
+     * Get the value of a variable or a constant
+     *
+     * @throws InterpolationException If the variable is undefined
+     */
+    protected function getVariable(string $name): mixed
+    {
+        $vars = $this->vars + self::CONSTANTS;
+
+        if (!array_key_exists($name, $vars)) {
+            throw new InterpolationException(sprintf('Undefined variable "%s"', $name));
+        }
+
+        return $vars[$name];
+    }
+
+    /**
+     * Get the value of an array item
+     *
+     * @param array<mixed> $array
+     *
+     * @throws InterpolationException If the array has no such key
+     */
+    protected function getArrayItem(array $array, int|string $key): mixed
+    {
+        if (!array_key_exists($key, $array)) {
+            throw new InterpolationException(sprintf('Undefined array key "%s"', $key));
+        }
+
+        return $array[$key];
+    }
+
+    /**
+     * Get the value of a method, a property or a constant of an object
+     *
+     * @param list<mixed>|null $arguments Arguments, or `null` if the member is not called
+     *
+     * @throws InterpolationException If the member is undefined or not accessible
+     */
+    protected function getObjectMember(object $object, string $name, ?array $arguments): mixed
+    {
+        try {
+            return match (true) {
+                method_exists($object, $name)                                 => $object->{$name}(...$arguments ?? []),
+                is_callable([$object, '__call'])                              => $object->__call($name, $arguments ?? []),
+                $arguments === null && property_exists($object, $name)        => $object->{$name},
+                $arguments === null && is_callable([$object, '__get'])        => $object->__get($name),
+                $arguments === null && defined($object::class . '::' . $name) => $object::{$name},
+                default                                                       => throw new InterpolationException(sprintf('Undefined class method, property or constant %s::%s', $object::class, $name)),
+            };
+        } catch (Error $e) {
+            throw new InterpolationException(sprintf('Cannot access class method, property or constant %s::%s', $object::class, $name), $e->getCode(), previous: $e);
+        }
+    }
+
+    /**
+     * Get the value reached from another one with the given node
+     *
+     * @throws InterpolationException If the value is not an array or an object, or if the node is not valid
+     */
+    protected function traverse(mixed $value, AbstractNode $node): mixed
+    {
+        if ($value === null) {
             throw new InterpolationException('Cannot traverse null value');
         }
 
-        if ($traverse !== null) {
-            if (is_scalar($value)) {
-                throw new InterpolationException(sprintf('Scalar value "%s" cannot be traversed like arrays or objects', $value));
-            }
-
-            if (is_resource($value)) {
-                throw new InterpolationException('Resources cannot be traversed like arrays or objects');
-            }
-
-            if ($traverse instanceof NumberNode || $traverse instanceof StringNode) {
-                $key = $this->validateArrayKey($traverse->value());
-
-                if (!is_array($value) || !array_key_exists($key, $value)) {
-                    throw new InterpolationException(sprintf('Undefined array key "%s"', $key));
-                }
-
-                $value = $value[$key];
-            } elseif ($traverse instanceof IdentifierNode) {
-                $value = $this->interpolateIdentifierNode($traverse, $value);
-            } else {
-                throw new InterpolationException(sprintf(
-                    'Invalid %s',
-                    is_object($value) ? 'class method, property or constant name' : 'array key',
-                ));
-            }
+        if (is_scalar($value)) {
+            throw new InterpolationException(sprintf('Scalar value "%s" cannot be traversed like arrays or objects', $value));
         }
 
-        return $value;
+        if (is_resource($value)) {
+            throw new InterpolationException('Resources cannot be traversed like arrays or objects');
+        }
+
+        if ($node instanceof IdentifierNode) {
+            return $this->interpolateIdentifierNode($node, $value);
+        }
+
+        if ($node instanceof NumberNode || $node instanceof StringNode) {
+            return $this->getArrayItem(is_array($value) ? $value : [], $this->validateArrayKey($node->value()));
+        }
+
+        throw new InterpolationException(sprintf(
+            'Invalid %s',
+            is_object($value) ? 'class method, property or constant name' : 'array key',
+        ));
     }
 
     /**
@@ -171,6 +213,8 @@ class NodeInterpolator
 
     /**
      * Interpolate an array keys node
+     *
+     * @throws InterpolationException If the type of a key is not valid
      *
      * @return list<array-key>
      */
@@ -213,7 +257,9 @@ class NodeInterpolator
     }
 
     /**
-     * Validate array key
+     * Validate an array key
+     *
+     * @throws InterpolationException If the key is not scalar
      *
      * @see https://www.php.net/manual/en/language.types.array.php
      */

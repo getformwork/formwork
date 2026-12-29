@@ -18,6 +18,9 @@ use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Node\StringContainerHelper;
 use UnexpectedValueException;
 
+/**
+ * Converts Markdown into sanitized HTML
+ */
 final class Markdown extends AbstractParser
 {
     /**
@@ -62,7 +65,7 @@ final class Markdown extends AbstractParser
     }
 
     /**
-     * Parse options for Markdown parsing
+     * Parse the options for Markdown parsing
      *
      * @param array<string, mixed> $options
      *
@@ -78,6 +81,7 @@ final class Markdown extends AbstractParser
 
         $formworkExtensionKeys = [
             'site',
+            'files',
             'baseRoute',
             'useCachedImages',
         ];
@@ -121,7 +125,7 @@ final class Markdown extends AbstractParser
     }
 
     /**
-     * Returns a closure that generates unique heading IDs based on the heading text
+     * Return a closure that generates unique heading IDs based on the heading text
      */
     private static function getHeadingIdGenerator(): Closure
     {

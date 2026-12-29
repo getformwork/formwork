@@ -2,13 +2,23 @@
 
 namespace Formwork\Parsers;
 
+use Closure;
 use Formwork\Data\Contracts\ArraySerializable;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
+use IteratorIterator;
 use LogicException;
+use RecursiveIteratorIterator;
+use ReflectionGenerator;
+use ReflectionType;
+use Reflector;
+use stdClass;
 use UnexpectedValueException;
 use UnitEnum;
 
+/**
+ * Parses PHP files which return data and encodes data as PHP code
+ */
 final class Php extends AbstractEncoder
 {
     /**
@@ -21,7 +31,7 @@ final class Php extends AbstractEncoder
      *
      * @var array<class-string>
      */
-    private const array UNENCODABLE_CLASSES = [\Closure::class, \Reflector::class, \ReflectionGenerator::class, \ReflectionType::class, \IteratorIterator::class, \RecursiveIteratorIterator::class];
+    private const array UNENCODABLE_CLASSES = [Closure::class, Reflector::class, ReflectionGenerator::class, ReflectionType::class, IteratorIterator::class, RecursiveIteratorIterator::class];
 
     /**
      * @param array<string, mixed> $options
@@ -63,7 +73,7 @@ final class Php extends AbstractEncoder
     }
 
     /**
-     * Encodes the given data like var_export() would do, but uses the short array syntax, avoids unneeded integer
+     * Encode the given data like var_export() would do, but uses the short array syntax, avoids unneeded integer
      * array keys, outputs lowercase null and serializes objects which don't implement the __set_state() method
      */
     private static function encodeData(mixed $data, int $indent = 0): string
@@ -97,7 +107,7 @@ final class Php extends AbstractEncoder
                 $class = $data::class;
 
                 // stdClass objects are encoded as object casts
-                if ($class === \stdClass::class) {
+                if ($class === stdClass::class) {
                     return sprintf('(object) %s', self::encodeData((array) $data, $indent));
                 }
 

@@ -73,7 +73,7 @@ final class CsvTest extends TestCase
     public function testParseRejectsUnsupportedSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported CSV separator "|"');
+        $this->expectExceptionMessageIsOrContains('Unsupported CSV separator "|"');
 
         Csv::parse('foo|bar', ['separator' => '|']);
     }
@@ -81,7 +81,7 @@ final class CsvTest extends TestCase
     public function testParseRejectsUnsupportedEnclosures(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported CSV enclosure "`"');
+        $this->expectExceptionMessageIsOrContains('Unsupported CSV enclosure "`"');
 
         Csv::parse('foo,bar', ['enclosure' => '`']);
     }
@@ -89,7 +89,7 @@ final class CsvTest extends TestCase
     public function testEncodeRejectsUnsupportedSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported CSV separator "|"');
+        $this->expectExceptionMessageIsOrContains('Unsupported CSV separator "|"');
 
         Csv::encode([['foo']], ['separator' => '|']);
     }
@@ -97,7 +97,7 @@ final class CsvTest extends TestCase
     public function testEncodeRejectsUnsupportedEnclosures(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Unsupported CSV enclosure "`"');
+        $this->expectExceptionMessageIsOrContains('Unsupported CSV enclosure "`"');
 
         Csv::encode([['foo']], ['enclosure' => '`']);
     }
@@ -106,7 +106,7 @@ final class CsvTest extends TestCase
     public function testEncodeRejectsDataThatIsNotAnArrayOfArrays(mixed $data): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Data must be an array of arrays to encode as CSV');
+        $this->expectExceptionMessageIsOrContains('Data must be an array of arrays to encode as CSV');
 
         Csv::encode($data);
     }

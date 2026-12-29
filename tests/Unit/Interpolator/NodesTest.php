@@ -86,7 +86,7 @@ final class NodesTest extends TestCase
     {
         $arrayKeysNode = new ArrayKeysNode([new StringNode('key')]);
 
-        $this->assertSame($arrayKeysNode, (new ArrayNode([new NumberNode(1)], $arrayKeysNode))->keys());
+        $this->assertSame($arrayKeysNode, new ArrayNode([new NumberNode(1)], $arrayKeysNode)->keys());
     }
 
     public function testImplicitArrayKeyNodeHasTheItsTypeAndNoValue(): void
