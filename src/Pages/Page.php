@@ -262,7 +262,9 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Save the page, moving its files if needed
+     * Save the page, moving its files if needed, and get it as it has been saved
+     *
+     * This page is not updated, so use the returned one from now on: `$page = $page->save()`
      *
      * @param string|null $language Code of the language to save the page in, or `null` for the one of the page
      *
@@ -271,9 +273,9 @@ class Page extends Model implements Stringable
      *
      * @see Pages::save()
      */
-    public function save(?string $language = null): void
+    public function save(?string $language = null): self
     {
-        $this->pages()->save($this, $language);
+        return $this->pages()->save($this, $language);
     }
 
     /**
@@ -983,43 +985,6 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Consider the current values as saved
-     *
-     * @internal
-     *
-     * @since 3.0.0
-     *
-     * @param PageContent|null $content Content just written, or `null` if nothing has changed
-     */
-    public function markAsSaved(?array $content = null): void
-    {
-        $this->modified = [];
-
-        if ($content === null) {
-            return;
-        }
-
-        $this->language = $content['language'] !== null ? new Language($content['language']) : null;
-        $this->data = [];
-
-        $this->applyContent($content);
-
-        // These values are determined again when needed
-        unset(
-            $this->files,
-            $this->metadata,
-            $this->responseStatus,
-            $this->lastModifiedTime,
-            $this->uid,
-            $this->children,
-            $this->descendants,
-            $this->ancestors,
-            $this->siblings,
-            $this->inclusiveSiblings,
-        );
-    }
-
-    /**
      * Load the page from the content read by `Pages`, if it is not new
      *
      * Data loading order (later sources override earlier ones):
@@ -1043,17 +1008,42 @@ class Page extends Model implements Stringable
 
         $this->setMultiple($data);
 
-        if ($content !== null) {
-            $this->modified = [];
+        // Only what is set from now on is modified
+        $this->modified = [];
 
+        if ($content !== null) {
             // The language may already be set, even if the page is not available in it yet
             $this->language ??= $content['language'] !== null ? new Language($content['language']) : null;
+
+            $this->path = $content['path'];
+            $this->relativePath = $content['relativePath'];
+            $this->route = $content['route'];
+            $this->slug = $content['slug'];
+            $this->contentFile = $content['contentFile'];
+            $this->frontmatter = $content['frontmatter'];
         }
 
         // The slug of new pages is obtained from the title
         $this->slug ??= Str::slug((string) ($this->data['title'] ?? '')) ?: 'page';
 
-        $this->applyContent($content);
+        $available = $content['languages'] ?? [];
+        $languages = $this->app()->languages();
+
+        $this->languages = new Languages([
+            'available' => $available,
+            'default'   => in_array((string) $languages->default(), $available, true) ? $languages->default() : null,
+            'current'   => $this->language,
+            'requested' => $languages->requested(),
+            'preferred' => $languages->preferred(),
+        ]);
+
+        $this->data = Arr::override(Arr::undot($this->data), [
+            ...$this->frontmatter,
+            'content'  => $this->contentFile?->content() ?? $this->data['content'] ?? '',
+            'slug'     => $this->slug,
+            'template' => $this->template,
+            'parent'   => $this->parent(),
+        ]);
 
         $this->loaded = true;
 
@@ -1232,42 +1222,6 @@ class Page extends Model implements Stringable
         }
 
         return $template;
-    }
-
-    /**
-     * Set the position, the file, the languages and the data of the page from the given content
-     *
-     * @param PageContent|null $content Content read by `Pages`, or `null` if the page is new
-     */
-    private function applyContent(?array $content): void
-    {
-        if ($content !== null) {
-            $this->path = $content['path'];
-            $this->relativePath = $content['relativePath'];
-            $this->route = $content['route'];
-            $this->slug = $content['slug'];
-            $this->contentFile = $content['contentFile'];
-            $this->frontmatter = $content['frontmatter'];
-        }
-
-        $available = $content['languages'] ?? [];
-        $languages = $this->app()->languages();
-
-        $this->languages = new Languages([
-            'available' => $available,
-            'default'   => in_array((string) $languages->default(), $available, true) ? $languages->default() : null,
-            'current'   => $this->language,
-            'requested' => $languages->requested(),
-            'preferred' => $languages->preferred(),
-        ]);
-
-        $this->data = Arr::override(Arr::undot($this->data), [
-            ...$this->frontmatter,
-            'content'  => $this->contentFile?->content() ?? $this->data['content'] ?? '',
-            'slug'     => $this->slug,
-            'template' => $this->template,
-            'parent'   => $this->parent(),
-        ]);
     }
 
     /**

@@ -198,8 +198,10 @@ final class PageEventsTest extends TestCase
     {
         $page = $this->page('/about');
         $page->set('title', 'Persisted');
-        $this->app->events()->on('pageAfterSave', function (PageAfterSaveEvent $pageAfterSaveEvent) use ($page): void {
-            if ($pageAfterSaveEvent->page() === $page) {
+        $calls = 0;
+        $this->app->events()->on('pageAfterSave', function () use (&$calls): void {
+            // The listener is still there in the other tests
+            if (++$calls === 1) {
                 throw new RuntimeException('after failure');
             }
         });
@@ -224,8 +226,8 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $this->app->events()->on('pageAfterSave', function (PageAfterSaveEvent $pageAfterSaveEvent) use (&$titles, $page, $file): void {
-            if ($pageAfterSaveEvent->page() === $page) {
+        $this->app->events()->on('pageAfterSave', function (PageAfterSaveEvent $pageAfterSaveEvent) use (&$titles, $file): void {
+            if ($pageAfterSaveEvent->page()->title() === 'Changed by listener') {
                 $titles['after'] = new ContentFile($file)->frontmatter()['title'];
             }
         });

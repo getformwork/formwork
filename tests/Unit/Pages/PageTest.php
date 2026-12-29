@@ -360,11 +360,11 @@ final class PageTest extends TestCase
         $pages = $this->pagesFromFiles(['about/page.md' => "---\ntitle: About\npublished: false\nsummary: Text\n---\n"]);
         $page = $this->pageAt($pages, '/about/');
 
-        $page->save();
+        $page = $page->save();
         $this->assertSame(['title' => 'About', 'published' => false, 'summary' => 'Text'], $page->contentFile()?->frontmatter());
 
         $page->set('title', 'Changed');
-        $page->save();
+        $page = $page->save();
         $this->assertSame(['title' => 'Changed', 'status' => 'draft', 'summary' => 'Text', 'routable' => true, 'listed' => true, 'cacheable' => true], $page->contentFile()?->frontmatter());
     }
 
@@ -547,7 +547,7 @@ final class PageTest extends TestCase
         $this->assertInstanceOf(Page::class, $page);
 
         $page->setMultiple(['slug' => 'about', 'parent' => '/blog/']);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertSame('/blog/about/', $page->route());
         $this->assertDirectoryExists($pages->path() . '/blog/about');
@@ -597,7 +597,7 @@ final class PageTest extends TestCase
         $page->set('slug', 'renamed');
         $page->set('title', 'After');
         $page->set('content', 'After content');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         // The files of the page are moved with it
         $this->assertDirectoryDoesNotExist($previousPath);
@@ -627,7 +627,7 @@ final class PageTest extends TestCase
         $page = $this->pageWithInvalidDate();
 
         $page->set('num', 3);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertStringEndsWith('/3-about/', (string) $page->path());
         $this->assertSame('not a date', $page->contentFile()?->frontmatter()['publishDate']);
@@ -679,7 +679,7 @@ final class PageTest extends TestCase
 
         $this->assertSame('Text', $page->data()['content']);
 
-        $page->save();
+        $page = $page->save();
 
         $this->assertSame('Text', $page->contentFile()?->content());
     }
@@ -709,7 +709,7 @@ final class PageTest extends TestCase
     {
         $pages = $this->pagesFromFixture();
         $page = new Page(['parent' => null, 'slug' => 'new', 'title' => 'New'], $this->app, $pages);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertSame(['title' => 'New', 'status' => 'published', 'routable' => true, 'listed' => true, 'cacheable' => true], $page->contentFile()?->frontmatter());
     }
@@ -727,7 +727,7 @@ final class PageTest extends TestCase
         $page->set('note', '');
 
         $this->assertSame('New', $page->get('subtitle'));
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
         $this->assertSame('', $page->contentFile()->frontmatter()['note']);
 
@@ -735,7 +735,7 @@ final class PageTest extends TestCase
         $page = $this->pageAt($pages, '/new/');
         $this->useScheme($page, [], $fields);
         $page->set('title', 'Changed');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $this->assertSame('New', $page->contentFile()?->frontmatter()['subtitle']);
     }
 
@@ -753,7 +753,7 @@ final class PageTest extends TestCase
 
         // The change is written also if it corresponds to the value used when the scheme has no default one
         $page->set('status', 'published');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $this->assertSame('published', $page->contentFile()?->frontmatter()['status']);
     }
 
@@ -773,7 +773,7 @@ final class PageTest extends TestCase
         $page = $this->temporaryPage('about');
         $this->useScheme($page, [], $fields);
         $page->set($name, $value);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $frontmatter = $page->contentFile()?->frontmatter() ?? [];
         $this->assertSame($value, Arr::get($frontmatter, $name));
@@ -873,7 +873,7 @@ final class PageTest extends TestCase
         // The status does not change with the template
         $page = $this->pageAt($pages, '/a/');
         $page->set('template', 'status');
-        $page->save();
+        $page = $page->save();
         $this->assertSame('published', $page->status());
         $this->assertSame('published', $page->contentFile()?->frontmatter()['status']);
     }
@@ -913,11 +913,11 @@ final class PageTest extends TestCase
         $this->assertArrayNotHasKey('status', (array) $page->contentFile()?->frontmatter());
 
         $page->set('title', 'Changed');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $this->assertSame('published', $page->contentFile()?->frontmatter()['status']);
 
         $page->set('status', 'draft');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $this->assertSame('draft', $page->contentFile()?->frontmatter()['status']);
     }
 
@@ -953,7 +953,7 @@ final class PageTest extends TestCase
         $page->set('slug', 'renamed');
         $page->set('template', 'page');
         $page->set('parent', '');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $frontmatter = $page->contentFile()?->frontmatter();
         $this->assertIsArray($frontmatter);
@@ -968,7 +968,7 @@ final class PageTest extends TestCase
     {
         $pages = $this->pagesFromFixture();
         $page = new Page(['slug' => 'new', 'title' => 'New'], $this->app, $pages);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertNull($page->parent());
         $this->assertSame('/new/', $page->route());
@@ -980,7 +980,7 @@ final class PageTest extends TestCase
         $pages = $this->pagesFromFixture();
         $page = $this->pageAt($pages, '/parent/child/');
         $page->set('parent', '');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertNull($page->parent());
         $this->assertSame('/child/', $page->route());
@@ -996,7 +996,7 @@ final class PageTest extends TestCase
             'title'   => 'Persisted title',
             'content' => 'Persisted content',
         ]);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $page = $this->readAgain($page);
 
         $this->assertSame('renamed', $page->slug());
@@ -1097,7 +1097,7 @@ final class PageTest extends TestCase
         $page = new Page([], $this->app, $pages);
         $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/section/', 'template' => 'page']);
 
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertSame(4, $page->num());
         $this->assertDirectoryExists($pages->path() . '/section/4-new');
@@ -1127,7 +1127,7 @@ final class PageTest extends TestCase
     {
         $page = $this->temporaryPage('about');
         $page->setMultiple(['slug' => 'about-us', 'template' => 'default']);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertFileExists($page->path() . 'default.md');
         $this->assertFileDoesNotExist($page->path() . 'page.md');
@@ -1144,7 +1144,7 @@ final class PageTest extends TestCase
         $page = $this->pageAt($pages, '/about/');
         $page->set('slug', '10-reasons');
 
-        $pages->save($page);
+        $page = $pages->save($page);
 
         $this->assertSame(['/10-reasons/', 3], [$page->route(), $page->num()]);
         $this->assertSame($page->path(), $pages->find('/10-reasons/')?->path());
@@ -1520,7 +1520,7 @@ final class PageTest extends TestCase
         $this->assertNotEmpty($page->files()->toArray());
 
         $page->set('slug', 'moved');
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
 
         $this->assertSame('/moved/', $page->route());
         $this->assertSame(['/moved/child/'], $page->children()->everyItem()->route()->values());
@@ -1761,13 +1761,13 @@ final class PageTest extends TestCase
 
         $old = $this->pageAt($pages, '/blog/old/');
         $old->set('publishDate', '2025-01-01');
-        $this->pagesOf($old)->save($old);
+        $old = $this->pagesOf($old)->save($old);
         $this->assertDirectoryExists($pages->path() . '/blog/20240506-old');
         $this->assertFalse($old->isOrderable());
 
         $page = new Page([], $this->app, $pages);
         $page->setMultiple(['title' => 'New', 'slug' => 'new', 'parent' => '/blog/', 'template' => 'post']);
-        $this->pagesOf($page)->save($page);
+        $page = $this->pagesOf($page)->save($page);
         $this->assertNull($page->num());
         $this->assertDirectoryExists($pages->path() . '/blog/new');
         $this->assertTrue($page->get('listed'));
@@ -1848,7 +1848,7 @@ final class PageTest extends TestCase
         // The metadata of the site are kept, like when an array is set
         $this->assertTrue($page->metadata()->has('charset'));
 
-        $page->save();
+        $page = $page->save();
 
         $this->assertSame(['description' => 'About us'], $page->contentFile()?->frontmatter()['metadata'] ?? null);
     }
@@ -1858,7 +1858,7 @@ final class PageTest extends TestCase
         $pages = $this->pagesFromFiles(['about/page.md' => "---\ntitle: About\n---\n"]);
 
         $page = new Page(['title' => 'A new page!'], $this->app, $pages);
-        $page->save();
+        $page = $page->save();
 
         $this->assertSame('a-new-page', $page->slug());
         $this->assertSame('/a-new-page/', $page->route());

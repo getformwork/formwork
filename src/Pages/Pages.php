@@ -259,20 +259,24 @@ final class Pages extends ContentType
     }
 
     /**
-     * Save a page, moving its files if needed
+     * Save a page, moving its files if needed, and get it as it has been saved
+     *
+     * The given page is not updated, so use the returned one from now on
      *
      * @param string|null $language Code of the language to save the page in, or `null` for the one of the page
      *
      * @throws InvalidValueException If the language is invalid or a page with the same route already exists
      * @throws ValidationException   If a modified value, or any value if the page is new, is not valid
      */
-    public function save(Page $page, ?string $language = null): void
+    public function save(Page $page, ?string $language = null): Page
     {
         $this->events->dispatch(new PageBeforeSaveEvent($page));
 
-        $this->write($page, $language);
+        $savedPage = $this->write($page, $language);
 
-        $this->events->dispatch(new PageAfterSaveEvent($page));
+        $this->events->dispatch(new PageAfterSaveEvent($savedPage));
+
+        return $savedPage;
     }
 
     /**
@@ -292,10 +296,8 @@ final class Pages extends ContentType
 
         $this->events->dispatch(new PageBeforeDuplicateEvent($page, $with));
 
-        $duplicatePage = $this->create([...$page->data(), 'language' => $page->language()]);
-
         // The copied values are not validated, as the page may already have invalid ones
-        $duplicatePage->markAsSaved();
+        $duplicatePage = $this->create([...$page->data(), 'language' => $page->language()]);
 
         $duplicatePage->setMultiple([
             'routes' => [],
@@ -304,7 +306,7 @@ final class Pages extends ContentType
             ...$with,
         ]);
 
-        $this->write($duplicatePage, $language, $page);
+        $duplicatePage = $this->write($duplicatePage, $language, $page);
 
         $this->events->dispatch(new PageAfterDuplicateEvent($page, $duplicatePage));
 
@@ -593,11 +595,11 @@ final class Pages extends ContentType
     }
 
     /**
-     * Write the content of a page and update it accordingly, only if something has changed
+     * Write the content of a page, only if something has changed, and get the page as it has been written
      *
      * @param Page|null $source Page the given one is a copy of
      */
-    private function write(Page $page, ?string $language, ?Page $source = null): void
+    private function write(Page $page, ?string $language, ?Page $source = null): Page
     {
         $parent = $page->parent();
         $from = $page->relativePath();
@@ -617,13 +619,10 @@ final class Pages extends ContentType
         $frontmatter = $page->toStoredData();
         $content = str_replace("\r\n", "\n", $page->data()['content']);
 
-        $page->set('num', $this->num($page));
-
         $relativePath = $this->pathToSave($page);
 
         if (!$this->hasChanges($page, $relativePath, $language, $frontmatter, $content)) {
-            $page->markAsSaved();
-            return;
+            return $page;
         }
 
         $this->checkChangedRoutes($page, $language, $frontmatter);
@@ -639,9 +638,7 @@ final class Pages extends ContentType
             $this->store->copyFiles($source->relativePath(), $relativePath);
         }
 
-        $page->markAsSaved($this->readContent($relativePath, $language));
-
-        $this->created[$relativePath] = $page;
+        return $this->created[$relativePath] = $this->load($relativePath, $language);
     }
 
     /**
@@ -660,7 +657,8 @@ final class Pages extends ContentType
             throw new InvalidValueException('A page with the same route already exists', 'alreadyExists');
         }
 
-        $directory = ($page->num() !== null ? "{$page->num()}-" : '') . $page->slug();
+        $num = $this->num($page);
+        $directory = ($num !== null ? "{$num}-" : '') . $page->slug();
 
         return FileSystem::joinPaths($parent?->relativePath() ?? DIRECTORY_SEPARATOR, $directory, DIRECTORY_SEPARATOR);
     }
@@ -672,12 +670,17 @@ final class Pages extends ContentType
      */
     private function hasChanges(Page $page, string $relativePath, ?string $language, array $frontmatter, string $content): bool
     {
-        $contentFile = $page->contentFile();
+        if ($relativePath !== $page->relativePath()) {
+            return true;
+        }
+
+        // The file is compared, instead of what the page has been loaded with, as it may have been saved in the meantime
+        $current = $this->store->find($relativePath, $language);
+        $contentFile = $current['contentFile'];
 
         return $contentFile === null
-            || $relativePath !== $page->relativePath()
-            || $page->template()->name() !== Str::before($contentFile->name(), '.')
-            || $language !== $page->language()?->code()
+            || $page->template()->name() !== $current['template']
+            || $language !== $current['language']
             || $frontmatter !== $this->readFrontmatter($contentFile, $page->scheme())
             || $content !== $contentFile->content();
     }

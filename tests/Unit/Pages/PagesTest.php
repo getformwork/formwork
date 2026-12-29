@@ -428,13 +428,13 @@ final class PagesTest extends TestCase
         }
 
         $page->setMultiple(['routes.canonical' => '/new/', 'routes.aliases' => ['/b/', '/old/']]);
-        $page->save();
+        $page = $page->save();
         $this->assertSame($page, $pages->resolve('/old/'));
 
         // Routes already used are reported only when they change
         $page = $this->pageAt($pages, '/c/');
         $page->set('title', 'Changed');
-        $page->save();
+        $page = $page->save();
         $this->assertSame('Changed', $page->title());
     }
 
@@ -503,13 +503,13 @@ final class PagesTest extends TestCase
 
         $page = $this->pageAt($pages, '/a/');
         $page->setMultiple(['title' => 'Changed', 'routes' => []]);
-        $page->save();
+        $page = $page->save();
         $this->assertSame(['title' => 'Changed', 'status' => 'published', 'routable' => true, 'listed' => true, 'cacheable' => true], $page->contentFile()?->frontmatter());
 
         // The key used before Formwork 3.0 is replaced when the page changes
         $page = $this->pageAt($pages, '/b/');
         $page->set('title', 'Changed');
-        $page->save();
+        $page = $page->save();
         $this->assertSame(['title' => 'Changed', 'routes' => ['canonical' => '/b-new/'], 'summary' => 'Text', 'status' => 'published', 'routable' => true, 'listed' => true, 'cacheable' => true], $page->contentFile()?->frontmatter());
     }
 
@@ -951,6 +951,41 @@ final class PagesTest extends TestCase
         $this->assertCount(2, $this->pagesWithInvalidContent($logger)->childrenOf(null));
     }
 
+    public function testSavingReturnsThePageAsItHasBeenSaved(): void
+    {
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: A\n---\n", 'b/page.md' => "---\ntitle: B\n---\n"]);
+        $page = $this->pageAt($pages, '/a/');
+
+        // Without changes there is nothing to read again
+        $this->assertSame($page, $page->save());
+
+        $page->set('slug', 'moved');
+        $savedPage = $page->save();
+
+        $this->assertNotSame($page, $savedPage);
+        $this->assertSame('/moved/', $savedPage->route());
+        $this->assertSame($savedPage, $pages->find('/moved/'));
+        $this->assertNull($pages->find('/a/'));
+
+        // The given page is still the one which has been moved
+        $this->assertSame('/a/', $page->route());
+        $invalidValueException = $this->captureException(InvalidValueException::class, static fn() => $page->save());
+        $this->assertInstanceOf(InvalidValueException::class, $invalidValueException);
+        $this->assertSame('alreadyExists', $invalidValueException->getIdentifier());
+    }
+
+    public function testChangesAreComparedWithTheFileAndNotWithTheGivenPage(): void
+    {
+        $pages = $this->pagesFromFiles(['a/page.md' => "---\ntitle: First\nstatus: published\nroutable: true\nlisted: true\ncacheable: true\n---\n"]);
+        $page = $this->pageAt($pages, '/a/');
+
+        foreach (['Second', 'First'] as $title) {
+            $page->set('title', $title);
+            $page->save();
+            $this->assertSame($title, $pages->find('/a/')?->title());
+        }
+    }
+
     public function testCreatedPagesAreWrittenOnlyWhenSaved(): void
     {
         $pages = $this->pagesFromFiles(['blog/page.md' => "---\ntitle: Blog\n---\n"]);
@@ -958,13 +993,13 @@ final class PagesTest extends TestCase
 
         $this->assertCount(0, $pages->where('parent', '/blog/'));
 
-        $page->save();
+        $page = $page->save();
 
         $this->assertSame('Text', new ContentFile($page->path() . 'page.md')->content());
         $this->assertSame($page, $pages->find('/blog/hello-world/'));
 
         $page->set('slug', 'moved');
-        $page->save();
+        $page = $page->save();
 
         $this->assertSame($page, $pages->find('/blog/moved/'));
     }
@@ -1035,7 +1070,7 @@ final class PagesTest extends TestCase
         ]);
 
         $page = $pages->create(['title' => 'New', 'slug' => 'new', 'template' => 'default']);
-        $pages->save($page);
+        $page = $pages->save($page);
 
         $this->assertSame(3, $page->num());
     }
