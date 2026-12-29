@@ -1,0 +1,80 @@
+title: Site
+
+layout:
+    sections:
+        info:
+            label: '{{site.info}}'
+            collapsible: true
+            fields: [title, description]
+
+        pages:
+            label: '{{site.pages}}'
+            collapsible: true
+            fields: [defaultTemplate, taxonomies]
+
+        languages:
+            collapsible: true
+            label: '{{site.languages}}'
+            fields: [languages.available, languages.httpPreferred]
+
+        maintenance:
+            label: '{{site.maintenance}}'
+            collapsible: true
+            fields: [maintenance.enabled, maintenance.page]
+
+        advanced:
+            label: '{{site.advanced}}'
+            collapsible: true
+            collapsed: true
+            fields: [metadata]
+
+fields:
+    title:
+        type: text
+        label: '{{site.info.title}}'
+        class: form-input-large
+        required: true
+
+    description:
+        type: textarea
+        label: '{{site.info.description}}'
+
+    defaultTemplate:
+        type: template
+        label: '{{site.pages.defaultTemplate}}'
+
+    taxonomies:
+        type: tags
+        label: '{{site.pages.taxonomies}}'
+        placeholder: '{{site.pages.taxonomies.noTaxonomies}}'
+        description: '{{site.pages.taxonomies.description}}'
+
+    languages.available:
+        type: tags
+        label: '{{site.languages.availableLanguages}}'
+        icon: translate
+        placeholder: '{{site.languages.availableLanguages.noLanguages}}'
+        pattern: '[a-z]{2,3}'
+        options@: languages.names
+
+    languages.httpPreferred:
+        type: checkbox
+        label: '{{site.languages.preferredLanguage}}'
+
+    maintenance.enabled:
+        type: checkbox
+        label: '{{site.maintenance.enabled}}'
+
+    maintenance.page:
+        type: page
+        label: '{{site.maintenance.page}}'
+        default: null
+        collection@: site.pages
+
+    metadata:
+        type: array
+        label: '{{site.advanced.metadata}}'
+        associative: true
+        placeholderKey: '{{site.advanced.metadata.name}}'
+        placeholderValue: '{{site.advanced.metadata.content}}'
+        description: '{{site.advanced.metadata.description}}'

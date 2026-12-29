@@ -1,0 +1,22 @@
+title: Site
+
+layout:
+    sections:
+        site:
+            fields: [title, description, maintenance.page]
+
+fields:
+    title:
+        type: text
+        label: Title
+        required: true
+
+    description:
+        type: textarea
+        label: Description
+
+    maintenance.page:
+        type: page
+        label: Maintenance page
+        default: null
+        collection@: site.pages

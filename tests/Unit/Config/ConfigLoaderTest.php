@@ -1,12 +1,11 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Config;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
+use Formwork\Config\ConfigLoader;
 use Formwork\Http\Request;
-use Formwork\Services\Container;
-use Formwork\Services\Loaders\ConfigServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Utils\FileSystem;
@@ -14,24 +13,15 @@ use Formwork\Utils\Path;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use ReflectionMethod;
-use ReflectionProperty;
 
-#[CoversClass(ConfigServiceLoader::class)]
+#[CoversClass(ConfigLoader::class)]
 #[UsesApplication]
-final class ConfigServiceLoaderTest extends TestCase
+final class ConfigLoaderTest extends TestCase
 {
     /**
      * @var list<string>
      */
     private array $plantedFiles = [];
-
-    private string $timezone;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->timezone = date_default_timezone_get();
-    }
 
     protected function tearDown(): void
     {
@@ -40,7 +30,6 @@ final class ConfigServiceLoaderTest extends TestCase
                 FileSystem::delete($plantedFile);
             }
         }
-        date_default_timezone_set($this->timezone);
         parent::tearDown();
     }
 
@@ -126,7 +115,6 @@ final class ConfigServiceLoaderTest extends TestCase
 
         $this->assertTrue($config->has('system'));
         $this->assertTrue($config->has('site'));
-        $this->assertSame(date_default_timezone_get(), $config->getString('system.date.timezone'));
     }
 
     public function testConfigIsNotCachedWhenRunningFromTheCommandLine(): void
@@ -146,7 +134,6 @@ final class ConfigServiceLoaderTest extends TestCase
         $config = $this->load('cached.test');
 
         $this->assertSame('Pacific/Auckland', $config->getString('system.date.timezone'));
-        $this->assertSame('Pacific/Auckland', date_default_timezone_get());
     }
 
     public function testCacheFileOfAnotherRootPathIsNotUsed(): void
@@ -163,6 +150,15 @@ final class ConfigServiceLoaderTest extends TestCase
         $this->writeCacheFile('moved.test', 'Pacific/Auckland', time() + 10, systemPath: '/moved/formwork');
 
         $config = $this->load('moved.test');
+
+        $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
+    }
+
+    public function testCacheFileOfAnotherVersionIsNotUsed(): void
+    {
+        $this->writeCacheFile('updated.test', 'Pacific/Auckland', time() + 10, version: '2.4.3');
+
+        $config = $this->load('updated.test');
 
         $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
     }
@@ -195,22 +191,13 @@ final class ConfigServiceLoaderTest extends TestCase
         $this->assertNotSame('Pacific/Auckland', $config->getString('system.date.timezone'));
     }
 
-    public function testSessionIsConfiguredFromTheLoadedConfig(): void
-    {
-        $request = $this->request('uncached.test');
-
-        $config = (new ConfigServiceLoader($request, App::instance()))->load(new Container());
-
-        $this->assertSame($config->getInt('system.session.duration'), $this->sessionDuration($request));
-    }
-
     public function testClearCacheRemovesCachedFilesAndRecreatesTheDirectory(): void
     {
         $this->plantedFiles[] = $file = $this->cachePath() . 'config.to-clear.test.php';
         $this->ensureCacheDirectory();
         FileSystem::write($file, '<?php return [];');
 
-        ConfigServiceLoader::clearCache(App::instance()->rootPath());
+        ConfigLoader::clearCache(App::instance()->rootPath());
 
         $this->assertFileDoesNotExist($file);
         $this->assertDirectoryExists($this->cachePath());
@@ -228,22 +215,19 @@ final class ConfigServiceLoaderTest extends TestCase
 
     private function cacheFile(string $host): ?string
     {
-        $reflectionMethod = new ReflectionMethod(ConfigServiceLoader::class, 'getConfigCacheFile');
+        $reflectionMethod = new ReflectionMethod(ConfigLoader::class, 'getConfigCacheFile');
 
-        return $reflectionMethod->invoke(new ConfigServiceLoader($this->request($host), App::instance()));
+        return $reflectionMethod->invoke($this->loader($host));
+    }
+
+    private function loader(string $host): ConfigLoader
+    {
+        return new ConfigLoader($this->request($host), App::instance()->rootPath(), App::instance()->systemPath(), App::VERSION);
     }
 
     private function load(string $host): Config
     {
-        return (new ConfigServiceLoader($this->request($host), App::instance()))->load(new Container());
-    }
-
-    private function sessionDuration(Request $request): int
-    {
-        $session = $request->session();
-        $reflectionProperty = new ReflectionProperty($session, 'duration');
-
-        return (int) $reflectionProperty->getValue($session);
+        return $this->loader($host)->load();
     }
 
     private function ensureCacheDirectory(): void
@@ -253,7 +237,7 @@ final class ConfigServiceLoaderTest extends TestCase
         }
     }
 
-    private function writeCacheFile(string $host, string $timezone, int $modifiedTime, ?string $rootPath = null, ?string $systemPath = null, bool $withPaths = true): void
+    private function writeCacheFile(string $host, string $timezone, int $modifiedTime, ?string $rootPath = null, ?string $systemPath = null, bool $withPaths = true, string $version = App::VERSION): void
     {
         $this->ensureCacheDirectory();
 
@@ -271,6 +255,7 @@ final class ConfigServiceLoaderTest extends TestCase
 
         if ($withPaths) {
             $data = [
+                'version'    => $version,
                 'rootPath'   => $rootPath ?? App::instance()->rootPath(),
                 'systemPath' => $systemPath ?? App::instance()->systemPath(),
                 'config'     => $data,

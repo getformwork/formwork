@@ -12,6 +12,9 @@ use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use UnexpectedValueException;
 
+/**
+ * Stores configuration values and reads them with dot notation
+ */
 class Config implements ArraySerializable
 {
     /**
@@ -44,12 +47,7 @@ class Config implements ArraySerializable
      */
     public function hasMultiple(array $keys): bool
     {
-        foreach ($keys as $key) {
-            if (!$this->has($key)) {
-                return false;
-            }
-        }
-        return true;
+        return array_all($keys, fn(string $key) => $this->has($key));
     }
 
     /**
@@ -83,6 +81,8 @@ class Config implements ArraySerializable
 
     /**
      * Get a boolean value from the config
+     *
+     * @param ?bool $default Value returned if the key does not exist
      *
      * @throws UnexpectedValueException If the config value is not a boolean
      *
@@ -194,7 +194,9 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Load config from a path
+     * Load the config files from a path
+     *
+     * @throws ConfigLoadingException If a config file has an unsupported type
      */
     public function loadFromPath(string $path, ?string $prefix = null): void
     {
@@ -204,7 +206,7 @@ class Config implements ArraySerializable
     }
 
     /**
-     * Load config from a file
+     * Load a config file
      *
      * @throws ConfigLoadingException If the config file does not exist or has an unsupported type
      */
@@ -217,25 +219,18 @@ class Config implements ArraySerializable
         $name = Str::toCamelCase(FileSystem::name($path));
         $extension = FileSystem::extension($path);
 
-        switch ($extension) {
-            case 'php':
-                $data = (array) include $path;
-                break;
-
-            case 'yaml':
-                $data = (array) Yaml::parseFile($path);
-                break;
-
-            default:
-                throw new ConfigLoadingException(sprintf('Unsupported config file type "%s"', $extension));
-        }
+        $data = match ($extension) {
+            'php'   => (array) include $path,
+            'yaml'  => (array) Yaml::parseFile($path),
+            default => throw new ConfigLoadingException(sprintf('Unsupported config file type "%s"', $extension)),
+        };
 
         $key = $prefix !== null ? "{$prefix}.{$name}" : $name;
         $this->config = Arr::extend($this->config, Arr::undot([$key => $data]));
     }
 
     /**
-     * Resolve config values with the given variables
+     * Resolve the config values with the given variables
      *
      * @param array<string, string> $vars
      *
@@ -243,63 +238,98 @@ class Config implements ArraySerializable
      */
     public function resolve(array $vars = []): void
     {
-        // References are looked up in the unresolved config and resolved recursively,
-        // so they work regardless of the order in which keys are defined
-        $source = $this->config;
-
-        $resolver = function (&$array) use (&$resolver, $source, $vars) {
-            static $resolving = [];
-
-            array_walk_recursive($array, function (&$value) use (&$resolver, &$resolving, $source, $vars): void {
-                if (is_string($value)) {
-                    $value = preg_replace_callback(self::INTERPOLATION_REGEX, function ($matches) use (&$resolver, &$resolving, $source, $vars) {
-                        [, $escape, $key] = $matches;
-
-                        if (is_string($escape)) {
-                            return '${' . $key . '}';
-                        }
-
-                        $isConfigKey = Arr::has($source, $key);
-
-                        if (!$isConfigKey && !Arr::has($vars, $key)) {
-                            throw new ConfigResolutionException(sprintf('Cannot resolve a config value with undefined key or variable "%s"', $key));
-                        }
-
-                        $referenced = $isConfigKey ? Arr::get($source, $key) : Arr::get($vars, $key);
-
-                        if (!is_string($referenced)) {
-                            throw new ConfigResolutionException(sprintf('Cannot resolve a config value with non-string "%s"', $key));
-                        }
-
-                        if (!$isConfigKey) {
-                            return $referenced;
-                        }
-
-                        if (isset($resolving[$key])) {
-                            throw new ConfigResolutionException(sprintf('Cannot resolve a config value with circular reference "%s"', $key));
-                        }
-
-                        $resolving[$key] = true;
-
-                        try {
-                            $wrapper = [$referenced];
-                            $resolver($wrapper);
-                            return $wrapper[0];
-                        } finally {
-                            unset($resolving[$key]);
-                        }
-                    }, $value, flags: PREG_UNMATCHED_AS_NULL);
-                }
-            });
-        };
-
-        $resolver($this->config);
-
+        $this->config = $this->resolveValues($this->config, $vars);
         $this->resolved = true;
     }
 
     /**
-     * Get config as array
+     * Escape the references in the given values, so that they are kept literally when the config is resolved
+     *
+     * @template TKey of array-key
+     *
+     * @param array<TKey, mixed> $values
+     *
+     * @return array<TKey, mixed>
+     *
+     * @since 3.0.0
+     */
+    public static function escapeValues(array $values): array
+    {
+        array_walk_recursive($values, function (&$value): void {
+            if (is_string($value)) {
+                $value = (string) preg_replace(self::INTERPOLATION_REGEX, '\\\$0', $value);
+            }
+        });
+        return $values;
+    }
+
+    /**
+     * Resolve values which are not in the config, like the defaults of a plugin
+     *
+     * @param array<array-key, mixed> $values
+     * @param array<string, string>   $vars
+     *
+     * @throws ConfigResolutionException If a value cannot be resolved with undefined key or non-string value
+     *
+     * @return array<array-key, mixed>
+     *
+     * @since 3.0.0
+     */
+    public function resolveValues(array $values, array $vars = []): array
+    {
+        $resolving = [];
+
+        // References are looked up in the config as it is and resolved recursively,
+        // so they work regardless of the order in which keys are defined
+        $resolve = function (string $value) use (&$resolve, &$resolving, $vars): string {
+            return (string) preg_replace_callback(self::INTERPOLATION_REGEX, function (array $matches) use (&$resolve, &$resolving, $vars): string {
+                [, $escape, $key] = $matches;
+
+                if (is_string($escape)) {
+                    return '${' . $key . '}';
+                }
+
+                $isConfigKey = Arr::has($this->config, $key);
+
+                if (!$isConfigKey && !Arr::has($vars, $key)) {
+                    throw new ConfigResolutionException(sprintf('Cannot resolve a config value with undefined key or variable "%s"', $key));
+                }
+
+                $referenced = $isConfigKey ? Arr::get($this->config, $key) : Arr::get($vars, $key);
+
+                if (!is_string($referenced)) {
+                    throw new ConfigResolutionException(sprintf('Cannot resolve a config value with non-string "%s"', $key));
+                }
+
+                if (!$isConfigKey || $this->resolved) {
+                    return $referenced;
+                }
+
+                if (isset($resolving[$key])) {
+                    throw new ConfigResolutionException(sprintf('Cannot resolve a config value with circular reference "%s"', $key));
+                }
+
+                $resolving[$key] = true;
+
+                try {
+                    return $resolve($referenced);
+                } finally {
+                    unset($resolving[$key]);
+                }
+            }, $value, flags: PREG_UNMATCHED_AS_NULL);
+        };
+
+        array_walk_recursive($values, static function (mixed &$value) use ($resolve): void {
+            if (is_string($value)) {
+                $value = $resolve($value);
+            }
+        });
+
+        return $values;
+    }
+
+    /**
+     * Get the config as an array
      *
      * @throws UnresolvedConfigException If the config has not been resolved
      */

@@ -84,7 +84,7 @@ final class ConfigTest extends TestCase
 
         $this->expectException(UnexpectedValueException::class);
         $article = in_array($type, ['integer', 'array'], true) ? 'an' : 'a';
-        $this->expectExceptionMessage(sprintf('Config value for key "%s" is not %s %s', $key, $article, $type));
+        $this->expectExceptionMessageIsOrContains(sprintf('Config value for key "%s" is not %s %s', $key, $article, $type));
         $config->{$getter}($key);
     }
 
@@ -105,7 +105,7 @@ final class ConfigTest extends TestCase
         $config = new Config(resolved: true);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Config value for key "missing" is not a string, got null');
+        $this->expectExceptionMessageIsOrContains('Config value for key "missing" is not a string, got null');
         $config->getString('missing');
     }
 
@@ -181,7 +181,7 @@ final class ConfigTest extends TestCase
         $config = new Config(['path' => '${missing.path}']);
 
         $this->expectException(ConfigResolutionException::class);
-        $this->expectExceptionMessage('undefined key or variable "missing.path"');
+        $this->expectExceptionMessageIsOrContains('undefined key or variable "missing.path"');
         $config->resolve();
     }
 
@@ -190,7 +190,7 @@ final class ConfigTest extends TestCase
         $config = new Config(['port' => 8080, 'url' => 'http://localhost:${port}']);
 
         $this->expectException(ConfigResolutionException::class);
-        $this->expectExceptionMessage('non-string "port"');
+        $this->expectExceptionMessageIsOrContains('non-string "port"');
         $config->resolve();
     }
 
@@ -199,7 +199,7 @@ final class ConfigTest extends TestCase
         $config = new Config(['first' => '${second}', 'second' => '${first}']);
 
         $this->expectException(ConfigResolutionException::class);
-        $this->expectExceptionMessage('Cannot resolve a config value with circular reference');
+        $this->expectExceptionMessageIsOrContains('Cannot resolve a config value with circular reference');
         $config->resolve();
     }
 
@@ -257,6 +257,31 @@ final class ConfigTest extends TestCase
         $config->resolve();
 
         $this->assertSame('${name}', $config->getString('literal'));
+    }
+
+    public function testEscapedValuesAreResolvedToTheOriginalOnes(): void
+    {
+        $values = ['name' => '${name}', 'nested' => ['a ${%PATH%} b ${c.d}', '\${name}', '$name', '${no spaces}', 1, null, true]];
+
+        $escaped = Config::escapeValues($values);
+        $this->assertSame('\${name}', $escaped['name']);
+
+        $config = new Config($escaped);
+        $config->resolve();
+        $this->assertSame($values, $config->toArray());
+    }
+
+    public function testValuesOutsideTheConfigAreResolvedWithIt(): void
+    {
+        // What was escaped in the config is a literal value once it is resolved
+        $config = new Config(['site' => ['path' => '/site', 'literal' => '\${unknown}']]);
+        $config->resolve();
+
+        $this->assertSame(
+            ['a' => ['/site/files', 1], 'b' => '/root', 'c' => '${unknown}', 'd' => '${site.path}'],
+            $config->resolveValues(['a' => ['${site.path}/files', 1], 'b' => '${%ROOT%}', 'c' => '${site.literal}', 'd' => '\${site.path}'], ['%ROOT%' => '/root']),
+        );
+        $this->assertSame(['path' => '/site', 'literal' => '${unknown}'], $config->get('site'));
     }
 
     public function testLoadFileLoadsYamlIntoACamelCaseKey(): void
@@ -319,8 +344,8 @@ final class ConfigTest extends TestCase
         FileSystem::write(TESTS_TMP_PATH . '/notes.txt', 'not a config file');
 
         $this->expectException(ConfigLoadingException::class);
-        $this->expectExceptionMessage('Unsupported config file type "txt"');
-        (new Config(resolved: true))->loadFromPath(TESTS_TMP_PATH);
+        $this->expectExceptionMessageIsOrContains('Unsupported config file type "txt"');
+        new Config(resolved: true)->loadFromPath(TESTS_TMP_PATH);
     }
 
     public function testLoadFileRejectsMissingFiles(): void
@@ -328,8 +353,8 @@ final class ConfigTest extends TestCase
         $path = TESTS_TMP_PATH . '/missing.yaml';
 
         $this->expectException(ConfigLoadingException::class);
-        $this->expectExceptionMessage(sprintf('Config file "%s" does not exist', $path));
-        (new Config())->loadFile($path);
+        $this->expectExceptionMessageIsOrContains(sprintf('Config file "%s" does not exist', $path));
+        new Config()->loadFile($path);
     }
 
     public function testLoadFileRejectsUnsupportedExtensions(): void
@@ -338,8 +363,8 @@ final class ConfigTest extends TestCase
         FileSystem::write($path, '{}');
 
         $this->expectException(ConfigLoadingException::class);
-        $this->expectExceptionMessage('Unsupported config file type "json"');
-        (new Config())->loadFile($path);
+        $this->expectExceptionMessageIsOrContains('Unsupported config file type "json"');
+        new Config()->loadFile($path);
     }
 
     public function testFromArrayReconstructsAResolvedConfig(): void
