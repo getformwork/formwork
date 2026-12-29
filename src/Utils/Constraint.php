@@ -3,9 +3,11 @@
 namespace Formwork\Utils;
 
 use Error;
-use Formwork\Traits\StaticClass;
 use InvalidArgumentException;
 
+/**
+ * Helpers to check the type, format and range of values
+ */
 final class Constraint
 {
     use StaticClass;
@@ -32,7 +34,7 @@ final class Constraint
     public const array EMPTY_VALUES = [null, '', []];
 
     /**
-     * Return whether a value is considered true when parsed as boolean
+     * Check if a value is considered `true` when parsed as boolean
      */
     public static function isTruthy(mixed $value): bool
     {
@@ -40,7 +42,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is considered false when parsed as boolean
+     * Check if a value is considered `false` when parsed as boolean
      */
     public static function isFalsy(mixed $value): bool
     {
@@ -48,7 +50,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is considered empty
+     * Check if a value is considered empty
      */
     public static function isEmpty(mixed $value): bool
     {
@@ -56,7 +58,9 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is equal to another
+     * Check if a value is equal to another
+     *
+     * @param bool $strict Whether to compare also the types
      */
     public static function isEqualTo(mixed $value, mixed $comparison, bool $strict = true): bool
     {
@@ -64,7 +68,9 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is not equal to another
+     * Check if a value is not equal to another
+     *
+     * @param bool $strict Whether to compare also the types
      */
     public static function isNotEqualTo(mixed $value, mixed $comparison, bool $strict = true): bool
     {
@@ -72,7 +78,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is greater than another
+     * Check if a value is greater than another
      */
     public static function isGreaterThan(int|float $value, int|float $comparison): bool
     {
@@ -80,7 +86,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is greater than or equal to another
+     * Check if a value is greater than or equal to another
      */
     public static function isGreaterThanOrEqualTo(int|float $value, int|float $comparison): bool
     {
@@ -88,7 +94,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is less than another
+     * Check if a value is less than another
      */
     public static function isLessThan(int|float $value, int|float $comparison): bool
     {
@@ -96,7 +102,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is less than or equal to another
+     * Check if a value is less than or equal to another
      */
     public static function isLessThanOrEqualTo(int|float $value, int|float $comparison): bool
     {
@@ -104,11 +110,11 @@ final class Constraint
     }
 
     /**
-     * Return whether a value matches the specified regex pattern
+     * Check if a value matches the given regex pattern
      *
      * Regexes enclosed in slashes, like `/^[a-z]+$/`, are accepted too
      *
-     * @param bool $entireMatch Whether to match the entire string or allow partial matches
+     * @param bool $entireMatch Whether to match the entire string
      *
      * @throws InvalidArgumentException If the regex is invalid
      */
@@ -142,10 +148,10 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is in the specified range
+     * Check if a value is in the given range
      *
-     * @param float|int $start      The minimum value of the range
-     * @param float|int $end        The maximum value of the range
+     * @param float|int $start      Minimum value of the range
+     * @param float|int $end        Maximum value of the range
      * @param bool      $includeMin Whether to include the minimum value in the range
      * @param bool      $includeMax Whether to include the maximum value in the range
      */
@@ -164,11 +170,11 @@ final class Constraint
     }
 
     /**
-     * Return whether an integer value is in the specified range
+     * Check if an integer value is in the given range
      *
-     * @param int  $start      The minimum value of the range
-     * @param int  $end        The maximum value of the range
-     * @param int  $step       The step interval for valid values within the range
+     * @param int  $start      Minimum value of the range
+     * @param int  $end        Maximum value of the range
+     * @param int  $step       Step interval for valid values within the range
      * @param bool $includeMin Whether to include the minimum value in the range
      * @param bool $includeMax Whether to include the maximum value in the range
      */
@@ -185,9 +191,9 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is of the specified type
+     * Check if a value is of the given type
      *
-     * @param string $type       The type name or class name to check against
+     * @param string $type       Type name or class name to check against
      * @param bool   $unionTypes Whether to support union types separated by `|`
      *
      * @throws Error If the type parameter contains an invalid class name when checking instanceof
@@ -195,7 +201,7 @@ final class Constraint
     public static function isOfType(mixed $value, string $type, bool $unionTypes = false): bool
     {
         if ($unionTypes) {
-            return Arr::some(explode('|', $type), fn($type) => self::isOfType($value, $type, unionTypes: false));
+            return array_any(explode('|', $type), fn($type) => self::isOfType($value, $type, unionTypes: false));
         }
         if (is_object($value)) {
             return $value instanceof $type;
@@ -204,23 +210,18 @@ final class Constraint
     }
 
     /**
-     * Return whether an array value has the specified keys
+     * Check if an array has the given keys
      *
      * @param array<string, mixed> $value
      * @param array<string>        $keys
      */
     public static function hasKeys(array $value, array $keys): bool
     {
-        foreach ($keys as $key) {
-            if (!array_key_exists($key, $value)) {
-                return false;
-            }
-        }
-        return true;
+        return array_all($keys, fn(string $key) => array_key_exists($key, $value));
     }
 
     /**
-     * Return whether a value is an URI
+     * Check if a value is a URI
      *
      * @since 2.4.0
      */
@@ -230,7 +231,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is an email address
+     * Check if a value is an email address
      *
      * @since 2.4.0
      */
@@ -240,7 +241,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is an IP address
+     * Check if a value is an IP address
      *
      * @since 2.4.0
      */
@@ -250,7 +251,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is an IPv4 address
+     * Check if a value is an IPv4 address
      *
      * @since 2.4.0
      */
@@ -260,7 +261,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is an IPv6 address
+     * Check if a value is an IPv6 address
      *
      * @since 2.4.0
      */
@@ -270,7 +271,7 @@ final class Constraint
     }
 
     /**
-     * Return whether a value is a valid hostname
+     * Check if a value is a valid hostname
      *
      * @since 2.4.0
      */

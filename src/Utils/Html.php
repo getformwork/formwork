@@ -2,9 +2,11 @@
 
 namespace Formwork\Utils;
 
-use Formwork\Traits\StaticClass;
 use InvalidArgumentException;
 
+/**
+ * Helpers to generate HTML tags and attributes
+ */
 final class Html
 {
     use StaticClass;
@@ -89,7 +91,7 @@ final class Html
     }
 
     /**
-     * Return a string containing an HTML tag with specified name, attributes and content
+     * Return an HTML tag with the given name, attributes and content
      *
      * @param array<string,scalar|null> $attributes
      *
@@ -117,7 +119,7 @@ final class Html
     }
 
     /**
-     * Return whether the given tag is a void element
+     * Check if the given tag is a void element
      */
     public static function isVoid(string $tag): bool
     {

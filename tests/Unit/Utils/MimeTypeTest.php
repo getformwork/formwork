@@ -39,7 +39,7 @@ final class MimeTypeTest extends TestCase
     {
         Environment::disableExtension('fileinfo');
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('requires the extension "fileinfo" to be enabled');
+        $this->expectExceptionMessageIsOrContains('requires the extension "fileinfo" to be enabled');
         MimeType::fromFile(__DIR__ . '/Fixtures/files/mimetype/sample.html');
     }
 
@@ -49,6 +49,14 @@ final class MimeTypeTest extends TestCase
         FileSystem::write(TESTS_TMP_PATH . '/' . $filename, $content);
 
         $this->assertSame($expected, MimeType::fromFile(TESTS_TMP_PATH . '/' . $filename));
+    }
+
+    public function testTheExtensionOfAnotherNameCanBeUsed(): void
+    {
+        FileSystem::write(TESTS_TMP_PATH . '/phpA1b2C3', "# Title\n");
+
+        $this->assertSame('text/plain', MimeType::fromFile(TESTS_TMP_PATH . '/phpA1b2C3'));
+        $this->assertSame('text/markdown', MimeType::fromFile(TESTS_TMP_PATH . '/phpA1b2C3', 'md'));
     }
 
     /**
@@ -63,6 +71,9 @@ final class MimeTypeTest extends TestCase
         yield 'stylesheet' => ['style.css', "body {\n  color: red;\n}\n.a { margin: 0 }\n", 'text/css'];
         yield 'uppercase stylesheet extension' => ['STYLE.CSS', "body {\n  color: red;\n}\n", 'text/css'];
         yield 'script' => ['script.js', "function a() {\n  return 1;\n}\nconsole.log(a());\n", 'text/javascript'];
+        yield 'script containing HTML' => ['template.js', "const a = '<html><body>hi</body></html>';\n", 'text/javascript'];
+        yield 'empty stylesheet' => ['empty.css', '', 'text/css'];
+        yield 'type registered with a prefix' => ['song.flac', "fLaC\0\0\0\x22" . str_repeat("\0", 34), 'audio/x-flac'];
         yield 'module script' => ['module.mjs', "export const a = 1;\n", 'text/javascript'];
         yield 'module script with imports' => ['imports.mjs', "import a from './a.js';\nexport default a;\n", 'text/javascript'];
         yield 'TrueType font' => ['font.ttf', "\x00\x01\x00\x00\x00\x01\x00\x10\x00\x00\x00\x00head", 'font/ttf'];
@@ -84,7 +95,7 @@ final class MimeTypeTest extends TestCase
     public function testFromFileRejectsMissingFilesDirectoriesAndEmptyPaths(string $path): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('does not exist or is not readable');
+        $this->expectExceptionMessageIsOrContains('does not exist or is not readable');
         MimeType::fromFile($path);
     }
 

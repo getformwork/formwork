@@ -5,11 +5,13 @@ namespace Formwork\Utils;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Exception;
-use Formwork\Traits\StaticClass;
 use Formwork\Translations\Translation;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Helpers to parse, format and translate dates
+ */
 final class Date
 {
     use StaticClass;
@@ -80,9 +82,9 @@ final class Date
     ];
 
     /**
-     * Parse a date according to a given format (or the default format if not given) and return the timestamp
+     * Parse a date with the given format, or the default one, and return its timestamp
      *
-     * @param string               $date   The date string to parse
+     * @param string               $date   Date string to parse
      * @param array<string>|string $format Format(s) to try when parsing the date
      *
      * @throws InvalidArgumentException If the date cannot be parsed according to the given format
@@ -100,7 +102,7 @@ final class Date
     }
 
     /**
-     * Convert a format accepted by `date()` to its corresponding pattern.
+     * Convert a format accepted by `date()` to its corresponding pattern
      *
      * For instance, the format `d/m/Y \a\t h:i:s` is converted to `DD/MM/YYYY [at] hh:mm:ss`
      *
@@ -143,11 +145,11 @@ final class Date
     }
 
     /**
-     * Formats a `DateTimeInterface` object using the current translation for weekdays and months
+     * Format a `DateTimeInterface` object using the current translation for weekdays and months
      *
-     * @param DateTimeInterface $dateTime    The `DateTimeInterface` object to format
-     * @param string            $format      The format string accepted by `date()`
-     * @param Translation       $translation The translation object for localized strings
+     * @param DateTimeInterface $dateTime    `DateTimeInterface` object to format
+     * @param string            $format      Format string accepted by `date()`
+     * @param Translation       $translation Translation object for localized strings
      *
      * @throws RuntimeException If the date formatting fails due to a regex error
      */
@@ -168,15 +170,15 @@ final class Date
     }
 
     /**
-     * The same as `formatDateTime()` but takes a timestamp instead of a `DateTimeInterface` object
+     * Format a timestamp using the current translation for weekdays and months
      */
     public static function formatTimestamp(int $timestamp, string $format, Translation $translation): string
     {
-        return self::formatDateTime((new DateTimeImmutable())->setTimestamp($timestamp), $format, $translation);
+        return self::formatDateTime(new DateTimeImmutable()->setTimestamp($timestamp), $format, $translation);
     }
 
     /**
-     * Formats a `DateTimeInterface` object as a time distance from now
+     * Format a `DateTimeInterface` object as a time distance from now
      */
     public static function formatDateTimeAsDistance(DateTimeInterface $dateTime, Translation $translation): string
     {
@@ -213,11 +215,11 @@ final class Date
     }
 
     /**
-     * The same as `formatDateTimeAsDistance()` but takes a timestamp instead of a `DateTimeInterface` object
+     * Format a timestamp as a time distance from now
      */
     public static function formatTimestampAsDistance(int $timestamp, Translation $translation): string
     {
-        return self::formatDateTimeAsDistance((new DateTimeImmutable())->setTimestamp($timestamp), $translation);
+        return self::formatDateTimeAsDistance(new DateTimeImmutable()->setTimestamp($timestamp), $translation);
     }
 
     /**
@@ -258,7 +260,7 @@ final class Date
     }
 
     /**
-     * Return a human-readable string containing details about last `DateTimeImmutable` error
+     * Get a human-readable string with the details of the last `DateTimeImmutable` error
      */
     private static function getLastDateTimeError(): string
     {

@@ -77,14 +77,14 @@ final class PathTest extends TestCase
     public function testIsRelativeToRejectsRelativePaths(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$path must be an absolute path');
+        $this->expectExceptionMessageIsOrContains('$path must be an absolute path');
         Path::isRelativeTo('../foo/bar/baz', '/foo/bar');
     }
 
     public function testIsRelativeToRejectsRelativeBases(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$base must be an absolute path');
+        $this->expectExceptionMessageIsOrContains('$base must be an absolute path');
         Path::isRelativeTo('C:\foo\bar\baz', 'foo\bar');
     }
 
@@ -168,7 +168,7 @@ final class PathTest extends TestCase
     public function testNormalizeRejectsInvalidSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$separator must be a valid directory separator');
+        $this->expectExceptionMessageIsOrContains('$separator must be a valid directory separator');
         Path::normalize('some/path', 'invalid_separator');
     }
 
@@ -197,7 +197,7 @@ final class PathTest extends TestCase
     public function testJoinRejectsInvalidSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$separator must be a valid directory separator');
+        $this->expectExceptionMessageIsOrContains('$separator must be a valid directory separator');
         Path::join(['some', 'path'], 'invalid_separator');
     }
 
@@ -224,7 +224,7 @@ final class PathTest extends TestCase
     public function testResolveRejectsInvalidSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$separator must be a valid directory separator');
+        $this->expectExceptionMessageIsOrContains('$separator must be a valid directory separator');
         Path::resolve('some/path', 'some/base', 'invalid_separator');
     }
 
@@ -243,28 +243,28 @@ final class PathTest extends TestCase
     public function testMakeRelativeRejectsRelativePaths(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$path must be an absolute path');
+        $this->expectExceptionMessageIsOrContains('$path must be an absolute path');
         Path::makeRelative('relative/path', '/absolute/base');
     }
 
     public function testMakeRelativeRejectsRelativeBases(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$base must be an absolute path');
+        $this->expectExceptionMessageIsOrContains('$base must be an absolute path');
         Path::makeRelative('/absolute/path', 'relative/base');
     }
 
     public function testMakeRelativeRejectsInvalidSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$separator must be a valid directory separator');
+        $this->expectExceptionMessageIsOrContains('$separator must be a valid directory separator');
         Path::makeRelative('/some/path', '/some/base', 'invalid_separator');
     }
 
     public function testMakeRelativeRejectsIncompatibleDrives(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$path and $base must have a compatible drive letter');
+        $this->expectExceptionMessageIsOrContains('$path and $base must have a compatible drive letter');
         Path::makeRelative('C:\folder\file.txt', 'D:\folder', '\\');
     }
 
@@ -294,7 +294,7 @@ final class PathTest extends TestCase
     public function testDirnameRejectsInvalidSeparators(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('$separator must be a valid directory separator');
+        $this->expectExceptionMessageIsOrContains('$separator must be a valid directory separator');
         Path::dirname('some/path', 'invalid_separator');
     }
 

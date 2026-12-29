@@ -1,8 +1,8 @@
 <?php
 
-namespace Formwork\Tests\Unit\Traits\Fixtures;
+namespace Formwork\Tests\Unit\Utils\Fixtures;
 
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 
 final class StaticUtilityFixture
 {

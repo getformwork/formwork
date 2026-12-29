@@ -3,17 +3,19 @@
 namespace Formwork\Utils;
 
 use Formwork\Data\Contracts\Arrayable;
-use Formwork\Traits\StaticClass;
 use Stringable;
 use Traversable;
 use UnexpectedValueException;
 
+/**
+ * Helpers to work with arrays
+ */
 final class Arr
 {
     use StaticClass;
 
     /**
-     * Get data by key returning a default value if key is not present in a given array,
+     * Get a value by key, or the given default value if the key is not present,
      * using dot notation to traverse if literal key is not found
      *
      * @template TValue
@@ -39,7 +41,7 @@ final class Arr
     }
 
     /**
-     * Return whether a key is present in a given array, using dot notation to traverse
+     * Check if a key is present in an array, using dot notation to traverse it
      * if literal key is not found
      *
      * @template TValue
@@ -61,7 +63,7 @@ final class Arr
     }
 
     /**
-     * Set data by key using dot notation to traverse if literal key is not found
+     * Set a value by key, using dot notation to traverse the array if the literal key is not found
      *
      * @template TValue
      *
@@ -90,7 +92,7 @@ final class Arr
     }
 
     /**
-     * Remove data by key using dot notation to traverse if literal key is not found
+     * Remove a value by key, using dot notation to traverse the array if the literal key is not found
      *
      * @param array<array-key, mixed> $array
      */
@@ -158,7 +160,7 @@ final class Arr
     }
 
     /**
-     * Remove from an array all the occurrences of the given value
+     * Remove all the occurrences of the given value from an array
      *
      * @template TValue
      *
@@ -174,7 +176,7 @@ final class Arr
     }
 
     /**
-     * Remove a portion of the array and replace it with something else like `array_splice` but also preserve string keys from the replacement array
+     * Remove a portion of the array and replace it with something else, like `array_splice()`, but preserving the string keys of the replacement array
      *
      * @template TKey of array-key
      * @template TValue
@@ -230,8 +232,8 @@ final class Arr
      * @template TValue
      *
      * @param array<TKey,TValue> $array
-     * @param int                $fromIndex The source index to move from
-     * @param int                $toIndex   The destination index to move to
+     * @param int                $fromIndex Source index to move from
+     * @param int                $toIndex   Destination index to move to
      */
     public static function moveItem(array &$array, int $fromIndex, int $toIndex): void
     {
@@ -292,7 +294,7 @@ final class Arr
     }
 
     /**
-     * Get the index of the given value or null if not found
+     * Get the index of the given value or `null` if not found
      *
      * @param array<mixed> $array
      */
@@ -303,7 +305,7 @@ final class Arr
     }
 
     /**
-     * Get the key of the given value or null if not found
+     * Get the key of the given value or `null` if not found
      *
      * @template TKey of array-key
      * @template TValue
@@ -319,7 +321,7 @@ final class Arr
     }
 
     /**
-     * Return the duplicate items of the array
+     * Return the duplicate items of an array
      *
      * Values are compared strictly, the first occurrence of each one is not considered a duplicate
      *
@@ -334,34 +336,6 @@ final class Arr
     {
         // `array_unique()` is not used since it compares values as strings, and different objects with the same string representation would be considered duplicates
         return self::filter($array, fn($value, $key) => array_search($value, $array, true) !== $key);
-    }
-
-    /**
-     * Recursively append items from the second array that are missing in the first
-     *
-     * @template TKey of array-key
-     * @template TValue
-     *
-     * @param array<TKey, TValue> $array1
-     * @param array<TKey, TValue> $array2
-     *
-     * @return array<TKey, array<TValue>|TValue>
-     */
-    public static function appendMissing(array $array1, array $array2): array
-    {
-        foreach ($array1 as $key => $value) {
-            if (!is_array($value)) {
-                continue;
-            }
-            if (!array_key_exists($key, $array2)) {
-                continue;
-            }
-            if (!is_array($array2[$key])) {
-                continue;
-            }
-            $array1[$key] = self::appendMissing($array1[$key], $array2[$key]);
-        }
-        return $array1 + $array2;
     }
 
     /**
@@ -478,7 +452,7 @@ final class Arr
     }
 
     /**
-     * Return a random value from a given array
+     * Get a random value from an array
      *
      * @template TValue
      *
@@ -493,7 +467,7 @@ final class Arr
     }
 
     /**
-     * Return a given array with its values shuffled optionally preserving the key/value pairs
+     * Return an array with its values shuffled, optionally preserving the key/value pairs
      *
      * @template TKey of array-key
      * @template TValue
@@ -519,19 +493,6 @@ final class Arr
             $result[$key] = $array[$key];
         }
         return $result;
-    }
-
-    /**
-     * Return whether the given array is not empty and its keys are not sequential
-     *
-     * @param array<mixed> $array
-     *
-     * @deprecated since 2.4.0 Use built-in `!array_is_list()` instead
-     */
-    public static function isAssociative(array $array): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in !array_is_list() instead.', __METHOD__), E_USER_DEPRECATED);
-        return !array_is_list($array);
     }
 
     /**
@@ -611,62 +572,7 @@ final class Arr
     }
 
     /**
-     * Return whether every element of the array passes a test callback
-     *
-     * The key of each element is passed to the callback as second argument
-     *
-     * @param array<mixed> $array
-     */
-    public static function every(array $array, callable $callback): bool
-    {
-        foreach ($array as $key => $value) {
-            if (!$callback($value, $key)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Return whether some element of the array passes a test callback
-     *
-     * The key of each element is passed to the callback as second argument
-     *
-     * @param array<mixed> $array
-     */
-    public static function some(array $array, callable $callback): bool
-    {
-        foreach ($array as $key => $value) {
-            if ($callback($value, $key)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Find the first element of an array passing a test callback
-     *
-     * The key of each element is passed to the callback as second argument
-     *
-     * @template TValue
-     *
-     * @param array<array-key, TValue> $array
-     *
-     * @return ?TValue
-     */
-    public static function find(array $array, callable $callback): mixed
-    {
-        foreach ($array as $key => $value) {
-            if ($callback($value, $key)) {
-                return $value;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Extract an array of values corresponding to the specified key from the given array
+     * Extract an array of values corresponding to the given key from the given array
      *
      * The original array keys are preserved
      *
@@ -684,7 +590,7 @@ final class Arr
     }
 
     /**
-     * Group array items using the return value of the given callback
+     * Group the array items using the return value of the given callback
      *
      * @template TKey of array-key
      * @template TReturn of string|Stringable
@@ -714,7 +620,7 @@ final class Arr
     }
 
     /**
-     * Flatten array items up to the specified depth
+     * Flatten the array items up to the given depth
      *
      * @template TKey of array-key
      * @template TValue
@@ -768,12 +674,12 @@ final class Arr
      * @template TKey of array-key
      * @template TValue
      *
-     * @param array<TKey, TValue>                                    $array
-     * @param \SORT_ASC|\SORT_DESC                                   $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`.
-     * @param \SORT_NATURAL|\SORT_NUMERIC|\SORT_REGULAR|\SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`.
-     * @param array<TKey, mixed>|callable(TValue, TValue): int|null  $sortBy        A callback or second array of values used to sort the first
-     * @param                                                        $caseSensitive Whether to perform a case-sensitive sorting
-     * @param                                                        $preserveKeys  Whether to preserve array keys after sorting
+     * @param array<TKey, TValue>                                   $array
+     * @param SORT_ASC|SORT_DESC                                    $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`
+     * @param SORT_NATURAL|SORT_NUMERIC|SORT_REGULAR|SORT_STRING    $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`
+     * @param array<TKey, mixed>|callable(TValue, TValue): int|null $sortBy        Callback or second array of values used to sort the first
+     * @param                                                       $caseSensitive Whether to perform a case-sensitive sorting
+     * @param                                                       $preserveKeys  Whether to preserve the array keys after sorting
      *
      * @throws UnexpectedValueException If the direction parameter is not SORT_ASC or SORT_DESC
      * @throws UnexpectedValueException If the type parameter is not one of the supported sorting types
@@ -850,7 +756,7 @@ final class Arr
      *
      * @param list<array<mixed>> $arrays
      *
-     * @throws UnexpectedValueException
+     * @throws UnexpectedValueException If any of the elements is not an array
      *
      * @return list<list<mixed>>
      *
@@ -883,7 +789,7 @@ final class Arr
     }
 
     /**
-     * Try to convert the given object to array
+     * Try to convert the given object to an array
      *
      * @template TKey of array-key
      * @template TValue

@@ -3,10 +3,12 @@
 namespace Formwork\Utils;
 
 use Closure;
-use Formwork\Traits\StaticClass;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Helpers to work with strings
+ */
 final class Str
 {
     use StaticClass;
@@ -142,39 +144,6 @@ final class Str
     private const string INTERPOLATION_REGEX = '/(\\\)?{{([\-._a-z]+)\\\?}}/i';
 
     /**
-     * Return whether $haystack string starts with $needle
-     *
-     * @deprecated since 2.4.0 Use built-in `str_starts_with()` instead
-     */
-    public static function startsWith(string $haystack, string $needle): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in str_starts_with() instead.', __METHOD__), E_USER_DEPRECATED);
-        return str_starts_with($haystack, $needle);
-    }
-
-    /**
-     * Return whether $haystack string ends with $needle
-     *
-     * @deprecated since 2.4.0 Use built-in `str_ends_with()` instead
-     */
-    public static function endsWith(string $haystack, string $needle): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in str_ends_with() instead.', __METHOD__), E_USER_DEPRECATED);
-        return str_ends_with($haystack, $needle);
-    }
-
-    /**
-     * Return whether $haystack string contains $needle (the empty string is always contained)
-     *
-     * @deprecated since 2.4.0 Use built-in `str_contains()` instead
-     */
-    public static function contains(string $haystack, string $needle): bool
-    {
-        trigger_error(sprintf('%s() is deprecated since 2.4.0. Use built-in str_contains() instead.', __METHOD__), E_USER_DEPRECATED);
-        return str_contains($haystack, $needle);
-    }
-
-    /**
      * Return the portion of $haystack before the first occurrence of $needle
      */
     public static function before(string $haystack, string $needle): string
@@ -187,7 +156,7 @@ final class Str
     }
 
     /**
-     * Return the portion of $haystack before the last occurrence $needle
+     * Return the portion of $haystack before the last occurrence of $needle
      */
     public static function beforeLast(string $haystack, string $needle): string
     {
@@ -244,13 +213,15 @@ final class Str
      * The result is plain text: since entities are decoded, it can contain characters like `<` and `&`
      * and must be escaped when printed in HTML
      */
-    public static function removeHTML(string $string): string
+    public static function removeHtml(string $string): string
     {
         return html_entity_decode(strip_tags($string), ENT_QUOTES | ENT_HTML5, 'utf-8');
     }
 
     /**
-     * Make slug from a given string
+     * Make a slug from a given string
+     *
+     * @throws RuntimeException If the `mbstring` extension is not loaded or the conversion fails due to a regex error
      */
     public static function slug(string $string): string
     {
@@ -304,7 +275,7 @@ final class Str
     }
 
     /**
-     * Convert dot notation to brackets notation
+     * Convert the dot notation to the brackets notation
      */
     public static function dotNotationToBrackets(string $string): string
     {
@@ -313,10 +284,12 @@ final class Str
     }
 
     /**
-     * Interpolate values between `{{` and `}}` in a string using an array or a callback
+     * Interpolate the values between `{{` and `}}` in a string using an array or a callback
      *
-     * @param string                       $string The string containing interpolation sequences
+     * @param string                       $string String containing interpolation sequences
      * @param array<string, mixed>|Closure $data   Array of key-value pairs or callback function for interpolation
+     *
+     * @throws RuntimeException If the interpolation fails due to a regex error
      */
     public static function interpolate(string $string, array|Closure $data): string
     {
@@ -341,10 +314,10 @@ final class Str
     }
 
     /**
-     * Split a string in chunks of given length with a delimiter
+     * Split a string in chunks of the given length with a delimiter
      *
-     * @param int    $length    The length of each chunk
-     * @param string $delimiter The delimiter to use between chunks
+     * @param int    $length    Length of each chunk
+     * @param string $delimiter Delimiter to use between chunks
      *
      * @throws UnexpectedValueException If the length parameter is not greater than 0
      */
@@ -359,6 +332,8 @@ final class Str
     /**
      * Convert a string to dash-case
      *
+     * @throws RuntimeException If the conversion fails due to a regex error
+     *
      * @since 2.3.0
      */
     public static function toDashCase(string $string): string
@@ -371,6 +346,8 @@ final class Str
 
     /**
      * Convert a string to snake_case
+     *
+     * @throws RuntimeException If the conversion fails due to a regex error
      *
      * @since 2.3.0
      */

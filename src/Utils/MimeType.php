@@ -5,9 +5,11 @@ namespace Formwork\Utils;
 use DOMDocument;
 use DOMElement;
 use finfo;
-use Formwork\Traits\StaticClass;
 use RuntimeException;
 
+/**
+ * Helpers to detect MIME types and the extensions associated with them
+ */
 final class MimeType
 {
     use StaticClass;
@@ -20,7 +22,7 @@ final class MimeType
     /**
      * @var list<key-of<MimeType::MIME_TYPES>>
      */
-    private const array SAFE_PLAINTEXT_EXTENSIONS = ['css', 'js', 'mjs', 'html', 'htm', 'md', 'markdown', 'yaml', 'yml', 'json', 'csv', 'tsv'];
+    private const array SAFE_PLAINTEXT_EXTENSIONS = ['html', 'htm', 'md', 'markdown', 'yaml', 'yml', 'json', 'csv', 'tsv'];
 
     /**
      * Extension to MIME type mapping
@@ -1281,7 +1283,7 @@ final class MimeType
     ];
 
     /**
-     * Get MIME types from file extension
+     * Get the MIME type from a file extension
      */
     public static function fromExtension(string $extension): string
     {
@@ -1290,12 +1292,14 @@ final class MimeType
     }
 
     /**
-     * Get MIME type from a file
+     * Get the MIME type of a file
+     *
+     * @param string|null $extension Extension to use for the types which cannot be detected from the content, instead of the one of the file
      *
      * @throws RuntimeException If the given path is not a readable file
      * @throws RuntimeException If the `fileinfo` extension is not loaded
      */
-    public static function fromFile(string $file): string
+    public static function fromFile(string $file, ?string $extension = null): string
     {
         if ($file === '' || (!FileSystem::isFile($file, assertExists: false) || !FileSystem::isReadable($file, assertExists: false))) {
             throw new RuntimeException(sprintf('The file "%s" does not exist or is not readable', $file));
@@ -1309,21 +1313,21 @@ final class MimeType
             throw new RuntimeException(sprintf('%s() requires the extension "dom" to be enabled', __METHOD__));
         }
 
-        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($file);
+        $extension = strtolower($extension ?? FileSystem::extension($file));
 
-        $extension = strtolower(FileSystem::extension($file));
+        // The content of stylesheets and scripts is often mistaken for other languages
+        if (in_array($extension, ['css', 'js', 'mjs'], true)) {
+            return self::fromExtension($extension);
+        }
+
+        $mimeType = new finfo(FILEINFO_MIME_TYPE)->file($file);
 
         if ($mimeType === 'text/plain' && in_array($extension, self::SAFE_PLAINTEXT_EXTENSIONS, true)) {
             $mimeType = self::fromExtension($extension);
         }
 
-        // Fix type for CSS files with text/x-asm MIME type
-        if ($mimeType === 'text/x-asm' && $extension === 'css') {
-            $mimeType = self::fromExtension($extension);
-        }
-
-        // Fix type for JS files with text/x-java MIME type
-        if ($mimeType === 'text/x-java' && in_array($extension, ['js', 'mjs'], true)) {
+        // Fix types registered with and without the `x-` prefix, like audio/flac and audio/x-flac
+        if (str_replace('/x-', '/', (string) $mimeType) === str_replace('/x-', '/', self::fromExtension($extension))) {
             $mimeType = self::fromExtension($extension);
         }
 
@@ -1370,7 +1374,7 @@ final class MimeType
     }
 
     /**
-     * Get an array of extensions associated to the given MIME type
+     * Get the extensions associated with a MIME type
      *
      * @return array<string>
      */
@@ -1380,7 +1384,9 @@ final class MimeType
     }
 
     /**
-     * Get the extension associated to a MIME type
+     * Get the extension associated with a MIME type
+     *
+     * @return string|null Extension, or `null` if the MIME type is unknown
      */
     public static function toExtension(string $mimeType): ?string
     {
@@ -1388,7 +1394,7 @@ final class MimeType
     }
 
     /**
-     * Get an array of extensions associated to the corresponding MIME type
+     * Get the MIME types and the extensions associated with them
      *
      * @return array<string, string>
      */

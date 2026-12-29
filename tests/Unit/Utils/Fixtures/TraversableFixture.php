@@ -3,12 +3,12 @@
 namespace Formwork\Tests\Unit\Utils\Fixtures;
 
 use Formwork\Data\Traits\DataIterator;
-use Iterator;
+use IteratorAggregate;
 
 /**
- * @implements Iterator<array-key, ArrayableFixture|string>
+ * @implements IteratorAggregate<array-key, ArrayableFixture|string>
  */
-final class TraversableFixture implements Iterator
+final class TraversableFixture implements IteratorAggregate
 {
     use DataIterator;
 

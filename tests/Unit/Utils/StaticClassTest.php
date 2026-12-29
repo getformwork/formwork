@@ -1,10 +1,10 @@
 <?php
 
-namespace Formwork\Tests\Unit\Traits;
+namespace Formwork\Tests\Unit\Utils;
 
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Traits\Fixtures\StaticUtilityFixture;
-use Formwork\Traits\StaticClass;
+use Formwork\Tests\Unit\Utils\Fixtures\StaticUtilityFixture;
+use Formwork\Utils\StaticClass;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversTrait;
 
@@ -14,7 +14,7 @@ final class StaticClassTest extends TestCase
     public function testStaticClassesCannotBeInstantiated(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Cannot construct ' . StaticUtilityFixture::class . ', the class is static');
+        $this->expectExceptionMessageIsOrContains('Cannot construct ' . StaticUtilityFixture::class . ', the class is static');
         new StaticUtilityFixture();
     }
 

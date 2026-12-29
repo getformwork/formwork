@@ -84,7 +84,7 @@ final class ArrTest extends TestCase
     public function testSetReportsSegmentsThatAreNotArrays(array $data, string $key, string $message): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         Arr::set($data, $key, 'value');
     }
 
@@ -277,7 +277,7 @@ final class ArrTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot replace 1 items from offset 1: some keys in the replacement array are the same of the resulting array');
+        $this->expectExceptionMessageIsOrContains('Cannot replace 1 items from offset 1: some keys in the replacement array are the same of the resulting array');
         Arr::splice($data, 1, 1, ['country' => 'Canada']);
     }
 
@@ -445,46 +445,6 @@ final class ArrTest extends TestCase
         $this->assertSame([2 => $first], Arr::duplicates([$first, $second, $first]));
     }
 
-    public function testAppendMissingAddsOnlyTheMissingKeys(): void
-    {
-        $data = [
-            'theme'         => 'dark',
-            'notifications' => true,
-            'roles'         => ['admin', 'editor'],
-            'permissions'   => ['pages', 'files'],
-            'cache'         => [
-                'enabled'  => true,
-                'duration' => 3600,
-            ],
-        ];
-
-        $expected = [
-            'theme'         => 'dark',
-            'notifications' => true,
-            'roles'         => ['admin', 'editor', 'user'],
-            'permissions'   => ['pages', 'files'],
-            'cache'         => [
-                'enabled'  => true,
-                'duration' => 3600,
-            ],
-            'language' => 'en',
-        ];
-
-        $result = Arr::appendMissing($data, ['roles' => ['admin', 'editor', 'user'], 'language' => 'en', 'cache' => false]);
-        $this->assertSame($expected, $result);
-    }
-
-    public function testAppendMissingAddsOnlyMissingValuesRecursively(): void
-    {
-        $first = ['config' => ['enabled' => true]];
-        $second = ['config' => ['enabled' => false, 'cache' => true], 'extra' => 1];
-
-        $this->assertSame([
-            'config' => ['enabled' => true, 'cache' => true],
-            'extra'  => 1,
-        ], Arr::appendMissing($first, $second));
-    }
-
     public function testExcludingEveryValueLeavesAnEmptyArray(): void
     {
         // Test when all items are excluded
@@ -592,30 +552,6 @@ final class ArrTest extends TestCase
         $this->assertSame($expected, Arr::reject($data, fn($value, $key) => !str_contains($value, '@')));
     }
 
-    public function testEveryChecksThatAllItemsMatch(): void
-    {
-        $data = ['first', 'second', 'third',  'second'];
-
-        $this->assertTrue(Arr::every($data, fn($value) => is_string($value)));
-        $this->assertFalse(Arr::every($data, fn($value) => $value === 'second'));
-    }
-
-    public function testSomeChecksThatAnyItemMatches(): void
-    {
-        $data = ['first', 'second', 'third',  'second'];
-
-        $this->assertTrue(Arr::some($data, fn($value) => $value === 'second'));
-        $this->assertFalse(Arr::some($data, fn($value) => $value === 'fourth'));
-    }
-
-    public function testFindReturnsTheFirstMatchingItem(): void
-    {
-        $data = ['first', 'second', 'third',  'second'];
-
-        $this->assertSame('second', Arr::find($data, fn($value) => $value === 'second'));
-        $this->assertNull(Arr::find($data, fn($value) => $value === 'fourth'));
-    }
-
     public function testPluckTakesAValueFromEveryItem(): void
     {
         $data = [
@@ -672,7 +608,7 @@ final class ArrTest extends TestCase
     public function testFlattenRejectsNegativeDepths(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('expects a non-negative depth');
+        $this->expectExceptionMessageIsOrContains('expects a non-negative depth');
         Arr::flatten([], depth: -1);
     }
 
@@ -775,14 +711,14 @@ final class ArrTest extends TestCase
     public function testSortRejectsInvalidDirections(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('only accepts SORT_ASC and SORT_DESC as "direction" option');
+        $this->expectExceptionMessageIsOrContains('only accepts SORT_ASC and SORT_DESC as "direction" option');
         Arr::sort([], direction: $this->unchecked(123));
     }
 
     public function testSortRejectsInvalidTypes(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('only accepts SORT_REGULAR, SORT_NUMERIC, SORT_STRING and SORT_NATURAL as "type" option');
+        $this->expectExceptionMessageIsOrContains('only accepts SORT_REGULAR, SORT_NUMERIC, SORT_STRING and SORT_NATURAL as "type" option');
         Arr::sort([], type: $this->unchecked(123));
     }
 
@@ -802,7 +738,7 @@ final class ArrTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot sort array: the $sortBy array must have the same number of items as the array to sort');
+        $this->expectExceptionMessageIsOrContains('Cannot sort array: the $sortBy array must have the same number of items as the array to sort');
         Arr::sort($data, sortBy: []);
     }
 
@@ -820,7 +756,7 @@ final class ArrTest extends TestCase
         ];
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot sort array: key "test" from the $sortBy array is not present in the array to sort');
+        $this->expectExceptionMessageIsOrContains('Cannot sort array: key "test" from the $sortBy array is not present in the array to sort');
         Arr::sort($data, sortBy: ['roles' => 0, 'permissions' => 1, 'cache' => 2, 'notifications' => 3, 'test' => 4]);
     }
 
@@ -863,7 +799,7 @@ final class ArrTest extends TestCase
     public function testFromRejectsInvalidTypes(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot convert to array an object of type string');
+        $this->expectExceptionMessageIsOrContains('Cannot convert to array an object of type string');
         Arr::from('invalid_value');
     }
 
@@ -908,7 +844,7 @@ final class ArrTest extends TestCase
     public function testZipRejectsNonArrays(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('All elements of the $arrays parameter must be arrays');
+        $this->expectExceptionMessageIsOrContains('All elements of the $arrays parameter must be arrays');
         /** @phpstan-ignore argument.type */
         Arr::zip([['a'], 'invalid_value']);
     }
@@ -1001,17 +937,6 @@ final class ArrTest extends TestCase
     public function testNthIgnoresTheKeys(): void
     {
         $this->assertSame(6, Arr::nth(['x' => 5, 'y' => 6], 1));
-    }
-
-    public function testAppendMissingSkipsValuesThatCannotBeMergedBeforeRecursing(): void
-    {
-        $this->assertSame(
-            ['scalar' => 1, 'missing' => [], 'replaced' => [], 'nested' => ['a' => 1, 'b' => 2]],
-            Arr::appendMissing(
-                ['scalar' => 1, 'missing' => [], 'replaced' => [], 'nested' => ['a' => 1]],
-                ['scalar' => 2, 'replaced' => 'text', 'nested' => ['b' => 2]],
-            ),
-        );
     }
 
     public function testShuffleChangesTheOrderOfTheValues(): void

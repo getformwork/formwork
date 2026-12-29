@@ -2,9 +2,11 @@
 
 namespace Formwork\Utils;
 
-use Formwork\Traits\StaticClass;
 use InvalidArgumentException;
 
+/**
+ * Helpers to work with paths
+ */
 final class Path
 {
     use StaticClass;
@@ -20,7 +22,7 @@ final class Path
     private const string SEPARATORS_REGEX = '~[/\\\]+~';
 
     /**
-     * Return whether a path is absolute
+     * Check if a path is absolute
      */
     public static function isAbsolute(string $path): bool
     {
@@ -28,7 +30,7 @@ final class Path
     }
 
     /**
-     * Return whether a directory separator is valid
+     * Check if a directory separator is valid
      */
     public static function isSeparator(string $separator): bool
     {
@@ -36,7 +38,7 @@ final class Path
     }
 
     /**
-     * Return whether an absolute path is relative to a given absolute base
+     * Check if an absolute path is relative to a given absolute base
      *
      * @throws InvalidArgumentException If the path parameter is not an absolute path
      * @throws InvalidArgumentException If the base parameter is not an absolute path
@@ -201,7 +203,7 @@ final class Path
     }
 
     /**
-     * Return drive letter from $path after removing it
+     * Remove the drive letter from a path and return it
      */
     private static function dropDriveLetter(string &$path): string
     {

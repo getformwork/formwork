@@ -71,7 +71,7 @@ final class FileSystemTest extends TestCase
     {
         NativeFunctionsFixture::disable('cwd');
         $this->expectException(FileSystemException::class);
-        $this->expectExceptionMessage('Cannot get current working directory');
+        $this->expectExceptionMessageIsOrContains('Cannot get current working directory');
         FileSystem::cwd();
     }
 
@@ -279,7 +279,7 @@ final class FileSystemTest extends TestCase
         posix_mkfifo(TESTS_TMP_PATH . '/myfifo', 0o600);
 
         $this->expectException(FileSystemException::class);
-        $this->expectExceptionMessage('unsupported file type');
+        $this->expectExceptionMessageIsOrContains('unsupported file type');
 
         try {
             FileSystem::delete(TESTS_TMP_PATH . '/myfifo');
@@ -339,7 +339,7 @@ final class FileSystemTest extends TestCase
     public function testCopyDirectoryRejectsDestinationsInsideTheSource(string $destination): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Utils\FileSystem::copyDirectory() cannot copy a directory into itself');
+        $this->expectExceptionMessageIsOrContains('Formwork\Utils\FileSystem::copyDirectory() cannot copy a directory into itself');
         FileSystem::copyDirectory(TESTS_TMP_PATH . '/dir', TESTS_TMP_PATH . $destination, overwrite: true);
     }
 
@@ -412,7 +412,7 @@ final class FileSystemTest extends TestCase
         chmod(TESTS_TMP_PATH . '/sample.txt', $mode & ~0o444);
 
         $this->expectException(FileSystemException::class);
-        $this->expectExceptionMessage('Cannot read "' . TESTS_TMP_PATH . '/sample.txt": file exists but is not readable');
+        $this->expectExceptionMessageIsOrContains('Cannot read "' . TESTS_TMP_PATH . '/sample.txt": file exists but is not readable');
         FileSystem::read(TESTS_TMP_PATH . '/sample.txt');
 
         chmod(TESTS_TMP_PATH . '/sample.txt', $mode);
@@ -534,7 +534,7 @@ final class FileSystemTest extends TestCase
         chmod(TESTS_TMP_PATH . '/sample.txt', $mode & ~0o222);
 
         $this->expectException(FileSystemException::class);
-        $this->expectExceptionMessage('Cannot write "' . TESTS_TMP_PATH . '/sample.txt": file exists but is not writable');
+        $this->expectExceptionMessageIsOrContains('Cannot write "' . TESTS_TMP_PATH . '/sample.txt": file exists but is not writable');
         FileSystem::write(TESTS_TMP_PATH . '/sample.txt', 'Hello, World!');
 
         chmod(TESTS_TMP_PATH . '/sample.txt', $mode);
@@ -597,7 +597,7 @@ final class FileSystemTest extends TestCase
     public function testShorthandToBytesRejectsInvalidValues(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid shorthand bytes notation "1T"');
+        $this->expectExceptionMessageIsOrContains('Invalid shorthand bytes notation "1T"');
         FileSystem::shorthandToBytes('1T');
     }
 
@@ -624,7 +624,7 @@ final class FileSystemTest extends TestCase
     public function testInvalidArgumentsAreRejected(string $method, array $arguments, string $exception, string $message): void
     {
         $this->expectException($exception);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $this->callFileSystem($method, $arguments);
     }
@@ -696,7 +696,7 @@ final class FileSystemTest extends TestCase
         NativeFunctionsFixture::disable($disabledFunction);
 
         $this->expectException(FileSystemException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $this->callFileSystem($method, $arguments);
     }

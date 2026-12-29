@@ -187,7 +187,7 @@ final class StrTest extends TestCase
     public function testChunkRejectsNonPositiveLengths(int $length): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('$length must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('$length must be greater than 0');
 
         Str::chunk('Hello, world!', $length, ' ');
     }
@@ -203,7 +203,7 @@ final class StrTest extends TestCase
 
     public function testRemoveHTMLStripsTagsAndDecodesEntities(): void
     {
-        $this->assertSame('"User\'s" <b> & co', Str::removeHTML('<p>&quot;User&apos;s&quot; &lt;b&gt; <em>&amp;</em> co</p>'));
+        $this->assertSame('"User\'s" <b> & co', Str::removeHtml('<p>&quot;User&apos;s&quot; &lt;b&gt; <em>&amp;</em> co</p>'));
     }
 
     public function testCamelCaseJoinsSnakeAndDashCaseWords(): void

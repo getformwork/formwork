@@ -45,7 +45,7 @@ final class DateTest extends TestCase
     public function testToTimestampRejectsInvalidDates(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid date "invalid-date"');
+        $this->expectExceptionMessageIsOrContains('Invalid date "invalid-date"');
         Date::toTimestamp('invalid-date', 'Y-m-d');
     }
 
@@ -84,7 +84,7 @@ final class DateTest extends TestCase
     public function testToTimestampErrorMentionsTheInvalidDate(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid date "abc"');
+        $this->expectExceptionMessageIsOrContains('Invalid date "abc"');
         Date::toTimestamp('abc', 'Y-m-d');
     }
 
@@ -93,7 +93,7 @@ final class DateTest extends TestCase
         $this->assertSame(1869436800, Date::toTimestamp('29/03/2029', ['Y-m-d', 'd/m/Y', 'm.d.Y']));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid date "29.03.2029-extra"');
+        $this->expectExceptionMessageIsOrContains('Invalid date "29.03.2029-extra"');
         Date::toTimestamp('29.03.2029-extra', ['Y-m-d', 'd/m/Y']);
     }
 
@@ -196,7 +196,7 @@ final class DateTest extends TestCase
     public function testDateErrorsDescribeEachProblemWithItsPositions(string $date, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         Date::toTimestamp($date, 'Y-m-d');
     }

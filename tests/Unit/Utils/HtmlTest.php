@@ -46,7 +46,7 @@ final class HtmlTest extends TestCase
     public function testTagRejectsVoidElementsWithContent(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Cannot set tag content, <img> is a void element');
+        $this->expectExceptionMessageIsOrContains('Cannot set tag content, <img> is a void element');
         Html::tag('img', [], 'Content');
     }
 
