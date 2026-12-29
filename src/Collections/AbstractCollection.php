@@ -1,24 +1,30 @@
 <?php
 
-namespace Formwork\Data;
+namespace Formwork\Collections;
 
 use Closure;
 use Countable;
+use Formwork\Collections\Attributes\Collection as CollectionAttribute;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataCountableIterator;
 use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
-use Iterator;
+use InvalidArgumentException;
+use IteratorAggregate;
 use LogicException;
+use ReflectionClass;
+use Stringable;
 
 /**
- * @implements Iterator<int|string, T>
+ * Base class of all collections, with the methods to filter, sort and transform their items
+ *
+ * @implements IteratorAggregate<int|string, T>
  *
  * @template T
  */
-abstract class AbstractCollection implements Arrayable, Countable, Iterator
+abstract class AbstractCollection implements Arrayable, Countable, IteratorAggregate
 {
     /** @use DataCountableIterator<array<int|string, T>> */
     use DataCountableIterator;
@@ -35,19 +41,16 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     protected array $data = [];
 
     /**
-     * Whether the collection is associative
+     * Definition of this collection, or `null` to use the one of its class
      */
-    protected bool $associative = false;
+    protected ?CollectionAttribute $definition = null;
 
     /**
-     * The type of collection data
+     * Definitions given by the attributes of the classes
+     *
+     * @var array<class-string<self<mixed>>, CollectionAttribute>
      */
-    protected ?string $dataType = null;
-
-    /**
-     * Whether the collection is mutable
-     */
-    protected bool $mutable = false;
+    private static array $classDefinitions = [];
 
     /**
      * @param array<int|string, T> $data
@@ -64,7 +67,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             ));
         }
 
-        if (($dataType = $this->dataType) !== null && !Arr::every($data, fn($value) => Constraint::isOfType($value, $dataType, unionTypes: true))) {
+        if (($dataType = $this->dataType()) !== null && !array_all($data, fn($value) => Constraint::isOfType($value, $dataType, unionTypes: true))) {
             throw new LogicException('Typed collections cannot be created from data of different types');
         }
 
@@ -72,39 +75,44 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection is associative
+     * Check if the collection is associative
      */
     public function isAssociative(): bool
     {
-        return $this->associative;
+        return $this->definition()->associative ?? false;
     }
 
     /**
-     * Return whether the collection is mutable
+     * Check if the collection is mutable
      */
     public function isMutable(): bool
     {
-        return $this->mutable;
+        return $this->definition()->mutable ?? false;
     }
 
     /**
-     * Return whether the collection is typed
+     * Check if the collection is typed
      */
     public function isTyped(): bool
     {
-        return $this->dataType !== null;
+        return $this->dataType() !== null;
     }
 
     /**
      * Get the data type
+     *
+     * @return string|null Data type, or `null` if any value is accepted
      */
     public function dataType(): ?string
     {
-        return $this->dataType;
+        $dataType = $this->definition()->dataType;
+
+        // Any value is `mixed`, so there is nothing to check
+        return $dataType === 'mixed' ? null : $dataType;
     }
 
     /**
-     * Return whether collection is empty
+     * Check if the collection is empty
      */
     public function isEmpty(): bool
     {
@@ -112,7 +120,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return the collection item at the specified index
+     * Get the collection item at the given index
      *
      * @return T|null
      */
@@ -122,7 +130,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return the collection item at the specified index
+     * Get the collection item at the given index
      *
      * A negative index starts from the last item
      *
@@ -134,7 +142,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return first collection item
+     * Get the first collection item
      *
      * @return T|null
      */
@@ -144,7 +152,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return last collection item
+     * Get the last collection item
      *
      * @return T|null
      */
@@ -154,7 +162,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return a random item or a given default value if the collection is empty
+     * Get a random item or the given default value if the collection is empty
      *
      * @param T|null $default
      *
@@ -218,7 +226,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the collection contains the given value
+     * Check if the collection contains the given value
      */
     public function contains(mixed $value): bool
     {
@@ -226,19 +234,19 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether the given callback returns `true` for every item in the collection
+     * Check if the given callback returns `true` for every item in the collection
      */
     public function every(callable $callback): bool
     {
-        return Arr::every($this->data, $callback);
+        return array_all($this->data, $callback);
     }
 
     /**
-     * Return whether the given callback returns `true` for some item in the collection
+     * Check if the given callback returns `true` for any item in the collection
      */
     public function some(callable $callback): bool
     {
-        return Arr::some($this->data, $callback);
+        return array_any($this->data, $callback);
     }
 
     /**
@@ -248,7 +256,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      */
     public function find(callable $callback): mixed
     {
-        return Arr::find($this->data, $callback);
+        return array_find($this->data, $callback);
     }
 
     /**
@@ -387,11 +395,11 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
      *
      * Keys are preserved by default in associative collections
      *
-     * @param \SORT_ASC|\SORT_DESC                                   $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`.
-     * @param \SORT_NATURAL|\SORT_NUMERIC|\SORT_REGULAR|\SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`.
-     * @param array<mixed>|callable|null                             $sortBy        A callback or second array of values used to sort the first
-     * @param                                                        $caseSensitive Whether to perform a case-sensitive sorting
-     * @param                                                        $preserveKeys  Whether to preserve array keys after sorting. If `null`, keys are preserved only in associative collections
+     * @param SORT_ASC|SORT_DESC                                 $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`
+     * @param SORT_NATURAL|SORT_NUMERIC|SORT_REGULAR|SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`
+     * @param array<mixed>|callable|null                         $sortBy        Callback or second array of values used to sort the first
+     * @param                                                    $caseSensitive Whether to perform a case-sensitive sorting
+     * @param                                                    $preserveKeys  Whether to preserve the array keys after sorting. If `null`, keys are preserved only in associative collections
      */
     public function sort(
         int $direction = SORT_ASC,
@@ -413,7 +421,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Group collection items using a callback
+     * Group the collection items using a callback
      *
      * @return array<string, list<T>>
      */
@@ -423,7 +431,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Extract an associative array of values corresponding to the specified key from the collection items
+     * Extract an associative array of values corresponding to the given key from the collection items
      *
      * Typed collections should implement their own version of this method, optimised for their data type
      *
@@ -436,7 +444,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Extract a list of values corresponding to the specified key from the collection items
+     * Extract a list of values corresponding to the given key from the collection items
      *
      * This method is similar to `extract()` but does not preserve keys
      *
@@ -448,7 +456,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Flatten the collection items up to the specified depth
+     * Flatten the collection items up to the given depth
      */
     public function flatten(int $depth = PHP_INT_MAX): static
     {
@@ -460,48 +468,48 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     /**
      * Filter the collection using the key from each item
      *
-     * @throws LogicException If unexpected third argument is passed or if filter is unknown
+     * Conditions are the same of queries, so values are compared without the implicit conversions of PHP
+     *
+     * @param mixed ...$condition Operator and value, or only the value to compare with `=`, which is `true` by default. A closure receiving the value can be used instead
+     *
+     * @throws InvalidArgumentException If the condition is not valid
+     *
+     * @see Criteria::where()
      */
-    public function filterBy(string $key, mixed $value = true, mixed $comparison = null): static
+    public function filterBy(string $key, mixed ...$condition): static
     {
         $values = $this->extract($key);
+        $condition = $condition === [] ? [true] : array_values($condition);
 
-        $args = func_num_args();
-
-        if ($value instanceof Closure) {
-            if ($args > 2) {
-                throw new LogicException(sprintf('Unexpected third argument passed to %s()', __METHOD__));
+        if ($condition[0] instanceof Closure) {
+            if (count($condition) > 1) {
+                throw new InvalidArgumentException(sprintf('Unexpected third argument passed to %s()', __METHOD__));
             }
-            $values = Arr::map($values, $value);
-            $parameters = [Constraint::isEqualTo(...), true, true];
+
+            return $this->filter(fn($v, $k) => $condition[0]($values[$k], $k) === true);
         }
 
-        if ($args > 2) {
-            $parameters = match ($value) {
-                'equalTo', '=='              => [Constraint::isEqualTo(...), $comparison, false],
-                'notEqualTo', '!='           => [Constraint::isNotEqualTo(...), $comparison, false],
-                'strictlyEqualTo', '==='     => [Constraint::isEqualTo(...), $comparison, true],
-                'strictlyNotEqualTo', '!=='  => [Constraint::isNotEqualTo(...), $comparison, true],
-                'greaterThan', '>'           => [Constraint::isGreaterThan(...), $comparison],
-                'greaterThanOrEqualTo', '>=' => [Constraint::isGreaterThanOrEqualTo(...), $comparison],
-                'lessThan', '<'              => [Constraint::isLessThan(...), $comparison],
-                'lessThanOrEqualTo', '<='    => [Constraint::isLessThanOrEqualTo(...), $comparison],
-                default                      => throw new LogicException(sprintf('Unknown filter "%s"', $value)),
-            };
+        $criteria = new Criteria()->where($key, ...$condition);
+
+        // Dates would be ordered as they are displayed
+        if (count($condition) > 1 && in_array($condition[0], ['<', '<=', '>', '>='], true) && array_any($values, static fn(mixed $value): bool => is_object($value))) {
+            throw new InvalidArgumentException(sprintf('Objects cannot be compared with the operator "%s", use a closure or a query instead', $condition[0]));
         }
 
-        [$filter, $comparison, $strict] = array_replace([Constraint::isEqualTo(...), $value, false], $parameters ?? []);
-
-        return $this->filter(fn($v, $k) => $filter($values[$k], $comparison, $strict));
+        return $this->filter(fn($v, $k) => $criteria->match(
+            $values[$k] === null ? [] : [$key => $values[$k]],
+            static fn(): mixed => $values[$k],
+            static fn(string $field, mixed $value): mixed => $value instanceof Stringable ? (string) $value : $value,
+        ));
     }
 
     /**
      * Sort the collection using the given key from each item
      *
-     * @param \SORT_ASC|\SORT_DESC                                   $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`.
-     * @param \SORT_NATURAL|\SORT_NUMERIC|\SORT_REGULAR|\SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`.
-     * @param                                                        $caseSensitive Whether to perform a case-sensitive sorting
-     * @param                                                        $preserveKeys  Whether to preserve array keys after sorting
+     * @param SORT_ASC|SORT_DESC                                 $direction     Direction of sorting. Possible values are `SORT_ASC` and `SORT_DESC`
+     * @param SORT_NATURAL|SORT_NUMERIC|SORT_REGULAR|SORT_STRING $type          Type of sorting. Possible values are `SORT_NATURAL`, `SORT_NUMERIC`, `SORT_REGULAR` and `SORT_STRING`
+     * @param                                                    $caseSensitive Whether to perform a case-sensitive sorting
+     * @param                                                    $preserveKeys  Whether to preserve the array keys after sorting
      */
     public function sortBy(
         string $key,
@@ -535,7 +543,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     {
         $collection = $this->clone();
         $collection->data = array_combine($this->extract($key, $default), $collection->data);
-        $collection->associative = true;
+        $collection->definition = new CollectionAttribute($this->dataType(), associative: true, mutable: $this->isMutable());
         return $collection;
     }
 
@@ -553,8 +561,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
         $collection = $this->clone();
 
         foreach ($values as $value) {
-            if ($this->dataType !== null && !Constraint::isOfType($value, $this->dataType, unionTypes: true)) {
-                throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType, get_debug_type($value)));
+            if ($this->dataType() !== null && !Constraint::isOfType($value, $this->dataType(), unionTypes: true)) {
+                throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType(), get_debug_type($value)));
             }
 
             if (!$collection->contains($value)) {
@@ -668,8 +676,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             throw new LogicException('Values can be added only to mutable and non-associative collections');
         }
 
-        if ($this->dataType !== null && !Constraint::isOfType($value, $this->dataType, unionTypes: true)) {
-            throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType, get_debug_type($value)));
+        if ($this->dataType() !== null && !Constraint::isOfType($value, $this->dataType(), unionTypes: true)) {
+            throw new LogicException(sprintf('Value must be of type %s to be added, %s given', $this->dataType(), get_debug_type($value)));
         }
 
         $this->data[] = $value;
@@ -717,14 +725,20 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
 
     /**
      * Move a collection item from the given index to another
+     *
+     * @throws LogicException If the collection is not mutable
      */
     public function moveItem(int $fromIndex, int $toIndex): void
     {
+        if (!$this->isMutable()) {
+            throw new LogicException('Items can be moved only in mutable collections');
+        }
+
         Arr::moveItem($this->data, $fromIndex, $toIndex);
     }
 
     /**
-     * Return whether the collection has an item with the given key
+     * Check if the collection has an item with the given key
      *
      * @throws LogicException If the collection is not associative
      */
@@ -736,7 +750,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
         return Arr::has($this->data, $key);
     }
 
-    /** Get a collection item by the given key
+    /**
+     * Get a collection item by key
      *
      * A default value is returned if the item is not present
      *
@@ -771,8 +786,8 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
             throw new LogicException('Values can be set only to associative and mutable collections');
         }
 
-        if ($this->dataType !== null && !Constraint::isOfType($value, $this->dataType, unionTypes: true)) {
-            throw new LogicException(sprintf('Value must be of type %s, %s given', $this->dataType, get_debug_type($value)));
+        if ($this->dataType() !== null && !Constraint::isOfType($value, $this->dataType(), unionTypes: true)) {
+            throw new LogicException(sprintf('Value must be of type %s, %s given', $this->dataType(), get_debug_type($value)));
         }
 
         if ($this->dataType() !== 'array') {
@@ -798,7 +813,7 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Merge another collection into the current
+     * Merge another collection into the current one
      *
      * @param self<T> ...$collection
      *
@@ -821,8 +836,40 @@ abstract class AbstractCollection implements Arrayable, Countable, Iterator
         $this->data = [...$this->data, ...$collection->data];
     }
 
+    /**
+     * @return array<array-key, mixed>
+     */
     public function toArray(): array
     {
         return $this->data;
+    }
+
+    /**
+     * Get the definition of the collection
+     */
+    private function definition(): CollectionAttribute
+    {
+        return $this->definition ??= self::$classDefinitions[static::class] ??= self::resolveClassDefinition(static::class);
+    }
+
+    /**
+     * Get the definition from the attributes of the given class and of its parents
+     *
+     * @param class-string<self<mixed>> $class
+     */
+    private static function resolveClassDefinition(string $class): CollectionAttribute
+    {
+        $dataType = $associative = $mutable = null;
+
+        for ($reflectionClass = new ReflectionClass($class); $reflectionClass !== false; $reflectionClass = $reflectionClass->getParentClass()) {
+            foreach ($reflectionClass->getAttributes(CollectionAttribute::class) as $reflectionAttribute) {
+                $attribute = $reflectionAttribute->newInstance();
+                $dataType ??= $attribute->dataType;
+                $associative ??= $attribute->associative;
+                $mutable ??= $attribute->mutable;
+            }
+        }
+
+        return new CollectionAttribute($dataType, $associative, $mutable);
     }
 }

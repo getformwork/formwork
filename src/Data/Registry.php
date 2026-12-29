@@ -1,11 +1,14 @@
 <?php
 
-namespace Formwork\Log;
+namespace Formwork\Data;
 
 use Formwork\Parsers\Json;
 use Formwork\Utils\FileSystem;
 use UnexpectedValueException;
 
+/**
+ * Stores values by key in a file
+ */
 class Registry
 {
     /**
@@ -26,11 +29,11 @@ class Registry
     protected bool $saved = false;
 
     public function __construct(
-        protected string $filename,
+        protected readonly string $path,
     ) {}
 
     /**
-     * Save the registry on instance destruction
+     * Save the registry when the instance is destroyed
      */
     public function __destruct()
     {
@@ -40,7 +43,7 @@ class Registry
     }
 
     /**
-     * Return whether the registry has changes that are not saved yet
+     * Check if the registry has changes that are not saved yet
      *
      * @since 2.3.18
      */
@@ -50,7 +53,7 @@ class Registry
     }
 
     /**
-     * Return whether a key is in the registry
+     * Check if a key is in the registry
      */
     public function has(string $key): bool
     {
@@ -59,7 +62,9 @@ class Registry
     }
 
     /**
-     * Get a key from the registry
+     * Get a value from the registry
+     *
+     * @throws UnexpectedValueException If the key is undefined
      */
     public function get(string $key): mixed
     {
@@ -71,7 +76,7 @@ class Registry
     }
 
     /**
-     * Add a key to the registry
+     * Set a value in the registry
      */
     public function set(string $key, mixed $value): void
     {
@@ -81,7 +86,7 @@ class Registry
     }
 
     /**
-     * Remove a key from the registry
+     * Remove a value from the registry
      */
     public function remove(string $key): void
     {
@@ -93,20 +98,20 @@ class Registry
     }
 
     /**
-     * Save the registry to file
+     * Save the registry to its file
      */
     public function save(): void
     {
         $this->load();
-        if (!FileSystem::isDirectory($directory = dirname($this->filename), assertExists: false)) {
+        if (!FileSystem::isDirectory($directory = dirname($this->path), assertExists: false)) {
             FileSystem::createDirectory($directory, true);
         }
-        Json::encodeToFile($this->storage, $this->filename);
+        Json::encodeToFile($this->storage, $this->path);
         $this->saved = true;
     }
 
     /**
-     * Convert the registry to array
+     * Convert the registry to an array
      *
      * @return array<string, mixed>
      */
@@ -117,15 +122,15 @@ class Registry
     }
 
     /**
-     * Load the registry from file
+     * Load the registry from its file
      */
     private function load(): void
     {
         if ($this->loaded) {
             return;
         }
-        if (FileSystem::exists($this->filename)) {
-            $this->storage = Json::parseFile($this->filename);
+        if (FileSystem::exists($this->path)) {
+            $this->storage = Json::parseFile($this->path);
         }
         $this->saved = true;
         $this->loaded = true;

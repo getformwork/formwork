@@ -1,11 +1,11 @@
 <?php
 
-namespace Formwork\Tests\Unit\Traits;
+namespace Formwork\Tests\Unit\Data\Traits;
 
 use BadMethodCallException;
+use Formwork\Data\Traits\Methods;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Traits\Fixtures\ObjectWithMethodsFixture;
-use Formwork\Traits\Methods;
+use Formwork\Tests\Unit\Data\Fixtures\ObjectWithMethodsFixture;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use RuntimeException;
 
@@ -62,7 +62,7 @@ final class MethodsTest extends TestCase
         $objectWithMethods = new ObjectWithMethodsFixture(['defined' => static fn() => null]);
 
         $this->expectException(BadMethodCallException::class);
-        $this->expectExceptionMessage('Call to undefined method ' . ObjectWithMethodsFixture::class . '::missing()');
+        $this->expectExceptionMessageIsOrContains('Call to undefined method ' . ObjectWithMethodsFixture::class . '::missing()');
         $objectWithMethods->missing();
     }
 
@@ -81,7 +81,7 @@ final class MethodsTest extends TestCase
         }]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('method failed');
+        $this->expectExceptionMessageIsOrContains('method failed');
         $objectWithMethods->fail();
     }
 

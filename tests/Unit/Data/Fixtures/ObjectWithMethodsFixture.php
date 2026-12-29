@@ -1,9 +1,9 @@
 <?php
 
-namespace Formwork\Tests\Unit\Traits\Fixtures;
+namespace Formwork\Tests\Unit\Data\Fixtures;
 
 use Closure;
-use Formwork\Traits\Methods;
+use Formwork\Data\Traits\Methods;
 
 final class ObjectWithMethodsFixture
 {

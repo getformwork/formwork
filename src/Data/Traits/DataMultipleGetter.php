@@ -3,6 +3,8 @@
 namespace Formwork\Data\Traits;
 
 /**
+ * Provides the methods to get data from multiple keys
+ *
  * @template TData of array<string, mixed> = array<string, mixed>
  */
 trait DataMultipleGetter
@@ -11,19 +13,13 @@ trait DataMultipleGetter
     use DataGetter;
 
     /**
-     * Return whether multiple keys are present
+     * Check if multiple keys are present
      *
      * @param list<key-of<TData>> $keys
      */
     public function hasMultiple(array $keys): bool
     {
-        foreach ($keys as $key) {
-            if (!$this->has($key)) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all($keys, fn(string $key) => $this->has($key));
     }
 
     /**

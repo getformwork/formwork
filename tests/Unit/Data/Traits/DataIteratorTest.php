@@ -20,4 +20,18 @@ final class DataIteratorTest extends TestCase
         }
         $this->assertSame($data, $iteratedData);
     }
+
+    public function testIterationsCanBeNested(): void
+    {
+        $fixture = new DataIteratorFixture(['a' => '1', 'b' => '2']);
+
+        $pairs = [];
+        foreach ($fixture as $outerKey => $outerValue) {
+            foreach ($fixture as $innerValue) {
+                $pairs[] = "{$outerKey}:{$outerValue}{$innerValue}";
+            }
+        }
+
+        $this->assertSame(['a:11', 'a:12', 'b:21', 'b:22'], $pairs);
+    }
 }

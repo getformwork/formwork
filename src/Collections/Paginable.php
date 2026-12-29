@@ -1,17 +1,16 @@
 <?php
 
-namespace Formwork\Data\Contracts;
-
-use Formwork\Data\AbstractCollection;
-use Formwork\Data\Pagination;
+namespace Formwork\Collections;
 
 /**
+ * Interface for collections which can be paginated
+ *
  * @template T
  */
 interface Paginable
 {
     /**
-     * Return the pagination for the collection
+     * Get the pagination for the collection
      *
      * @return Pagination<T>
      */

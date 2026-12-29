@@ -5,6 +5,8 @@ namespace Formwork\Data\Traits;
 use Countable;
 
 /**
+ * Counts the data of an object
+ *
  * @phpstan-require-implements Countable
  *
  * @template TData of array<int|string, mixed> = array<int|string, mixed>

@@ -1,11 +1,13 @@
 <?php
 
-namespace Formwork\Data;
+namespace Formwork\Collections;
 
 use Formwork\Utils\Constraint;
 use InvalidArgumentException;
 
 /**
+ * Splits a collection into numbered pages of the same length
+ *
  * @template T
  */
 class Pagination
@@ -31,7 +33,7 @@ class Pagination
      */
     public function __construct(
         AbstractCollection $collection,
-        protected int $length,
+        protected readonly int $length,
     ) {
         if ($this->length <= 0) {
             throw new InvalidArgumentException('Pagination length must be greater than 0');
@@ -41,7 +43,7 @@ class Pagination
     }
 
     /**
-     * Get current page
+     * Get the current page
      */
     public function currentPage(): int
     {
@@ -57,7 +59,7 @@ class Pagination
     }
 
     /**
-     * Get pagination length
+     * Get the pagination length
      */
     public function length(): int
     {
@@ -65,7 +67,7 @@ class Pagination
     }
 
     /**
-     * Get current pagination offset
+     * Get the current pagination offset
      */
     public function offset(): int
     {
@@ -78,7 +80,7 @@ class Pagination
     }
 
     /**
-     * Return whether pagination has more than one page
+     * Check if the pagination has more than one page
      */
     public function hasPages(): bool
     {
@@ -86,7 +88,7 @@ class Pagination
     }
 
     /**
-     * Return whether a given page number exists
+     * Check if a given page number exists
      */
     public function has(int $pageNumber): bool
     {
@@ -94,7 +96,7 @@ class Pagination
     }
 
     /**
-     * Return whether current page is the first
+     * Check if the current page is the first
      */
     public function isFirstPage(): bool
     {
@@ -107,7 +109,7 @@ class Pagination
     }
 
     /**
-     * Return whether current page is the last
+     * Check if the current page is the last
      */
     public function isLastPage(): bool
     {
@@ -120,7 +122,7 @@ class Pagination
     }
 
     /**
-     * Return whether a previous page exists
+     * Check if a previous page exists
      */
     public function hasPreviousPage(): bool
     {
@@ -128,7 +130,7 @@ class Pagination
     }
 
     /**
-     * Get previous pagination page number
+     * Get the previous pagination page number
      */
     public function previousPage(): int
     {
@@ -138,7 +140,7 @@ class Pagination
     }
 
     /**
-     * Return whether a next page exists
+     * Check if a next page exists
      */
     public function hasNextPage(): bool
     {
@@ -146,7 +148,7 @@ class Pagination
     }
 
     /**
-     * Get next pagination page number
+     * Get the next pagination page number
      */
     public function nextPage(): int
     {

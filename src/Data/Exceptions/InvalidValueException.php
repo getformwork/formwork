@@ -5,6 +5,9 @@ namespace Formwork\Data\Exceptions;
 use RuntimeException;
 use Throwable;
 
+/**
+ * Thrown when a value is not valid
+ */
 class InvalidValueException extends RuntimeException
 {
     /**
@@ -12,12 +15,12 @@ class InvalidValueException extends RuntimeException
      */
     public function __construct(
         string $message,
-        protected ?string $identifier = null,
-        protected ?array $context = [],
+        protected readonly ?string $identifier = null,
+        protected readonly ?array $context = [],
         int $code = 0,
-        ?Throwable $throwable = null,
+        ?Throwable $previous = null,
     ) {
-        parent::__construct($message, $code, $throwable);
+        parent::__construct($message, $code, $previous);
     }
 
     /**

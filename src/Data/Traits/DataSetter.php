@@ -6,6 +6,8 @@ use Formwork\Utils\Arr;
 use LogicException;
 
 /**
+ * Provides the methods to set and remove data by key
+ *
  * @template TData of array<string, mixed> = array<string, mixed>
  */
 trait DataSetter
@@ -18,7 +20,7 @@ trait DataSetter
     protected array $data = [];
 
     /**
-     * Set a data value by key
+     * Set a value by key
      *
      * @param key-of<TData>   $key
      * @param value-of<TData> $value
@@ -41,7 +43,7 @@ trait DataSetter
     }
 
     /**
-     * Remove a data value by key
+     * Remove a value by key
      *
      * @param key-of<TData> $key
      */

@@ -2,10 +2,14 @@
 
 namespace Formwork\Data\Traits;
 
-use Iterator;
+use ArrayIterator;
+use IteratorAggregate;
+use Traversable;
 
 /**
- * @phpstan-require-implements Iterator
+ * Iterates over the data of an object
+ *
+ * @phpstan-require-implements IteratorAggregate
  *
  * @template TData of array<int|string, mixed> = array<int|string, mixed>
  */
@@ -17,45 +21,14 @@ trait DataIterator
     protected array $data = [];
 
     /**
-     * @internal
-     */
-    public function rewind(): void
-    {
-        reset($this->data);
-    }
-
-    /**
-     * @internal
-     */
-    public function current(): mixed
-    {
-        /** @var mixed */
-        return current($this->data);
-    }
-
-    /**
-     * @return int|string|null
+     * Get an iterator over the data, a different one for each loop so that they can be nested
      *
      * @internal
+     *
+     * @return Traversable<key-of<TData>, value-of<TData>>
      */
-    public function key(): mixed
+    public function getIterator(): Traversable
     {
-        return key($this->data);
-    }
-
-    /**
-     * @internal
-     */
-    public function next(): void
-    {
-        next($this->data);
-    }
-
-    /**
-     * @internal
-     */
-    public function valid(): bool
-    {
-        return $this->key() !== null;
+        return new ArrayIterator($this->data);
     }
 }

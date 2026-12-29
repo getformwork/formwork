@@ -1,11 +1,14 @@
 <?php
 
-namespace Formwork\Data;
+namespace Formwork\Collections;
 
+use Formwork\Collections\Attributes\Collection as CollectionAttribute;
 use Formwork\Utils\Arr;
 use LogicException;
 
 /**
+ * Holds a list of items of any type and filters and transforms them
+ *
  * @template T
  *
  * @extends AbstractCollection<T>
@@ -23,7 +26,7 @@ final class Collection extends AbstractCollection
             throw new LogicException('Cannot convert an already mutable collection to mutable');
         }
         $collection = $this->clone();
-        $collection->mutable = true;
+        $collection->definition = new CollectionAttribute($this->dataType(), $this->isAssociative(), mutable: true);
         return $collection;
     }
 
@@ -38,7 +41,7 @@ final class Collection extends AbstractCollection
             throw new LogicException('Cannot convert an already immutable collection to immutable');
         }
         $collection = $this->clone();
-        $collection->mutable = false;
+        $collection->definition = new CollectionAttribute($this->dataType(), $this->isAssociative(), mutable: false);
         return $collection;
     }
 
@@ -54,10 +57,7 @@ final class Collection extends AbstractCollection
     {
         $collection = new self();
 
-        $collection->associative = $associative;
-        $collection->dataType = $dataType;
-        $collection->mutable = $mutable;
-
+        $collection->definition = new CollectionAttribute($dataType, $associative, $mutable);
         $collection->__construct($data);
 
         return $collection;
@@ -79,8 +79,8 @@ final class Collection extends AbstractCollection
     /**
      * Convert an arrayable object to a collection trying to guess its data type
      *
-     * @param mixed     $object  The object to convert to a collection
-     * @param bool|null $typed   Whether to enforce typing (null for auto-detection)
+     * @param mixed     $object  Object to convert to a collection
+     * @param bool|null $typed   Whether to enforce typing (`null` for auto-detection)
      * @param bool      $mutable Whether the collection should be mutable
      *
      * @throws LogicException If creating a typed collection with data of different types

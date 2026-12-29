@@ -1,11 +1,13 @@
 <?php
 
-namespace Formwork\Data;
+namespace Formwork\Collections;
 
 /**
+ * Gets and sets properties and calls methods on all the items of a collection at once
+ *
  * @template T
  */
-final class CollectionDataProxy
+final readonly class CollectionDataProxy
 {
     /**
      * @param AbstractCollection<T> $collection

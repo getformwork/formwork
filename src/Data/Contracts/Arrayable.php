@@ -2,6 +2,9 @@
 
 namespace Formwork\Data\Contracts;
 
+/**
+ * Interface for objects which can be converted to an array
+ */
 interface Arrayable
 {
     /**

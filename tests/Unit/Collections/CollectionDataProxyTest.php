@@ -1,9 +1,9 @@
 <?php
 
-namespace Formwork\Tests\Unit\Data;
+namespace Formwork\Tests\Unit\Collections;
 
-use Formwork\Data\Collection;
-use Formwork\Data\CollectionDataProxy;
+use Formwork\Collections\Collection;
+use Formwork\Collections\CollectionDataProxy;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 

@@ -2,16 +2,21 @@
 
 namespace Formwork\Tests\Unit\Data\Traits;
 
+use Formwork\Data\Attributes\Getter;
+use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Traits\DataAccessors;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Data\Fixtures\DataAccessorsFixture;
 use Formwork\Tests\Unit\Data\Fixtures\DataDuplicateGettersFixture;
 use Formwork\Tests\Unit\Data\Fixtures\DataDuplicateSettersFixture;
 use LogicException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversTrait(DataAccessors::class)]
+#[CoversClass(Getter::class)]
+#[CoversClass(Setter::class)]
 final class DataAccessorsTest extends TestCase
 {
     #[DataProvider('getterKeyProvider')]
@@ -58,14 +63,14 @@ final class DataAccessorsTest extends TestCase
     public function testKeysCannotHaveMoreThanOneGetter(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Multiple getters registered for data key "slug".');
-        (new DataDuplicateGettersFixture())->get('slug');
+        $this->expectExceptionMessageIsOrContains('Multiple getters registered for data key "slug".');
+        new DataDuplicateGettersFixture()->get('slug');
     }
 
     public function testKeysCannotHaveMoreThanOneSetter(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Multiple setters registered for data key "slug".');
-        (new DataDuplicateSettersFixture())->set('slug', 'other');
+        $this->expectExceptionMessageIsOrContains('Multiple setters registered for data key "slug".');
+        new DataDuplicateSettersFixture()->set('slug', 'other');
     }
 }
