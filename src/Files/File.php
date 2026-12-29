@@ -139,7 +139,7 @@ class File extends Model implements Arrayable, Stringable
         if (str_starts_with($this->mimeType(), 'text')) {
             return $this->type = 'text';
         }
-        if (str_starts_with($this->mimeType(), 'image') && $this->matchExtensions(['gif', 'jpg', 'jpeg', 'jpe', 'png', 'svg', 'webp'])) {
+        if (str_starts_with($this->mimeType(), 'image') && $this->matchExtensions(['avif', 'gif', 'jpg', 'jpeg', 'jpe', 'png', 'svg', 'webp'])) {
             return $this->type = 'image';
         }
         if (str_starts_with($this->mimeType(), 'audio') && $this->matchExtensions(['mp3', 'mpga', 'mp2', 'm2a', 'mp2a', 'm3a', 'm4a', 'mp4a', 'aac', 'wav', 'oga', 'ogg', 'spx', 'opus', 'flac'])) {

@@ -115,6 +115,7 @@ final class FileTest extends TestCase
         yield 'unmapped image' => ['image/x-unmapped', null];
         yield 'supported audio' => ['audio/mpeg', 'audio'];
         yield 'unsupported audio' => ['audio/x-unmapped', null];
+        yield 'avif image' => ['image/avif', 'image'];
         yield 'supported video' => ['video/mp4', 'video'];
         yield 'unsupported video' => ['video/x-unmapped', null];
         yield 'unmapped application' => ['application/x-unmapped', null];
