@@ -19,6 +19,14 @@ class TestCase extends BaseTestCase
         }
     }
 
+    #[After]
+    protected function restoreApplication(): void
+    {
+        if ($this->uses(UsesApplication::class)) {
+            TestApplication::restore();
+        }
+    }
+
     /**
      * Run before `setUp()`, so that it can already write into the temporary directory
      */
@@ -39,6 +47,12 @@ class TestCase extends BaseTestCase
         if ($this->uses(UsesTempDirectory::class) && FileSystem::isDirectory(TESTS_TMP_PATH, assertExists: false)) {
             FileSystem::deleteDirectory(TESTS_TMP_PATH, recursive: true);
         }
+    }
+
+    #[After]
+    protected function resetClock(): void
+    {
+        Clock::reset();
     }
 
     /**
@@ -62,39 +76,14 @@ class TestCase extends BaseTestCase
     {
         try {
             $callback();
-        } catch (Throwable $exception) {
-            if (!$exception instanceof $class) {
-                throw $exception;
+        } catch (Throwable $e) {
+            if (!$e instanceof $class) {
+                throw $e;
             }
-            return $exception;
+            return $e;
         }
 
         $this->fail(sprintf('Failed asserting that exception of type "%s" is thrown.', $class));
-    }
-
-    /**
-     * Run a callback and return the user deprecation messages it triggered
-     *
-     * The application installs its own error handler, so PHPUnit cannot observe user deprecations by itself
-     *
-     * @return list<string>
-     */
-    protected function captureDeprecations(callable $callback): array
-    {
-        $messages = [];
-
-        set_error_handler(static function (int $severity, string $message) use (&$messages): bool {
-            $messages[] = $message;
-            return true;
-        }, E_USER_DEPRECATED);
-
-        try {
-            $callback();
-        } finally {
-            restore_error_handler();
-        }
-
-        return $messages;
     }
 
     /**

@@ -14,6 +14,9 @@ use ReflectionFunctionAbstract;
 use ReflectionNamedType;
 use Throwable;
 
+/**
+ * Defines, resolves and injects the services used by the application
+ */
 class Container implements ContainerInterface
 {
     /**
@@ -36,6 +39,13 @@ class Container implements ContainerInterface
      * @var array<string, string>
      */
     protected array $aliases = [];
+
+    /**
+     * Callbacks to run after services are resolved
+     *
+     * @var array<string, list<Closure>>
+     */
+    private array $resolvedCallbacks = [];
 
     /**
      * Stack of services being resolved
@@ -161,7 +171,7 @@ class Container implements ContainerInterface
     }
 
     /**
-     * Return whether a service is defined
+     * Check if a service is defined
      */
     public function has(string $name): bool
     {
@@ -169,7 +179,7 @@ class Container implements ContainerInterface
     }
 
     /**
-     * Return whether a service is resolved
+     * Check if a service is resolved
      */
     public function isResolved(string $name): bool
     {
@@ -178,6 +188,8 @@ class Container implements ContainerInterface
 
     /**
      * Resolve a service
+     *
+     * @throws ServiceResolutionException If the service is undefined, depends on itself or does not resolve to an object
      */
     public function resolve(string $name): object
     {
@@ -206,7 +218,7 @@ class Container implements ContainerInterface
 
             $parameters = $definition->getParameters();
 
-            array_walk_recursive($parameters, function (&$parameter) {
+            array_walk_recursive($parameters, function (&$parameter): void {
                 if ($parameter instanceof Closure) {
                     $parameter = $this->call($parameter);
                 }
@@ -214,24 +226,7 @@ class Container implements ContainerInterface
 
             $object = $definition->getObject();
 
-            $loader = $definition->getLoader();
-
-            if ($loader !== null) {
-                if ($object !== null) {
-                    throw new ServiceResolutionException('Instantiated object cannot have loaders');
-                }
-
-                if (!is_subclass_of($loader, ServiceLoaderInterface::class)) {
-                    throw new ServiceResolutionException('Invalid loader');
-                }
-
-                /**
-                 * @var ServiceLoaderInterface
-                 */
-                $loaderInstance = $this->build($loader, $parameters);
-
-                $service = $loaderInstance->load($this);
-            } elseif ($object === null) {
+            if ($object === null) {
                 $service = $this->build($name, $parameters);
             } elseif ($object instanceof Closure) {
                 $service = $this->call($object, $parameters);
@@ -249,40 +244,38 @@ class Container implements ContainerInterface
         }
 
         try {
-            if (isset($loaderInstance) && $loaderInstance instanceof ResolutionAwareServiceLoaderInterface) {
-                $loaderInstance->onResolved($service, $this);
+            foreach ([...$definition->getResolvedCallbacks(), ...$this->resolvedCallbacks[$name] ?? []] as $callback) {
+                $this->call($callback);
             }
-        } catch (Throwable $throwable) {
+        } catch (Throwable $e) {
             unset($this->resolved[$name]);
-            throw $throwable;
+            throw $e;
         }
 
         return $service;
     }
 
     /**
-     * Resolve all eager (non-lazy) services in the container
+     * Run a callback after a service is resolved, or immediately if it already is
      *
-     * @since 2.4.0
+     * The arguments of the callback are resolved from the container
      *
-     * @internal
+     * @since 3.0.0
      */
-    public function resolveEagerServices(): void
+    public function onResolved(string $name, Closure $callback): void
     {
-        // Resolving a service may define new eager services, so repeat until none are left
-        do {
-            $resolved = false;
-            foreach ($this->defined as $name => $definition) {
-                if (!$definition->isLazy() && !$this->isResolved($name)) {
-                    $this->resolve($name);
-                    $resolved = true;
-                }
-            }
-        } while ($resolved);
+        $name = $this->resolveAlias($name);
+
+        if (isset($this->resolved[$name])) {
+            $this->call($callback);
+            return;
+        }
+
+        $this->resolvedCallbacks[$name][] = $callback;
     }
 
     /**
-     * Build arguments for a function or method
+     * Build the arguments of a function or a method
      *
      * @param array<string, mixed> $parameters
      *

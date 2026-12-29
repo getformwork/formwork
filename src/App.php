@@ -1,45 +1,77 @@
 <?php
 
-namespace Formwork\Cms;
+namespace Formwork;
 
-use BadMethodCallException;
 use ErrorException;
 use Formwork\Assets\Assets;
-use Formwork\Cms\Events\ExceptionThrownEvent;
-use Formwork\Cms\Events\ResponseBeforeSendEvent;
-use Formwork\Cms\Events\RoutesAfterLoadEvent;
-use Formwork\Cms\Events\RoutesBeforeLoadEvent;
+use Formwork\Cache\CacheServiceProvider;
+use Formwork\Commands\Commands;
 use Formwork\Config\Config;
+use Formwork\Content\ContentTypes;
 use Formwork\Controllers\ErrorsControllerInterface;
 use Formwork\Events\EventDispatcher;
+use Formwork\Events\ExceptionThrownEvent;
+use Formwork\Fields\FieldTypes;
+use Formwork\Files\FilesServiceProvider;
+use Formwork\Http\Events\ResponseBeforeSendEvent;
 use Formwork\Http\Request;
+use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
-use Formwork\Panel\Panel;
+use Formwork\Http\ResponseStatus;
+use Formwork\Languages\Languages;
+use Formwork\Log\LogServiceProvider;
+use Formwork\Pages\PagesServiceProvider;
 use Formwork\Plugins\Plugins;
+use Formwork\Router\Events\RoutesAfterLoadEvent;
+use Formwork\Router\Events\RoutesBeforeLoadEvent;
+use Formwork\Router\Events\RoutesLoadEvent;
+use Formwork\Router\Exceptions\MethodNotAllowedException;
+use Formwork\Router\Exceptions\RouteNotFoundException;
 use Formwork\Router\Router;
+use Formwork\Router\UriGenerator;
 use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
-use Formwork\Traits\SingletonClass;
+use Formwork\Services\ServiceProviderInterface;
+use Formwork\Templates\Templates;
 use Formwork\Translations\Translations;
-use Formwork\Utils\FileSystem;
-use Formwork\Utils\Str;
+use Formwork\Users\UsersServiceProvider;
+use LogicException;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
+/**
+ * Boots the application and gives access to its core services
+ */
 final class App
 {
-    use SingletonClass;
-
     /**
      * Current Formwork version
      */
-    public const string VERSION = '2.4.3';
+    public const string VERSION = '3.0.0-dev';
+
+    /**
+     * Service providers of the core
+     *
+     * @var list<class-string<ServiceProviderInterface>>
+     */
+    private const array SERVICE_PROVIDERS = [
+        CoreServiceProvider::class,
+        LogServiceProvider::class,
+        CacheServiceProvider::class,
+        PagesServiceProvider::class,
+        FilesServiceProvider::class,
+        UsersServiceProvider::class,
+    ];
+
+    /**
+     * Application instance
+     */
+    private static ?self $instance = null;
 
     /**
      * Installation root path
      */
-    private string $rootPath;
+    private readonly string $rootPath;
 
     /**
      * App services container
@@ -52,32 +84,31 @@ final class App
     private bool $loaded = false;
 
     /**
-     * @param ?string $rootPath Installation root path, defaults to the `ROOT_PATH` constant if defined
+     * @param string $rootPath Installation root path
+     *
+     * @throws LogicException If the application has already been created
      */
-    public function __construct(?string $rootPath = null)
+    public function __construct(string $rootPath)
     {
-        $this->initializeSingleton();
-
-        if ($rootPath === null && !defined('ROOT_PATH')) {
-            throw new RuntimeException('ROOT_PATH constant is not defined and no root path was provided');
+        if (self::$instance !== null) {
+            throw new LogicException('The application has already been created');
         }
 
-        $this->rootPath = rtrim($rootPath ?? ROOT_PATH, '/\\');
+        self::$instance = $this;
+
+        $this->rootPath = rtrim($rootPath, '/\\');
 
         $this->container = new Container();
     }
 
     /**
-     * @param list<mixed> $arguments
+     * Get the application instance
      *
-     * @throws BadMethodCallException If the called method is not defined
+     * @throws LogicException If the application has not been created yet
      */
-    public function __call(string $name, array $arguments): mixed
+    public static function instance(): self
     {
-        if ($this->container->has($name)) {
-            return $this->container->get($name);
-        }
-        throw new BadMethodCallException(sprintf('Call to undefined method %s::%s()', self::class, $name));
+        return self::$instance ?? throw new LogicException('The application has not been created yet');
     }
 
     /**
@@ -97,11 +128,11 @@ final class App
      */
     public function systemPath(): string
     {
-        return defined('SYSTEM_PATH') ? SYSTEM_PATH : dirname(__DIR__, 2);
+        return dirname(__DIR__);
     }
 
     /**
-     * Get Config instance
+     * Get the Config instance
      */
     public function config(): Config
     {
@@ -109,7 +140,7 @@ final class App
     }
 
     /**
-     * Get Router instance
+     * Get the Router instance
      */
     public function router(): Router
     {
@@ -117,7 +148,7 @@ final class App
     }
 
     /**
-     * Get UriGenerator instance
+     * Get the UriGenerator instance
      *
      * @since 2.4.0
      */
@@ -127,7 +158,7 @@ final class App
     }
 
     /**
-     * Get Site instance
+     * Get the Site instance
      */
     public function site(): Site
     {
@@ -135,7 +166,7 @@ final class App
     }
 
     /**
-     * Get Request instance
+     * Get the Request instance
      */
     public function request(): Request
     {
@@ -143,7 +174,7 @@ final class App
     }
 
     /**
-     * Get Schemes instance
+     * Get the Schemes instance
      */
     public function schemes(): Schemes
     {
@@ -151,7 +182,7 @@ final class App
     }
 
     /**
-     * Get Translations instance
+     * Get the Translations instance
      */
     public function translations(): Translations
     {
@@ -159,7 +190,27 @@ final class App
     }
 
     /**
-     * Get Assets instance
+     * Get the Languages instance
+     *
+     * @since 3.0.0
+     */
+    public function languages(): Languages
+    {
+        return $this->container->get(Languages::class);
+    }
+
+    /**
+     * Get the Templates instance
+     *
+     * @since 3.0.0
+     */
+    public function templates(): Templates
+    {
+        return $this->container->get(Templates::class);
+    }
+
+    /**
+     * Get the Assets instance
      *
      * @since 2.3.0
      */
@@ -169,15 +220,7 @@ final class App
     }
 
     /**
-     * Get Panel instance
-     */
-    public function panel(): Panel
-    {
-        return $this->container->get(Panel::class);
-    }
-
-    /**
-     * Get EventDispatcher instance
+     * Get the EventDispatcher instance
      *
      * @since 2.3.0
      */
@@ -187,13 +230,43 @@ final class App
     }
 
     /**
-     * Get Plugins instance
+     * Get the Plugins instance
      *
      * @since 2.3.0
      */
     public function plugins(): Plugins
     {
         return $this->container->get(Plugins::class);
+    }
+
+    /**
+     * Get the Commands instance
+     *
+     * @since 3.0.0
+     */
+    public function commands(): Commands
+    {
+        return $this->container->get(Commands::class);
+    }
+
+    /**
+     * Get the types of content available
+     *
+     * @since 3.0.0
+     */
+    public function contentTypes(): ContentTypes
+    {
+        return $this->container->get(ContentTypes::class);
+    }
+
+    /**
+     * Get the types of fields available in schemes
+     *
+     * @since 3.0.0
+     */
+    public function fieldTypes(): FieldTypes
+    {
+        return $this->container->get(FieldTypes::class);
     }
 
     /**
@@ -223,7 +296,7 @@ final class App
     }
 
     /**
-     * Load Formwork app
+     * Load the Formwork app
      *
      * @since 2.1.0
      *
@@ -235,8 +308,7 @@ final class App
             return;
         }
 
-        $this->loadServices($this->container);
-        $this->plugins()->initializeEnabled();
+        $this->loadServices();
         $this->loadRoutes();
         $this->loaded = true;
     }
@@ -257,28 +329,29 @@ final class App
     /**
      * Handle a request and get the response, without sending it
      *
-     * The request is handled by a fresh load of the app.
-     *
      * @since 2.4.0
      */
     public function handle(Request $request): Response
     {
+        // Methods which are not supported cannot be handled by routes, filters and controllers
+        if (RequestMethod::tryFrom((string) $request->server()->get('REQUEST_METHOD', 'GET')) === null) {
+            return new Response('', ResponseStatus::NotImplemented);
+        }
+
         $this->unload();
 
-        $this->container->define(Request::class, $request)
-            ->alias('request');
+        $this->container->define(Request::class, $request);
 
         try {
             $this->load();
             $response = $this->router()->dispatch();
-        } catch (Throwable $throwable) {
+        } catch (Throwable $e) {
             try {
-                $this->events()->dispatch(new ExceptionThrownEvent($throwable, $this->request()));
-                $controller = $this->container->get(ErrorsControllerInterface::class);
-                $response = $controller->error(throwable: $throwable);
+                $this->events()->dispatch(new ExceptionThrownEvent($e, $this->request()));
+                $response = $this->getErrorResponse($e);
             } catch (Throwable) {
                 // If an exception is thrown while handling the error, rethrow the original exception
-                throw $throwable;
+                throw $e;
             }
         }
 
@@ -298,7 +371,11 @@ final class App
     {
         $this->loadErrorHandler();
 
-        $response = $this->handle(Request::fromGlobals());
+        try {
+            $response = $this->handle(Request::fromGlobals());
+        } catch (Throwable $e) {
+            $response = $this->getFatalErrorResponse($e);
+        }
 
         $response->send();
 
@@ -306,41 +383,89 @@ final class App
     }
 
     /**
-     * Define app services
+     * Get the response for an error occurred while handling a request
      */
-    private function loadServices(Container $container): void
+    private function getErrorResponse(Throwable $throwable): Response
     {
-        $container->define(Container::class, $container)
-            ->lazy(false);
+        $controller = $this->container->get(ErrorsControllerInterface::class);
 
-        $container->define(self::class, $this)
-            ->lazy(false);
+        if ($throwable instanceof MethodNotAllowedException) {
+            $response = $controller->error(ResponseStatus::MethodNotAllowed);
+            $response->headers()->set('Allow', implode(', ', $throwable->allowedMethods()));
+            return $response;
+        }
 
-        $definitions = require $this->systemPath() . '/config/services/services.php';
-        $definitions($container);
-
-        $container->resolveEagerServices();
+        return $throwable instanceof RouteNotFoundException
+            ? $controller->error(ResponseStatus::NotFound)
+            : $controller->error(throwable: $throwable);
     }
 
     /**
-     * Load routes
+     * Get the response for an error which prevents the error page from being displayed, e.g. in the configuration
+     */
+    private function getFatalErrorResponse(Throwable $throwable): Response
+    {
+        error_log("Uncaught {$throwable}");
+
+        try {
+            $message = $this->request()->isLocalhost() ? $throwable->getMessage() : null;
+        } catch (Throwable) {
+            $message = null;
+        }
+
+        ob_start();
+
+        try {
+            // Views are not available, so the file cannot use anything but the message
+            (static fn(?string $message) => require dirname(__DIR__) . '/views/errors/fatal.php')($message);
+        } finally {
+            $content = (string) ob_get_clean();
+        }
+
+        return new Response($content, ResponseStatus::InternalServerError);
+    }
+
+    /**
+     * Load the services of the core and of the enabled plugins
+     */
+    private function loadServices(): void
+    {
+        $this->container->define(Container::class, $this->container);
+
+        $this->container->define(self::class, $this);
+
+        $serviceProviders = array_map(static fn(string $class): ServiceProviderInterface => new $class(), self::SERVICE_PROVIDERS);
+
+        foreach ($serviceProviders as $serviceProvider) {
+            $serviceProvider->register($this->container);
+        }
+
+        /**
+         * @var list<string>
+         */
+        $trustedProxies = $this->config()->getArray('system.trustedProxies', []);
+        $this->request()->setTrustedProxies($trustedProxies);
+
+        $this->plugins()->registerEnabled();
+
+        foreach ($serviceProviders as $serviceProvider) {
+            $serviceProvider->boot($this);
+        }
+
+        $this->plugins()->bootEnabled();
+    }
+
+    /**
+     * Load the routes
      */
     private function loadRoutes(): void
     {
         $this->events()->dispatch(new RoutesBeforeLoadEvent($this->router()));
 
-        if ($this->config()->getBool('system.panel.enabled')) {
-            $panelPrefix = Str::wrap($this->config()->getString('system.panel.root'), '/');
+        $this->events()->dispatch(new RoutesLoadEvent($this->router()));
 
-            // Plugin routes go before the panel ones, which end with a catch-all route
-            foreach ($this->plugins() as $plugin) {
-                if ($plugin->isInitialized() && FileSystem::exists($routesFile = FileSystem::joinPaths($plugin->path(), 'routes', 'panel.php'))) {
-                    $this->router()->loadFromFile($routesFile, $panelPrefix);
-                }
-            }
-
-            $this->router()->loadFromFile($this->config()->getString('system.routes.files.panel'), $panelPrefix);
-        }
+        // Plugin routes go before the system ones, which end with the route of the pages
+        $this->plugins()->loadRoutes($this->router(), 'site');
 
         $this->router()->loadFromFile($this->config()->getString('system.routes.files.system'));
 
@@ -348,7 +473,7 @@ final class App
     }
 
     /**
-     * Load error handler
+     * Load the error handler
      */
     private function loadErrorHandler(): void
     {
@@ -360,7 +485,7 @@ final class App
     /**
      * Handle an error, converting it to an exception if reported
      *
-     * @throws ErrorException When an error occurs that should be converted to an exception
+     * @throws ErrorException If an error occurs that should be converted to an exception
      */
     private function handleError(int $severity, string $message, string $file, int $line): false
     {
