@@ -1139,7 +1139,7 @@ class Page extends Model implements Stringable
     /**
      * Set the page language
      *
-     * The language determines the content file to load. To get the page in another language use `Pages::at()`
+     * The language determines the content file to load. To get the page in another language use `Pages::find()`
      *
      * @throws LogicException If the page is already loaded
      */
