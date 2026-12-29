@@ -30,7 +30,7 @@ final class TemplateCollectionTest extends TestCase
     public function testOnlyTemplatesAreAccepted(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         new Templates($this->unchecked(['page' => 'not a template']));
     }
@@ -38,7 +38,7 @@ final class TemplateCollectionTest extends TestCase
     public function testListsOfTemplatesAreRejected(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Associative collections cannot be created from non-associative data');
+        $this->expectExceptionMessageIsOrContains('Associative collections cannot be created from non-associative data');
 
         new TemplateCollection([$this->createStub(Template::class)]);
     }
@@ -46,7 +46,7 @@ final class TemplateCollectionTest extends TestCase
     public function testItemsThatAreNotTemplatesAreRejected(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Typed collections cannot be created from data of different types');
+        $this->expectExceptionMessageIsOrContains('Typed collections cannot be created from data of different types');
 
         new Templates($this->unchecked(['item' => new stdClass()]));
     }

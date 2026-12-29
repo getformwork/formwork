@@ -2,27 +2,27 @@
 
 namespace Formwork\Tests\Unit\Templates;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Config\Config;
 use Formwork\Schemes\Scheme;
+use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
-use Formwork\Security\CsrfToken;
 use Formwork\Services\Container;
 use Formwork\Templates\Template;
 use Formwork\Templates\TemplateFactory;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(TemplateFactory::class)]
 #[UsesApplication]
 final class TemplateFactoryTest extends TestCase
 {
-    public function testTemplateIsBuiltWithSchemeVariablesAndTemplatesPath(): void
+    public function testTemplateIsBuiltWithSchemeAndTemplatesPath(): void
     {
         $scheme = $this->createStub(Scheme::class);
         $schemes = $this->createMock(Schemes::class);
+        $schemes->method('has')->willReturn(true);
         $schemes->expects($this->once())->method('get')->with('pages.post')->willReturn($scheme);
 
         $template = $this->createStub(Template::class);
@@ -32,33 +32,23 @@ final class TemplateFactoryTest extends TestCase
             ->with(Template::class, $this->callback(function (array $parameters) use ($scheme): bool {
                 $this->assertSame('post', $parameters['name']);
                 $this->assertSame('/templates/path', $parameters['path']);
-                $this->assertSame([], $parameters['methods']);
                 $this->assertSame($scheme, $parameters['scheme']);
-                $this->assertSame(App::instance(), $parameters['vars']['app']);
-                $this->assertSame(App::instance()->router(), $parameters['vars']['router']);
-                $this->assertSame(App::instance()->site(), $parameters['vars']['site']);
-                $this->assertInstanceOf(CsrfToken::class, $parameters['vars']['csrfToken']);
-                $this->assertArrayHasKey('user', $parameters['vars']);
-                $this->assertSame(App::instance()->users()->loggedIn(), $parameters['vars']['user']);
                 return true;
             }))
             ->willReturn($template);
 
-        $templateFactory = new TemplateFactory($container, App::instance(), $this->config('/templates/path'), $schemes);
+        $templateFactory = new TemplateFactory($container, $this->config('/templates/path'), $schemes, App::instance()->getService(SchemeFactory::class));
 
         $this->assertSame($template, $templateFactory->make('post'));
     }
 
-    public function testUnknownSchemesAreReported(): void
+    public function testTemplatesWithoutASchemeUseTheOneOfThePages(): void
     {
-        $schemes = $this->createStub(Schemes::class);
-        $schemes->method('get')->willThrowException(new InvalidArgumentException('Invalid scheme "pages.ghost"'));
+        $scheme = App::instance()->getService(TemplateFactory::class)->make('landing-page')->scheme();
 
-        $templateFactory = new TemplateFactory($this->createStub(Container::class), App::instance(), $this->config('/templates/path'), $schemes);
-
-        $this->expectException(InvalidArgumentException::class);
-
-        $templateFactory->make('ghost');
+        $this->assertSame('pages.landing-page', $scheme->id());
+        $this->assertSame('Landing page', $scheme->title());
+        $this->assertSame(App::instance()->schemes()->get('pages.page')->fieldNames(), $scheme->fieldNames());
     }
 
     private function config(string $templatesPath): Config

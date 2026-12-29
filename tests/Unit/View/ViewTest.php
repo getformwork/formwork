@@ -4,9 +4,9 @@ namespace Formwork\Tests\Unit\View;
 
 use Closure;
 use Formwork\Tests\TestCase;
+use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\Str;
 use Formwork\View\Exceptions\RenderingException;
-use Formwork\View\Exceptions\ViewResolutionException;
 use Formwork\View\View;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -53,8 +53,8 @@ final class ViewTest extends TestCase
 
     public function testMissingViewsAreReported(): void
     {
-        $this->expectException(ViewResolutionException::class);
-        $this->expectExceptionMessage('View "missing" not found');
+        $this->expectException(FileNotFoundException::class);
+        $this->expectExceptionMessageIsOrContains('View "missing" not found');
         $this->view('missing');
     }
 
@@ -68,13 +68,13 @@ final class ViewTest extends TestCase
 
     public function testUnknownNamespacesAreReported(): void
     {
-        $this->expectException(ViewResolutionException::class);
+        $this->expectException(FileNotFoundException::class);
         new View('@unknown.foreign', [], ['' => self::VIEWS]);
     }
 
     public function testViewNamesCannotBeResolvedOutsideTheResolutionPath(): void
     {
-        $this->expectException(ViewResolutionException::class);
+        $this->expectException(FileNotFoundException::class);
         $this->view('../other/foreign');
     }
 
@@ -145,13 +145,13 @@ final class ViewTest extends TestCase
     public function testLayoutCannotBeSetTwice(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('layout for the view "double-layout" is already set');
+        $this->expectExceptionMessageIsOrContains('layout for the view "double-layout" is already set');
         $this->view('double-layout')->render();
     }
 
     public function testMissingLayoutsAreReported(): void
     {
-        $this->expectException(ViewResolutionException::class);
+        $this->expectException(FileNotFoundException::class);
         $this->view('uses-missing-layout')->render();
     }
 
@@ -171,28 +171,28 @@ final class ViewTest extends TestCase
     public function testUndefinedBlocksAreReported(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The block "missing" is undefined');
+        $this->expectExceptionMessageIsOrContains('The block "missing" is undefined');
         $this->view('unknown-block')->render();
     }
 
     public function testContentBlockIsReserved(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The block "content" is reserved');
+        $this->expectExceptionMessageIsOrContains('The block "content" is reserved');
         $this->view('reserved')->render();
     }
 
     public function testBlocksMustBeClosed(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Incomplete blocks found: "x"');
+        $this->expectExceptionMessageIsOrContains('Incomplete blocks found: "x"');
         $this->view('incomplete')->render();
     }
 
     public function testEndWithoutAnOpenBlockIsReported(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('There are no blocks to end');
+        $this->expectExceptionMessageIsOrContains('There are no blocks to end');
         $this->view('unmatched-end')->render();
     }
 
@@ -266,7 +266,7 @@ final class ViewTest extends TestCase
         $this->captureException(RenderingException::class, $view->render(...));
 
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Incomplete blocks found: "x". Use');
+        $this->expectExceptionMessageIsOrContains('Incomplete blocks found: "x". Use');
         $view->render();
     }
 

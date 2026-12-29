@@ -3,8 +3,12 @@
 namespace Formwork\View;
 
 use Closure;
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Utils\Exceptions\FileNotFoundException;
 
+/**
+ * Creates views from their name
+ */
 class ViewFactory
 {
     /**
@@ -14,7 +18,7 @@ class ViewFactory
     public function __construct(
         private array $methods,
         private array $resolutionPaths,
-        private App $app,
+        private readonly App $app,
     ) {}
 
     /**
@@ -23,16 +27,18 @@ class ViewFactory
      * @param array<string, mixed>      $vars
      * @param array<string>|string|null $resolutionPaths
      * @param array<string, Closure>    $methods
+     *
+     * @throws FileNotFoundException If the view file is not found
      */
     public function make(string $name, array $vars = [], array|string|null $resolutionPaths = null, array $methods = []): View
     {
-        $vars = [...$this->defaults(), ...$vars];
+        $vars = [...$this->sharedVars(), ...$vars];
         $methods = [...$this->methods, ...$methods];
         return new View($name, $vars, $resolutionPaths ?? $this->resolutionPaths, $methods);
     }
 
     /**
-     * Set view methods
+     * Set the view methods
      *
      * @param array<string, Closure>|Closure $methods
      */
@@ -42,7 +48,7 @@ class ViewFactory
     }
 
     /**
-     * Add a view resolution path
+     * Set the view resolution paths
      *
      * @param array<string, string> $resolutionPaths
      *
@@ -54,11 +60,11 @@ class ViewFactory
     }
 
     /**
-     * Get default view variables
+     * Get the variables available in every view
      *
      * @return array<string, mixed>
      */
-    public function defaults(): array
+    protected function sharedVars(): array
     {
         return [
             'app' => $this->app,

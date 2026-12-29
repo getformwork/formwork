@@ -2,30 +2,30 @@
 
 namespace Formwork\Templates;
 
-use Closure;
-use Formwork\Cms\Site;
+use Formwork\App;
+use Formwork\Http\Exceptions\ResponseException;
+use Formwork\Http\Response;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Schemes\Scheme;
-use Formwork\Utils\Constraint;
+use Formwork\Services\Container;
+use Formwork\Users\Users;
 use Formwork\Utils\FileSystem;
 use Formwork\View\Exceptions\RenderingException;
 use Formwork\View\Renderer;
 use Formwork\View\ViewFactory;
 use Stringable;
 
+/**
+ * Represents the template of a page and renders it with variables
+ */
 class Template implements Stringable
 {
-    /**
-     * @param array<string, mixed>   $vars
-     * @param array<string, Closure> $methods
-     */
     public function __construct(
-        protected string $name,
-        protected array $vars,
-        protected string $path,
-        protected array $methods,
-        protected Scheme $scheme,
-        protected Site $site,
-        protected ViewFactory $viewFactory,
+        protected readonly string $name,
+        protected readonly string $path,
+        protected readonly Scheme $scheme,
+        protected readonly App $app,
+        protected readonly ViewFactory $viewFactory,
     ) {}
 
     public function __toString(): string
@@ -34,7 +34,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template name
+     * Get the template name
      */
     public function name(): string
     {
@@ -42,7 +42,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template scheme
+     * Get the template scheme
      */
     public function scheme(): Scheme
     {
@@ -50,7 +50,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template title
+     * Get the template title
      */
     public function title(): string
     {
@@ -58,7 +58,7 @@ class Template implements Stringable
     }
 
     /**
-     * Get template path
+     * Get the template path
      */
     public function path(): string
     {
@@ -66,75 +66,88 @@ class Template implements Stringable
     }
 
     /**
-     * Render template
+     * Render the template
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed>      $vars
+     * @param array<string, mixed>|null $controllerVars Variables from the controller, which is loaded if they are `null`
      *
-     * @throws RenderingException If the `page` variable is missing from the vars array
-     * @throws RenderingException If the current page becomes invalid after controller execution
+     * @throws RenderingException If the controller returns something else or overrides the page or the template variables
+     * @throws ResponseException  If the controller returns a response
      */
-    public function render(array $vars = []): string
+    public function render(array $vars = [], ?array $controllerVars = null): string
     {
-        if (!Constraint::hasKeys($vars, ['page'])) {
-            throw new RenderingException('Missing "page" variable');
-        }
-
-        $page = $vars['page'];
-
-        $isCurrentPage = $page->isCurrent();
-
-        $controllerVars = $this->loadController($vars) ?? [];
-
-        // Render correct page if the controller has changed the current one
-        if ($isCurrentPage && !$page->isCurrent()) {
-            if ($this->site->currentPage() === null) {
-                throw new RenderingException('Invalid current page');
-            }
-            return $this->site->currentPage()->render();
-        }
+        $controllerVars ??= $this->loadController($vars);
 
         $view = $this->viewFactory->make(
             $this->name,
-            [...$this->vars, ...$vars, ...$controllerVars],
+            [...$this->sharedVars(), ...$vars, ...$controllerVars],
             $this->path,
-            [...$this->methods],
         );
 
         return $view->render();
     }
 
     /**
-     * Load template controller if exists
+     * Load the template controller, if it exists, and get its variables
+     *
+     * @internal
      *
      * @param array<string, mixed> $vars
      *
-     * @throws RenderingException If the controller does not return an array or overrides the page or the template variables
+     * @throws RenderingException If the controller returns something else or overrides the page or the template variables
+     * @throws ResponseException  If the controller returns a response
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>
      */
-    protected function loadController(array $vars = []): ?array
+    public function loadController(array $vars = []): array
     {
         $controllerFile = FileSystem::joinPaths($this->path, 'controllers', $this->name . '.php');
 
         if (!FileSystem::exists($controllerFile)) {
-            return null;
+            return [];
         }
 
-        $controllerVars = Renderer::load($controllerFile, [...$this->vars, ...$vars], $this);
+        $sharedVars = $this->sharedVars();
+        $controllerVars = Renderer::load($controllerFile, [...$sharedVars, ...$vars], $this);
+
+        // Functions and invokable objects get the variables by name and the services by type
+        if (is_object($controllerVars) && is_callable($controllerVars)) {
+            $controllerVars = $this->app->getService(Container::class)->call($controllerVars(...), [...$sharedVars, ...$vars]);
+        }
 
         // Controllers without a return statement return `1` when included
         if ($controllerVars === null || $controllerVars === 1) {
-            return null;
+            return [];
+        }
+
+        if ($controllerVars instanceof Response) {
+            throw new ResponseException($controllerVars);
         }
 
         if (!is_array($controllerVars)) {
-            throw new RenderingException(sprintf('The controller of the template "%s" must return an array of variables, %s returned', $this->name, get_debug_type($controllerVars)));
+            throw new RenderingException(sprintf('The controller of the template "%s" must return an array of variables or a response, %s returned', $this->name, get_debug_type($controllerVars)));
         }
 
-        if (($overridden = array_intersect(array_keys($controllerVars), ['page', ...array_keys($this->vars)])) !== []) {
+        if (($overridden = array_intersect(array_keys($controllerVars), ['page', ...array_keys($sharedVars)])) !== []) {
             throw new RenderingException(sprintf('The controller of the template "%s" cannot override the following variables: "%s"', $this->name, implode('", "', $overridden)));
         }
 
         return $controllerVars;
+    }
+
+    /**
+     * Get the variables available in all the templates and their controllers
+     *
+     * @return array<string, mixed>
+     */
+    private function sharedVars(): array
+    {
+        return [
+            'app'       => $this->app,
+            'router'    => $this->app->router(),
+            'site'      => $this->app->site(),
+            'csrfToken' => $this->app->getService(CsrfToken::class),
+            'user'      => $this->app->getService(Users::class)->current(),
+        ];
     }
 }

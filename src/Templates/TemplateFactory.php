@@ -2,20 +2,22 @@
 
 namespace Formwork\Templates;
 
-use Formwork\Cms\App;
 use Formwork\Config\Config;
+use Formwork\Schemes\Scheme;
+use Formwork\Schemes\SchemeFactory;
 use Formwork\Schemes\Schemes;
-use Formwork\Security\CsrfToken;
 use Formwork\Services\Container;
-use Formwork\Users\Users;
 
-final class TemplateFactory
+/**
+ * Creates templates from their name
+ */
+final readonly class TemplateFactory
 {
     public function __construct(
         private Container $container,
-        private App $app,
         private Config $config,
         private Schemes $schemes,
+        private SchemeFactory $schemeFactory,
     ) {}
 
     /**
@@ -23,20 +25,22 @@ final class TemplateFactory
      */
     public function make(string $name): Template
     {
-        $path = $this->config->getString('system.templates.path');
-
         return $this->container->build(Template::class, [
-            'name'    => $name,
-            'path'    => $path,
-            'methods' => [],
-            'vars'    => [
-                'app'       => $this->app,
-                'router'    => $this->app->router(),
-                'site'      => $this->app->site(),
-                'csrfToken' => $this->app->getService(CsrfToken::class),
-                'user'      => $this->app->getService(Users::class)->loggedIn(),
-            ],
-            'scheme' => $this->schemes->get("pages.{$name}"),
+            'name'   => $name,
+            'path'   => $this->config->getString('system.templates.path'),
+            'scheme' => $this->scheme($name),
         ]);
+    }
+
+    /**
+     * Get the scheme of a template, which is based on the one of the pages if the template does not have its own
+     */
+    private function scheme(string $name): Scheme
+    {
+        $id = "pages.{$name}";
+
+        return $this->schemes->has($id)
+            ? $this->schemes->get($id)
+            : $this->schemeFactory->make($id, ['title' => ucfirst(strtr($name, '-_', '  ')), 'extend' => 'pages.page']);
     }
 }

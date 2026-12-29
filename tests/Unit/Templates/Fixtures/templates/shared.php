@@ -1,0 +1,1 @@
+shared:<?= implode(',', array_keys(array_intersect_key(get_defined_vars(), array_flip(['app', 'csrfToken', 'router', 'site', 'user'])))) ?>

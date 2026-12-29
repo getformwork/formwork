@@ -1,8 +1,8 @@
 <?php
 
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Fields\Values\MarkdownValue;
 use Formwork\Http\Utils\Header;
-use Formwork\Parsers\Markdown;
 use Formwork\Utils\Date;
 use Formwork\Utils\Html;
 use Formwork\Utils\Str;
@@ -20,7 +20,7 @@ return function (App $app) {
 
         'escapeAttr' => Str::escapeAttr(...),
 
-        'removeHTML' => Str::removeHTML(...),
+        'removeHtml' => Str::removeHtml(...),
 
         'slug' => Str::slug(...),
 
@@ -48,19 +48,7 @@ return function (App $app) {
         /**
          * Parses the given Markdown string and returns the HTML output
          */
-        'markdown' => static function (string $markdown) use ($app): string {
-            $currentPage = $app->site()->currentPage();
-            return Markdown::parse(
-                $markdown,
-                [
-                    'site'                 => $app->site(),
-                    'baseRoute'            => $currentPage !== null ? $currentPage->route() : '/',
-                    'allowHtml'            => $app->config()->getBool('system.pages.content.allowHtml'),
-                    'addHeadingIds'        => $app->config()->getBool('system.pages.content.addHeadingIds'),
-                    'commonmarkExtensions' => $app->config()->getArray('system.pages.content.commonmarkExtensions', []),
-                ],
-            );
-        },
+        'markdown' => static fn(string $markdown): string => new MarkdownValue($markdown, $app)->toHtml(),
 
         /**
          * Formats a timestamp as a date string

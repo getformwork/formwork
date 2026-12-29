@@ -1,27 +1,27 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Templates;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Config\Config;
+use Formwork\CoreServiceProvider;
+use Formwork\Schemes\SchemeFactory;
+use Formwork\Schemes\Schemes;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\TemplatesServiceLoader;
+use Formwork\Site;
 use Formwork\Templates\Template;
-use Formwork\Templates\TemplateFactory;
 use Formwork\Templates\Templates;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use Formwork\View\ViewFactory;
-use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(TemplatesServiceLoader::class)]
+#[CoversClass(CoreServiceProvider::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
-final class TemplatesServiceLoaderTest extends TestCase
+final class TemplatesServiceTest extends TestCase
 {
     protected function setUp(): void
     {
@@ -51,14 +51,11 @@ final class TemplatesServiceLoaderTest extends TestCase
         $this->assertSame('pages.post', $templates->get('post')->scheme()->id());
     }
 
-    public function testTemplatesWithoutSchemeAreReportedClearly(): void
+    public function testTemplatesWithoutASchemeAreAvailable(): void
     {
         FileSystem::write(TESTS_TMP_PATH . '/templates/orphan.php', 'orphan');
 
-        $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('pages.orphan');
-
-        $this->load();
+        $this->assertSame('pages.orphan', $this->load()->get('orphan')?->scheme()->id());
     }
 
     public function testNestedTemplatesAreNotListed(): void
@@ -71,12 +68,16 @@ final class TemplatesServiceLoaderTest extends TestCase
         $config = new Config(['system' => ['templates' => ['path' => TESTS_TMP_PATH . '/templates']]], resolved: true);
 
         $container = new Container();
+        new CoreServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Site::class, App::instance()->site());
         $container->define(ViewFactory::class, App::instance()->getService(ViewFactory::class));
 
-        $templateFactory = new TemplateFactory($container, App::instance(), $config, App::instance()->schemes());
+        $container->define(App::class, App::instance());
+        $container->define(Config::class, $config);
+        $container->define(Schemes::class, App::instance()->schemes());
+        $container->define(SchemeFactory::class, App::instance()->getService(SchemeFactory::class));
 
-        return (new TemplatesServiceLoader($config, $templateFactory))->load($container);
+        return $container->get(Templates::class);
     }
 }

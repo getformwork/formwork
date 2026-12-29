@@ -2,17 +2,25 @@
 
 namespace Formwork\Tests\Unit\Templates;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
+use Formwork\Config\Config;
+use Formwork\Http\Exceptions\ResponseException;
+use Formwork\Pages\Exceptions\PageNotFoundException;
 use Formwork\Pages\Page;
 use Formwork\Schemes\Scheme;
 use Formwork\Templates\Template;
+use Formwork\Templates\TemplateFactory;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\UsesApplication;
+use Formwork\Users\Users;
 use Formwork\View\Exceptions\RenderingException;
 use Formwork\View\ViewFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[CoversClass(Template::class)]
+#[UsesApplication]
 final class TemplateTest extends TestCase
 {
     private const string PATH = __DIR__ . '/Fixtures/templates';
@@ -30,12 +38,9 @@ final class TemplateTest extends TestCase
         $this->assertSame('Post', $template->title());
     }
 
-    public function testRenderingRequiresAPageVariable(): void
+    public function testTemplatesCanBeRenderedWithoutAPage(): void
     {
-        $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Missing "page" variable');
-
-        $this->template('plain')->render(['title' => 'x']);
+        $this->assertSame('plain:x', $this->template('plain')->render(['title' => 'x']));
     }
 
     public function testTemplateIsRenderedWithTheGivenVariables(): void
@@ -45,28 +50,37 @@ final class TemplateTest extends TestCase
         $this->assertSame('plain:Hello', $template->render(['page' => $this->page(), 'title' => 'Hello']));
     }
 
-    public function testVariablesPassedToRenderOverrideTheTemplateOnes(): void
+    public function testTheVariablesOfTheSiteAreAvailableInEveryTemplate(): void
     {
-        $template = $this->template('plain', ['title' => 'from template']);
-
-        $this->assertSame('plain:from render', $template->render(['page' => $this->page(), 'title' => 'from render']));
+        $this->assertSame('shared:app,router,site,csrfToken,user', $this->template('shared')->render());
     }
 
-    public function testTemplateVariablesAreAvailableWithoutBeingPassedToRender(): void
+    public function testVariablesPassedToRenderOverrideTheSharedOnes(): void
     {
-        $template = $this->template('plain', ['title' => 'from template']);
+        $this->assertSame('site:given', $this->template('site')->render(['site' => 'given']));
+    }
 
-        $this->assertSame('plain:from template', $template->render(['page' => $this->page()]));
+    public function testTheLoggedInUserIsReadOnlyWhenRendering(): void
+    {
+        $users = $this->createMock(Users::class);
+        $users->expects($this->once())->method('current');
+        TestApplication::replaceService(Users::class, $users);
+
+        $template = App::instance()->getService(TemplateFactory::class)->make('page');
+
+        $this->assertSame('Page', $template->title());
+
+        $this->template('plain')->render(['title' => 'x']);
     }
 
     public function testControllerVariablesOverrideEverythingElse(): void
     {
-        $template = $this->template('post', ['fromVars' => 'template-var']);
+        $template = $this->template('post');
         $page = $this->page(title: 'Page title');
 
-        $html = $template->render(['page' => $page, 'title' => 'given']);
+        $html = $template->render(['page' => $page, 'title' => 'given', 'fromVars' => 'given-var']);
 
-        $this->assertSame('<article>overridden by controller|template-var|controller:Page title</article>' . "\n", $html);
+        $this->assertSame('<article>overridden by controller|given-var|controller:Page title</article>' . "\n", $html);
     }
 
     public function testControllerWithoutReturnValueDoesNotBreakRendering(): void
@@ -74,93 +88,80 @@ final class TemplateTest extends TestCase
         $this->assertSame('noreturn:Hello', $this->template('noreturn')->render(['page' => $this->page(), 'title' => 'Hello']));
     }
 
+    public function testControllersCanReturnAFunctionReceivingVariablesAndServices(): void
+    {
+        $page = $this->page(title: 'About');
+
+        $this->assertSame('function:About|1|' . Config::class . '|default', $this->template('function')->render(['page' => $page]));
+        $this->assertSame('function:About|1|' . Config::class . '|given', $this->template('function')->render(['page' => $page, 'suffix' => 'given']));
+    }
+
+    public function testControllersCanReturnAnInvokableObject(): void
+    {
+        $this->assertSame('invokable:invoked:About', $this->template('invokable')->render(['page' => $this->page(title: 'About')]));
+    }
+
     public function testControllersReturningSomethingOtherThanAnArrayAreRejected(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The controller of the template "invalid" must return an array of variables, string returned');
+        $this->expectExceptionMessageIsOrContains('The controller of the template "invalid" must return an array of variables or a response, string returned');
 
         $this->template('invalid')->render(['page' => $this->page()]);
+    }
+
+    #[TestWith(['response'])]
+    #[TestWith(['functionresponse'])]
+    public function testControllersCanReturnAResponse(string $template): void
+    {
+        $responseException = $this->captureException(ResponseException::class, fn(): string => $this->template($template)->render(['page' => $this->page()]));
+
+        $this->assertSame('/elsewhere/', $responseException->response()->headers()->get('Location'));
+    }
+
+    public function testControllersWhichDoNotFindAPageAreReported(): void
+    {
+        $this->expectException(PageNotFoundException::class);
+
+        $this->template('notfound')->render(['page' => $this->page()]);
     }
 
     public function testControllersCannotOverrideThePage(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The controller of the template "pageoverriding" cannot override the following variables: "page"');
+        $this->expectExceptionMessageIsOrContains('The controller of the template "pageoverriding" cannot override the following variables: "page"');
 
         $this->template('pageoverriding')->render(['page' => $this->page()]);
     }
 
-    public function testControllersCannotOverrideTheTemplateVariables(): void
+    public function testControllersCannotOverrideTheSharedVariables(): void
     {
         $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('The controller of the template "siteoverriding" cannot override the following variables: "site"');
+        $this->expectExceptionMessageIsOrContains('The controller of the template "siteoverriding" cannot override the following variables: "site"');
 
-        $this->template('siteoverriding', ['site' => $this->createStub(Site::class)])->render(['page' => $this->page()]);
+        $this->template('siteoverriding')->render(['page' => $this->page()]);
     }
 
-    public function testControllerChangingTheCurrentPageDelegatesToTheNewCurrentPage(): void
+    public function testControllersAreNotLoadedAgainIfTheirVariablesAreGiven(): void
     {
-        $site = $this->createStub(Site::class);
-        $newCurrent = $this->createStub(Page::class);
-        $newCurrent->method('render')->willReturn('rendered by the new current page');
-        $site->method('currentPage')->willReturn($newCurrent);
-
-        $page = $this->page(current: true);
-
-        $this->assertSame('rendered by the new current page', $this->template('redirecting', site: $site)->render(['page' => $page]));
+        $this->assertSame("<article>given||given</article>\n", $this->template('post')->render(['page' => $this->page()], ['title' => 'given', 'fromVars' => '', 'fromController' => 'given']));
+        $this->assertSame([], $this->template('plain')->loadController(['page' => $this->page()]));
     }
 
-    public function testControllerRemovingTheCurrentPageIsReported(): void
-    {
-        $site = $this->createStub(Site::class);
-        $site->method('currentPage')->willReturn(null);
-
-        $this->expectException(RenderingException::class);
-        $this->expectExceptionMessage('Invalid current page');
-
-        $this->template('redirecting', site: $site)->render(['page' => $this->page(current: true)]);
-    }
-
-    public function testNonCurrentPagesAreNotRedirected(): void
-    {
-        $page = $this->page(current: false);
-
-        $this->assertSame('plain:x', $this->template('plain')->render(['page' => $page, 'title' => 'x']));
-    }
-
-    /**
-     * @param array<string, mixed> $vars
-     */
-    private function template(string $name, array $vars = [], ?Scheme $scheme = null, ?Site $site = null): Template
+    private function template(string $name, ?Scheme $scheme = null): Template
     {
         return new Template(
             $name,
-            $vars,
             self::PATH,
-            [],
             $scheme ?? $this->createStub(Scheme::class),
-            $site ?? $this->createStub(Site::class),
+            App::instance(),
             new ViewFactory(['escape' => htmlspecialchars(...)], [], App::instance()),
         );
     }
 
-    private function page(bool $current = false, string $title = ''): Page
+    private function page(string $title = ''): Page
     {
-        return new class ($current, $title) extends Page {
-            private int $calls = 0;
-
-            public function __construct(private bool $current, public string $title) {}
-
-            public function isCurrent(): bool
-            {
-                // The controller of the "redirecting" template calls changeCurrent()
-                return $this->current && $this->calls === 0;
-            }
-
-            public function changeCurrent(): void
-            {
-                ++$this->calls;
-            }
+        return new class ($title) extends Page {
+            public function __construct(public string $title) {}
         };
     }
 }
