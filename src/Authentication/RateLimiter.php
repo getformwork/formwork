@@ -3,7 +3,7 @@
 namespace Formwork\Authentication;
 
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
-use Formwork\Data\Registry;
+use Formwork\Content\Store\JsonStore;
 use Formwork\Http\Request;
 
 /**
@@ -13,6 +13,11 @@ use Formwork\Http\Request;
  */
 final class RateLimiter
 {
+    /**
+     * ID of the document with the attempts of all the visitors
+     */
+    private const string DOCUMENT_ID = 'accessAttempts';
+
     /**
      * Hash which identifies the visitor making the access attempts
      */
@@ -29,7 +34,7 @@ final class RateLimiter
     private int $lastAttemptTime;
 
     public function __construct(
-        private readonly Registry $registry,
+        private readonly JsonStore $store,
         private readonly int $limit,
         private readonly int $resetTime,
         private readonly string $rootPath,
@@ -40,8 +45,8 @@ final class RateLimiter
         // `$request->host()`, as this could be used to bypass the rate limit
         $this->attemptHash = hash('sha256', "{$request->ip()}@" . $this->rootPath);
 
-        if ($registry->has($this->attemptHash)) {
-            [$this->attempts, $this->lastAttemptTime] = $registry->get($this->attemptHash);
+        if (($entry = $this->entries()[$this->attemptHash] ?? null) !== null) {
+            [$this->attempts, $this->lastAttemptTime] = $entry;
         }
     }
 
@@ -78,16 +83,19 @@ final class RateLimiter
             // Do not register further attempts if limit is reached
             return;
         }
-        $this->registry->set($this->attemptHash, [++$this->attempts, time()]);
+        $this->store->updateOrInsert(self::DOCUMENT_ID, [...$this->entries(), $this->attemptHash => [++$this->attempts, time()]]);
     }
 
     /**
-     * Reset the registry of the attempts
+     * Reset the attempts
      */
     public function resetAttempts(): void
     {
         $this->attempts = 0;
-        $this->registry->remove($this->attemptHash);
+
+        $entries = $this->entries();
+        unset($entries[$this->attemptHash]);
+        $this->store->updateOrInsert(self::DOCUMENT_ID, $entries);
     }
 
     /**
@@ -96,5 +104,17 @@ final class RateLimiter
     public function getResetTime(): int
     {
         return $this->resetTime;
+    }
+
+    /**
+     * Get the number of attempts and the time of the last one by visitor
+     *
+     * @return array<string, array{int, int}>
+     */
+    private function entries(): array
+    {
+        /** @var array<string, array{int, int}> $entries */
+        $entries = $this->store->find(self::DOCUMENT_ID) ?? [];
+        return $entries;
     }
 }

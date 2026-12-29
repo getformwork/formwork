@@ -118,20 +118,12 @@ abstract class AbstractStore
      */
     public function insert(string $id, array $data): void
     {
-        if (!Constraint::matchesRegex($id, self::ID_REGEX)) {
-            throw new InvalidArgumentException(sprintf('Invalid document id "%s"', $id));
-        }
-
-        if (!FileSystem::isDirectory($this->path, assertExists: false)) {
-            FileSystem::createDirectory($this->path, recursive: true);
-        }
-
         // The file is checked instead of the IDs, as its name may not be distinguished by the case
         if (FileSystem::exists($this->file($id))) {
             throw new InvalidArgumentException(sprintf('Document "%s" already exists', $id));
         }
 
-        FileSystem::write($this->file($id), $this->encode($data));
+        $this->updateOrInsert($id, $data);
     }
 
     /**
@@ -144,6 +136,26 @@ abstract class AbstractStore
     public function update(string $id, array $data): void
     {
         $this->assertExists($id);
+
+        FileSystem::write($this->file($id), $this->encode($data));
+    }
+
+    /**
+     * Replace all the data of a document, or add it if it does not exist
+     *
+     * @param array<string, mixed> $data
+     *
+     * @throws InvalidArgumentException If the ID cannot be used as file name
+     */
+    public function updateOrInsert(string $id, array $data): void
+    {
+        if (!Constraint::matchesRegex($id, self::ID_REGEX)) {
+            throw new InvalidArgumentException(sprintf('Invalid document id "%s"', $id));
+        }
+
+        if (!FileSystem::isDirectory($this->path, assertExists: false)) {
+            FileSystem::createDirectory($this->path, recursive: true);
+        }
 
         FileSystem::write($this->file($id), $this->encode($data));
     }

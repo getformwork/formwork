@@ -7,9 +7,9 @@ use Formwork\Authentication\Authenticator;
 use Formwork\Authentication\RateLimiter;
 use Formwork\Config\Config;
 use Formwork\Content\ContentTypes;
+use Formwork\Content\Store\JsonStore;
 use Formwork\Content\Store\YamlStore;
 use Formwork\Controllers\ErrorsControllerInterface;
-use Formwork\Data\Registry;
 use Formwork\Events\EventDispatcher;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
@@ -19,7 +19,6 @@ use Formwork\Services\Container;
 use Formwork\Services\ServiceProviderInterface;
 use Formwork\Translations\Translations;
 use Formwork\Users\Attributes\Permission;
-use Formwork\Utils\FileSystem;
 use Formwork\Utils\Str;
 use ReflectionFunction;
 
@@ -42,7 +41,7 @@ final class UsersServiceProvider implements ServiceProviderInterface
         $container->define(UserPolicy::class);
 
         $container->define(RateLimiter::class)
-            ->parameter('registry', static fn(Config $config) => new Registry(FileSystem::joinPaths($config->getString('system.authentication.registryPath'), 'accessAttempts.json')))
+            ->parameter('store', static fn(Config $config) => new JsonStore($config->getString('system.authentication.registryPath'), prettyPrint: false))
             ->parameter('limit', static fn(Config $config) => $config->getInt('system.authentication.limits.maxAttempts'))
             ->parameter('resetTime', static fn(Config $config) => $config->getInt('system.authentication.limits.resetTime'))
             ->parameter('rootPath', static fn(App $app) => $app->rootPath());

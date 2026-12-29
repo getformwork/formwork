@@ -6,7 +6,6 @@ use Formwork\App;
 use Formwork\Authentication\Authenticator;
 use Formwork\Authentication\RateLimiter;
 use Formwork\Config\Config;
-use Formwork\Data\Registry;
 use Formwork\Http\Request;
 use Formwork\Http\Session\Session;
 use Formwork\Services\Container;
@@ -33,14 +32,13 @@ final class AuthenticationServiceTest extends TestCase
         $this->assertSame(321, new ReflectionProperty($rateLimiter, 'resetTime')->getValue($rateLimiter));
     }
 
-    public function testRegistryIsStoredInTheConfiguredPath(): void
+    public function testAttemptsAreStoredInTheConfiguredPath(): void
     {
         $container = $this->container(maxAttempts: 3, resetTime: 60);
 
-        $registry = new ReflectionProperty(RateLimiter::class, 'registry')->getValue($container->get(RateLimiter::class));
+        $container->get(RateLimiter::class)->registerAttempt();
 
-        $this->assertInstanceOf(Registry::class, $registry);
-        $this->assertSame(TESTS_TMP_PATH . '/registry/accessAttempts.json', new ReflectionProperty($registry, 'path')->getValue($registry));
+        $this->assertFileExists(TESTS_TMP_PATH . '/registry/accessAttempts.json');
     }
 
     private function container(int $maxAttempts, int $resetTime): Container

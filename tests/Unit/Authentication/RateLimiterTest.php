@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Authentication;
 
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
 use Formwork\Authentication\RateLimiter;
-use Formwork\Data\Registry;
+use Formwork\Content\Store\JsonStore;
 use Formwork\Http\Request;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
@@ -16,24 +16,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[UsesTempDirectory]
 final class RateLimiterTest extends TestCase
 {
-    private string $registryFile;
-
-    /**
-     * @var list<Registry>
-     */
-    private array $registries = [];
+    private JsonStore $store;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->registryFile = FileSystem::joinPaths(TESTS_TMP_PATH, 'rate-limiter', 'attempts.json');
-    }
-
-    protected function tearDown(): void
-    {
-        // Registries save themselves when destroyed, so they must go before the directory does
-        $this->registries = [];
-        parent::tearDown();
+        $this->store = new JsonStore(FileSystem::joinPaths(TESTS_TMP_PATH, 'rate-limiter'));
     }
 
     public function testNewVisitorsHaveNotReachedTheLimit(): void
@@ -110,6 +98,16 @@ final class RateLimiterTest extends TestCase
         $this->limiter(2)->assertAllowed();
     }
 
+    public function testAttemptsAreStoredAtOnce(): void
+    {
+        $limiter = $this->limiter(1);
+        $limiter->assertAllowed();
+
+        // The request which registered the first attempt has not ended yet
+        $this->expectException(RateLimitExceededException::class);
+        $this->limiter(1)->assertAllowed();
+    }
+
     public function testDifferentAddressesHaveIndependentCounters(): void
     {
         $rateLimiter = $this->limiter(1, ip: '203.0.113.1');
@@ -121,7 +119,7 @@ final class RateLimiterTest extends TestCase
         $this->assertTrue($this->limiter(1, ip: '203.0.113.1')->hasReachedLimit());
     }
 
-    public function testInstallationsSharingTheRegistryHaveIndependentCounters(): void
+    public function testInstallationsSharingTheStoreHaveIndependentCounters(): void
     {
         $this->limiter(0, rootPath: '/sites/first')->registerAttempt();
 
@@ -197,7 +195,7 @@ final class RateLimiterTest extends TestCase
         $this->limiter(1, ip: $proxy, server: ['HTTP_X_FORWARDED_FOR' => '198.51.100.1'], trustedProxies: [$proxy])->assertAllowed();
     }
 
-    public function testRegistryKeyDoesNotExposeTheAddress(): void
+    public function testStoredKeyDoesNotExposeTheAddress(): void
     {
         $this->limiter(1, ip: '203.0.113.1')->assertAllowed();
 
@@ -207,7 +205,7 @@ final class RateLimiterTest extends TestCase
         $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $keys[0]);
     }
 
-    public function testRegistryKeyDoesNotDependOnTheHost(): void
+    public function testStoredKeyDoesNotDependOnTheHost(): void
     {
         $this->limiter(5, host: 'one.test')->assertAllowed();
         $this->limiter(5, host: 'two.test')->assertAllowed();
@@ -221,7 +219,7 @@ final class RateLimiterTest extends TestCase
         $limiter->assertAllowed();
 
         $key = $this->storedKey();
-        $this->writeRegistry([$key => [5, time() - 61]]);
+        $this->store->updateOrInsert('accessAttempts', [$key => [5, time() - 61]]);
 
         $limiter = $this->limiter(1, 60);
 
@@ -237,7 +235,7 @@ final class RateLimiterTest extends TestCase
         $limiter->assertAllowed();
 
         $key = $this->storedKey();
-        $this->writeRegistry([$key => [5, time() - 30]]);
+        $this->store->updateOrInsert('accessAttempts', [$key => [5, time() - 30]]);
 
         $limiter = $this->limiter(1, 60);
         $limiter->registerAttempt();
@@ -299,22 +297,7 @@ final class RateLimiterTest extends TestCase
         ]);
         $request->setTrustedProxies($trustedProxies);
 
-        // Registries are persisted when the request ends, so previous limiters are flushed first
-        $this->endRequests();
-        $this->registries[] = $registry = new Registry($this->registryFile);
-
-        return new RateLimiter($registry, $limit, $resetTime, $rootPath, $request);
-    }
-
-    /**
-     * Persist the registries of the limiters created so far
-     */
-    private function endRequests(): void
-    {
-        foreach ($this->registries as $registry) {
-            $registry->save();
-        }
-        $this->registries = [];
+        return new RateLimiter($this->store, $limit, $resetTime, $rootPath, $request);
     }
 
     /**
@@ -322,9 +305,9 @@ final class RateLimiterTest extends TestCase
      */
     private function storedEntries(): array
     {
-        $this->endRequests();
-
-        return new Registry($this->registryFile)->toArray();
+        /** @var array<string, array{int, int}> $entries */
+        $entries = $this->store->find('accessAttempts') ?? [];
+        return $entries;
     }
 
     private function storedAttempts(): int
@@ -335,20 +318,5 @@ final class RateLimiterTest extends TestCase
     private function storedKey(): string
     {
         return array_key_first($this->storedEntries()) ?? $this->fail('Missing stored entry');
-    }
-
-    /**
-     * @param array<string, array{int, int}> $entries
-     */
-    private function writeRegistry(array $entries): void
-    {
-        $registry = new Registry($this->registryFile);
-        foreach ($registry->toArray() as $key => $_) {
-            $registry->remove($key);
-        }
-        foreach ($entries as $key => $entry) {
-            $registry->set($key, $entry);
-        }
-        $registry->save();
     }
 }

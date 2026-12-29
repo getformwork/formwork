@@ -114,6 +114,22 @@ final class StoresTest extends TestCase
      * @param class-string<AbstractStore> $class
      */
     #[DataProvider('storeProvider')]
+    public function testDocumentsCanBeUpdatedOrInserted(string $class, string $extension): void
+    {
+        $store = new $class($this->path);
+
+        $store->updateOrInsert('first', ['title' => 'First', 'text' => 'Text']);
+        $this->assertSame(['title' => 'First', 'text' => 'Text'], $store->find('first'));
+
+        $store->updateOrInsert('first', ['title' => 'Changed']);
+        $this->assertSame(['title' => 'Changed'], $store->find('first'));
+        $this->assertSame(['first'], $store->ids());
+    }
+
+    /**
+     * @param class-string<AbstractStore> $class
+     */
+    #[DataProvider('storeProvider')]
     public function testDocumentsCanBeDeleted(string $class, string $extension): void
     {
         $store = new $class($this->path);
@@ -186,6 +202,7 @@ final class StoresTest extends TestCase
 
         $this->captureException(InvalidArgumentException::class, fn() => $store->insert($id, ['title' => 'Changed']));
         $this->captureException(InvalidArgumentException::class, fn() => $store->update($id, ['title' => 'Changed']));
+        $this->captureException(InvalidArgumentException::class, fn() => $store->updateOrInsert($id, ['title' => 'Changed']));
         $this->captureException(InvalidArgumentException::class, fn() => $store->delete($id));
 
         $this->assertSame('Outside', FileSystem::read(TESTS_TMP_PATH . "/nested/outside.{$extension}"));
@@ -204,6 +221,15 @@ final class StoresTest extends TestCase
         $this->expectExceptionMessageIsOrContains("first.{$extension}");
 
         new $class($this->path)->find('first');
+    }
+
+    public function testJsonDocumentsCanBeWrittenOnASingleLine(): void
+    {
+        new JsonStore($this->path)->insert('first', ['title' => 'First']);
+        new JsonStore($this->path, prettyPrint: false)->insert('second', ['title' => 'Second']);
+
+        $this->assertSame("{\n    \"title\": \"First\"\n}\n", FileSystem::read("{$this->path}/first.json"));
+        $this->assertSame("{\"title\":\"Second\"}\n", FileSystem::read("{$this->path}/second.json"));
     }
 
     public function testInvalidJsonIsReportedWithTheNameOfTheFile(): void

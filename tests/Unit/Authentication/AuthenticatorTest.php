@@ -7,7 +7,7 @@ use Formwork\Authentication\Exceptions\AuthenticationFailedException;
 use Formwork\Authentication\Exceptions\RateLimitExceededException;
 use Formwork\Authentication\Exceptions\UserNotLoggedException;
 use Formwork\Authentication\RateLimiter;
-use Formwork\Data\Registry;
+use Formwork\Content\Store\JsonStore;
 use Formwork\Http\Request;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
@@ -17,7 +17,6 @@ use Formwork\Tests\Unit\Users\BuildsUsers;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Users\Users;
-use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Authenticator::class)]
@@ -32,11 +31,6 @@ final class AuthenticatorTest extends TestCase
 
     private Users $users;
 
-    /**
-     * @var list<Registry>
-     */
-    private array $registries = [];
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -46,12 +40,6 @@ final class AuthenticatorTest extends TestCase
         $this->writeAccount(['username' => 'another-user', 'fullname' => 'Another User', 'email' => 'another-user@example.test', 'role' => 'editor', 'hash' => self::hashPassword('another-users-password')]);
         $this->users = $this->users($this->session);
         NativeFunctionsFixture::takeDelays();
-    }
-
-    protected function tearDown(): void
-    {
-        $this->registries = [];
-        parent::tearDown();
     }
 
     public function testUsersCanLogInWithTheirUsername(): void
@@ -240,21 +228,14 @@ final class AuthenticatorTest extends TestCase
             'SERVER_NAME'    => 'localhost',
             'SERVER_PORT'    => '80',
         ]);
-        $registry = new Registry(FileSystem::joinPaths(TESTS_TMP_PATH, 'attempts.json'));
-        $this->registries[] = $registry;
 
-        return new Authenticator($this->users, $this->session, new RateLimiter($registry, $limit, 300, TESTS_TMP_PATH, $request));
+        return new Authenticator($this->users, $this->session, new RateLimiter(new JsonStore(TESTS_TMP_PATH . '/attempts'), $limit, 300, TESTS_TMP_PATH, $request));
     }
 
     private function attempts(): int
     {
-        foreach ($this->registries as $registry) {
-            $entries = $registry->toArray();
-            if ($entries !== []) {
-                return (int) $entries[array_key_first($entries)][0];
-            }
-        }
+        $entries = new JsonStore(TESTS_TMP_PATH . '/attempts')->find('accessAttempts') ?? [];
 
-        return 0;
+        return $entries !== [] ? (int) $entries[array_key_first($entries)][0] : 0;
     }
 }

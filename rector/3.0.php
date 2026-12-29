@@ -48,7 +48,6 @@ $renamedClasses = [
     'Formwork\Images\Exception\UnsupportedTransformsException'       => 'Formwork\Images\Exceptions\UnsupportedFeatureException',
     'Formwork\Images\Exception\UnsupportedTypeException'             => 'Formwork\Images\Exceptions\UnsupportedTypeException',
     'Formwork\Images\Handler\Exceptions\UnsupportedFeatureException' => 'Formwork\Images\Exceptions\UnsupportedFeatureException',
-    'Formwork\Log\Registry'                                          => 'Formwork\Data\Registry',
     'Formwork\Model\Model'                                           => 'Formwork\Content\Model',
     'Formwork\Pages\ContentFile'                                     => 'Formwork\Pages\Store\ContentFile',
     'Formwork\Panel\Controllers\OptionsController'                   => 'Formwork\Panel\Controllers\ConfigController',
