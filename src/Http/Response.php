@@ -4,13 +4,17 @@ namespace Formwork\Http;
 
 use Formwork\Http\Header as HttpHeader;
 use Formwork\Http\Utils\Header;
+use RuntimeException;
 
+/**
+ * Builds an HTTP response with its content, status and headers
+ */
 class Response implements ResponseInterface
 {
     /**
      * Response HTTP headers
      */
-    protected ResponseHeaders $headers;
+    protected readonly ResponseHeaders $headers;
 
     /**
      * @param string         $content        Response content
@@ -21,7 +25,7 @@ class Response implements ResponseInterface
         protected ResponseStatus $responseStatus = ResponseStatus::OK,
         array $headers = [],
     ) {
-        $headers += [
+        $headers = HttpHeader::fixHeaderNames($headers) + [
             'Content-Type' => Header::make(['text/html', 'charset' => 'utf-8']),
         ];
         $this->headers = new ResponseHeaders($headers);
@@ -33,7 +37,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Return Response content
+     * Get the response content
      */
     public function content(): string
     {
@@ -41,7 +45,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Return HTTP status
+     * Get the HTTP status
      */
     public function status(): ResponseStatus
     {
@@ -49,7 +53,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Return HTTP headers
+     * Get the HTTP headers
      */
     public function headers(): ResponseHeaders
     {
@@ -57,7 +61,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Prepare response according to the given HTTP request
+     * Prepare the response according to the given HTTP request
      */
     public function prepare(Request $request): static
     {
@@ -81,7 +85,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Send HTTP status
+     * Send the HTTP status
      */
     public function sendStatus(): void
     {
@@ -89,7 +93,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Send HTTP status and headers
+     * Send the HTTP status and headers
      */
     public function sendHeaders(): void
     {
@@ -122,7 +126,9 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Send HTTP status, headers and render content
+     * Send the HTTP status and headers and output the content
+     *
+     * @throws RuntimeException If the headers have already been sent or the content cannot be output
      */
     public function send(): void
     {
@@ -146,7 +152,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Clean all output buffers which were not sent
+     * Clean all the output buffers which were not sent
      */
     public static function cleanOutputBuffers(): void
     {
@@ -156,7 +162,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Return whether response requires empty content
+     * Check if the response requires empty content
      */
     protected function requiresEmptyContent(): bool
     {
@@ -164,7 +170,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Process conditional request headers (If-None-Match and If-Modified-Since)
+     * Process the conditional request headers (`If-None-Match` and `If-Modified-Since`)
      *
      * @since 2.4.0
      */
@@ -207,7 +213,7 @@ class Response implements ResponseInterface
     }
 
     /**
-     * Flush response content
+     * Flush the response content
      */
     protected function flush(): void
     {

@@ -1,8 +1,8 @@
 <?php
 
-namespace Formwork\Tests\Unit\Cms\Events;
+namespace Formwork\Tests\Unit\Http\Events;
 
-use Formwork\Cms\Events\ResponseBeforeSendEvent;
+use Formwork\Http\Events\ResponseBeforeSendEvent;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Tests\TestCase;
@@ -28,7 +28,7 @@ final class ResponseBeforeSendEventTest extends TestCase
         $response = new Response('content');
         $request = $this->request();
 
-        $this->assertSame(['response' => $response, 'request' => $request], (new ResponseBeforeSendEvent($response, $request))->data());
+        $this->assertSame(['response' => $response, 'request' => $request], new ResponseBeforeSendEvent($response, $request)->data());
     }
 
     private function request(): Request

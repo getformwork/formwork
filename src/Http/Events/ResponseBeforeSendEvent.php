@@ -1,12 +1,14 @@
 <?php
 
-namespace Formwork\Cms\Events;
+namespace Formwork\Http\Events;
 
 use Formwork\Events\Event;
 use Formwork\Http\Request;
 use Formwork\Http\Response;
 
 /**
+ * Dispatched just before the HTTP response is sent
+ *
  * @since 2.3.0
  */
 class ResponseBeforeSendEvent extends Event

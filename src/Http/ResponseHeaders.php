@@ -8,12 +8,14 @@ use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataCountableIterator;
 use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
-use Iterator;
+use IteratorAggregate;
 
 /**
- * @implements Iterator<string, string>
+ * Stores, reads and removes the headers of an HTTP response
+ *
+ * @implements IteratorAggregate<string, string>
  */
-class ResponseHeaders implements Arrayable, Countable, Iterator
+class ResponseHeaders implements Arrayable, Countable, IteratorAggregate
 {
     use DataArrayable;
 
@@ -41,7 +43,7 @@ class ResponseHeaders implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Return whether data is present
+     * Check if there are no headers
      */
     public function isEmpty(): bool
     {
@@ -80,7 +82,7 @@ class ResponseHeaders implements Arrayable, Countable, Iterator
     }
 
     /**
-     * Initialize headers
+     * Initialize the headers
      *
      * @param array<string, string> $headers
      */

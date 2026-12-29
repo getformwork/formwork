@@ -2,21 +2,25 @@
 
 namespace Formwork\Http;
 
+use Formwork\Http\Header as HttpHeader;
 use Formwork\Http\Utils\Header;
 use Formwork\Parsers\Json;
 
+/**
+ * Sends a JSON payload as the HTTP response
+ */
 class JsonResponse extends Response
 {
     public function __construct(string $data, ResponseStatus $responseStatus = ResponseStatus::OK, array $headers = [])
     {
-        $headers += [
+        $headers = HttpHeader::fixHeaderNames($headers) + [
             'Content-Type' => Header::make(['application/json', 'charset' => 'utf-8']),
         ];
         parent::__construct($data, $responseStatus, $headers);
     }
 
     /**
-     * Shortcut for success response
+     * Create a success response
      *
      * @param array<mixed> $data
      */
@@ -31,7 +35,7 @@ class JsonResponse extends Response
     }
 
     /**
-     * Shortcut for error response
+     * Create an error response
      *
      * @param array<mixed> $data
      */

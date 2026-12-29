@@ -2,10 +2,13 @@
 
 namespace Formwork\Http\Utils;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\Arr;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 
+/**
+ * Helpers to send and remove cookies
+ */
 final class Cookie
 {
     use StaticClass;
@@ -57,6 +60,7 @@ final class Cookie
      * Remove a cookie
      *
      * @param array{expires?: int, path?: string, domain?: string, secure?: bool, httpOnly?: bool, sameSite?: self::SAMESITE_LAX|self::SAMESITE_NONE|self::SAMESITE_STRICT} $options
+     * @param bool                                                                                                                                                          $forceSend Whether to send the header even if the cookie was not received
      */
     public static function remove(string $name, array $options = [], bool $forceSend = false): bool
     {
@@ -87,7 +91,7 @@ final class Cookie
     }
 
     /**
-     * Remove 'Set-Cookie' headers from headers list
+     * Remove the `Set-Cookie` headers from the headers list
      */
     private static function removeSetCookieHeaders(string $name): ?string
     {
@@ -113,7 +117,7 @@ final class Cookie
     }
 
     /**
-     * Return an array containing the default cookie attributes
+     * Get the default cookie attributes
      *
      * @return array{expires: int, path: string, domain: string, secure: bool, httpOnly: bool, sameSite: self::SAMESITE_LAX|self::SAMESITE_NONE|self::SAMESITE_STRICT}
      */

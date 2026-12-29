@@ -5,17 +5,20 @@ namespace Formwork\Http;
 use Formwork\Http\Files\UploadedFile;
 use Formwork\Utils\Arr;
 
+/**
+ * Gives access to the files uploaded with the current request
+ */
 class FilesData extends RequestData
 {
     /**
-     * Return whether all uploaded files are empty
+     * Check if all the uploaded files are empty
      */
     public function isEmpty(): bool
     {
         if (parent::isEmpty()) {
             return true;
         }
-        return Arr::every($this->getAll(), fn(UploadedFile $uploadedFile) => $uploadedFile->isEmpty());
+        return array_all($this->getAll(), fn(UploadedFile $uploadedFile) => $uploadedFile->isEmpty());
     }
 
     /**

@@ -6,12 +6,14 @@ use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
 
 /**
+ * Gives access to the server and environment variables of a request
+ *
  * @extends RequestData<array<string, string>>
  */
 class ServerData extends RequestData
 {
     /**
-     * Get headers from server data
+     * Get the headers from the server data
      *
      * @internal
      *
@@ -19,16 +21,7 @@ class ServerData extends RequestData
      */
     public function getHeaders(): array
     {
-        $headers = Arr::filter($this->data, function ($value, $key) {
-            switch (true) {
-                case str_starts_with($key, 'HTTP_'):
-                case in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH']):
-                    return true;
-
-                default:
-                    return false;
-            }
-        });
+        $headers = Arr::filter($this->data, fn($value, $key) => str_starts_with($key, 'HTTP_') || in_array($key, ['CONTENT_TYPE', 'CONTENT_LENGTH'], true));
 
         return Arr::mapKeys($headers, fn($key) => Str::after($key, 'HTTP_'));
     }

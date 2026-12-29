@@ -31,7 +31,7 @@ final class ResponseHeadersTest extends TestCase
 
     public function testHeadersAreEmptyOnlyWithoutValues(): void
     {
-        $this->assertTrue((new ResponseHeaders([]))->isEmpty());
-        $this->assertFalse((new ResponseHeaders(['Content-Type' => 'text/plain']))->isEmpty());
+        $this->assertTrue(new ResponseHeaders([])->isEmpty());
+        $this->assertFalse(new ResponseHeaders(['Content-Type' => 'text/plain'])->isEmpty());
     }
 }

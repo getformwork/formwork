@@ -2,9 +2,16 @@
 
 namespace Formwork\Http\Files;
 
-use Formwork\Exceptions\TranslatedException;
+use Formwork\Http\Exceptions\DestinationPathTooLongException;
+use Formwork\Http\Exceptions\FileAlreadyExistsException;
+use Formwork\Http\Exceptions\FileNameTooLongException;
+use Formwork\Http\Exceptions\UploadedFileMoveException;
+use Formwork\Http\Exceptions\UploadFailedException;
 use Formwork\Utils\FileSystem;
 
+/**
+ * Represents a file uploaded with a request, with its client data and errors
+ */
 class UploadedFile
 {
     /**
@@ -24,11 +31,11 @@ class UploadedFile
     ];
 
     /**
-     * Uploader errors language strings
+     * Translation keys of the upload errors
      *
      * @var array<int, string>
      */
-    protected const array ERROR_TRANSLATION_STRINGS = [
+    protected const array ERROR_TRANSLATION_KEYS = [
         UPLOAD_ERR_INI_SIZE   => 'upload.error.size',
         UPLOAD_ERR_FORM_SIZE  => 'upload.error.size',
         UPLOAD_ERR_PARTIAL    => 'upload.error.partial',
@@ -41,38 +48,38 @@ class UploadedFile
     /**
      * Client file name
      */
-    protected string $clientName;
+    protected readonly string $clientName;
 
     /**
      * Client file full path
      */
-    protected string $clientFullPath;
+    protected readonly string $clientFullPath;
 
     /**
      * MIME type sent by the client
      */
-    protected string $clientMimeType;
+    protected readonly string $clientMimeType;
 
     /**
      * Temporary file path
      */
-    protected string $tempPath;
+    protected readonly string $tempPath;
 
     /**
      * File size in bytes
      */
-    protected int $size;
+    protected readonly int $size;
 
     /**
      * Uploader error code
      */
-    protected int $error;
+    protected readonly int $error;
 
     /**
      * @param array{name: string, full_path: string, type: string, tmp_name: string, error: string, size: string} $data
      */
     public function __construct(
-        protected string $fieldName,
+        protected readonly string $fieldName,
         array $data,
     ) {
         $this->clientName = $data['name'];
@@ -140,7 +147,7 @@ class UploadedFile
     }
 
     /**
-     * Return whether there is no file uploaded
+     * Check if there is no file uploaded
      */
     public function isEmpty(): bool
     {
@@ -148,7 +155,7 @@ class UploadedFile
     }
 
     /**
-     * Return whether the file has been uploaded
+     * Check if the file has been uploaded
      */
     public function isUploaded(): bool
     {
@@ -164,11 +171,11 @@ class UploadedFile
     }
 
     /**
-     * Get the error translation string
+     * Get the translation key of the error
      */
-    public function getErrorTranslationString(): string
+    public function getErrorTranslationKey(): string
     {
-        return self::ERROR_TRANSLATION_STRINGS[$this->error];
+        return self::ERROR_TRANSLATION_KEYS[$this->error];
     }
 
     /**
@@ -177,31 +184,37 @@ class UploadedFile
      * @param string $destination Destination path
      * @param string $filename    Destination file name
      * @param bool   $overwrite   Whether to overwrite the file if it already exists
+     *
+     * @throws UploadFailedException           If PHP reported an error about the upload
+     * @throws FileNameTooLongException        If the file name is too long
+     * @throws DestinationPathTooLongException If the destination path is too long
+     * @throws FileAlreadyExistsException      If the file already exists and must not be overwritten
+     * @throws UploadedFileMoveException       If the file cannot be moved
      */
     public function move(string $destination, string $filename, bool $overwrite = false): bool
     {
         if ($this->error !== UPLOAD_ERR_OK) {
-            throw new TranslatedException(sprintf('Cannot upload file "%s": %s', $this->fieldName(), $this->getErrorMessage()), $this->getErrorTranslationString());
+            throw new UploadFailedException($this);
         }
 
         if (strlen($filename) > FileSystem::MAX_NAME_LENGTH) {
-            throw new TranslatedException('File name too long', 'upload.error.fileNameTooLong');
+            throw new FileNameTooLongException();
         }
 
         $destinationPath = FileSystem::joinPaths($destination, $filename);
 
         if (strlen($destinationPath) > FileSystem::MAX_PATH_LENGTH) {
-            throw new TranslatedException('Destination path too long', 'upload.error.destinationTooLong');
+            throw new DestinationPathTooLongException();
         }
 
         if (!$overwrite && FileSystem::exists($destinationPath)) {
-            throw new TranslatedException(sprintf('File "%s" already exists', $filename), 'upload.error.alreadyExists');
+            throw new FileAlreadyExistsException($filename);
         }
 
         if (move_uploaded_file($this->tempPath, $destinationPath)) {
             return true;
         }
 
-        throw new TranslatedException('Cannot move uploaded file to destination', 'upload.error.cannotMoveToDestination');
+        throw new UploadedFileMoveException();
     }
 }

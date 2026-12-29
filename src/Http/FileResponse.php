@@ -7,6 +7,9 @@ use Formwork\Utils\Str;
 use LogicException;
 use RuntimeException;
 
+/**
+ * Sends a file from the filesystem as the HTTP response
+ */
 class FileResponse extends Response
 {
     /**
@@ -17,7 +20,7 @@ class FileResponse extends Response
     /**
      * File size in bytes
      */
-    protected int $fileSize;
+    protected readonly int $fileSize;
 
     /**
      * Offset for partial content responses
@@ -29,18 +32,24 @@ class FileResponse extends Response
      */
     protected int $length;
 
+    /**
+     * @param bool $download         Whether to download the file instead of displaying it
+     * @param bool $autoEtag         Whether to send an `ETag` header obtained from the file
+     * @param bool $autoLastModified Whether to send the last modified time of the file
+     * @param bool $deleteAfterSend  Whether to delete the file after sending it
+     */
     public function __construct(
-        protected string $path,
+        protected readonly string $path,
         ResponseStatus $responseStatus = ResponseStatus::OK,
         array $headers = [],
-        protected bool $download = false,
-        protected bool $autoEtag = false,
-        protected bool $autoLastModified = false,
+        protected readonly bool $download = false,
+        protected readonly bool $autoEtag = false,
+        protected readonly bool $autoLastModified = false,
         protected bool $deleteAfterSend = false,
     ) {
         $this->fileSize = FileSystem::fileSize($path);
 
-        $headers += [
+        $headers = Header::fixHeaderNames($headers) + [
             'Content-Type'        => FileSystem::mimeType($path),
             'Content-Disposition' => $download ? self::attachmentDisposition(basename($path)) : 'inline',
             'Content-Length'      => (string) $this->fileSize,
@@ -167,7 +176,7 @@ class FileResponse extends Response
     }
 
     /**
-     * Set filename for download
+     * Set the filename for the download
      *
      * @throws LogicException If the response is not a download response
      *

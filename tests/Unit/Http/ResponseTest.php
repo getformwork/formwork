@@ -2,17 +2,30 @@
 
 namespace Formwork\Tests\Unit\Http;
 
+use Formwork\Http\FileResponse;
+use Formwork\Http\JsonResponse;
 use Formwork\Http\Request;
 use Formwork\Http\RequestMethod;
 use Formwork\Http\Response;
 use Formwork\Http\ResponseStatus;
+use Formwork\Http\Utils\Cookie;
+use Formwork\Http\Utils\Header;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Http\Fixtures\NativeFunctionsFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(Response::class)]
+#[CoversClass(Header::class)]
 final class ResponseTest extends TestCase
 {
+    public function testDefaultHeadersDoNotReplaceTheGivenOnesWhateverTheirCase(): void
+    {
+        $this->assertSame('text/plain', new Response('', headers: ['content-type' => 'text/plain'])->headers()->get('Content-Type'));
+        $this->assertSame('application/ld+json', new JsonResponse('{}', headers: ['content-type' => 'application/ld+json'])->headers()->get('Content-Type'));
+        $this->assertSame('text/plain', new FileResponse(__FILE__, headers: ['content-type' => 'text/plain'])->headers()->get('Content-Type'));
+    }
+
     public function testResponseCanBeSerializedAndRestored(): void
     {
         $response = new Response('body', ResponseStatus::Created, ['X-Test' => 'yes']);
@@ -225,6 +238,33 @@ final class ResponseTest extends TestCase
         $this->assertSame('own', $response->headers()->get('X-Own'));
         $this->assertSame('max-age=60', $response->headers()->get('Cache-Control'));
         $this->assertSame('application/json', $response->headers()->get('Content-Type'));
+    }
+
+    public function testHeadersAlreadySetAreKeptOnlyIfTheResponseDoesNotHaveThem(): void
+    {
+        NativeFunctionsFixture::keepHeaders();
+
+        try {
+            Cookie::send('name', 'value');
+            Header::send('X-Own', 'previous');
+            Header::send('X-Previous', 'previous');
+
+            $this->send(new Response('body', ResponseStatus::Created, ['X-Own' => 'own', 'Content-Type' => 'application/json']));
+
+            $headers = NativeFunctionsFixture::headers_list();
+            sort($headers);
+
+            $this->assertSame('HTTP/1.1 201 Created', NativeFunctionsFixture::status());
+            $this->assertSame([
+                'Cache-Control: no-cache, private',
+                'Content-Type: application/json',
+                'Set-Cookie: name=value',
+                'X-Own: own',
+                'X-Previous: previous',
+            ], $headers);
+        } finally {
+            NativeFunctionsFixture::restore();
+        }
     }
 
     #[DataProvider('contentTypeProvider')]

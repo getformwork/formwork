@@ -4,6 +4,7 @@ namespace Formwork\Tests\Unit\Http;
 
 use Formwork\Http\Session\Handler\FileSessionHandler;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Utils\Fixtures\NativeFunctionsFixture;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,14 +56,14 @@ final class FileSessionHandlerTest extends TestCase
             ini_set('session.save_path', (string) $savePath);
         }
 
-        $this->assertSame(FileSystem::normalizePath(sys_get_temp_dir()), (new ReflectionProperty($fileSessionHandler, 'path'))->getValue($fileSessionHandler));
+        $this->assertSame(FileSystem::normalizePath(sys_get_temp_dir()), new ReflectionProperty($fileSessionHandler, 'path')->getValue($fileSessionHandler));
     }
 
     public function testSessionsCannotBeOpenedIfTheirDirectoryCannotBeCreated(): void
     {
         FileSystem::write(TESTS_TMP_PATH . '/file', '');
 
-        $this->assertFalse((new FileSessionHandler(TESTS_TMP_PATH . '/file/sessions'))->open('', 'formwork'));
+        $this->assertFalse(new FileSessionHandler(TESTS_TMP_PATH . '/file/sessions')->open('', 'formwork'));
     }
 
     public function testSessionsCannotBeReadOrWrittenWithoutTheirDirectory(): void
@@ -72,6 +73,26 @@ final class FileSessionHandlerTest extends TestCase
         // An empty session is started, as PHP does when the session data cannot be read
         $this->assertSame('', $fileSessionHandler->read('id'));
         $this->assertFalse($fileSessionHandler->write('id', 'data'));
+    }
+
+    public function testSessionsWhoseTimeCannotBeReadOrChangedAreKept(): void
+    {
+        $fileSessionHandler = new FileSessionHandler(TESTS_TMP_PATH, duration: 60);
+        FileSystem::write(TESTS_TMP_PATH . '/sess_id', 'data');
+        touch(TESTS_TMP_PATH . '/sess_id', time() - 3600);
+
+        NativeFunctionsFixture::disable('filemtime');
+        NativeFunctionsFixture::disable('touch');
+
+        try {
+            $this->assertTrue($fileSessionHandler->validateId('id'));
+            $this->assertFalse($fileSessionHandler->updateTimestamp('id', 'data'));
+            $this->assertSame(0, $fileSessionHandler->gc(60));
+        } finally {
+            NativeFunctionsFixture::enableAll();
+        }
+
+        $this->assertFileExists(TESTS_TMP_PATH . '/sess_id');
     }
 
     public function testSessionsReadAgainSeeTheirLatestData(): void
@@ -109,7 +130,7 @@ final class FileSessionHandlerTest extends TestCase
 
     public function testDestroyingMissingSessionsSucceeds(): void
     {
-        $this->assertTrue((new FileSessionHandler(TESTS_TMP_PATH))->destroy('missing'));
+        $this->assertTrue(new FileSessionHandler(TESTS_TMP_PATH)->destroy('missing'));
     }
 
     public function testTimestampOfMissingSessionsIsUpdatedByWritingThem(): void
@@ -151,7 +172,7 @@ final class FileSessionHandlerTest extends TestCase
 
     public function testGarbageCollectionWithoutTheDirectoryDeletesNothing(): void
     {
-        $this->assertSame(0, (new FileSessionHandler(TESTS_TMP_PATH . '/missing'))->gc(0));
+        $this->assertSame(0, new FileSessionHandler(TESTS_TMP_PATH . '/missing')->gc(0));
     }
 
     public function testSessionsThatCannotBeDeletedAreReported(): void
@@ -247,6 +268,6 @@ final class FileSessionHandlerTest extends TestCase
         $this->assertTrue($fileSessionHandler->destroy('id'));
 
         // Another handler can lock a new file with the same ID right away
-        $this->assertTrue((new FileSessionHandler(TESTS_TMP_PATH))->write('id', 'data'));
+        $this->assertTrue(new FileSessionHandler(TESTS_TMP_PATH)->write('id', 'data'));
     }
 }

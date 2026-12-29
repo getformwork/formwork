@@ -11,6 +11,9 @@ use Formwork\Utils\Uri;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Gives access to the query, input, files and headers of a request
+ */
 class Request
 {
     /**
@@ -104,13 +107,6 @@ class Request
     protected array $mimeTypes;
 
     /**
-     * Accepted charsets with quality values
-     *
-     * @var array<string, float>
-     */
-    protected array $charsets;
-
-    /**
      * Accepted encodings with quality values
      *
      * @var array<string, float>
@@ -137,7 +133,7 @@ class Request
     }
 
     /**
-     * Get request method
+     * Get the request method
      */
     public function method(): RequestMethod
     {
@@ -145,7 +141,7 @@ class Request
     }
 
     /**
-     * Get request root relative to the current script location
+     * Get the request root relative to the current script location
      */
     public function root(): string
     {
@@ -153,7 +149,9 @@ class Request
     }
 
     /**
-     * Get request base URI
+     * Get the request base URI
+     *
+     * @return non-empty-string
      */
     public function baseUri(): string
     {
@@ -161,7 +159,16 @@ class Request
 
         $host = strtolower((string) $this->server->get('SERVER_NAME'));
 
-        $port = (int) $this->server->get('SERVER_PORT', 80);
+        // Some servers have no name or use the placeholder `_`, and proxies hide the actual host
+        if ($this->isFromTrustedProxy() || in_array($host, ['', '_'], true)) {
+            try {
+                $host = $this->host() ?? $host;
+            } catch (UnexpectedValueException) {
+                // Keep the name of the server if the host is invalid
+            }
+        }
+
+        $port = $this->port();
 
         $defaultPort = self::DEFAULT_PORTS[$scheme];
 
@@ -179,13 +186,14 @@ class Request
     {
         $requestUri = (string) $this->server->get('REQUEST_URI');
         $path = Str::before($requestUri, '?');
+        $query = substr($requestUri, strlen($path));
         // Only the path is decoded, keeping encoded the characters that would change its structure (/, ?, #)
-        $uri = rawurldecode(str_ireplace(['%2F', '%3F', '%23'], ['%252F', '%253F', '%2523'], $path)) . substr($requestUri, strlen($path));
+        $path = rawurldecode(str_ireplace(['%2F', '%3F', '%23'], ['%252F', '%253F', '%2523'], $path));
         $root = $this->root();
-        if (str_starts_with($uri, $root)) {
-            return Path::join(['/', Str::removeStart($uri, $root)]);
+        if (str_starts_with($path, $root)) {
+            $path = Path::join(['/', Str::removeStart($path, $root)]);
         }
-        return $uri;
+        return $path . $query;
     }
 
     /**
@@ -197,7 +205,7 @@ class Request
     }
 
     /**
-     * Get request IP address
+     * Get the request IP address
      */
     public function ip(): ?string
     {
@@ -249,7 +257,7 @@ class Request
         $host = strtolower(trim($host));
 
         if (Constraint::isIpv6($ipv6 = (string) preg_replace('/^\[|\](:\d+)?$/', '', $host))) {
-            return "[$ipv6]";
+            return "[{$ipv6}]";
         }
 
         // Remove port number
@@ -270,7 +278,9 @@ class Request
         $port = (int) $this->server->get('SERVER_PORT', 80);
 
         if ($this->isFromTrustedProxy()) {
-            return (int) ($this->getForwardedDirective('port')[0] ?? $port);
+            // Proxies which forward the scheme without the port use the default one
+            $default = $this->getForwardedDirective('proto') !== [] ? self::DEFAULT_PORTS[$this->isSecure() ? 'https' : 'http'] : $port;
+            return (int) ($this->getForwardedDirective('port')[0] ?? $default);
         }
 
         return $port;
@@ -320,7 +330,7 @@ class Request
     }
 
     /**
-     * Get accepted MIME types with quality values
+     * Get the accepted MIME types with quality values
      *
      * @return array<float>
      */
@@ -330,7 +340,7 @@ class Request
     }
 
     /**
-     * Get accepted encodings with quality values
+     * Get the accepted encodings with quality values
      *
      * @return array<float>
      */
@@ -340,7 +350,7 @@ class Request
     }
 
     /**
-     * Get accepted languages with quality values
+     * Get the accepted languages with quality values
      *
      * @return array<float>
      */
@@ -350,7 +360,7 @@ class Request
     }
 
     /**
-     * Get request raw GET or POST data
+     * Get the request raw GET or POST data
      */
     public function content(): ?string
     {
@@ -361,11 +371,12 @@ class Request
     }
 
     /**
-     * Return whether request is secure or not
+     * Check if the request is secure
      */
     public function isSecure(): bool
     {
-        $https = $this->server->has('HTTPS') && strtolower((string) $this->server->get('HTTPS')) !== 'off';
+        // Some servers give an empty value if the connection is not secure
+        $https = !in_array(strtolower((string) $this->server->get('HTTPS')), ['', 'off'], true);
 
         if ($this->isFromTrustedProxy() && ($proto = $this->getForwardedDirective('proto')) !== []) {
             return in_array(strtolower($proto[0]), ['https', 'on', 'ssl', '1'], true);
@@ -375,7 +386,7 @@ class Request
     }
 
     /**
-     * Return whether a request comes from localhost
+     * Check if the request comes from localhost
      *
      * Requests forwarded by untrusted proxies are never considered as coming from localhost,
      * since a proxy running on the same host would make every client appear as local
@@ -390,23 +401,17 @@ class Request
     }
 
     /**
-     * Return whether a request has been forwarded by a proxy
+     * Check if the request has been forwarded by a proxy
      *
      * @since 2.4.0
      */
     public function isForwarded(): bool
     {
-        foreach (self::FORWARDING_HEADERS as $header) {
-            if ($this->headers->has($header)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::FORWARDING_HEADERS, fn(string $header) => $this->headers->has($header));
     }
 
     /**
-     * Return whether a request is an XMLHttpRequest
+     * Check if the request is an XMLHttpRequest
      */
     public function isXmlHttpRequest(): bool
     {
@@ -422,7 +427,7 @@ class Request
     }
 
     /**
-     * Set trusted proxies
+     * Set the trusted proxies
      *
      * @param list<string> $proxies
      */
@@ -432,7 +437,7 @@ class Request
     }
 
     /**
-     * Return whether a request comes from a trusted proxy
+     * Check if the request comes from a trusted proxy
      */
     public function isFromTrustedProxy(): bool
     {
@@ -447,7 +452,7 @@ class Request
         return new self(
             $_POST,
             $_GET,
-            $_COOKIE,
+            array_filter($_COOKIE, is_string(...)),
             $_FILES,
             $_SERVER,
         );
@@ -508,7 +513,7 @@ class Request
     }
 
     /**
-     * Get the session associated to the request or create a new one
+     * Get the session associated with the request or create a new one
      */
     public function session(): Session
     {
@@ -516,7 +521,7 @@ class Request
     }
 
     /**
-     * Get the request session ID
+     * Check if the request has the ID of an existing session
      */
     public function hasPreviousSession(): bool
     {
@@ -524,7 +529,7 @@ class Request
     }
 
     /**
-     * Initialize request data
+     * Initialize the request data
      *
      * @param array<string, string> $input
      * @param array<string, string> $query
@@ -543,7 +548,7 @@ class Request
     }
 
     /**
-     * Get forwarded directives
+     * Get the forwarded directives
      *
      * @return array<array<string, string>>
      */
@@ -597,7 +602,7 @@ class Request
     }
 
     /**
-     * Prepare data keys by decoding URL-encoded characters
+     * Prepare the data keys by decoding URL-encoded characters
      *
      * @since 2.2.0
      *
@@ -621,7 +626,7 @@ class Request
     }
 
     /**
-     * Normalize files data
+     * Normalize the files data
      *
      * @param array<mixed> $files
      * @param string|null  $parentName Name of the parent field of nested files

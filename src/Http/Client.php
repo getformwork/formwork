@@ -2,7 +2,8 @@
 
 namespace Formwork\Http;
 
-use Formwork\Cms\App;
+use Formwork\App;
+use Formwork\Http\Exceptions\ConnectionException;
 use Formwork\Http\Transport\HttpTransportInterface;
 use Formwork\Http\Transport\StreamHttpTransport;
 use Formwork\Utils\Arr;
@@ -12,6 +13,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Sends HTTP requests to fetch and download remote content
+ */
 class Client
 {
     /**
@@ -22,7 +26,7 @@ class Client
     /**
      * Regex matching HTTP status line
      */
-    protected const string STATUS_LINE_REGEX = '~^(HTTP/\d+\.\d+)\s+(\d+)\s+(.+)~i';
+    protected const string STATUS_LINE_REGEX = '~^(HTTP/\d+(?:\.\d+)?)\s+(\d+)\s*(.*)$~i';
 
     /**
      * Client options
@@ -36,36 +40,18 @@ class Client
      */
     public function __construct(
         array $options = [],
-        protected HttpTransportInterface $transport = new StreamHttpTransport(),
+        protected readonly HttpTransportInterface $transport = new StreamHttpTransport(),
     ) {
         $this->options = Arr::extend($this->defaults(), $options);
     }
 
     /**
-     * Default client options
-     *
-     * @return array<string, mixed>
-     */
-    public function defaults(): array
-    {
-        return [
-            'version' => 1.1,
-            'method'  => 'GET',
-            'timeout' => -1,
-            'headers' => [
-                'User-Agent'      => ini_get('user_agent') ?: self::DEFAULT_USER_AGENT,
-                'Accept-Encoding' => 'gzip', // Avoid potentially broken "deflate" responses
-            ],
-            'content'   => '',
-            'redirects' => ['follow' => true, 'limit' => 5],
-            'ssl'       => ['verify' => true, 'cabundle' => null],
-        ];
-    }
-
-    /**
-     * Fetch contents from a URI
+     * Fetch the content of a URI
      *
      * @param array<string, mixed> $options
+     *
+     * @throws ConnectionException If the connection fails
+     * @throws RuntimeException    If the content cannot be read or decoded
      */
     public function fetch(string $uri, array $options = []): Response
     {
@@ -83,6 +69,10 @@ class Client
 
         $encoding = $connection['headers']['Content-Encoding'] ?? null;
 
+        if ($content === '' || $encoding === 'identity') {
+            $encoding = null;
+        }
+
         if ($encoding === 'gzip' && extension_loaded('zlib')) {
             $content = @gzdecode($content);
             if ($content === false) {
@@ -92,11 +82,11 @@ class Client
             throw new RuntimeException(sprintf('Unsupported Content-Encoding "%s" from "%s"', $encoding, $uri));
         }
 
-        return new Response($content, ResponseStatus::fromCode($connection['status']), $connection['headers']);
+        return new Response($content, $this->responseStatus($connection['status']), $connection['headers']);
     }
 
     /**
-     * Fetch headers from a URI
+     * Fetch the headers of a URI
      *
      * @param array<string, mixed> $options
      */
@@ -110,15 +100,23 @@ class Client
     }
 
     /**
-     * Download contents from an URI to a file
+     * Download the content of a URI to a file
      *
      * @param array<string, mixed> $options
+     *
+     * @throws ConnectionException If the connection fails
+     * @throws RuntimeException    If the download is not complete or the file cannot be written
      */
     public function download(string $uri, string $file, array $options = []): void
     {
-        $connection = $this->connect($uri, $options);
+        // The content is written as it is received, without decoding it
+        $connection = $this->connect($uri, Arr::extend(['headers' => ['Accept-Encoding' => 'identity']], $options));
 
         try {
+            if ($this->responseStatus($connection['status'])->type() !== ResponseStatusType::Successful) {
+                throw new RuntimeException(sprintf('Cannot download "%s": the status is %d', $uri, $connection['status']));
+            }
+
             $temporaryFile = FileSystem::createTemporaryFile(dirname($file));
 
             if (($destination = @fopen($temporaryFile, 'w')) === false) {
@@ -147,9 +145,34 @@ class Client
     }
 
     /**
-     * Connect to URI and retrieve status, headers, length and stream handle
+     * Get the default client options
+     *
+     * @return array<string, mixed>
+     */
+    protected function defaults(): array
+    {
+        return [
+            'version' => 1.1,
+            'method'  => 'GET',
+            'timeout' => -1,
+            'headers' => [
+                'User-Agent'      => ini_get('user_agent') ?: self::DEFAULT_USER_AGENT,
+                'Accept-Encoding' => 'gzip', // Avoid potentially broken "deflate" responses
+            ],
+            'content'   => '',
+            'redirects' => ['follow' => true, 'limit' => 5],
+            'ssl'       => ['verify' => true, 'cabundle' => null],
+        ];
+    }
+
+    /**
+     * Connect to a URI and retrieve the status, the headers, the length and the stream handle
      *
      * @param array<string, mixed> $options
+     *
+     * @throws ConnectionException      If the connection fails
+     * @throws RuntimeException         If the response has no valid headers
+     * @throws UnexpectedValueException If a header comes before the HTTP status line
      *
      * @return array{status: int, headers: array<string, string>, length: int|null, handle: resource}
      */
@@ -180,9 +203,9 @@ class Client
             if ($currentResponse === false) {
                 throw new RuntimeException(sprintf('Cannot get current response for "%s"', $uri));
             }
-        } catch (RuntimeException|UnexpectedValueException $exception) {
+        } catch (RuntimeException|UnexpectedValueException $e) {
             @fclose($response['handle']);
-            throw $exception;
+            throw $e;
         }
 
         $length = $currentResponse['headers']['Content-Length'] ?? null;
@@ -200,9 +223,20 @@ class Client
     }
 
     /**
-     * Create stream context options
+     * Get the status of a response from its code. The unknown ones are equivalent to the first of their class (RFC 9110)
+     */
+    protected function responseStatus(int $code): ResponseStatus
+    {
+        return array_find(ResponseStatus::cases(), static fn(ResponseStatus $responseStatus): bool => $responseStatus->code() === $code)
+            ?? ResponseStatus::fromCode(intdiv($code, 100) * 100);
+    }
+
+    /**
+     * Create the options of the stream context
      *
      * @param array<string, mixed> $options
+     *
+     * @throws RuntimeException If the CA bundle is not readable
      *
      * @return array<string, array<string, mixed>>
      *
@@ -240,9 +274,11 @@ class Client
     }
 
     /**
-     * Split HTTP response header lines
+     * Split the lines of an HTTP response header
      *
      * @param array<string> $lines
+     *
+     * @throws UnexpectedValueException If a header comes before the HTTP status line
      *
      * @return array<array{HTTPVersion: string, statusCode: int, reasonPhrase: string, headers: array<string, string>}>
      */
@@ -267,7 +303,7 @@ class Client
     }
 
     /**
-     * Split header contents into a target array
+     * Split the contents of a header into a target array
      *
      * @param array<string, string> $target
      */
@@ -281,7 +317,7 @@ class Client
     }
 
     /**
-     * Normalize header keys case
+     * Normalize the case of header keys
      *
      * @param array<string, string> $headers
      *

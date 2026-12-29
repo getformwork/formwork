@@ -4,10 +4,13 @@ namespace Formwork\Http\Utils;
 
 use Formwork\Http\ResponseStatus;
 use Formwork\Http\ResponseStatusType;
-use Formwork\Traits\StaticClass;
+use Formwork\Utils\StaticClass;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Helpers to send HTTP status codes and headers, and to redirect the client
+ */
 final class Header
 {
     use StaticClass;
@@ -26,6 +29,8 @@ final class Header
      * Send an HTTP response header
      *
      * @param bool $replace Whether to replace headers with the same name
+     *
+     * @throws RuntimeException If the headers have already been sent
      */
     public static function send(string $fieldName, string $fieldValue, bool $replace = true): void
     {
@@ -36,7 +41,7 @@ final class Header
     }
 
     /**
-     * Set Content-Type header
+     * Send the `Content-Type` header
      */
     public static function contentType(string $mimeType): void
     {
@@ -44,7 +49,7 @@ final class Header
     }
 
     /**
-     * Send HTTP 404 Not Found status
+     * Send the HTTP status `404 Not Found`
      */
     public static function notFound(): void
     {
@@ -67,7 +72,7 @@ final class Header
     }
 
     /**
-     * Make header content
+     * Make the content of a header
      *
      * @param array<int|string, string> $data
      */

@@ -14,6 +14,7 @@ use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use UnexpectedValueException;
 
@@ -41,12 +42,12 @@ final class ClientTest extends TestCase
         $this->assertSame('gzip', $options['headers']['Accept-Encoding']);
         $this->assertSame(['follow' => true, 'limit' => 2], $options['redirects']);
         $this->assertSame(['verify' => true, 'cabundle' => null], $options['ssl']);
-        $this->assertSame(-1, $testClient->defaults()['timeout']);
+        $this->assertSame(-1, new ExposedClientFixture()->options()['timeout']);
     }
 
     public function testResponseHeaderParserHandlesRedirectChains(): void
     {
-        $responses = (new ExposedClientFixture())->split([
+        $responses = new ExposedClientFixture()->split([
             'HTTP/1.1 301 Moved Permanently',
             'location: https://example.test/next',
             'HTTP/1.1 200 OK',
@@ -64,11 +65,63 @@ final class ClientTest extends TestCase
         $this->assertSame(['Content-Length' => '4', 'Content-Type' => 'text/plain', 'X-Empty' => ''], $responses[1]['headers']);
     }
 
+    #[DataProvider('statusLineProvider')]
+    public function testUnusualStatusesAreRead(string $statusLine, ResponseStatus $responseStatus): void
+    {
+        $this->transport->respond([$statusLine], 'content');
+        $response = new Client(transport: $this->transport)->fetch('https://example.test/');
+
+        $this->assertSame($responseStatus, $response->status());
+        $this->assertSame('content', $response->content());
+    }
+
+    /**
+     * @return iterable<string, array{string, ResponseStatus}>
+     */
+    public static function statusLineProvider(): iterable
+    {
+        yield 'no reason phrase' => ['HTTP/1.1 200', ResponseStatus::OK];
+        yield 'empty reason phrase' => ['HTTP/1.1 404 ', ResponseStatus::NotFound];
+        yield 'unknown status' => ['HTTP/1.1 520 Web Server Returned an Unknown Error', ResponseStatus::InternalServerError];
+    }
+
+    #[DataProvider('undecodedContentProvider')]
+    public function testContentWhichIsNotCompressedIsNotDecoded(string $encoding, string $content): void
+    {
+        $this->transport->respond(['HTTP/1.1 200 OK', "Content-Encoding: {$encoding}"], $content);
+
+        $this->assertSame($content, new Client(transport: $this->transport)->fetch('https://example.test/')->content());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function undecodedContentProvider(): iterable
+    {
+        yield 'empty content' => ['gzip', ''];
+        yield 'identity' => ['identity', 'content'];
+    }
+
+    public function testErrorsAreNotDownloadedAsFiles(): void
+    {
+        $this->transport->respond(['HTTP/1.1 404 Not Found'], 'Not found');
+
+        try {
+            new Client(transport: $this->transport)->download('https://example.test/file.txt', TESTS_TMP_PATH . '/file.txt');
+            $this->fail('An error has been downloaded');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Cannot download "https://example.test/file.txt": the status is 404', $e->getMessage());
+        }
+
+        $this->assertFileDoesNotExist(TESTS_TMP_PATH . '/file.txt');
+        $this->assertContains('Accept-Encoding: identity', $this->transport->lastHttpOptions()['header']);
+    }
+
     public function testResponseHeadersWithoutAStatusLineAreRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected header field: headers must come after an HTTP status line');
-        (new ExposedClientFixture())->split(['Content-Type: text/plain']);
+        $this->expectExceptionMessageIsOrContains('Unexpected header field: headers must come after an HTTP status line');
+        new ExposedClientFixture()->split(['Content-Type: text/plain']);
     }
 
     public function testFetchHeadersReturnsOnlyTheHeaders(): void
@@ -152,7 +205,7 @@ final class ClientTest extends TestCase
         $this->transport->respond($this->ok(['Content-Encoding: gzip']), 'this is not gzip');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot decode gzipped contents');
+        $this->expectExceptionMessageIsOrContains('Cannot decode gzipped contents');
         $this->client()->fetch('http://example.test/bad-gzip');
     }
 
@@ -161,7 +214,7 @@ final class ClientTest extends TestCase
         $this->transport->respond($this->ok(['Content-Encoding: deflate']), (string) gzdeflate('content'));
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Unsupported Content-Encoding "deflate"');
+        $this->expectExceptionMessageIsOrContains('Unsupported Content-Encoding "deflate"');
         $this->client()->fetch('http://example.test/deflate');
     }
 
@@ -226,7 +279,7 @@ final class ClientTest extends TestCase
         $this->transport->fail(new ConnectionException('Cannot connect to "http://example.test"'));
 
         $this->expectException(ConnectionException::class);
-        $this->expectExceptionMessage('Cannot connect to "http://example.test"');
+        $this->expectExceptionMessageIsOrContains('Cannot connect to "http://example.test"');
         $this->client()->fetch('http://example.test');
     }
 
@@ -235,7 +288,7 @@ final class ClientTest extends TestCase
         $this->transport->respond([]);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot get current response');
+        $this->expectExceptionMessageIsOrContains('Cannot get current response');
         $this->client()->fetch('http://example.test');
     }
 
@@ -244,7 +297,7 @@ final class ClientTest extends TestCase
         $this->transport->respond(['Content-Type: text/plain']);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected header field: headers must come after an HTTP status line');
+        $this->expectExceptionMessageIsOrContains('Unexpected header field: headers must come after an HTTP status line');
         $this->client()->fetch('http://example.test');
     }
 
@@ -275,7 +328,7 @@ final class ClientTest extends TestCase
 
     public function testContextOptionsReflectTheRequestOptions(): void
     {
-        $context = (new ExposedClientFixture())->contextOptions([
+        $context = new ExposedClientFixture()->contextOptions([
             'version'   => 1.0,
             'method'    => 'POST',
             'headers'   => ['X-Test' => 'value'],
@@ -318,8 +371,8 @@ final class ClientTest extends TestCase
     public function testMissingCaBundleIsRejected(): void
     {
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('File "' . TESTS_TMP_PATH . '/missing-ca.pem" not found');
-        (new ExposedClientFixture())->contextOptions($this->requestOptions(TESTS_TMP_PATH . '/missing-ca.pem'));
+        $this->expectExceptionMessageIsOrContains('File "' . TESTS_TMP_PATH . '/missing-ca.pem" not found');
+        new ExposedClientFixture()->contextOptions($this->requestOptions(TESTS_TMP_PATH . '/missing-ca.pem'));
     }
 
     public function testUnreadableCaBundleIsRejected(): void
@@ -333,8 +386,8 @@ final class ClientTest extends TestCase
         }
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('The given CA bundle is not readable');
-        (new ExposedClientFixture())->contextOptions($this->requestOptions($bundle));
+        $this->expectExceptionMessageIsOrContains('The given CA bundle is not readable');
+        new ExposedClientFixture()->contextOptions($this->requestOptions($bundle));
     }
 
     public function testDownloadsAreNotMovedOverDirectories(): void

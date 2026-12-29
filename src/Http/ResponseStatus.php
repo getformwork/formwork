@@ -6,6 +6,8 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
+ * Lists the HTTP response statuses, with their code and message
+ *
  * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
  */
 enum ResponseStatus: string
@@ -113,6 +115,8 @@ enum ResponseStatus: string
 
     /**
      * Get the response status type
+     *
+     * @throws UnexpectedValueException If the status code is not valid
      */
     public function type(): ResponseStatusType
     {

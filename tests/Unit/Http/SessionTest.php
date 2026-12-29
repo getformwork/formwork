@@ -6,7 +6,10 @@ use Closure;
 use Formwork\Http\Request;
 use Formwork\Http\Session\MessageType;
 use Formwork\Http\Session\Session;
+use Formwork\Http\Utils\Cookie;
+use Formwork\Http\Utils\Header;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Http\Fixtures\NativeFunctionsFixture;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
@@ -15,6 +18,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 #[CoversClass(Session::class)]
+#[CoversClass(Cookie::class)]
+#[CoversClass(Header::class)]
 #[UsesTempDirectory]
 final class SessionTest extends TestCase
 {
@@ -32,6 +37,7 @@ final class SessionTest extends TestCase
     protected function tearDown(): void
     {
         $this->endRequest();
+        NativeFunctionsFixture::restore();
         $_COOKIE = $this->originalCookies;
         parent::tearDown();
     }
@@ -58,7 +64,7 @@ final class SessionTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage('Session already started');
+            $this->expectExceptionMessageIsOrContains('Session already started');
             $session->start();
         } finally {
             $session->save();
@@ -76,7 +82,7 @@ final class SessionTest extends TestCase
 
         try {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage('is reserved');
+            $this->expectExceptionMessageIsOrContains('is reserved');
             $operation($session);
         } finally {
             $session->save();
@@ -122,7 +128,7 @@ final class SessionTest extends TestCase
 
         try {
             $this->expectException(RuntimeException::class);
-            $this->expectExceptionMessage($message);
+            $this->expectExceptionMessageIsOrContains($message);
             $change($session);
         } finally {
             $session->save();
@@ -198,28 +204,19 @@ final class SessionTest extends TestCase
         $this->assertFileDoesNotExist(TESTS_TMP_PATH . '/sessions/sess_' . $id);
     }
 
-    public function testExistsComparesTheGivenIdWithTheCurrentOne(): void
+    public function testMessagesAreKeptWhenTheSessionIsRegenerated(): void
     {
         $session = $this->session();
         $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+
+        $session->messages()->add(MessageType::Info, 'before');
+        $session->regenerate();
+        $session->messages()->add(MessageType::Info, 'after');
+        $session->save();
         $session->start();
-        $id = (string) session_id();
 
-        $this->assertTrue($session->exists($id));
-        $this->assertTrue($session->isStarted());
-
-        $this->assertFalse($session->exists('another-session-id-0123456789'));
-        $this->assertFalse($session->isStarted());
-    }
-
-    public function testCheckingASessionStartsIt(): void
-    {
-        $session = $this->session();
-        $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
-
-        // The new session has another id, so it is destroyed
-        $this->assertFalse($session->exists('another-session-id-0123456789'));
-        $this->assertFalse($session->isStarted());
+        $this->assertSame(['before', 'after'], $session->messages()->get(MessageType::Info));
+        $session->save();
     }
 
     public function testMessagesStartTheSession(): void
@@ -231,6 +228,43 @@ final class SessionTest extends TestCase
 
         $this->assertTrue($session->isStarted());
         $session->save();
+    }
+
+    public function testDurationOfStartedSessionsIsSentAgain(): void
+    {
+        NativeFunctionsFixture::keepHeaders();
+
+        $session = $this->session();
+        $session->setPath(FileSystem::joinPaths(TESTS_TMP_PATH, 'session-data'));
+        $session->start();
+        $id = (string) session_id();
+
+        $this->assertContains("Set-Cookie: formwork_session={$id}", NativeFunctionsFixture::headers_list());
+
+        $session->setDuration(3600);
+
+        $cookies = array_values(array_filter(NativeFunctionsFixture::headers_list(), static fn(string $header): bool => str_starts_with($header, 'Set-Cookie:')));
+        $this->assertCount(1, $cookies);
+        $this->assertStringStartsWith("Set-Cookie: formwork_session={$id}; expires=", $cookies[0]);
+        $this->assertGreaterThan(time() + 3500, strtotime(explode('expires=', $cookies[0])[1]));
+    }
+
+    public function testStartedSessionsAreThePreviousOnesOnlyWithTheSameId(): void
+    {
+        $id = $this->sessionId($this->sessionRequest('write'));
+
+        foreach ([$id => true, str_repeat('a', 32) => false] as $cookieId => $expected) {
+            $this->endRequest();
+
+            $session = new Session(new Request(cookies: ['formwork_session' => $cookieId], server: [
+                'REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80',
+            ]));
+            $session->setPath(TESTS_TMP_PATH . '/sessions');
+            $session->start();
+
+            // Unknown IDs are replaced when the session is started
+            $this->assertSame($expected, $session->hasPrevious());
+        }
     }
 
     public function testVisitorsWithoutACookieHaveNoPreviousSessionAndNoSessionIsStarted(): void

@@ -5,6 +5,9 @@ namespace Formwork\Http\Session;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 
+/**
+ * Stores messages in the session, grouped by type
+ */
 class Messages implements Arrayable
 {
     use DataArrayable;
@@ -25,7 +28,7 @@ class Messages implements Arrayable
     }
 
     /**
-     * Return whether there are messages of a given type
+     * Check if there are messages of a given type
      */
     public function has(MessageType $messageType): bool
     {
@@ -33,7 +36,7 @@ class Messages implements Arrayable
     }
 
     /**
-     * Get messages of a given type
+     * Get the messages of a given type
      *
      * @return list<string>
      */
@@ -45,7 +48,7 @@ class Messages implements Arrayable
     }
 
     /**
-     * Get messages of all types
+     * Get the messages of all types
      *
      * @return array<string, list<string>>
      */
@@ -57,7 +60,7 @@ class Messages implements Arrayable
     }
 
     /**
-     * Set messages of a given type
+     * Set the messages of a given type
      *
      * @param list<string>|string $messages
      */
@@ -78,7 +81,7 @@ class Messages implements Arrayable
     }
 
     /**
-     * Remove messages of a given type
+     * Remove the messages of a given type
      */
     public function remove(MessageType $messageType): void
     {
@@ -86,7 +89,7 @@ class Messages implements Arrayable
     }
 
     /**
-     * Remove all messages
+     * Remove all the messages
      */
     public function removeAll(): void
     {

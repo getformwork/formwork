@@ -13,6 +13,9 @@ use Formwork\Http\Utils\Header;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Stores and retrieves data that persists across requests
+ */
 class Session implements Arrayable
 {
     use DataArrayable;
@@ -43,7 +46,7 @@ class Session implements Arrayable
     /**
      * Session messages
      */
-    protected Messages $messages;
+    protected ?Messages $messages = null;
 
     /**
      * Session name
@@ -70,8 +73,11 @@ class Session implements Arrayable
      */
     protected ?FileSessionHandler $handler = null;
 
+    /**
+     * @throws RuntimeException If the `session` extension is not loaded or sessions are disabled
+     */
     public function __construct(
-        protected Request $request,
+        protected readonly Request $request,
     ) {
         if (!extension_loaded('session')) {
             throw new RuntimeException(sprintf('Class %s requires the extension "session" to be enabled', static::class));
@@ -83,25 +89,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Check if a session with a given ID exists
-     */
-    public function exists(string $id): bool
-    {
-        if (!$this->started) {
-            $this->start();
-        }
-
-        if (session_id() === $id) {
-            return true;
-        }
-
-        $this->destroy();
-
-        return false;
-    }
-
-    /**
-     * Return whether the request has the ID of an existing session, without starting
+     * Check if the request has the ID of an existing session, without starting
      * a session for visitors who have none or whose session is missing or expired
      *
      * @since 2.4.0
@@ -118,11 +106,13 @@ class Session implements Arrayable
             return session_id() === $id;
         }
 
-        return $this->getHandler()->validateId($id, readOnly: true);
+        return $this->handler()->validateId($id, readOnly: true);
     }
 
     /**
      * Start the session
+     *
+     * @throws RuntimeException If a session is already started or its ID cannot be determined
      */
     public function start(): void
     {
@@ -131,12 +121,6 @@ class Session implements Arrayable
         }
 
         session_name($this->name);
-
-        if (PHP_VERSION_ID < 80400) {
-            // Set session ID length and bits per character as of PHP 8.4+
-            ini_set('session.sid_length', 32);
-            ini_set('session.sid_bits_per_character', 4);
-        }
 
         if (!session_id()) {
             $id = $this->request->cookies()->get($this->name, '');
@@ -148,7 +132,7 @@ class Session implements Arrayable
             session_id($id);
         }
 
-        session_set_save_handler($this->getHandler());
+        session_set_save_handler($this->handler());
 
         session_start([
             'cache_limiter'   => '',
@@ -166,11 +150,14 @@ class Session implements Arrayable
 
         $this->data = &$_SESSION;
 
+        // The previous messages are not in the data of the new session
+        $this->messages = null;
+
         $this->started = true;
     }
 
     /**
-     * Save session data
+     * Save the session data
      */
     public function save(): void
     {
@@ -197,6 +184,10 @@ class Session implements Arrayable
 
     /**
      * Regenerate the session ID
+     *
+     * @param bool $preserveData Whether to keep the data of the session
+     *
+     * @throws RuntimeException If the session ID cannot be created
      */
     public function regenerate(bool $preserveData = true): void
     {
@@ -226,7 +217,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Return whether the session has been started
+     * Check if the session has been started
      */
     public function isStarted(): bool
     {
@@ -243,6 +234,8 @@ class Session implements Arrayable
 
     /**
      * Set the session name
+     *
+     * @throws RuntimeException If the session is already started
      */
     public function setName(string $name): void
     {
@@ -255,6 +248,8 @@ class Session implements Arrayable
 
     /**
      * Set the session duration
+     *
+     * @throws RuntimeException If the session is started but its ID cannot be determined
      */
     public function setDuration(int $duration): void
     {
@@ -272,6 +267,8 @@ class Session implements Arrayable
     /**
      * Set the session files path
      *
+     * @throws RuntimeException If the session is already started
+     *
      * @since 2.3.0
      */
     public function setPath(string $path): void
@@ -285,7 +282,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Get session messages
+     * Get the session messages
      */
     public function messages(): Messages
     {
@@ -293,7 +290,7 @@ class Session implements Arrayable
             $this->start();
         }
 
-        if (isset($this->messages)) {
+        if ($this->messages !== null) {
             return $this->messages;
         }
 
@@ -303,7 +300,7 @@ class Session implements Arrayable
     }
 
     /**
-     * Return whether the session has the given key
+     * Check if the session has the given key
      */
     public function has(string $key): bool
     {
@@ -369,7 +366,7 @@ class Session implements Arrayable
     /**
      * Get the handler which stores the session files
      */
-    protected function getHandler(): FileSessionHandler
+    protected function handler(): FileSessionHandler
     {
         return $this->handler ??= new FileSessionHandler($this->path ?? null, $this->duration);
     }

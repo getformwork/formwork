@@ -2,6 +2,9 @@
 
 namespace Formwork\Http;
 
+/**
+ * Lists the HTTP request methods
+ */
 enum RequestMethod: string
 {
     case HEAD = 'HEAD';
@@ -12,7 +15,7 @@ enum RequestMethod: string
     case DELETE = 'DELETE';
 
     /**
-     * Return whether the HTTP method is considered safe (does not modify server state)
+     * Check if the HTTP method is considered safe (does not modify server state)
      *
      * @since 2.4.0
      */
@@ -25,7 +28,7 @@ enum RequestMethod: string
     }
 
     /**
-     * Return whether the HTTP method is considered idempotent (multiple identical requests have the same effect as a single request)
+     * Check if the HTTP method is considered idempotent (multiple identical requests have the same effect as a single request)
      *
      * @since 2.4.0
      */
@@ -38,7 +41,7 @@ enum RequestMethod: string
     }
 
     /**
-     * Return whether the HTTP method is considered cacheable (responses to the method can be cached)
+     * Check if the HTTP method is considered cacheable (responses to the method can be cached)
      *
      * @since 2.4.0
      */

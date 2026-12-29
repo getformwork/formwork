@@ -2,11 +2,14 @@
 
 namespace Formwork\Http;
 
-use Formwork\Traits\StaticClass;
 use Formwork\Utils\Arr;
+use Formwork\Utils\StaticClass;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Parses and combines the values of HTTP headers
+ */
 final class Header
 {
     use StaticClass;
@@ -16,6 +19,8 @@ final class Header
      *
      * For example, the header string `for=1;proto=2, for=1212;proto=343, for=12;proto` becomes the array:
      * `[[['for', 1], ['proto', 2], [['for', 1212], ['proto', 343]], [['for', 12], ['proto', true]]];`
+     *
+     * @throws RuntimeException If the header cannot be split due to a regex error
      *
      * @return list<mixed>
      */
@@ -61,6 +66,8 @@ final class Header
     /**
      * Parse a header string containing quality values
      *
+     * @throws UnexpectedValueException If the header cannot be parsed due to a regex error
+     *
      * @return array<float>
      */
     public static function parseQualityValues(string $header): array
@@ -79,6 +86,8 @@ final class Header
 
     /**
      * Parse a header string containing ETags
+     *
+     * @throws UnexpectedValueException If the header cannot be parsed due to a regex error
      *
      * @return array<string>
      *

@@ -4,6 +4,7 @@ namespace Formwork\Tests\Unit\Http;
 
 use Formwork\Http\Utils\Cookie;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Http\Fixtures\NativeFunctionsFixture;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,10 +22,12 @@ final class CookieTest extends TestCase
         parent::setUp();
         $this->originalCookies = $_COOKIE;
         $_COOKIE = [];
+        NativeFunctionsFixture::keepHeaders();
     }
 
     protected function tearDown(): void
     {
+        NativeFunctionsFixture::restore();
         $_COOKIE = $this->originalCookies;
         parent::tearDown();
     }
@@ -33,7 +36,7 @@ final class CookieTest extends TestCase
     public function testInvalidCookieNamesAreRejected(string $name): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid cookie name');
+        $this->expectExceptionMessageIsOrContains('Invalid cookie name');
         Cookie::send($name, 'value');
     }
 
@@ -53,15 +56,49 @@ final class CookieTest extends TestCase
         yield 'non ASCII character' => ['caffè'];
     }
 
+    public function testCookiesAreSentOnlyOnceWithTheirLastValue(): void
+    {
+        $this->assertTrue(Cookie::send('first', 'old'));
+        $this->assertTrue(Cookie::send('second', 'value'));
+        $this->assertTrue(Cookie::send('first', 'new'));
+
+        $this->assertSame(['Set-Cookie: second=value', 'Set-Cookie: first=new'], NativeFunctionsFixture::headers_list());
+    }
+
     public function testRemoveDoesNothingForUnknownCookies(): void
     {
         $this->assertFalse(Cookie::remove('unknown'));
+        $this->assertSame([], NativeFunctionsFixture::headers_list());
+    }
+
+    public function testCookiesNotReceivedYetAreRemovedWithoutSendingThem(): void
+    {
+        Cookie::send('first', 'value');
+        Cookie::send('second', 'value');
+
+        $this->assertTrue(Cookie::remove('first'));
+        $this->assertSame(['Set-Cookie: second=value'], NativeFunctionsFixture::headers_list());
+    }
+
+    public function testReceivedCookiesAreRemovedByLettingThemExpire(): void
+    {
+        $_COOKIE['received'] = 'value';
+
+        foreach (['received' => false, 'unknown' => true] as $name => $forceSend) {
+            NativeFunctionsFixture::keepHeaders();
+
+            $this->assertTrue(Cookie::remove($name, forceSend: $forceSend));
+
+            [$header] = NativeFunctionsFixture::headers_list();
+            $this->assertStringStartsWith("Set-Cookie: {$name}=; expires=", $header);
+            $this->assertLessThan(time(), strtotime(explode('expires=', $header)[1]));
+        }
     }
 
     public function testRemoveValidatesTheNameToo(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid cookie name "invalid name", unexpected character " " at position 7');
+        $this->expectExceptionMessageIsOrContains('Invalid cookie name "invalid name", unexpected character " " at position 7');
         Cookie::remove('invalid name');
     }
 }

@@ -5,8 +5,14 @@ namespace Formwork\Http\Transport;
 use Formwork\Http\Exceptions\ConnectionException;
 use RuntimeException;
 
+/**
+ * Sends the requests of the HTTP client using PHP streams
+ */
 class StreamHttpTransport implements HttpTransportInterface
 {
+    /**
+     * @throws RuntimeException If the `openssl` extension is not loaded or `allow_url_fopen` is disabled
+     */
     public function __construct()
     {
         if (!extension_loaded('openssl')) {
@@ -25,15 +31,12 @@ class StreamHttpTransport implements HttpTransportInterface
         $errors = [];
 
         set_error_handler(static function (int $severity, string $message, string $file, int $line) use (&$errors): bool {
-            $errors[] = compact('severity', 'message', 'file', 'line');
+            $errors[] = ['severity' => $severity, 'message' => $message, 'file' => $file, 'line' => $line];
             return true;
         });
 
         // Headers are kept until the next HTTP request, so those of a previous one must not be taken as the headers of this stream
-        // @todo use the function directly when we drop support for PHP < 8.4
-        if (function_exists('http_clear_last_response_headers')) {
-            http_clear_last_response_headers();
-        }
+        http_clear_last_response_headers();
 
         try {
             if (($handle = @fopen($uri, 'r', false, $context)) === false) {
@@ -49,15 +52,12 @@ class StreamHttpTransport implements HttpTransportInterface
             restore_error_handler();
         }
 
-        // @todo use the function directly when we drop support for PHP < 8.4
-        if (function_exists('http_get_last_response_headers')) {
-            $http_response_header = http_get_last_response_headers();
-        }
+        $headers = http_get_last_response_headers();
 
-        if (!isset($http_response_header) || $http_response_header === []) {
+        if ($headers === null || $headers === []) {
             throw new RuntimeException(sprintf('Cannot get headers for "%s"', $uri));
         }
 
-        return ['handle' => $handle, 'headers' => $http_response_header];
+        return ['handle' => $handle, 'headers' => $headers];
     }
 }

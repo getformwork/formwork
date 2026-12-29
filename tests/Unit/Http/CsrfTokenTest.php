@@ -1,9 +1,9 @@
 <?php
 
-namespace Formwork\Tests\Unit\Security;
+namespace Formwork\Tests\Unit\Http;
 
 use Formwork\Http\Request;
-use Formwork\Security\CsrfToken;
+use Formwork\Http\Session\CsrfToken;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Authentication\Fixtures\InMemorySessionFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,7 +22,7 @@ final class CsrfTokenTest extends TestCase
         parent::setUp();
         $this->session = new InMemorySessionFixture();
         $request = new Request(server: ['REQUEST_METHOD' => 'GET', 'SERVER_NAME' => 'localhost', 'SERVER_PORT' => '80']);
-        (new ReflectionProperty(Request::class, 'session'))->setValue($request, $this->session);
+        new ReflectionProperty(Request::class, 'session')->setValue($request, $this->session);
         $this->csrfToken = new CsrfToken($request);
     }
 

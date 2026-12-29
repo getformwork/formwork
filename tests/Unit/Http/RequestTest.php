@@ -8,6 +8,7 @@ use Formwork\Http\RequestMethod;
 use Formwork\Http\RequestType;
 use Formwork\Http\Session\Session;
 use Formwork\Tests\TestCase;
+use Iterator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use UnexpectedValueException;
@@ -26,9 +27,9 @@ final class RequestTest extends TestCase
     }
 
     /**
-     * @return \Iterator<string, array{scriptName: string, expectedRoot: string}>
+     * @return Iterator<string, array{scriptName: string, expectedRoot: string}>
      */
-    public static function rootProvider(): \Iterator
+    public static function rootProvider(): Iterator
     {
         yield 'document root' => [
             'scriptName'   => '/index.php',
@@ -135,6 +136,50 @@ final class RequestTest extends TestCase
         $this->assertSame('http://example.test/about/', $request->absoluteUri());
     }
 
+    /**
+     * @param array<string, string> $server
+     */
+    #[DataProvider('absoluteUriProvider')]
+    public function testAbsoluteUriUsesTheHostVisitedByTheClient(array $server, string $expected): void
+    {
+        $request = $this->request([
+            'SCRIPT_NAME' => '/index.php',
+            'REQUEST_URI' => '/about/',
+            'HTTP_HOST'   => 'example.test',
+            'SERVER_PORT' => '80',
+            'REMOTE_ADDR' => '10.0.0.10',
+            ...$server,
+        ]);
+        $request->setTrustedProxies(['10.0.0.10']);
+
+        $this->assertSame($expected, $request->absoluteUri());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>, string}>
+     */
+    public static function absoluteUriProvider(): iterable
+    {
+        yield 'a server without a name' => [['SERVER_NAME' => ''], 'http://example.test/about/'];
+        yield 'a server with a placeholder as name' => [['SERVER_NAME' => '_'], 'http://example.test/about/'];
+        yield 'an invalid host' => [['SERVER_NAME' => '_', 'HTTP_HOST' => 'my_site.test'], 'http://_/about/'];
+        yield 'a proxy which forwards only the scheme' => [['SERVER_NAME' => 'example.test', 'HTTP_X_FORWARDED_PROTO' => 'https'], 'https://example.test/about/'];
+        yield 'a proxy which forwards everything' => [['SERVER_NAME' => 'internal.test', 'HTTP_X_FORWARDED_PROTO' => 'https', 'HTTP_X_FORWARDED_HOST' => 'public.test', 'HTTP_X_FORWARDED_PORT' => '8443'], 'https://public.test:8443/about/'];
+    }
+
+    public function testAnEmptyHttpsValueIsNotASecureConnection(): void
+    {
+        $this->assertFalse($this->request(['HTTPS' => ''])->isSecure());
+        $this->assertTrue($this->request(['HTTPS' => '1'])->isSecure());
+    }
+
+    public function testTheQueryStringIsNotNormalizedLikeAPath(): void
+    {
+        $request = $this->request(['SCRIPT_NAME' => '/index.php', 'REQUEST_URI' => '/blog//a/?from=https://example.test/b/../c']);
+
+        $this->assertSame('/blog/a/?from=https://example.test/b/../c', $request->uri());
+    }
+
     public function testBasicAccessorsExposeMethodServerAndRequestHeaders(): void
     {
         $request = $this->request([
@@ -202,7 +247,7 @@ final class RequestTest extends TestCase
         $invalidRequest = $this->request(['SERVER_NAME' => 'not a valid host']);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid host: "not a valid host"');
+        $this->expectExceptionMessageIsOrContains('Invalid host: "not a valid host"');
         $invalidRequest->host();
     }
 
@@ -277,7 +322,7 @@ final class RequestTest extends TestCase
 
     public function testHostIsMissingWithoutHeaderAndServerData(): void
     {
-        $this->assertNull((new Request(server: ['REQUEST_METHOD' => 'GET']))->host());
+        $this->assertNull(new Request(server: ['REQUEST_METHOD' => 'GET'])->host());
     }
 
     public function testHostHeaderTakesPrecedenceOverServerName(): void
@@ -292,7 +337,7 @@ final class RequestTest extends TestCase
         $request = $this->request(['HTTP_HOST' => '../../etc', 'SERVER_NAME' => 'server.test']);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid host: "../../etc"');
+        $this->expectExceptionMessageIsOrContains('Invalid host: "../../etc"');
         $request->host();
     }
 
@@ -554,7 +599,7 @@ final class RequestTest extends TestCase
             ];
             $_POST = ['title' => 'Hello'];
             $_GET = ['page' => '2'];
-            $_COOKIE = ['theme' => 'dark'];
+            $_COOKIE = ['theme' => 'dark', 'formwork_session' => ['id' => 'value']];
             $_FILES = [];
 
             $request = Request::fromGlobals();

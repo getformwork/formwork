@@ -2,6 +2,9 @@
 
 namespace Formwork\Http;
 
+/**
+ * Lists the classes of HTTP response statuses
+ */
 enum ResponseStatusType
 {
     case Informational;

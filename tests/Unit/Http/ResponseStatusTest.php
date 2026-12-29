@@ -6,6 +6,7 @@ use Formwork\Http\ResponseStatus;
 use Formwork\Http\ResponseStatusType;
 use Formwork\Tests\TestCase;
 use InvalidArgumentException;
+use Iterator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -22,9 +23,9 @@ final class ResponseStatusTest extends TestCase
     }
 
     /**
-     * @return \Iterator<string, array{ResponseStatus, int, ResponseStatusType}>
+     * @return Iterator<string, array{ResponseStatus, int, ResponseStatusType}>
      */
-    public static function statusProvider(): \Iterator
+    public static function statusProvider(): Iterator
     {
         yield 'informational' => [ResponseStatus::Continue, 100, ResponseStatusType::Informational];
         yield 'successful' => [ResponseStatus::OK, 200, ResponseStatusType::Successful];
@@ -63,7 +64,7 @@ final class ResponseStatusTest extends TestCase
     public function testUnknownStatusCodesAreRejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('HTTP status code not found');
+        $this->expectExceptionMessageIsOrContains('HTTP status code not found');
         ResponseStatus::fromCode(299);
     }
 }
