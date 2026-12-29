@@ -2,21 +2,19 @@
 
 namespace Formwork\Router;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Groups routes by name
+ *
  * @extends AbstractCollection<Route>
  */
+#[Collection(dataType: Route::class, associative: true, mutable: true)]
 class RouteCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Route::class;
-
-    protected bool $mutable = true;
-
     /**
-     * Add route to the collection
+     * Add a route to the collection
      *
      * @param Route $route
      */

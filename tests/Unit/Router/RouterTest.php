@@ -7,25 +7,29 @@ use Formwork\Http\Request;
 use Formwork\Http\Response;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Exceptions\InvalidRouteException;
+use Formwork\Router\Exceptions\MethodNotAllowedException;
 use Formwork\Router\Exceptions\RouteNotFoundException;
+use Formwork\Router\RouteFilter;
 use Formwork\Router\RouteParams;
 use Formwork\Router\Router;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Router\Fixtures\RouteControllerFixture;
 use InvalidArgumentException;
+use Iterator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 
 #[CoversClass(Router::class)]
+#[CoversClass(RouteFilter::class)]
 final class RouterTest extends TestCase
 {
     public function testConstructorNormalizesRequestAndInitializesState(): void
     {
         $router = $this->router('https://example.test/docs?draft=1#section');
 
-        $this->assertSame('/docs/', $router->request());
+        $this->assertSame('/docs/', $router->requestPath());
         $this->assertNull($router->current());
         $this->assertSame([], $router->params()->toArray());
         $this->assertTrue($router->routes()->isEmpty());
@@ -36,14 +40,14 @@ final class RouterTest extends TestCase
     {
         $router = $this->router('http://evil.test/panel/users/images/..%5Caccounts%5Cadmin.yaml');
 
-        $this->assertSame('/panel/users/accounts/admin.yaml/', $router->request());
+        $this->assertSame('/panel/users/accounts/admin.yaml/', $router->requestPath());
     }
 
     public function testSetRequestResolvesDotSegmentsOfANetworkPathReference(): void
     {
         $router = $this->router('//evil.test/panel/users/images/..%5Caccounts%5Cadmin.yaml');
 
-        $this->assertSame('/evil.test/panel/users/accounts/admin.yaml/', $router->request());
+        $this->assertSame('/evil.test/panel/users/accounts/admin.yaml/', $router->requestPath());
     }
 
     public function testRequestPrefixAndSetRequestUseNormalizedPaths(): void
@@ -53,9 +57,9 @@ final class RouterTest extends TestCase
         $this->assertTrue($router->requestHasPrefix('/admin'));
         $this->assertFalse($router->requestHasPrefix('/administrator'));
 
-        $router->setRequest('/public/index?tab=1');
+        $router->setRequestPath('/public/index?tab=1');
 
-        $this->assertSame('/public/index/', $router->request());
+        $this->assertSame('/public/index/', $router->requestPath());
         $this->assertTrue($router->requestHasPrefix('public'));
         $this->assertFalse($router->requestHasPrefix('/admin'));
     }
@@ -65,8 +69,8 @@ final class RouterTest extends TestCase
         $router = $this->router('/');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid URI "https://"');
-        $router->setRequest('https://');
+        $this->expectExceptionMessageIsOrContains('Invalid URI "https://"');
+        $router->setRequestPath('https://');
     }
 
     public function testAddRouteAndFilterReturnConfiguredObjectsAndCollections(): void
@@ -154,6 +158,29 @@ final class RouterTest extends TestCase
         $this->assertSame('filtered', $router->dispatch()->content());
     }
 
+    #[DataProvider('filterExceptionProvider')]
+    public function testFiltersAreNotAppliedToTheirExceptions(string $request, string $expected): void
+    {
+        $router = $this->router($request);
+        $router->addFilter('maintenance', static fn(): Response => new Response('filtered'))->except('admin')->except('/api/');
+        $router->addRoute('page', '/{page:all}/')->action(static fn(): Response => new Response('route'));
+
+        $this->assertSame($expected, $router->dispatch()->content());
+        $this->assertSame(['admin', '/api/'], $router->filters()->get('maintenance')?->getExceptions());
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function filterExceptionProvider(): iterable
+    {
+        yield 'an exception' => ['/admin/', 'route'];
+        yield 'inside an exception' => ['/admin/pages/', 'route'];
+        yield 'another exception' => ['/api/content/', 'route'];
+        yield 'an address starting like an exception' => ['/administration/', 'filtered'];
+        yield 'an exception inside another address' => ['/blog/admin/', 'filtered'];
+    }
+
     #[DataProvider('regexCharactersProvider')]
     public function testRegexCharactersInRoutesAreMatchedLiterally(string $route, string $path): void
     {
@@ -161,7 +188,7 @@ final class RouterTest extends TestCase
         $router->addRoute('feed', $route)->action(static fn(): Response => new Response('feed'));
 
         $this->expectException(RouteNotFoundException::class);
-        $this->expectExceptionMessage('No route matches');
+        $this->expectExceptionMessageIsOrContains('No route matches');
 
         $router->dispatch();
     }
@@ -182,7 +209,7 @@ final class RouterTest extends TestCase
         $router->addRoute('home', '/')->action('not-callable');
 
         $this->expectException(InvalidRouteException::class);
-        $this->expectExceptionMessage('Invalid callback');
+        $this->expectExceptionMessageIsOrContains('Invalid callback');
         $router->dispatch();
     }
 
@@ -191,7 +218,7 @@ final class RouterTest extends TestCase
         $router = $this->router('/missing');
 
         $this->expectException(RouteNotFoundException::class);
-        $this->expectExceptionMessage('No route matches with "/missing/"');
+        $this->expectExceptionMessageIsOrContains('No route matches with "/missing/"');
         $router->dispatch();
     }
 
@@ -244,9 +271,9 @@ final class RouterTest extends TestCase
     }
 
     /**
-     * @return \Iterator<string, array{string, array<string, string>, string}>
+     * @return Iterator<string, array{string, array<string, string>, string}>
      */
-    public static function generateProvider(): \Iterator
+    public static function generateProvider(): Iterator
     {
         yield 'static path' => ['/docs/', [], '/docs/'];
         yield 'default any pattern' => ['/users/{id}', ['id' => 'abc-123'], '/users/abc-123/'];
@@ -272,7 +299,7 @@ final class RouterTest extends TestCase
         $this->assertSame('/admin/dashboard/', $router->generate('admin', []));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Route "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Route "missing" does not exist');
         $router->generate('missing', []);
     }
 
@@ -282,7 +309,7 @@ final class RouterTest extends TestCase
         $router->addRoute('user', '/users/{id:digits}');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Non-optional parameter "id" requires a value to generate route');
+        $this->expectExceptionMessageIsOrContains('Non-optional parameter "id" requires a value to generate route');
         $router->generate('user', []);
     }
 
@@ -292,7 +319,7 @@ final class RouterTest extends TestCase
         $router->addRoute('user', '/users/{id:digits}');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid value for param "id"');
+        $this->expectExceptionMessageIsOrContains('Invalid value for param "id"');
         $router->generate('user', ['id' => 'abc']);
     }
 
@@ -302,7 +329,7 @@ final class RouterTest extends TestCase
         $router->addRoute('user', '/users/{id:digits}');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid value for param "id"');
+        $this->expectExceptionMessageIsOrContains('Invalid value for param "id"');
         $router->generate('user', ['id' => '%41']);
     }
 
@@ -340,7 +367,7 @@ final class RouterTest extends TestCase
         $router = $this->router('/');
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('Cannot rewrite current route: router has not dispatched the request yet');
+        $this->expectExceptionMessageIsOrContains('Cannot rewrite current route: router has not dispatched the request yet');
         $router->rewrite([]);
     }
 
@@ -509,7 +536,7 @@ final class RouterTest extends TestCase
     public function testRoutesCannotBeGeneratedWithParametersOfUnknownRoutes(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Route "missing" does not exist');
+        $this->expectExceptionMessageIsOrContains('Route "missing" does not exist');
         $this->router('/')->generateWith('missing', []);
     }
 
@@ -526,6 +553,37 @@ final class RouterTest extends TestCase
 
         $this->expectException(RouteNotFoundException::class);
         $router->dispatch();
+    }
+
+    /**
+     * @param list<string> $allowedMethods
+     */
+    #[DataProvider('notAllowedMethodsProvider')]
+    public function testMethodsWhichAreNotAcceptedAreReported(string $method, string $path, array $allowedMethods): void
+    {
+        $router = $this->router($path, $method);
+        $router->addRoute('page', '/pages/{name}/')->action(static fn(): Response => new Response(''));
+        $router->addRoute('form', '/forms/{name}/')->action(static fn(): Response => new Response(''))->methods('GET')->where('name', ['contact']);
+        $router->addRoute('forms', '/forms/{name}/')->action(static fn(): Response => new Response(''))->methods('POST')->where('name', ['contact']);
+        $router->addRoute('api', '/pages/{name}/')->action(static fn(): Response => new Response(''))->methods('PATCH')->types('XHR');
+
+        try {
+            $router->dispatch();
+            $this->fail('Expected an exception');
+        } catch (RouteNotFoundException $e) {
+            $this->assertSame($allowedMethods, $e instanceof MethodNotAllowedException ? $e->allowedMethods() : []);
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string, list<string>}>
+     */
+    public static function notAllowedMethodsProvider(): iterable
+    {
+        yield 'only one method' => ['POST', '/pages/about/', ['GET', 'HEAD']];
+        yield 'more routes' => ['PUT', '/forms/contact/', ['GET', 'POST', 'HEAD']];
+        yield 'an accepted method with wrong constraints' => ['GET', '/forms/missing/', []];
+        yield 'an unknown route' => ['PUT', '/missing/', []];
     }
 
     public function testLoadedXhrRoutesIgnoreRegularHttpRequests(): void

@@ -1,20 +1,22 @@
 <?php
 
-namespace Formwork\Tests\Unit\Cms\Events;
+namespace Formwork\Tests\Unit\Router\Events;
 
-use Formwork\Cms\Events\RoutesAfterLoadEvent;
-use Formwork\Cms\Events\RoutesBeforeLoadEvent;
+use Formwork\Router\Events\RoutesAfterLoadEvent;
+use Formwork\Router\Events\RoutesBeforeLoadEvent;
+use Formwork\Router\Events\RoutesLoadEvent;
 use Formwork\Router\Router;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(RoutesBeforeLoadEvent::class)]
+#[CoversClass(RoutesLoadEvent::class)]
 #[CoversClass(RoutesAfterLoadEvent::class)]
 final class RoutesEventsTest extends TestCase
 {
     /**
-     * @param class-string<RoutesAfterLoadEvent|RoutesBeforeLoadEvent> $class
+     * @param class-string<RoutesAfterLoadEvent|RoutesBeforeLoadEvent|RoutesLoadEvent> $class
      */
     #[DataProvider('eventProvider')]
     public function testEventsExposeTheRouter(string $class, string $name): void
@@ -34,6 +36,7 @@ final class RoutesEventsTest extends TestCase
     public static function eventProvider(): iterable
     {
         yield 'before load' => [RoutesBeforeLoadEvent::class, 'routesBeforeLoad'];
+        yield 'load' => [RoutesLoadEvent::class, 'routesLoad'];
         yield 'after load' => [RoutesAfterLoadEvent::class, 'routesAfterLoad'];
     }
 }

@@ -1,10 +1,10 @@
 <?php
 
-namespace Formwork\Tests\Unit\Cms;
+namespace Formwork\Tests\Unit\Router;
 
-use Formwork\Cms\UriGenerator;
 use Formwork\Http\Request;
 use Formwork\Router\Router;
+use Formwork\Router\UriGenerator;
 use Formwork\Tests\TestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

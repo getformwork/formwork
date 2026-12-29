@@ -10,6 +10,7 @@ use Formwork\Http\Response;
 use Formwork\Parsers\Php;
 use Formwork\Router\Events\RouteActionResolvedEvent;
 use Formwork\Router\Exceptions\InvalidRouteException;
+use Formwork\Router\Exceptions\MethodNotAllowedException;
 use Formwork\Router\Exceptions\RouteNotFoundException;
 use Formwork\Services\Container;
 use Formwork\Utils\Path;
@@ -19,6 +20,9 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Registers routes, matches requests against them and generates URIs
+ */
 class Router
 {
     /**
@@ -65,17 +69,17 @@ class Router
     /**
      * Route collection
      */
-    protected RouteCollection $routes;
+    protected readonly RouteCollection $routes;
 
     /**
      * Route filters collection
      */
-    protected RouteFilterCollection $filters;
+    protected readonly RouteFilterCollection $filters;
 
     /**
-     * The request to match routes against
+     * Path of the request to match routes against, with leading and trailing slashes
      */
-    protected string $requestUri;
+    protected string $requestPath;
 
     /**
      * Currently matched route
@@ -88,22 +92,22 @@ class Router
     protected RouteParams $params;
 
     public function __construct(
-        protected Container $container,
-        protected Request $request,
-        protected EventDispatcher $events,
+        protected readonly Container $container,
+        protected readonly Request $request,
+        protected readonly EventDispatcher $events,
     ) {
         $this->routes = new RouteCollection();
         $this->filters = new RouteFilterCollection();
         $this->params = new RouteParams([]);
-        $this->setRequest($this->request->uri());
+        $this->setRequestPath($this->request->uri());
     }
 
     /**
-     * Get request
+     * Get the path of the request to match routes against
      */
-    public function request(): string
+    public function requestPath(): string
     {
-        return $this->requestUri;
+        return $this->requestPath;
     }
 
     /**
@@ -115,16 +119,14 @@ class Router
     }
 
     /**
-     * Set the router request URI
+     * Set the path of the request to match routes against from a URI
      *
      * @throws UnexpectedValueException If the request path cannot be determined
-     *
-     * @internal
      */
-    public function setRequest(string $request): void
+    public function setRequestPath(string $uri): void
     {
-        $requestPath = Path::normalize(Uri::path($request) ?? throw new UnexpectedValueException('Cannot get request path'));
-        $this->requestUri = Str::wrap($requestPath, '/');
+        $path = Uri::path($uri) ?? throw new UnexpectedValueException('Cannot get request path');
+        $this->requestPath = Str::wrap(Path::normalize($path), '/');
     }
 
     /**
@@ -138,7 +140,7 @@ class Router
     }
 
     /**
-     * Return the route collection
+     * Get the route collection
      */
     public function routes(): RouteCollection
     {
@@ -157,7 +159,7 @@ class Router
     }
 
     /**
-     * Return the route filter collection
+     * Get the route filter collection
      */
     public function filters(): RouteFilterCollection
     {
@@ -165,7 +167,7 @@ class Router
     }
 
     /**
-     * Return the current route
+     * Get the current route
      */
     public function current(): ?Route
     {
@@ -173,7 +175,7 @@ class Router
     }
 
     /**
-     * Return the current route params
+     * Get the current route params
      */
     public function params(): RouteParams
     {
@@ -181,9 +183,10 @@ class Router
     }
 
     /**
-     * Dispatch matching route
+     * Dispatch the matching route
      *
-     * @throws RouteNotFoundException If no route matches the request
+     * @throws MethodNotAllowedException If a route matches the request only with other methods
+     * @throws RouteNotFoundException    If no route matches the request
      */
     public function dispatch(): Response
     {
@@ -209,7 +212,7 @@ class Router
 
             $compiledRoute = $this->compileRoute($route);
 
-            if (preg_match($compiledRoute->regex(), $this->requestUri, $matches, PREG_UNMATCHED_AS_NULL)) {
+            if (preg_match($compiledRoute->regex(), $this->requestPath, $matches, PREG_UNMATCHED_AS_NULL)) {
                 // Remove entire matches from $matches array
                 array_shift($matches);
 
@@ -242,11 +245,15 @@ class Router
             }
         }
 
-        throw new RouteNotFoundException(sprintf('No route matches with "%s"', $this->requestUri));
+        $allowedMethods = $this->allowedMethods();
+
+        throw $allowedMethods !== []
+            ? new MethodNotAllowedException(sprintf('No route matches with "%s" and method "%s"', $this->requestPath, $this->request->method()->value), $allowedMethods)
+            : new RouteNotFoundException(sprintf('No route matches with "%s"', $this->requestPath));
     }
 
     /**
-     * Generate a route with given params
+     * Generate a route with the given params
      *
      * @param array<string, mixed> $params
      */
@@ -259,7 +266,7 @@ class Router
     }
 
     /**
-     * Generate a route with given params overriding the current ones
+     * Generate a route with the given params overriding the current ones
      *
      * @param array<string, mixed> $params
      */
@@ -272,7 +279,7 @@ class Router
     }
 
     /**
-     * Rewrite current route with given params
+     * Rewrite the current route with the given params
      *
      * @param array<string, mixed> $params
      *
@@ -287,7 +294,7 @@ class Router
     }
 
     /**
-     * Load routes and filters from file
+     * Load the routes and filters from a file
      *
      * @param array<string, mixed> $actionParameters
      */
@@ -355,7 +362,7 @@ class Router
     }
 
     /**
-     * Compile a route to a valid regex and params list
+     * Compile a route to a valid regex and a list of params
      *
      * @throws InvalidRouteException If the route compilation fails
      */
@@ -397,7 +404,7 @@ class Router
     }
 
     /**
-     * Generate route path with given parameters
+     * Generate the path of a route with the given params
      *
      * @param array<string, mixed> $params
      *
@@ -441,7 +448,7 @@ class Router
     }
 
     /**
-     * Build route params
+     * Build the route params
      *
      * @param list<string>            $names
      * @param array<int, string|null> $matches
@@ -463,7 +470,7 @@ class Router
     }
 
     /**
-     * Resolve pattern shortcut
+     * Resolve a pattern shortcut
      */
     protected function resolvePatternShortcut(?string $pattern): string
     {
@@ -472,7 +479,7 @@ class Router
     }
 
     /**
-     * Parse callback
+     * Parse a route action
      *
      * @param callable|string      $action
      * @param array<string, mixed> $actionParameters
@@ -499,7 +506,7 @@ class Router
     }
 
     /**
-     * Validate param separator
+     * Validate a param separator
      *
      * @throws InvalidRouteException If the parameter is not preceded by a separator
      */
@@ -513,7 +520,7 @@ class Router
     }
 
     /**
-     * Validate param name
+     * Validate a param name
      *
      * @param list<string> $params
      *
@@ -533,7 +540,7 @@ class Router
     }
 
     /**
-     * Match current HTTP method with the given ones
+     * Check if the method of the current request is among the given ones
      *
      * @param list<string> $methods
      */
@@ -550,7 +557,38 @@ class Router
     }
 
     /**
-     * Match current request type (HTTP, XHR) with the given ones
+     * Get the methods accepted by the routes which would match the current request with another method, if there are any
+     *
+     * @return list<string>
+     */
+    protected function allowedMethods(): array
+    {
+        $methods = [];
+
+        /**
+         * @var Route $route
+         */
+        foreach ($this->routes as $route) {
+            if (
+                $this->matchTypes($route->getTypes())
+                && $this->matchPrefix($route->getPrefix())
+                && preg_match($this->compileRoute($route)->regex(), $this->requestPath)
+            ) {
+                $methods = [...$methods, ...$route->getMethods()];
+            }
+        }
+
+        // HEAD method is equivalent to GET method
+        if (in_array(RequestMethod::GET->value, $methods, true)) {
+            $methods[] = RequestMethod::HEAD->value;
+        }
+
+        // If the current method is accepted, the request does not match because of the constraints of the routes
+        return in_array($this->request->method()->value, $methods, true) ? [] : array_values(array_unique($methods));
+    }
+
+    /**
+     * Check if the type of the current request (HTTP, XHR) is among the given ones
      *
      * @param list<string> $types
      */
@@ -560,25 +598,26 @@ class Router
     }
 
     /**
-     * Match prefix with current request
+     * Check if the current request has the given prefix
      */
     protected function matchPrefix(?string $prefix): bool
     {
-        return $prefix === null || str_starts_with($this->requestUri, Str::wrap($prefix, '/'));
+        return $prefix === null || str_starts_with($this->requestPath, Str::wrap($prefix, '/'));
     }
 
     /**
-     * Match route filter requirements
+     * Check if the current request matches the requirements of a filter
      */
     protected function matchFilter(RouteFilter $routeFilter): bool
     {
         return $this->matchMethods($routeFilter->getMethods())
             && $this->matchTypes($routeFilter->getTypes())
-            && $this->matchPrefix($routeFilter->getPrefix());
+            && $this->matchPrefix($routeFilter->getPrefix())
+            && !array_any($routeFilter->getExceptions(), $this->matchPrefix(...));
     }
 
     /**
-     * Match route requirements
+     * Check if the current request matches the requirements of a route
      */
     protected function matchRoute(Route $route): bool
     {

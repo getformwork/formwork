@@ -5,6 +5,9 @@ namespace Formwork\Router;
 use Closure;
 use InvalidArgumentException;
 
+/**
+ * Defines a route with its path, methods, constraints and action
+ */
 class Route
 {
     /**
@@ -62,12 +65,12 @@ class Route
     protected string $prefix = '';
 
     public function __construct(
-        protected string $name,
-        protected string $path,
+        protected readonly string $name,
+        protected readonly string $path,
     ) {}
 
     /**
-     * Get route name
+     * Get the route name
      */
     public function getName(): string
     {
@@ -75,7 +78,7 @@ class Route
     }
 
     /**
-     * Get route path
+     * Get the route path
      */
     public function getPath(): string
     {
@@ -83,7 +86,7 @@ class Route
     }
 
     /**
-     * Set route action
+     * Set the route action
      *
      * @param callable|string $action
      */
@@ -94,7 +97,7 @@ class Route
     }
 
     /**
-     * Set route action parameters
+     * Set the route action parameters
      *
      * @param array<string, mixed> $parameters
      *
@@ -107,7 +110,7 @@ class Route
     }
 
     /**
-     * Get route action
+     * Get the route action
      *
      * @return callable|string
      */
@@ -117,7 +120,7 @@ class Route
     }
 
     /**
-     * Get route action parameters
+     * Get the route action parameters
      *
      * @return array<string, mixed>
      *
@@ -129,7 +132,7 @@ class Route
     }
 
     /**
-     * Set route methods
+     * Set the route methods
      */
     public function methods(string ...$methods): self
     {
@@ -141,7 +144,7 @@ class Route
     }
 
     /**
-     * Get route methods
+     * Get the route methods
      *
      * @return list<string>
      */
@@ -151,7 +154,7 @@ class Route
     }
 
     /**
-     * Set route types
+     * Set the route types
      */
     public function types(string ...$types): self
     {
@@ -163,7 +166,7 @@ class Route
     }
 
     /**
-     * Get route types
+     * Get the route types
      *
      * @return list<string>
      */
@@ -173,7 +176,7 @@ class Route
     }
 
     /**
-     * Set route prefix
+     * Set the route prefix
      */
     public function prefix(string $prefix): self
     {
@@ -182,7 +185,7 @@ class Route
     }
 
     /**
-     * Get route prefix
+     * Get the route prefix
      */
     public function getPrefix(): string
     {
@@ -190,7 +193,7 @@ class Route
     }
 
     /**
-     * Set route parameter constraint
+     * Set the constraint of a route parameter
      *
      * @since 2.2.0
      *
@@ -203,7 +206,7 @@ class Route
     }
 
     /**
-     * Get route parameter constraints
+     * Get the route parameter constraints
      *
      * @since 2.2.0
      *

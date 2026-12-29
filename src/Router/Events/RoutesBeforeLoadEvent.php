@@ -1,11 +1,13 @@
 <?php
 
-namespace Formwork\Cms\Events;
+namespace Formwork\Router\Events;
 
 use Formwork\Events\Event;
 use Formwork\Router\Router;
 
 /**
+ * Dispatched before the routes are loaded, so plugins can add or change routes
+ *
  * @since 2.3.0
  */
 class RoutesBeforeLoadEvent extends Event

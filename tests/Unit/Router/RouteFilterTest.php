@@ -39,7 +39,7 @@ final class RouteFilterTest extends TestCase
         $routeFilter = new RouteFilter('api', 'Filter@handle');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Router\RouteFilter::methods() accepts only unnamed arguments');
+        $this->expectExceptionMessageIsOrContains('Formwork\Router\RouteFilter::methods() accepts only unnamed arguments');
         $routeFilter->methods(method: 'GET');
     }
 
@@ -48,7 +48,7 @@ final class RouteFilterTest extends TestCase
         $routeFilter = new RouteFilter('api', 'Filter@handle');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Router\RouteFilter::types() accepts only unnamed arguments');
+        $this->expectExceptionMessageIsOrContains('Formwork\Router\RouteFilter::types() accepts only unnamed arguments');
         $routeFilter->types(type: 'HTTP');
     }
 }

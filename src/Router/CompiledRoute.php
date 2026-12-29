@@ -2,19 +2,22 @@
 
 namespace Formwork\Router;
 
+/**
+ * Holds the regular expression and the parameters of a route
+ */
 class CompiledRoute
 {
     /**
      * @param list<string> $params
      */
     public function __construct(
-        protected string $path,
-        protected string $regex,
-        protected array $params,
+        protected readonly string $path,
+        protected readonly string $regex,
+        protected readonly array $params,
     ) {}
 
     /**
-     * Get route path
+     * Get the route path
      */
     public function path(): string
     {
@@ -22,7 +25,7 @@ class CompiledRoute
     }
 
     /**
-     * Get compiled route regex
+     * Get the compiled route regex
      */
     public function regex(): string
     {
@@ -30,7 +33,7 @@ class CompiledRoute
     }
 
     /**
-     * Get route params
+     * Get the route params
      *
      * @return list<string>
      */

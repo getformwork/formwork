@@ -4,6 +4,9 @@ namespace Formwork\Router;
 
 use InvalidArgumentException;
 
+/**
+ * Defines an action to run before the one of the matching routes
+ */
 class RouteFilter
 {
     /**
@@ -47,17 +50,24 @@ class RouteFilter
     protected string $prefix = '';
 
     /**
+     * Prefixes of the requests to which the filter does not apply
+     *
+     * @var list<string>
+     */
+    protected array $exceptions = [];
+
+    /**
      * @param callable|string $action
      */
     public function __construct(
-        protected string $name,
+        protected readonly string $name,
         $action,
     ) {
         $this->action = $action;
     }
 
     /**
-     * Get filter name
+     * Get the filter name
      */
     public function getName(): string
     {
@@ -65,7 +75,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter action
+     * Get the filter action
      *
      * @return callable|string
      */
@@ -75,7 +85,7 @@ class RouteFilter
     }
 
     /**
-     * Set filter methods
+     * Set the filter methods
      */
     public function methods(string ...$methods): self
     {
@@ -87,7 +97,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter methods
+     * Get the filter methods
      *
      * @return list<string>
      */
@@ -97,7 +107,7 @@ class RouteFilter
     }
 
     /**
-     * Set filter types
+     * Set the filter types
      */
     public function types(string ...$types): self
     {
@@ -109,7 +119,7 @@ class RouteFilter
     }
 
     /**
-     * Get filter types
+     * Get the filter types
      *
      * @return list<string>
      */
@@ -119,7 +129,7 @@ class RouteFilter
     }
 
     /**
-     * Set filter prefix
+     * Set the filter prefix
      */
     public function prefix(string $prefix): self
     {
@@ -128,10 +138,33 @@ class RouteFilter
     }
 
     /**
-     * Get filter prefix
+     * Get the filter prefix
      */
     public function getPrefix(): string
     {
         return $this->prefix;
+    }
+
+    /**
+     * Exclude the requests with the given prefix from the filter
+     *
+     * @since 3.0.0
+     */
+    public function except(string $prefix): self
+    {
+        $this->exceptions[] = $prefix;
+        return $this;
+    }
+
+    /**
+     * Get the prefixes of the requests to which the filter does not apply
+     *
+     * @return list<string>
+     *
+     * @since 3.0.0
+     */
+    public function getExceptions(): array
+    {
+        return $this->exceptions;
     }
 }

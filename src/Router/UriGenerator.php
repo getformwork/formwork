@@ -1,17 +1,19 @@
 <?php
 
-namespace Formwork\Cms;
+namespace Formwork\Router;
 
 use Formwork\Http\Request;
-use Formwork\Router\Router;
 use Formwork\Utils\Path;
 use Formwork\Utils\Uri;
 
+/**
+ * Generates the URIs of paths and named routes
+ */
 class UriGenerator
 {
     public function __construct(
-        protected Request $request,
-        protected Router $router,
+        protected readonly Request $request,
+        protected readonly Router $router,
     ) {}
 
     /**

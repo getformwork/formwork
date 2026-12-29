@@ -12,6 +12,7 @@ use Formwork\Router\Router;
 use Formwork\Services\Container;
 use Formwork\Tests\TestCase;
 use InvalidArgumentException;
+use Iterator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -35,7 +36,7 @@ final class RouteTest extends TestCase
     {
         $action = static fn(): Response => new Response('ok');
         $parameters = ['layout' => 'minimal', 'cache' => false];
-        $route = (new Route('home', '/'))->action($action)->actionParameters($parameters);
+        $route = new Route('home', '/')->action($action)->actionParameters($parameters);
 
         $this->assertSame($route, $route->action($action));
         $this->assertSame($action, $route->getAction());
@@ -61,7 +62,7 @@ final class RouteTest extends TestCase
         $route = new Route('submit', '/submit');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Router\Route::methods() accepts only unnamed arguments');
+        $this->expectExceptionMessageIsOrContains('Formwork\Router\Route::methods() accepts only unnamed arguments');
 
         $route->methods(method: 'POST');
     }
@@ -82,7 +83,7 @@ final class RouteTest extends TestCase
         $route = new Route('endpoint', '/endpoint');
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Formwork\Router\Route::types() accepts only unnamed arguments');
+        $this->expectExceptionMessageIsOrContains('Formwork\Router\Route::types() accepts only unnamed arguments');
 
         $route->types(type: 'XHR');
     }
@@ -173,9 +174,9 @@ final class RouteTest extends TestCase
     }
 
     /**
-     * @return \Iterator<string, array{string, string, array<string, string>}>
+     * @return Iterator<string, array{string, string, array<string, string>}>
      */
-    public static function matchingProvider(): \Iterator
+    public static function matchingProvider(): Iterator
     {
         yield 'static root' => ['/', '/', []];
         yield 'static path with trailing slash' => ['/docs/', '/docs/', []];
@@ -216,9 +217,9 @@ final class RouteTest extends TestCase
     }
 
     /**
-     * @return \Iterator<string, array{string, string|null, string, list<string>, list<string>, bool}>
+     * @return Iterator<string, array{string, string|null, string, list<string>, list<string>, bool}>
      */
-    public static function requirementsProvider(): \Iterator
+    public static function requirementsProvider(): Iterator
     {
         yield 'matching method and prefix' => ['GET', null, '/admin', ['GET'], ['HTTP'], true];
         yield 'HEAD is equivalent to GET' => ['HEAD', null, '/admin', ['GET'], ['HTTP'], true];
