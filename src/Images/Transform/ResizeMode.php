@@ -2,6 +2,9 @@
 
 namespace Formwork\Images\Transform;
 
+/**
+ * Lists the ways an image can fit the given width and height
+ */
 enum ResizeMode: string
 {
     case Fill = 'fill';

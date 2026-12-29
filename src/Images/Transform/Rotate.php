@@ -6,10 +6,13 @@ use Formwork\Images\ImageInfo;
 use GdImage;
 use RuntimeException;
 
+/**
+ * Rotates an image by a given angle
+ */
 final class Rotate extends AbstractTransform
 {
     public function __construct(
-        private float $angle,
+        private readonly float $angle,
     ) {}
 
     /**

@@ -13,6 +13,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Reads and writes PNG images with their metadata
+ */
 final class PngHandler extends AbstractHandler
 {
     /**
@@ -180,7 +183,7 @@ final class PngHandler extends AbstractHandler
     }
 
     /**
-     * Get color space and alpha channel from color type
+     * Get the color space and the alpha channel from the color type
      *
      * @return array{ColorSpace, bool}
      */

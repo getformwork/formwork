@@ -7,13 +7,16 @@ use Formwork\Images\Binary\Endianness;
 use Formwork\Images\ColorProfile\ColorProfile;
 use Formwork\Images\ColorProfile\ColorSpace;
 use Formwork\Images\Decoder\GifDecoder;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Exif\ExifData;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\ImageInfo;
 use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Reads and writes GIF images
+ */
 final class GifHandler extends AbstractHandler
 {
     /**

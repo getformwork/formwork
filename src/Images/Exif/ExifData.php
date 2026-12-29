@@ -6,14 +6,17 @@ use Formwork\Data\Contracts\Arrayable;
 use Formwork\Utils\Str;
 use Generator;
 
+/**
+ * Exposes the EXIF metadata extracted from an image file
+ */
 class ExifData implements Arrayable
 {
-    protected ExifReader $reader;
+    protected readonly ExifReader $reader;
 
     /**
      * @var array<string, mixed>
      */
-    protected array $tags;
+    protected readonly array $tags;
 
     public function __construct(
         protected string $data,
@@ -23,7 +26,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get raw EXIF data
+     * Get the raw EXIF data
      */
     public function getData(): string
     {
@@ -31,7 +34,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get EXIF tags
+     * Get the EXIF tags
      *
      * @return array<string, mixed>
      */
@@ -46,7 +49,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get parsed EXIF tags
+     * Get the parsed EXIF tags
      *
      * @return Generator<string, mixed>
      */
@@ -72,16 +75,11 @@ class ExifData implements Arrayable
      */
     public function hasMultiple(array $keys): bool
     {
-        foreach ($keys as $key) {
-            if (!$this->has($key)) {
-                return false;
-            }
-        }
-        return true;
+        return array_all($keys, fn(string $key) => $this->has($key));
     }
 
     /**
-     * Get raw value of a tag
+     * Get the raw value of a tag
      */
     public function getRaw(string $key, mixed $default = null): mixed
     {
@@ -89,7 +87,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get parsed value of a tag
+     * Get the parsed value of a tag
      */
     public function get(string $key, mixed $default = null): mixed
     {
@@ -99,7 +97,7 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Return whether the image has geolocation data
+     * Check if the image has geolocation data
      */
     public function hasPositionData(): bool
     {
@@ -207,7 +205,9 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get if the photo is captured with auto white balance
+     * Check if the photo is captured with auto white balance
+     *
+     * @return bool|null `null` if the information is not available
      */
     public function hasAutoWhiteBalance(): ?bool
     {
@@ -215,7 +215,9 @@ class ExifData implements Arrayable
     }
 
     /**
-     * Get if the flash has fired
+     * Check if the flash has fired
+     *
+     * @return bool|null `null` if the information is not available
      */
     public function hasFlashFired(): ?bool
     {

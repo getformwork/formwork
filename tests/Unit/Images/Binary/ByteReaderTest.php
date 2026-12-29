@@ -36,7 +36,7 @@ final class ByteReaderTest extends TestCase
     #[DataProvider('unsignedIntegerProvider')]
     public function testUnsignedIntegersAreReadInBigEndianOrder(string $data, int $size, int $expected): void
     {
-        $this->assertSame($expected, (new ByteReader($data))->uint($size));
+        $this->assertSame($expected, new ByteReader($data)->uint($size));
     }
 
     /**
@@ -56,9 +56,9 @@ final class ByteReaderTest extends TestCase
     public function testReadingBeyondTheDataIsNotAllowed(int $length): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        (new ByteReader('abc'))->bytes($length);
+        new ByteReader('abc')->bytes($length);
     }
 
     /**
@@ -90,14 +90,14 @@ final class ByteReaderTest extends TestCase
 
     public function testPackingAndReadingAreSymmetrical(): void
     {
-        $this->assertSame(123456, (new ByteReader(Bytes::pack(123456, 4)))->uint(4));
+        $this->assertSame(123456, new ByteReader(Bytes::pack(123456, 4))->uint(4));
     }
 
     #[DataProvider('unpackableIntegerProvider')]
     public function testIntegersNotFittingTheGivenSizeAreNotPacked(int $value, int $size): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage(sprintf('Value %d does not fit in %d bytes', $value, $size));
+        $this->expectExceptionMessageIsOrContains(sprintf('Value %d does not fit in %d bytes', $value, $size));
 
         Bytes::pack($value, $size);
     }
@@ -123,9 +123,9 @@ final class ByteReaderTest extends TestCase
     public function testIntegersWiderThanThePlatformOnesAreNotRead(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Integer is too large');
+        $this->expectExceptionMessageIsOrContains('Integer is too large');
 
-        (new ByteReader("\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF"))->uint(8);
+        new ByteReader("\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF")->uint(8);
     }
 
     public function testPositionCanBeSetAndRead(): void
@@ -147,9 +147,9 @@ final class ByteReaderTest extends TestCase
     public function testPositionOutsideTheDataIsNotAllowed(int $position): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        (new ByteReader('abc'))->seek($position);
+        new ByteReader('abc')->seek($position);
     }
 
     /**
@@ -174,9 +174,9 @@ final class ByteReaderTest extends TestCase
     public function testPeekingBeyondTheDataIsNotAllowed(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        (new ByteReader('abc'))->peek(4);
+        new ByteReader('abc')->peek(4);
     }
 
     public function testNullTerminatedStringsAreRead(): void
@@ -191,8 +191,8 @@ final class ByteReaderTest extends TestCase
     public function testUnterminatedStringsAreNotRead(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        (new ByteReader('name'))->cString();
+        new ByteReader('name')->cString();
     }
 }

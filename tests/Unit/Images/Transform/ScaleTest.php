@@ -17,7 +17,7 @@ final class ScaleTest extends TestCase
 {
     public function testScaledDimensionsAreRoundedDown(): void
     {
-        $gdImage = (new Scale(0.5))->apply(imagecreatetruecolor(11, 7), new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Scale(0.5)->apply(imagecreatetruecolor(11, 7), new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([5, 3], [imagesx($gdImage), imagesy($gdImage)]);
     }
@@ -25,14 +25,14 @@ final class ScaleTest extends TestCase
     public function testFactorMustBePositive(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Scale factor must be greater than 0');
+        $this->expectExceptionMessageIsOrContains('Scale factor must be greater than 0');
         new Scale(0);
     }
 
     public function testImagesCannotBeScaledToNothing(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected non-positive calculated height');
-        (new Scale(0.1))->apply(imagecreatetruecolor(20, 5), new ImageInfo(['hasAlphaChannel' => false]));
+        $this->expectExceptionMessageIsOrContains('Unexpected non-positive calculated height');
+        new Scale(0.1)->apply(imagecreatetruecolor(20, 5), new ImageInfo(['hasAlphaChannel' => false]));
     }
 }

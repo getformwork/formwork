@@ -106,7 +106,7 @@ final class ItemLocationBoxTest extends TestCase
     public function testUnsupportedVersionsAreRejected(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unsupported iloc box version 3');
+        $this->expectExceptionMessageIsOrContains('Unsupported iloc box version 3');
 
         ItemLocationBox::fromBox($this->box(3, []));
     }
@@ -170,7 +170,7 @@ final class ItemLocationBoxTest extends TestCase
 
     public function testTheBoxIsEncodedWithItsOwnType(): void
     {
-        $this->assertSame(ItemLocationBox::TYPE, (new ItemLocationBox())->toBox()->type);
+        $this->assertSame(ItemLocationBox::TYPE, new ItemLocationBox()->toBox()->type);
     }
 
     public function testWideIdentifiersRaiseTheEncodedVersion(): void

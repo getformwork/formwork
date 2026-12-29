@@ -1,7 +1,8 @@
 <?php
 
-namespace Formwork\Images\Handler\Exceptions;
+namespace Formwork\Images\Exceptions;
 
-use Exception;
-
-class UnsupportedFeatureException extends Exception {}
+/**
+ * Thrown when an image format does not support a feature
+ */
+class UnsupportedFeatureException extends ImageException {}

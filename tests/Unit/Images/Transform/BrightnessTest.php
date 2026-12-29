@@ -18,7 +18,7 @@ final class BrightnessTest extends TestCase
         $gdImage = imagecreatetruecolor(1, 1);
         imagesetpixel($gdImage, 0, 0, 0x804020);
 
-        $gdImage = (new Brightness($amount))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Brightness($amount)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame($expected, imagecolorat($gdImage, 0, 0));
     }
@@ -36,7 +36,7 @@ final class BrightnessTest extends TestCase
     public function testAmountMustBeInRange(int $amount): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("\$amount value must be in range -255-+255, {$amount} given");
+        $this->expectExceptionMessageIsOrContains("\$amount value must be in range -255-+255, {$amount} given");
         new Brightness($amount);
     }
 

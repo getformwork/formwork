@@ -127,11 +127,11 @@ final class TiffFixture
     private static function encode(int $type, mixed $value, bool $bigEndian): array
     {
         return match ($type) {
-            self::BYTE, self::UNDEFINED => [strlen($value), $value],
-            self::ASCII                 => [strlen($value) + 1, "{$value}\x00"],
-            self::SHORT                 => [count((array) $value), implode('', array_map(static fn (int $number): string => self::short($number, $bigEndian), (array) $value))],
-            self::LONG                  => [count((array) $value), implode('', array_map(static fn (int $number): string => self::long($number, $bigEndian), (array) $value))],
-            self::RATIONAL, self::SRATIONAL => [count($value), implode('', array_map(static fn (array $rational): string => self::long($rational[0], $bigEndian) . self::long($rational[1], $bigEndian), $value))],
+            self::BYTE, self::UNDEFINED     => [strlen($value), $value],
+            self::ASCII                     => [strlen($value) + 1, "{$value}\x00"],
+            self::SHORT                     => [count((array) $value), implode('', array_map(static fn(int $number): string => self::short($number, $bigEndian), (array) $value))],
+            self::LONG                      => [count((array) $value), implode('', array_map(static fn(int $number): string => self::long($number, $bigEndian), (array) $value))],
+            self::RATIONAL, self::SRATIONAL => [count($value), implode('', array_map(static fn(array $rational): string => self::long($rational[0], $bigEndian) . self::long($rational[1], $bigEndian), $value))],
         };
     }
 

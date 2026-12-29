@@ -8,13 +8,16 @@ use InvalidArgumentException;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Crops an area of an image
+ */
 final class Crop extends AbstractTransform
 {
     public function __construct(
-        private int $originX,
-        private int $originY,
-        private int $width,
-        private int $height,
+        private readonly int $originX,
+        private readonly int $originY,
+        private readonly int $width,
+        private readonly int $height,
     ) {
         if ($originX < 0) {
             throw new InvalidArgumentException('$originX must be greater than or equal to 0');

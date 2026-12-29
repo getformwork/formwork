@@ -93,7 +93,7 @@ final class ItemReferenceBoxTest extends TestCase
 
     public function testEmptyBoxesAreEncodedWithTheFirstVersion(): void
     {
-        $this->assertSame(0, ord((new ItemReferenceBox())->toBox()->payload[0]));
+        $this->assertSame(0, ord(new ItemReferenceBox()->toBox()->payload[0]));
     }
 
     /**

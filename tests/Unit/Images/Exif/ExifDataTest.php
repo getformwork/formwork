@@ -20,7 +20,7 @@ final class ExifDataTest extends TestCase
     {
         $data = TiffFixture::tiff([0x010F => [TiffFixture::ASCII, 'Canon']]);
 
-        $this->assertSame($data, (new ExifData($data))->getData());
+        $this->assertSame($data, new ExifData($data)->getData());
     }
 
     public function testTagsHaveRawAndParsedValues(): void

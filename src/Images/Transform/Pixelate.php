@@ -5,10 +5,13 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Pixelates an image by a given amount
+ */
 final class Pixelate extends AbstractTransform
 {
     public function __construct(
-        private int $amount,
+        private readonly int $amount,
     ) {}
 
     /**

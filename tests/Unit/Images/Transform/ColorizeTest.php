@@ -17,7 +17,7 @@ final class ColorizeTest extends TestCase
         $gdImage = imagecreatetruecolor(1, 1);
         imagesetpixel($gdImage, 0, 0, 0x804020);
 
-        $gdImage = (new Colorize(10, 20, 30, 0))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Colorize(10, 20, 30, 0)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame(0x8A543E, imagecolorat($gdImage, 0, 0));
     }
@@ -26,7 +26,7 @@ final class ColorizeTest extends TestCase
     public function testColorComponentsMustBeInRange(int $red, int $green, int $blue, int $alpha, string $message): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         new Colorize($red, $green, $blue, $alpha);
     }
 

@@ -10,6 +10,7 @@ use Formwork\Images\Handler\JpegHandler;
 use Formwork\Images\Handler\PngHandler;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Images\Fixtures\GdImagesFixture;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use UnexpectedValueException;
@@ -23,7 +24,7 @@ final class PngHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new PngHandler(GdImagesFixture::png()))->getInfo();
+        $info = new PngHandler(GdImagesFixture::png())->getInfo();
 
         $this->assertSame('image/png', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -45,7 +46,7 @@ final class PngHandlerTest extends TestCase
         imagepng($image);
         $data = (string) ob_get_clean();
 
-        $info = (new PngHandler($data))->getInfo();
+        $info = new PngHandler($data)->getInfo();
 
         $this->assertSame(ColorSpace::Palette, $info->colorSpace());
         $this->assertSame(3, $info->colorNumber());
@@ -58,7 +59,7 @@ final class PngHandlerTest extends TestCase
     public function testColorTypesDetermineTheColorSpaceAndTheAlphaChannel(int $colorType, ColorSpace $colorSpace, bool $hasAlphaChannel): void
     {
         $header = pack('NN', 8, 8) . chr(8) . chr($colorType) . "\x00\x00\x00";
-        $info = (new PngHandler(self::HEADER . GdImagesFixture::pngChunk('IHDR', $header) . GdImagesFixture::pngChunk('IEND', '')))->getInfo();
+        $info = new PngHandler(self::HEADER . GdImagesFixture::pngChunk('IHDR', $header) . GdImagesFixture::pngChunk('IEND', ''))->getInfo();
 
         $this->assertSame($colorSpace, $info->colorSpace());
         $this->assertSame($hasAlphaChannel, $info->hasAlphaChannel());
@@ -78,7 +79,7 @@ final class PngHandlerTest extends TestCase
 
     public function testTransformsAndMetadataAreSupported(): void
     {
-        $this->assertTrue((new PngHandler(GdImagesFixture::png()))->supportsTransforms());
+        $this->assertTrue(new PngHandler(GdImagesFixture::png())->supportsTransforms());
         $this->assertTrue(PngHandler::supportsColorProfile());
         $this->assertTrue(PngHandler::supportsExifData());
     }
@@ -100,7 +101,7 @@ final class PngHandlerTest extends TestCase
         $handler = new PngHandler(self::HEADER . GdImagesFixture::pngChunk('IHDR', "\x00\x00\x00\x01") . GdImagesFixture::pngChunk('IEND', ''));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid IHDR chunk');
+        $this->expectExceptionMessageIsOrContains('Invalid IHDR chunk');
 
         $handler->getInfo();
     }
@@ -110,7 +111,7 @@ final class PngHandlerTest extends TestCase
         $handler = new PngHandler($this->withChunk(GdImagesFixture::png(), 'PLTE', "\x00\x00\x00\x00"));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid palette size');
+        $this->expectExceptionMessageIsOrContains('Invalid palette size');
 
         $handler->getInfo();
     }
@@ -167,7 +168,7 @@ final class PngHandlerTest extends TestCase
         $this->assertTrue($handler->hasColorProfile());
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid color profile string');
+        $this->expectExceptionMessageIsOrContains('Invalid color profile string');
 
         $handler->getColorProfile();
     }
@@ -177,7 +178,7 @@ final class PngHandlerTest extends TestCase
         $handler = new PngHandler($this->withChunk(GdImagesFixture::png(), 'iCCP', 'name'));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         $handler->getColorProfile();
     }
@@ -244,8 +245,8 @@ final class PngHandlerTest extends TestCase
     {
         $handler = new PngHandler(GdImagesFixture::jpeg());
 
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid PNG data');
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid PNG data');
 
         $handler->getInfo();
     }

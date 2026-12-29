@@ -13,6 +13,9 @@ use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Reads and writes WebP images with their metadata
+ */
 final class WebpHandler extends AbstractHandler
 {
     /**

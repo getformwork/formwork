@@ -2,17 +2,17 @@
 
 namespace Formwork\Images\Transform;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Groups the transforms to apply to an image
+ *
  * @extends AbstractCollection<AbstractTransform>
  */
+#[Collection(dataType: AbstractTransform::class, mutable: true)]
 class TransformCollection extends AbstractCollection
 {
-    protected ?string $dataType = AbstractTransform::class;
-
-    protected bool $mutable = true;
-
     public function getSpecifier(): string
     {
         return implode('|', $this->everyItem()->getSpecifier()->values());

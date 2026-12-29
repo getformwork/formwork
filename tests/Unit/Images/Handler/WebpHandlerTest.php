@@ -20,7 +20,7 @@ final class WebpHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new WebpHandler(GdImagesFixture::webp()))->getInfo();
+        $info = new WebpHandler(GdImagesFixture::webp())->getInfo();
 
         $this->assertSame('image/webp', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -89,7 +89,7 @@ final class WebpHandlerTest extends TestCase
         $handler = new WebpHandler(GdImagesFixture::webpFile(GdImagesFixture::webpChunk('VP8L', "\x2f\x00")));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         $handler->getInfo();
     }
@@ -99,7 +99,7 @@ final class WebpHandlerTest extends TestCase
         $handler = new WebpHandler(GdImagesFixture::webpFile(GdImagesFixture::webpChunk('VP8X', "\x00\x00")));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid VP8X chunk');
+        $this->expectExceptionMessageIsOrContains('Invalid VP8X chunk');
 
         $handler->getInfo();
     }
@@ -264,7 +264,7 @@ final class WebpHandlerTest extends TestCase
 
     public function testTransformsAndMetadataAreSupported(): void
     {
-        $this->assertTrue((new WebpHandler(GdImagesFixture::webp()))->supportsTransforms());
+        $this->assertTrue(new WebpHandler(GdImagesFixture::webp())->supportsTransforms());
         $this->assertTrue(WebpHandler::supportsColorProfile());
         $this->assertTrue(WebpHandler::supportsExifData());
     }

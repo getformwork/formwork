@@ -15,7 +15,7 @@ final class DesaturateTest extends TestCase
         $gdImage = imagecreatetruecolor(1, 1);
         imagesetpixel($gdImage, 0, 0, 0x804020);
 
-        $gdImage = (new Desaturate())->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Desaturate()->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame(0x4F4F4F, imagecolorat($gdImage, 0, 0));
     }

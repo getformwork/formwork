@@ -4,7 +4,10 @@ namespace Formwork\Images;
 
 use Formwork\Config\Config;
 
-final class ImageFactory
+/**
+ * Creates images from their path
+ */
+final readonly class ImageFactory
 {
     public function __construct(
         private Config $config,

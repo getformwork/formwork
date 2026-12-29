@@ -26,7 +26,7 @@ final class GifDecoderTest extends TestCase
         $extension = "!\xf9\x04\x01\x00\x00\x00\x00";
         $data = 'GIF89a' . self::SCREEN . self::COLOR_TABLE . $extension . self::IMAGE . ';';
 
-        $blocks = iterator_to_array((new GifDecoder())->decode($data), false);
+        $blocks = iterator_to_array(new GifDecoder()->decode($data), false);
 
         $this->assertSame(['LSD', 'GCT', 'EXT', 'IMG', 'END'], array_column($blocks, 'type'));
         $this->assertSame([6, 13, 19, 27, 42], array_column($blocks, 'offset'));
@@ -41,7 +41,7 @@ final class GifDecoderTest extends TestCase
     {
         $data = 'GIF87a' . self::SCREEN . self::COLOR_TABLE . self::IMAGE . ';';
 
-        $blocks = iterator_to_array((new GifDecoder())->decode($data), false);
+        $blocks = iterator_to_array(new GifDecoder()->decode($data), false);
 
         $this->assertSame(3, $blocks[0]['desc']['width']);
         $this->assertSame(2, $blocks[0]['desc']['height']);
@@ -57,7 +57,7 @@ final class GifDecoderTest extends TestCase
     {
         $data = "GIF89a\x03\x00\x02\x00\x2A\x05\x07,\x01\x00\x02\x00\x03\x00\x02\x00\x62\x02\x02\x44\x01\x00;";
 
-        $blocks = iterator_to_array((new GifDecoder())->decode($data), false);
+        $blocks = iterator_to_array(new GifDecoder()->decode($data), false);
 
         $this->assertSame(
             ['width' => 3, 'height' => 2, 'packed' => 0x2A, 'gctflag' => 0, 'colorres' => 2, 'sflag' => 1, 'gctsize' => 2, 'bgindex' => 5, 'pxratio' => 7],
@@ -73,7 +73,7 @@ final class GifDecoderTest extends TestCase
     {
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00" . self::IMAGE . ';';
 
-        $blocks = iterator_to_array((new GifDecoder())->decode($data), false);
+        $blocks = iterator_to_array(new GifDecoder()->decode($data), false);
 
         $this->assertSame(['LSD', 'IMG', 'END'], array_column($blocks, 'type'));
     }
@@ -83,7 +83,7 @@ final class GifDecoderTest extends TestCase
         $image = ",\x00\x00\x00\x00\x03\x00\x02\x00\x80\x00\x00\x00\xff\xff\xff\x02\x02\x44\x01\x00";
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00" . $image . ';';
 
-        $blocks = iterator_to_array((new GifDecoder())->decode($data), false);
+        $blocks = iterator_to_array(new GifDecoder()->decode($data), false);
 
         $this->assertSame(['LSD', 'IMG', 'END'], array_column($blocks, 'type'));
         $this->assertSame($image, $blocks[1]['value']);
@@ -93,14 +93,14 @@ final class GifDecoderTest extends TestCase
     {
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00;trailing garbage";
 
-        $this->assertCount(2, iterator_to_array((new GifDecoder())->decode($data)));
+        $this->assertCount(2, iterator_to_array(new GifDecoder()->decode($data)));
     }
 
     public function testRealImagesAreDecoded(): void
     {
         $data = GdImagesFixture::gif();
 
-        $types = array_column(iterator_to_array((new GifDecoder())->decode($data), false), 'type');
+        $types = array_column(iterator_to_array(new GifDecoder()->decode($data), false), 'type');
 
         $this->assertSame('LSD', $types[0]);
         $this->assertContains('IMG', $types);
@@ -112,9 +112,9 @@ final class GifDecoderTest extends TestCase
         $data = 'not a GIF image';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid GIF data');
+        $this->expectExceptionMessageIsOrContains('Invalid GIF data');
 
-        iterator_to_array((new GifDecoder())->decode($data));
+        iterator_to_array(new GifDecoder()->decode($data));
     }
 
     public function testTruncatedScreenDescriptorsAreNotDecoded(): void
@@ -122,9 +122,9 @@ final class GifDecoderTest extends TestCase
         $data = "GIF89a\x03\x00";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        iterator_to_array((new GifDecoder())->decode($data));
+        iterator_to_array(new GifDecoder()->decode($data));
     }
 
     public function testTruncatedColorTablesAreNotDecoded(): void
@@ -132,9 +132,9 @@ final class GifDecoderTest extends TestCase
         $data = 'GIF89a' . self::SCREEN . "\x00\x00";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        iterator_to_array((new GifDecoder())->decode($data));
+        iterator_to_array(new GifDecoder()->decode($data));
     }
 
     public function testTruncatedBlocksAreNotDecoded(): void
@@ -142,9 +142,9 @@ final class GifDecoderTest extends TestCase
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00" . substr(self::IMAGE, 0, -2);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
-        iterator_to_array((new GifDecoder())->decode($data));
+        iterator_to_array(new GifDecoder()->decode($data));
     }
 
     public function testUnknownBlockIntroducersAreNotDecoded(): void
@@ -152,8 +152,8 @@ final class GifDecoderTest extends TestCase
         $data = "GIF89a\x03\x00\x02\x00\x00\x00\x00?";
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected block introducer');
+        $this->expectExceptionMessageIsOrContains('Unexpected block introducer');
 
-        iterator_to_array((new GifDecoder())->decode($data));
+        iterator_to_array(new GifDecoder()->decode($data));
     }
 }

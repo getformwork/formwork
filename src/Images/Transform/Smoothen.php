@@ -5,6 +5,9 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Smooths an image
+ */
 final class Smoothen extends AbstractTransform
 {
     /**

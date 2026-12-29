@@ -6,6 +6,8 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
+ * Represents a generic box of an ISO base media file
+ *
  * @since 2.4.0
  */
 final readonly class Box implements Encodable

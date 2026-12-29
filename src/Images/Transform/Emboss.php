@@ -5,6 +5,9 @@ namespace Formwork\Images\Transform;
 use Formwork\Images\ImageInfo;
 use GdImage;
 
+/**
+ * Embosses an image
+ */
 final class Emboss extends AbstractTransform
 {
     public static function fromArray(array $data): self

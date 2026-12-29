@@ -4,8 +4,8 @@ namespace Formwork\Tests\Unit\Images\Handler;
 
 use Formwork\Images\ColorProfile\ColorProfile;
 use Formwork\Images\ColorProfile\ColorSpace;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Exif\ExifData;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Handler\GifHandler;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Images\Fixtures\GdImagesFixture;
@@ -23,7 +23,7 @@ final class GifHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new GifHandler(GdImagesFixture::gif()))->getInfo();
+        $info = new GifHandler(GdImagesFixture::gif())->getInfo();
 
         $this->assertSame('image/gif', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -103,7 +103,7 @@ final class GifHandlerTest extends TestCase
         $handler = new GifHandler(substr(GdImagesFixture::gif(), 0, 30));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         $handler->getInfo();
     }

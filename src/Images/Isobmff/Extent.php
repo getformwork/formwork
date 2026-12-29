@@ -3,6 +3,8 @@
 namespace Formwork\Images\Isobmff;
 
 /**
+ * Represents a contiguous part of the data of an item
+ *
  * @since 2.4.0
  */
 final readonly class Extent

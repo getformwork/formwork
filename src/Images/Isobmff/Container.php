@@ -3,16 +3,13 @@
 namespace Formwork\Images\Isobmff;
 
 use Formwork\Images\Decoder\DecoderInterface;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use UnexpectedValueException;
 
 /**
- * ISO base media file containing items, such as AVIF and HEIF images
+ * Represents an ISO base media file containing items, such as AVIF and HEIF images
  *
- * The container keeps the boxes of the file (except the media data ones) and lets
- * items be added or removed. The file is rebuilt in a single step by {@see self::toString()},
- * which lays out item data in a single media data box and recomputes all the offsets, so
- * the changes never leave dangling offsets or unreferenced data behind.
+ * The file is rebuilt by `toString()`, which recomputes all the offsets
  *
  * @since 2.4.0
  */
@@ -40,7 +37,7 @@ final class Container
      */
     private readonly int $mediaDataPosition;
 
-    private readonly bool $hasMovie;
+    private readonly bool $movie;
 
     private readonly string $majorBrand;
 
@@ -62,7 +59,7 @@ final class Container
         $position = array_search(self::MEDIA_DATA_TYPE, $types, true);
 
         $this->mediaDataPosition = $position === false ? count($boxes) : $position;
-        $this->hasMovie = in_array(self::MOVIE_TYPE, $types, true);
+        $this->movie = in_array(self::MOVIE_TYPE, $types, true);
         $this->majorBrand = substr($boxes[0]->payload, 0, 4);
         $this->boxes = $this->withoutMediaData($boxes);
     }
@@ -87,7 +84,7 @@ final class Container
     }
 
     /**
-     * Get the timeline of the image sequence, or null if the file does not contain one
+     * Get the timeline of the image sequence, or `null` if the file does not contain one
      */
     public function imageSequence(): ?ImageSequence
     {
@@ -130,7 +127,7 @@ final class Container
     }
 
     /**
-     * Get the data of an item, or null if the item does not exist or its data cannot be read
+     * Get the data of an item, or `null` if the item does not exist or its data cannot be read
      */
     public function itemData(int $id): ?string
     {
@@ -192,7 +189,7 @@ final class Container
      */
     public function toString(): string
     {
-        if ($this->hasMovie) {
+        if ($this->movie) {
             throw new UnsupportedFeatureException('Modifying AVIF image sequences is not supported');
         }
 

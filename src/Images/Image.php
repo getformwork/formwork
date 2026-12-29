@@ -6,13 +6,11 @@ use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Files\File;
 use Formwork\Images\ColorProfile\ColorProfile;
-use Formwork\Images\Exception\UnsupportedConversionException;
-use Formwork\Images\Exception\UnsupportedTransformsException;
-use Formwork\Images\Exception\UnsupportedTypeException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedTypeException;
 use Formwork\Images\Exif\ExifData;
 use Formwork\Images\Handler\AbstractHandler;
 use Formwork\Images\Handler\AvifHandler;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Handler\GifHandler;
 use Formwork\Images\Handler\JpegHandler;
 use Formwork\Images\Handler\PngHandler;
@@ -41,6 +39,9 @@ use Formwork\Images\Transform\TransformCollection;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\MimeType;
 
+/**
+ * Extends a file with image metadata and transform methods
+ */
 class Image extends File
 {
     protected const string MODEL_IDENTIFIER = 'image';
@@ -50,8 +51,6 @@ class Image extends File
      */
     #[Getter(export: false)]
     protected AbstractHandler $handler;
-
-    protected ImageInfo $info;
 
     #[Getter(export: false)]
     protected TransformCollection $transforms;
@@ -63,7 +62,7 @@ class Image extends File
      */
     public function __construct(
         string $path,
-        protected array $options,
+        protected readonly array $options,
     ) {
         parent::__construct($path);
         $this->transforms = new TransformCollection();
@@ -76,13 +75,6 @@ class Image extends File
         if (isset($this->handler)) {
             $this->handler = clone $this->handler;
         }
-
-        // Fields are bound to the original image, so they are rebuilt from the copied data
-        if (isset($this->fields)) {
-            $this->fields = $this->scheme()->fields();
-            $this->fields->setModel($this);
-            $this->fields->setValues($this->data);
-        }
     }
 
     #[Getter]
@@ -92,7 +84,7 @@ class Image extends File
     }
 
     /**
-     * Rotate image by a given angle in degrees
+     * Rotate the image by a given angle in degrees
      */
     public function rotate(float $angle): self
     {
@@ -102,7 +94,7 @@ class Image extends File
     }
 
     /**
-     * Flip image horizontally
+     * Flip the image horizontally
      */
     public function flipHorizontal(): self
     {
@@ -112,7 +104,7 @@ class Image extends File
     }
 
     /**
-     * Flip image vertically
+     * Flip the image vertically
      */
     public function flipVertical(): self
     {
@@ -122,7 +114,7 @@ class Image extends File
     }
 
     /**
-     * Flip image both horizontally and vertically
+     * Flip the image both horizontally and vertically
      */
     public function flipBoth(): self
     {
@@ -132,7 +124,7 @@ class Image extends File
     }
 
     /**
-     * Scale image by a given factor
+     * Scale the image by a given factor
      */
     public function scale(float $factor): self
     {
@@ -142,7 +134,7 @@ class Image extends File
     }
 
     /**
-     * Resize image to a given width and height
+     * Resize the image to a given width and height
      *
      * @param ?int              $width  Target width in pixels
      * @param ?int              $height Target height in pixels
@@ -159,9 +151,9 @@ class Image extends File
     }
 
     /**
-     * Resize image to a square of a given size
+     * Resize the image to a square of a given size
      *
-     * @param int|null          $size Target size in pixels (null for auto)
+     * @param int|null          $size Target size in pixels (`null` for auto)
      * @param ResizeMode|string $mode Resize mode to use
      */
     public function square(?int $size = null, ResizeMode|string $mode = ResizeMode::Cover): self
@@ -171,7 +163,7 @@ class Image extends File
     }
 
     /**
-     * Crop image to a given width and height starting from a given origin
+     * Crop the image to a given width and height starting from a given origin
      *
      * @param int $originX Starting X coordinate
      * @param int $originY Starting Y coordinate
@@ -186,7 +178,7 @@ class Image extends File
     }
 
     /**
-     * Blur image by a given amount using a given mode
+     * Blur the image by a given amount using a given mode
      */
     public function blur(int $amount, BlurMode $blurMode = BlurMode::Mean): self
     {
@@ -196,7 +188,7 @@ class Image extends File
     }
 
     /**
-     * Adjust image brightness by a given amount
+     * Adjust the image brightness by a given amount
      */
     public function brightness(int $amount): self
     {
@@ -206,7 +198,7 @@ class Image extends File
     }
 
     /**
-     * Colorize image with a given color
+     * Colorize the image with a given color
      */
     public function colorize(int $red, int $green, int $blue, int $alpha = 0): self
     {
@@ -216,7 +208,7 @@ class Image extends File
     }
 
     /**
-     * Adjust image contrast by a given amount
+     * Adjust the image contrast by a given amount
      */
     public function contrast(int $amount): self
     {
@@ -226,7 +218,7 @@ class Image extends File
     }
 
     /**
-     * Desaturate image
+     * Desaturate the image
      */
     public function desaturate(): self
     {
@@ -246,7 +238,7 @@ class Image extends File
     }
 
     /**
-     * Emboss image
+     * Emboss the image
      */
     public function emboss(): self
     {
@@ -256,7 +248,7 @@ class Image extends File
     }
 
     /**
-     * Invert image colors
+     * Invert the image colors
      */
     public function invert(): self
     {
@@ -266,7 +258,7 @@ class Image extends File
     }
 
     /**
-     * Pixelate image by a given amount
+     * Pixelate the image by a given amount
      */
     public function pixelate(int $amount): self
     {
@@ -276,7 +268,7 @@ class Image extends File
     }
 
     /**
-     * Sharpen image
+     * Sharpen the image
      */
     public function sharpen(): self
     {
@@ -286,7 +278,7 @@ class Image extends File
     }
 
     /**
-     * Smoothen image
+     * Smooth the image
      */
     public function smoothen(): self
     {
@@ -296,7 +288,7 @@ class Image extends File
     }
 
     /**
-     * Return whether the image has a color profile
+     * Check if the image has a color profile
      */
     public function hasColorProfile(): bool
     {
@@ -304,9 +296,11 @@ class Image extends File
     }
 
     /**
-     * Get color profile
+     * Get the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
+     *
+     * @return ColorProfile|null Color profile, or `null` if the image does not have one
      */
     #[Getter(export: false)]
     public function getColorProfile(): ?ColorProfile
@@ -315,7 +309,7 @@ class Image extends File
     }
 
     /**
-     * Set color profile
+     * Set the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
      */
@@ -326,7 +320,7 @@ class Image extends File
     }
 
     /**
-     * Remove color profile
+     * Remove the color profile
      *
      * @throws UnsupportedFeatureException If the image does not support color profiles
      */
@@ -336,7 +330,7 @@ class Image extends File
     }
 
     /**
-     * Return whether the image has EXIF data
+     * Check if the image has EXIF data
      */
     public function hasExifData(): bool
     {
@@ -344,9 +338,11 @@ class Image extends File
     }
 
     /**
-     * Get EXIF data
+     * Get the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
+     *
+     * @return ExifData|null EXIF data, or `null` if the image does not have them
      */
     #[Getter(export: false)]
     public function getExifData(): ?ExifData
@@ -355,7 +351,7 @@ class Image extends File
     }
 
     /**
-     * Set EXIF data
+     * Set the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
      */
@@ -366,7 +362,7 @@ class Image extends File
     }
 
     /**
-     * Remove EXIF data
+     * Remove the EXIF data
      *
      * @throws UnsupportedFeatureException If the image does not support EXIF data
      */
@@ -376,10 +372,13 @@ class Image extends File
     }
 
     /**
-     * Save image and its metadata
+     * Save the image and its metadata
      *
      * The image is encoded again only if it has transforms. Other instances of the same file,
      * like the image a transformed copy comes from, keep the data they have already read
+     *
+     * @throws UnsupportedTypeException    If the image type is unsupported
+     * @throws UnsupportedFeatureException If the image does not support transforms or the conversion to another type
      */
     public function save(): void
     {
@@ -389,14 +388,19 @@ class Image extends File
             return;
         }
 
+        $this->validate(onlyModified: true);
+
         $this->saveAs($this->path, saveMetadata: true);
     }
 
     /**
-     * Perform image processing and return a new Image instance
+     * Process the image and return a new instance
      *
      * @param bool $forceCache                  Whether to save the image in the cache even if no processing is needed
      * @param bool $ignoreUnsupportedTransforms Whether to discard pending transforms if the image type does not support them
+     *
+     * @throws UnsupportedTypeException    If the image type is unsupported
+     * @throws UnsupportedFeatureException If the image does not support transforms or the conversion to another type
      */
     public function process(?string $mimeType = null, bool $forceCache = false, bool $ignoreUnsupportedTransforms = false): Image
     {
@@ -412,13 +416,13 @@ class Image extends File
             return $this;
         }
 
-        $dir = FileSystem::joinPaths($this->options['processPath'], $this->getHash($mimeType));
+        $directory = FileSystem::joinPaths($this->options['processPath'], $this->getHash($mimeType));
 
-        if (!FileSystem::isDirectory($dir, assertExists: false)) {
-            FileSystem::createDirectory($dir, recursive: true);
+        if (!FileSystem::isDirectory($directory, assertExists: false)) {
+            FileSystem::createDirectory($directory, recursive: true);
         }
 
-        $path = FileSystem::joinPaths($dir, FileSystem::name($this->path) . '.' . MimeType::toExtension($mimeType));
+        $path = FileSystem::joinPaths($directory, FileSystem::name($this->path) . '.' . MimeType::toExtension($mimeType));
 
         if (!FileSystem::exists($path)) {
             $this->saveAs($path, $mimeType);
@@ -427,18 +431,13 @@ class Image extends File
         $image = new Image($path, $this->options);
         $image->data = $this->data;
 
-        // Images not created by the file factory have no URI generator
-        if (isset($this->uriGenerator)) {
-            $image->uriGenerator = $this->uriGenerator;
-        }
-
         unset($this->handler);
 
         return $image;
     }
 
     /**
-     * Convert image to GIF
+     * Convert the image to GIF
      */
     public function toGif(): Image
     {
@@ -446,7 +445,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to JPEG
+     * Convert the image to JPEG
      */
     public function toJpeg(): Image
     {
@@ -454,7 +453,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to PNG
+     * Convert the image to PNG
      */
     public function toPng(): Image
     {
@@ -462,7 +461,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to WebP
+     * Convert the image to WebP
      */
     public function toWebp(): Image
     {
@@ -470,7 +469,7 @@ class Image extends File
     }
 
     /**
-     * Convert image to AVIF
+     * Convert the image to AVIF
      */
     public function toAvif(): Image
     {
@@ -478,11 +477,12 @@ class Image extends File
     }
 
     /**
-     * Save image to a given path with a given MIME type
+     * Save the image to a given path with a given MIME type
      *
-     * @throws UnsupportedTypeException       If the image type is unsupported
-     * @throws UnsupportedTransformsException If the image transforms are not supported
-     * @throws UnsupportedConversionException If the image conversion is not supported
+     * @param bool $saveMetadata Whether to save also the image metadata
+     *
+     * @throws UnsupportedTypeException    If the image type is unsupported
+     * @throws UnsupportedFeatureException If the image does not support transforms or the conversion to another type
      */
     public function saveAs(string $path, ?string $mimeType = null, bool $saveMetadata = false): void
     {
@@ -500,11 +500,11 @@ class Image extends File
 
         if (!$this->handler()->supportsTransforms()) {
             if (!$this->transforms->isEmpty()) {
-                throw new UnsupportedTransformsException(sprintf('Image type %s does not support transformations', $this->mimeType()));
+                throw new UnsupportedFeatureException(sprintf('Image type %s does not support transformations', $this->mimeType()));
             }
 
             if ($mimeType !== $this->mimeType()) {
-                throw new UnsupportedConversionException(sprintf('Unsupported image conversion from %s to %s', $this->mimeType(), $mimeType));
+                throw new UnsupportedFeatureException(sprintf('Unsupported image conversion from %s to %s', $this->mimeType(), $mimeType));
             }
 
             // Images that cannot be transformed are saved as they are
@@ -525,7 +525,7 @@ class Image extends File
     }
 
     /**
-     * Get image info
+     * Get the image info
      */
     #[Getter]
     public function info(): ImageInfo
@@ -534,7 +534,7 @@ class Image extends File
     }
 
     /**
-     * Get image width. The width is computed after applying transforms (if any).
+     * Get the image width, computed after applying the transforms, if any
      * To get the original image width, use `info()->width()`.
      *
      * @since 2.1.0
@@ -546,7 +546,7 @@ class Image extends File
     }
 
     /**
-     * Get image height. The height is computed after applying transforms (if any).
+     * Get the image height, computed after applying the transforms, if any
      * To get the original image height, use `info()->height()`.
      *
      * @since 2.1.0
@@ -557,19 +557,8 @@ class Image extends File
         return $this->process()->info()->height();
     }
 
-    public function toArray(): array
-    {
-        $data = [
-            ...parent::toArray(),
-            'imageInfo' => $this->info()->toArray(), // @todo Remove in Formwork 3.0.0
-            'uri'       => $this->uri(),  // @todo Remove in Formwork 3.0.0
-        ];
-        ksort($data);
-        return $data;
-    }
-
     /**
-     * Get image hash based on its path, transforms and format
+     * Get the image hash based on its path, transforms and format
      *
      * @throws UnsupportedTypeException If the image type is unsupported
      */
@@ -591,19 +580,19 @@ class Image extends File
     }
 
     /**
-     * Get handler for the image
+     * Get the handler for the image
      */
     protected function handler(): AbstractHandler
     {
-        return $this->handler ??= $this->getHandler();
+        return $this->handler ??= $this->createHandler();
     }
 
     /**
-     * Get handler for the image according to its MIME type
+     * Create the handler for the image according to its MIME type
      *
      * @throws UnsupportedTypeException If the image type is unsupported
      */
-    protected function getHandler(): AbstractHandler
+    protected function createHandler(): AbstractHandler
     {
         return match ($this->mimeType()) {
             'image/jpeg'    => JpegHandler::fromPath($this->path, $this->options),

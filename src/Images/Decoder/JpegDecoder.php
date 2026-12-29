@@ -7,6 +7,9 @@ use Generator;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Splits the data of JPEG images into segments
+ */
 final class JpegDecoder implements DecoderInterface
 {
     public function decode(string &$data): Generator
@@ -83,7 +86,7 @@ final class JpegDecoder implements DecoderInterface
     }
 
     /**
-     * Whether a marker is not followed by a length field
+     * Check if a marker is not followed by a length field
      */
     private function hasNoLength(int $type): bool
     {

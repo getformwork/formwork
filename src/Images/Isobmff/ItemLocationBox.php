@@ -7,11 +7,7 @@ use Formwork\Images\Binary\Bytes;
 use UnexpectedValueException;
 
 /**
- * Item location box (iloc)
- *
- * The box is always written with a canonical layout (no base offsets, 32-bit extent
- * lengths), so its encoded size depends only on the number of items and extents and
- * never on the offset values.
+ * Represents the item location box (iloc)
  *
  * @since 2.4.0
  */
@@ -86,7 +82,7 @@ final class ItemLocationBox implements Encodable
     }
 
     /**
-     * Get a copy of the box with different items
+     * Return a copy of the box with different items
      *
      * @param array<int, ItemLocation> $items
      */
@@ -164,8 +160,7 @@ final class ItemLocationBox implements Encodable
     }
 
     /**
-     * Get the lowest version able to represent the items, since only the versions after the
-     * first one can store construction methods and extent indexes
+     * Get the lowest version able to represent the items
      */
     private function encodedVersion(): int
     {

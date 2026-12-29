@@ -3,10 +3,10 @@
 namespace Formwork\Images\Isobmff;
 
 use Formwork\Images\Binary\ByteReader;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 
 /**
- * Meta box (meta)
+ * Represents the meta box (meta)
  *
  * @since 2.4.0
  */
@@ -88,7 +88,7 @@ final class MetaBox implements Encodable
     }
 
     /**
-     * Get a copy of the box with a different item location box and item data box content
+     * Return a copy of the box with a different item location box and item data box content
      */
     public function withItemData(ItemLocationBox $locations, string $idat): self
     {

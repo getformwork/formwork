@@ -3,6 +3,8 @@
 namespace Formwork\Images\Isobmff;
 
 /**
+ * Describes where the data of an item is stored
+ *
  * @since 2.4.0
  */
 final readonly class ItemLocation
@@ -28,7 +30,7 @@ final readonly class ItemLocation
     ) {}
 
     /**
-     * Return whether the item data is stored in the file itself
+     * Check if the item data is stored in the file itself
      */
     public function isInFile(): bool
     {
@@ -36,7 +38,7 @@ final readonly class ItemLocation
     }
 
     /**
-     * Return whether the item data is stored in the item data box
+     * Check if the item data is stored in the item data box
      */
     public function isInIdat(): bool
     {
@@ -44,7 +46,7 @@ final readonly class ItemLocation
     }
 
     /**
-     * Return whether any extent uses an extent index
+     * Check if any extent uses an extent index
      */
     public function usesIndex(): bool
     {
@@ -60,7 +62,7 @@ final readonly class ItemLocation
     }
 
     /**
-     * Get a copy of the location with all extent offsets moved by the given amount
+     * Return a copy of the location with all extent offsets moved by the given amount
      */
     public function shifted(int $delta): self
     {

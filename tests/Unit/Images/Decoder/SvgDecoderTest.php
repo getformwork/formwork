@@ -19,7 +19,7 @@ final class SvgDecoderTest extends TestCase
     {
         $data = sprintf('<svg xmlns="http://www.w3.org/2000/svg" %s></svg>', $attributes);
 
-        $decoded = iterator_to_array((new SvgDecoder())->decode($data), false);
+        $decoded = iterator_to_array(new SvgDecoder()->decode($data), false);
 
         $this->assertSame($expected === null ? [] : [$expected], $decoded);
     }
@@ -56,7 +56,7 @@ final class SvgDecoderTest extends TestCase
     {
         $data = '<s:svg xmlns:s="http://www.w3.org/2000/svg" width="10" height="20"/>';
 
-        $this->assertSame([['width' => 10, 'height' => 20]], iterator_to_array((new SvgDecoder())->decode($data), false));
+        $this->assertSame([['width' => 10, 'height' => 20]], iterator_to_array(new SvgDecoder()->decode($data), false));
     }
 
     public function testMalformedXmlIsNotDecodedAndRaisesNoWarnings(): void
@@ -64,18 +64,18 @@ final class SvgDecoderTest extends TestCase
         $data = '<svg width="10"';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid SVG data');
+        $this->expectExceptionMessageIsOrContains('Invalid SVG data');
 
-        iterator_to_array((new SvgDecoder())->decode($data));
+        iterator_to_array(new SvgDecoder()->decode($data));
     }
 
     #[DataProvider('invalidDataProvider')]
     public function testInvalidDataIsNotDecoded(string $data): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid SVG data');
+        $this->expectExceptionMessageIsOrContains('Invalid SVG data');
 
-        iterator_to_array((new SvgDecoder())->decode($data));
+        iterator_to_array(new SvgDecoder()->decode($data));
     }
 
     /**

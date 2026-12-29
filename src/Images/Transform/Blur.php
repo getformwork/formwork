@@ -7,6 +7,9 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Blurs an image by a given amount
+ */
 final class Blur extends AbstractTransform
 {
     /**
@@ -35,8 +38,8 @@ final class Blur extends AbstractTransform
     ];
 
     public function __construct(
-        private int $amount,
-        private BlurMode $blurMode,
+        private readonly int $amount,
+        private readonly BlurMode $blurMode,
     ) {
         if (!Constraint::isInIntegerRange($amount, 0, 100)) {
             throw new InvalidArgumentException(sprintf('$amount value must be in range 0-100, %d given', $amount));
@@ -44,13 +47,11 @@ final class Blur extends AbstractTransform
     }
 
     /**
-     * The `mode` key is accepted too for backward compatibility
-     *
-     * @param array{amount: int, blurMode?: BlurMode, mode?: BlurMode, ...} $data
+     * @param array{amount: int, blurMode?: BlurMode, ...} $data
      */
     public static function fromArray(array $data): self
     {
-        return new self($data['amount'], $data['blurMode'] ?? $data['mode'] ?? throw new InvalidArgumentException('Missing blur mode'));
+        return new self($data['amount'], $data['blurMode'] ?? throw new InvalidArgumentException('Missing blur mode'));
     }
 
     public function apply(GdImage $gdImage, ImageInfo $imageInfo): GdImage

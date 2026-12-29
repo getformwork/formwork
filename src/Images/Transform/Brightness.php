@@ -7,10 +7,13 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Changes the brightness of an image
+ */
 final class Brightness extends AbstractTransform
 {
     public function __construct(
-        private int $amount,
+        private readonly int $amount,
     ) {
         if (!Constraint::isInIntegerRange($amount, -255, 255)) {
             throw new InvalidArgumentException(sprintf('$amount value must be in range -255-+255, %d given', $amount));

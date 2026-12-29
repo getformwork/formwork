@@ -17,7 +17,7 @@ final class BlurTest extends TestCase
     public function testAmountMustBeInRange(int $amount): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage("\$amount value must be in range 0-100, {$amount} given");
+        $this->expectExceptionMessageIsOrContains("\$amount value must be in range 0-100, {$amount} given");
         new Blur($amount, BlurMode::Mean);
     }
 
@@ -37,7 +37,7 @@ final class BlurTest extends TestCase
         $gdImage = imagecreatetruecolor(3, 3);
         imagesetpixel($gdImage, 1, 1, 0xFFFFFF);
 
-        $gdImage = (new Blur(1, $blurMode))->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
+        $gdImage = new Blur(1, $blurMode)->apply($gdImage, new ImageInfo(['hasAlphaChannel' => false]));
 
         $this->assertSame([$center, $side, $corner], [
             imagecolorat($gdImage, 1, 1) & 0xFF,

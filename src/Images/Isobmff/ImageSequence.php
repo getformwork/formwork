@@ -7,7 +7,7 @@ use Formwork\Images\Binary\Bytes;
 use UnexpectedValueException;
 
 /**
- * Timeline of an image sequence, read from the movie box (moov)
+ * Represents the timeline of an image sequence, read from the movie box (moov)
  *
  * Only the first track without references to other tracks is considered, since the
  * others hold auxiliary data such as the alpha channel.
@@ -24,8 +24,8 @@ final readonly class ImageSequence
     private const int REPEAT_FLAG = 0x01;
 
     /**
-     * @param ?int $frameCount Number of frames, or null if unknown
-     * @param ?int $playCount  Number of times the sequence is played, 0 if it loops forever, or null if unknown
+     * @param ?int $frameCount Number of frames, or `null` if unknown
+     * @param ?int $playCount  Number of times the sequence is played, 0 if it loops forever, or `null` if unknown
      */
     public function __construct(
         public ?int $frameCount,
@@ -80,14 +80,7 @@ final readonly class ImageSequence
     private static function find(Box $box, array $path): ?Box
     {
         foreach ($path as $type) {
-            $found = null;
-
-            foreach (Box::parseAll($box->payload) as $child) {
-                if ($child->type === $type) {
-                    $found = $child;
-                    break;
-                }
-            }
+            $found = array_find(Box::parseAll($box->payload), fn($child) => $child->type === $type);
 
             if ($found === null) {
                 return null;

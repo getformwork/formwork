@@ -6,13 +6,16 @@ use Formwork\Parsers\Php;
 use Formwork\Utils\Str;
 use ReflectionClass;
 
+/**
+ * Base class of all the transforms which can be applied to images
+ */
 abstract class AbstractTransform implements TransformInterface
 {
     public function toArray(): array
     {
         $data = [];
 
-        foreach ((new ReflectionClass($this))->getProperties() as $reflectionProperty) {
+        foreach (new ReflectionClass($this)->getProperties() as $reflectionProperty) {
             $data[$reflectionProperty->getName()] = $reflectionProperty->getValue($this);
         }
 

@@ -6,6 +6,8 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
+ * Represents a reference from an item to other ones
+ *
  * @since 2.4.0
  */
 final readonly class ItemReference
@@ -54,7 +56,7 @@ final readonly class ItemReference
     }
 
     /**
-     * Get a copy of the reference without the given item, or null if nothing is left to reference
+     * Return a copy of the reference without the given item, or `null` if it is left empty
      */
     public function withoutItem(int $id): ?self
     {

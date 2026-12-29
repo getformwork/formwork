@@ -8,8 +8,14 @@ use Generator;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * Reads the width and height of SVG images from their markup
+ */
 final class SvgDecoder implements DecoderInterface
 {
+    /**
+     * @throws RuntimeException If the `dom` extension is not loaded
+     */
     public function __construct()
     {
         if (!extension_loaded('dom')) {

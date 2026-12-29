@@ -6,6 +6,9 @@ use Closure;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Reads EXIF tags from binary data and parses their values
+ */
 class ExifReader
 {
     /**
@@ -116,15 +119,18 @@ class ExifReader
      *     description?: array<int|string, string>|Closure
      * }>
      */
-    protected static array $ExifTable;
+    protected static array $exifTable;
 
+    /**
+     * @throws RuntimeException If the `exif` extension is not loaded
+     */
     public function __construct()
     {
         if (!extension_loaded('exif')) {
             throw new RuntimeException(sprintf('Class %s requires the extension "exif" to be enabled', static::class));
         }
 
-        static::$ExifTable ??= require __DIR__ . '/tables/Exif.php';
+        static::$exifTable ??= require __DIR__ . '/tables/Exif.php';
     }
 
     /**
@@ -160,7 +166,7 @@ class ExifReader
 
             $parsedValue = $value;
 
-            switch (static::$ExifTable[$key]['type'] ?? null) {
+            switch (static::$exifTable[$key]['type'] ?? null) {
                 case 'binary':
                     try {
                         $parsedValue = $this->parseBinary($value);
@@ -171,13 +177,13 @@ class ExifReader
                     break;
 
                 case 'coords':
-                    $refKey = static::$ExifTable[$key]['ref'];
+                    $refKey = static::$exifTable[$key]['ref'];
                     $parsedValue = $this->parseCoordinates($value, $rawTags[$refKey] ?? null);
                     break;
 
                 case 'datetime':
-                    $subsecondsKey = static::$ExifTable[$key]['subseconds'];
-                    $timeoffsetKey = static::$ExifTable[$key]['timeoffset'];
+                    $subsecondsKey = static::$exifTable[$key]['subseconds'];
+                    $timeoffsetKey = static::$exifTable[$key]['timeoffset'];
                     $parsedValue = $this->parseDateTime(
                         $value,
                         $rawTags[$subsecondsKey] ?? null,
@@ -200,8 +206,8 @@ class ExifReader
                     break;
             }
 
-            if (isset(static::$ExifTable[$key]['description'])) {
-                $description = static::$ExifTable[$key]['description'];
+            if (isset(static::$exifTable[$key]['description'])) {
+                $description = static::$exifTable[$key]['description'];
                 if (is_array($description)) {
                     $parsedValue = $description[$parsedValue] ?? $parsedValue;
                 }
@@ -227,6 +233,9 @@ class ExifReader
 
     /**
      * Read EXIF tags from a string
+     *
+     * @throws RuntimeException         If the temporary stream cannot be opened
+     * @throws UnexpectedValueException If the EXIF data cannot be read
      *
      * @return array<string, mixed>
      */
@@ -254,7 +263,9 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF binary value
+     * Parse an EXIF binary value
+     *
+     * @throws UnexpectedValueException If a character of the value is not a single decimal digit
      */
     protected function parseBinary(string $value): string
     {
@@ -269,7 +280,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF coordinates value
+     * Parse an EXIF coordinates value
      *
      * @param array{string, string, string} $value
      */
@@ -284,7 +295,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF datetime value
+     * Parse an EXIF date and time value
      */
     protected function parseDateTime(string $value, ?string $subseconds, ?string $timeoffset): ?ExifDateTime
     {
@@ -292,7 +303,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF rational value
+     * Parse an EXIF rational value
      */
     protected function parseRational(string $value): float
     {
@@ -304,7 +315,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF text value
+     * Parse an EXIF text value
      */
     protected function parseText(string &$value, string $byteOrder): ?string
     {
@@ -317,7 +328,7 @@ class ExifReader
     }
 
     /**
-     * Get text encoding of an EXIF string
+     * Get the text encoding of an EXIF string
      */
     protected function getTextEncoding(string &$value, string $byteOrder): string
     {
@@ -331,7 +342,7 @@ class ExifReader
     }
 
     /**
-     * Parse EXIF version value
+     * Parse an EXIF version value
      */
     protected function parseVersion(string $value): string
     {

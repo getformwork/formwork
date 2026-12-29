@@ -4,7 +4,7 @@ namespace Formwork\Tests\Unit\Images\Isobmff;
 
 use Closure;
 use Formwork\Images\Binary\Bytes;
-use Formwork\Images\Handler\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Isobmff\Box;
 use Formwork\Images\Isobmff\Extent;
 use Formwork\Images\Isobmff\ItemInfoBox;
@@ -24,10 +24,10 @@ final class MetaBoxTest extends TestCase
     {
         $meta = $this->meta([
             new Box('hdlr', 'handler'),
-            (new ItemInfoBox())->toBox(),
-            (new ItemLocationBox())->toBox(),
+            new ItemInfoBox()->toBox(),
+            new ItemLocationBox()->toBox(),
             new Box(ItemPropertiesBox::TYPE, Box::encodeAll([new Box('ipco', '')])),
-            (new ItemReferenceBox())->toBox(),
+            new ItemReferenceBox()->toBox(),
         ]);
 
         $this->assertInstanceOf(ItemInfoBox::class, $meta->find(ItemInfoBox::class));
@@ -48,7 +48,7 @@ final class MetaBoxTest extends TestCase
     public function testRequiredChildrenAreReported(Closure $require, string $type): void
     {
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage(sprintf('AVIF file does not contain a required "%s" box', $type));
+        $this->expectExceptionMessageIsOrContains(sprintf('AVIF file does not contain a required "%s" box', $type));
 
         $require($this->meta([]));
     }
@@ -92,7 +92,7 @@ final class MetaBoxTest extends TestCase
         $this->assertNull($this->meta([])->primaryItemId());
 
         $this->expectException(UnsupportedFeatureException::class);
-        $this->expectExceptionMessage('AVIF file does not define a primary item');
+        $this->expectExceptionMessageIsOrContains('AVIF file does not define a primary item');
 
         $this->meta([])->requirePrimaryItemId();
     }
@@ -106,7 +106,7 @@ final class MetaBoxTest extends TestCase
     public function testTheItemLocationsAndTheItemDataAreReplaced(): void
     {
         $locations = new ItemLocationBox(0, 4, [1 => new ItemLocation(1, 0, 0, [new Extent(8, 4)])]);
-        $meta = $this->meta([new Box('hdlr', 'handler'), (new ItemLocationBox())->toBox(), new Box('idat', 'old')]);
+        $meta = $this->meta([new Box('hdlr', 'handler'), new ItemLocationBox()->toBox(), new Box('idat', 'old')]);
 
         $replaced = $meta->withItemData($locations, 'new');
 
@@ -117,7 +117,7 @@ final class MetaBoxTest extends TestCase
 
     public function testTheItemDataBoxIsRemovedWhenItBecomesEmpty(): void
     {
-        $meta = $this->meta([(new ItemLocationBox())->toBox(), new Box('idat', 'old')]);
+        $meta = $this->meta([new ItemLocationBox()->toBox(), new Box('idat', 'old')]);
 
         $this->assertNull($meta->withItemData(new ItemLocationBox(), '')->idat());
     }

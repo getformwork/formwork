@@ -8,6 +8,9 @@ use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Describes the ICC color profile embedded in an image file
+ */
 class ColorProfile
 {
     /**
@@ -25,20 +28,20 @@ class ColorProfile
      *
      * @var array<string, array{offset: int, length: int}>
      */
-    protected array $tags;
+    protected readonly array $tags;
 
     /**
      * @throws InvalidArgumentException If the ICC profile data is invalid
      */
     public function __construct(
-        protected string $data,
+        protected readonly string $data,
     ) {
         if (substr($this->data, self::ICC_PROFILE_SIGNATURE_OFFSET, strlen(self::ICC_PROFILE_SIGNATURE)) !== self::ICC_PROFILE_SIGNATURE) {
             throw new InvalidArgumentException('Invalid ICC profile data');
         }
 
         try {
-            $this->tags = $this->getTags();
+            $this->tags = $this->parseTags();
         } catch (UnexpectedValueException $unexpectedValueException) {
             throw new InvalidArgumentException('Invalid ICC profile data', $unexpectedValueException->getCode(), previous: $unexpectedValueException);
         }
@@ -177,7 +180,7 @@ class ColorProfile
     }
 
     /**
-     * Create a ColorProfile instance from a file
+     * Create a color profile from a file
      */
     public static function fromFile(string $path): ColorProfile
     {
@@ -191,7 +194,7 @@ class ColorProfile
      *
      * @return array<string, array{offset: int, length: int}>
      */
-    protected function getTags(): array
+    protected function parseTags(): array
     {
         $tags = [];
         $reader = new ByteReader($this->data, 128);

@@ -8,6 +8,8 @@ use InvalidArgumentException;
 use UnexpectedValueException;
 
 /**
+ * Splits the data of AVIF images into boxes
+ *
  * @since 2.3.0
  */
 final class AvifDecoder implements DecoderInterface

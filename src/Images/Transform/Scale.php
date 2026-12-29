@@ -7,10 +7,13 @@ use GdImage;
 use InvalidArgumentException;
 use UnexpectedValueException;
 
+/**
+ * Scales an image by a given factor
+ */
 final class Scale extends AbstractTransform
 {
     public function __construct(
-        private float $factor,
+        private readonly float $factor,
     ) {
         if ($factor <= 0) {
             throw new InvalidArgumentException('Scale factor must be greater than 0');

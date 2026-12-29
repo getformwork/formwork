@@ -8,6 +8,7 @@ use Formwork\Images\Exif\ExifData;
 use Formwork\Images\Handler\JpegHandler;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Images\Fixtures\GdImagesFixture;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use UnexpectedValueException;
@@ -19,7 +20,7 @@ final class JpegHandlerTest extends TestCase
 
     public function testInfoIsReadFromAnEncodedImage(): void
     {
-        $info = (new JpegHandler(GdImagesFixture::jpeg()))->getInfo();
+        $info = new JpegHandler(GdImagesFixture::jpeg())->getInfo();
 
         $this->assertSame('image/jpeg', $info->mimeType());
         $this->assertSame(40, $info->width());
@@ -75,7 +76,7 @@ final class JpegHandlerTest extends TestCase
         $handler = new JpegHandler("\xff\xd8" . GdImagesFixture::jpegSegment(0xc0, "\x08\x00") . "\xff\xd9");
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Invalid start of frame segment');
+        $this->expectExceptionMessageIsOrContains('Invalid start of frame segment');
 
         $handler->getInfo();
     }
@@ -152,7 +153,7 @@ final class JpegHandlerTest extends TestCase
         $handler = new JpegHandler("\xff\xd8" . $segment . "\xff\xd9");
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected profile chunk count');
+        $this->expectExceptionMessageIsOrContains('Unexpected profile chunk count');
 
         $handler->getColorProfile();
     }
@@ -162,7 +163,7 @@ final class JpegHandlerTest extends TestCase
         $handler = new JpegHandler("\xff\xd8" . GdImagesFixture::jpegSegment(0xe2, "ICC_PROFILE\x00\x01") . "\xff\xd9");
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Unexpected end of data');
+        $this->expectExceptionMessageIsOrContains('Unexpected end of data');
 
         $handler->getColorProfile();
     }
@@ -236,8 +237,8 @@ final class JpegHandlerTest extends TestCase
     {
         $handler = new JpegHandler('not a JPEG image');
 
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid JPEG data');
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Invalid JPEG data');
 
         $handler->setExifData($this->exifData());
     }
@@ -247,7 +248,7 @@ final class JpegHandlerTest extends TestCase
         $handler = new JpegHandler(GdImagesFixture::jpeg());
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Data is too large to be embedded in a JPEG segment');
+        $this->expectExceptionMessageIsOrContains('Data is too large to be embedded in a JPEG segment');
 
         $handler->setExifData(new ExifData($this->exifData()->getData() . str_repeat("\x00", 70_000)));
     }
@@ -262,7 +263,7 @@ final class JpegHandlerTest extends TestCase
 
     public function testTransformsAndMetadataAreSupported(): void
     {
-        $this->assertTrue((new JpegHandler(GdImagesFixture::jpeg()))->supportsTransforms());
+        $this->assertTrue(new JpegHandler(GdImagesFixture::jpeg())->supportsTransforms());
         $this->assertTrue(JpegHandler::supportsColorProfile());
         $this->assertTrue(JpegHandler::supportsExifData());
     }
@@ -285,7 +286,7 @@ final class JpegHandlerTest extends TestCase
         $data = str_pad(str_repeat("\x00", 36) . 'acsp', 255 * 65517 + 1, "\x00");
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Color profile is too large to be embedded in a JPEG image');
+        $this->expectExceptionMessageIsOrContains('Color profile is too large to be embedded in a JPEG image');
 
         $handler->setColorProfile(new ColorProfile($data));
     }

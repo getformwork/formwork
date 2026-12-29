@@ -6,7 +6,7 @@ use Formwork\Images\Binary\ByteReader;
 use Formwork\Images\Binary\Bytes;
 
 /**
- * Item information entry (infe)
+ * Represents an item information entry (infe)
  *
  * @since 2.4.0
  */

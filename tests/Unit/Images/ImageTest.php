@@ -2,14 +2,12 @@
 
 namespace Formwork\Tests\Unit\Images;
 
-use Formwork\Cms\App;
+use Formwork\App;
 use Formwork\Files\Exceptions\FileUriGenerationException;
 use Formwork\Files\FileFactory;
-use Formwork\Files\FileUriGenerator;
 use Formwork\Images\ColorProfile\ColorProfile;
-use Formwork\Images\Exception\UnsupportedConversionException;
-use Formwork\Images\Exception\UnsupportedTransformsException;
-use Formwork\Images\Exception\UnsupportedTypeException;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
+use Formwork\Images\Exceptions\UnsupportedTypeException;
 use Formwork\Images\Exif\ExifData;
 use Formwork\Images\Image;
 use Formwork\Images\ImageFactory;
@@ -35,7 +33,6 @@ use Formwork\Images\Transform\Smoothen;
 use Formwork\Images\Transform\TransformCollection;
 use Formwork\Images\Transform\TransformInterface;
 use Formwork\Schemes\SchemeFactory;
-use Formwork\Schemes\Schemes;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -53,12 +50,11 @@ final class ImageTest extends TestCase
 
     private const string SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16"/></svg>';
 
-    public function testImagesWithoutUriGeneratorCanBeProcessed(): void
+    public function testImagesOutsideOfTheContentCanBeProcessed(): void
     {
         $path = TESTS_TMP_PATH . '/image.png';
         imagepng(imagecreatetruecolor(200, 100), $path);
 
-        // Images made by the image factory, unlike the ones made by the file factory, have no URI generator
         $image = App::instance()->getService(ImageFactory::class)->make($path, ['processPath' => TESTS_TMP_PATH . '/processed']);
 
         $processed = $image->resize(50, 25)->process();
@@ -67,9 +63,9 @@ final class ImageTest extends TestCase
         $this->assertSame(50, $processed->info()->width());
         $this->assertSame(25, $processed->info()->height());
 
-        // The missing URI generator is reported only when an URI is requested
+        // The directory without a URI is reported only when the URI is requested
         $this->expectException(FileUriGenerationException::class);
-        $this->expectExceptionMessage('Cannot generate file uri: generator not set');
+        $this->expectExceptionMessageIsOrContains('missing file generator');
         $processed->uri();
     }
 
@@ -98,8 +94,8 @@ final class ImageTest extends TestCase
     {
         $image = $this->svgImage();
 
-        $this->expectException(UnsupportedConversionException::class);
-        $this->expectExceptionMessage('Unsupported image conversion from image/svg+xml to image/png');
+        $this->expectException(UnsupportedFeatureException::class);
+        $this->expectExceptionMessageIsOrContains('Unsupported image conversion from image/svg+xml to image/png');
         $image->saveAs(TESTS_TMP_PATH . '/converted.png', 'image/png');
     }
 
@@ -177,7 +173,7 @@ final class ImageTest extends TestCase
         $image = new Image($path, []);
 
         $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage("The file \"{$path}\" does not exist or is not readable");
+        $this->expectExceptionMessageIsOrContains("The file \"{$path}\" does not exist or is not readable");
         $image->info();
     }
 
@@ -227,7 +223,7 @@ final class ImageTest extends TestCase
     {
         $image = $this->jpegImage()->square();
 
-        $this->assertSame((new Resize(100, 100))->getSpecifier(), $this->transforms($image)->getSpecifier());
+        $this->assertSame(new Resize(100, 100)->getSpecifier(), $this->transforms($image)->getSpecifier());
     }
 
     public function testImagesWithoutTransformsAreNotProcessed(): void
@@ -270,7 +266,7 @@ final class ImageTest extends TestCase
         $this->assertSame($cached->path(), $image->process(forceCache: true, ignoreUnsupportedTransforms: true)->path());
     }
 
-    public function testProcessedImagesPreserveTheUriGenerator(): void
+    public function testProcessedImagesHaveTheUriOfTheCachedFile(): void
     {
         $processed = $this->jpegImage()->resize(50, 25)->process();
 
@@ -294,7 +290,7 @@ final class ImageTest extends TestCase
 
     public function testUnsupportedTransformsAreReportedByDefault(): void
     {
-        $this->expectException(UnsupportedTransformsException::class);
+        $this->expectException(UnsupportedFeatureException::class);
 
         $this->svgImage()->resize(50, 25)->process(forceCache: true);
     }
@@ -348,9 +344,6 @@ final class ImageTest extends TestCase
     {
         $image = $this->processableImage();
 
-        // `SchemeFactory` is registered lazily by the schemes service loader
-        App::instance()->getService(Schemes::class);
-
         $image->setScheme(App::instance()->getService(SchemeFactory::class)->make('files.image', ['fields' => ['alt' => ['type' => 'text']]]));
         $image->set('alt', 'foo');
         $image->get('alt');
@@ -393,7 +386,7 @@ final class ImageTest extends TestCase
         $image = $this->processableImage();
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type image/bmp');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type image/bmp');
         $image->process('image/bmp');
     }
 
@@ -402,7 +395,7 @@ final class ImageTest extends TestCase
         $image = $this->jpegImage();
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type image/bmp');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type image/bmp');
         $image->saveAs(TESTS_TMP_PATH . '/image.bmp', 'image/bmp');
     }
 
@@ -415,7 +408,7 @@ final class ImageTest extends TestCase
         $this->assertSame('image/bmp', $image->mimeType());
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type');
         $image->info();
     }
 
@@ -428,7 +421,7 @@ final class ImageTest extends TestCase
         $this->assertSame('text/plain', $image->mimeType());
 
         $this->expectException(UnsupportedTypeException::class);
-        $this->expectExceptionMessage('Unsupported image type');
+        $this->expectExceptionMessageIsOrContains('Unsupported image type');
         $image->info();
     }
 
@@ -436,8 +429,8 @@ final class ImageTest extends TestCase
     {
         $image = $this->svgImage()->resize(8, 8);
 
-        $this->expectException(UnsupportedTransformsException::class);
-        $this->expectExceptionMessage('Image type image/svg+xml does not support transformations');
+        $this->expectException(UnsupportedFeatureException::class);
+        $this->expectExceptionMessageIsOrContains('Image type image/svg+xml does not support transformations');
         $image->saveAs(TESTS_TMP_PATH . '/resized.svg');
     }
 
@@ -465,23 +458,6 @@ final class ImageTest extends TestCase
 
         $image->removeExifData();
         $this->assertFalse($image->hasExifData());
-    }
-
-    public function testArraysIncludeTheImageInfo(): void
-    {
-        $image = $this->processableImage();
-        $fileUriGenerator = $this->createStub(FileUriGenerator::class);
-        $fileUriGenerator->method('generate')->willReturn('/files/photo.jpg');
-        $image->setUriGenerator($fileUriGenerator);
-
-        $data = $image->toArray();
-
-        $this->assertSame($image->info()->toArray(), $data['imageInfo']);
-        $this->assertSame('/files/photo.jpg', $data['uri']);
-
-        $keys = array_keys($data);
-        sort($keys);
-        $this->assertSame($keys, array_keys($data));
     }
 
     private function processableImage(): Image

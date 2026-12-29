@@ -90,7 +90,7 @@ final class ColorProfileTest extends TestCase
         $truncatedMluc = "mluc\x00\x00\x00\x00" . pack('NN', 5, 12);
 
         foreach ([$truncatedDesc, $outOfRangeMluc, $truncatedMluc] as $value) {
-            $this->assertSame('', (new ColorProfile($this->profile(['desc' => $value])))->name());
+            $this->assertSame('', new ColorProfile($this->profile(['desc' => $value]))->name());
         }
     }
 
@@ -98,14 +98,14 @@ final class ColorProfileTest extends TestCase
     {
         $desc = "desc\x00\x00\x00\x00" . pack('N', 1000) . "Short\x00";
 
-        $this->assertSame('Short', (new ColorProfile($this->profile(['desc' => $desc])))->name());
+        $this->assertSame('Short', new ColorProfile($this->profile(['desc' => $desc]))->name());
     }
 
     #[DataProvider('invalidProfileProvider')]
     public function testInvalidProfilesAreRejected(string $data): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid ICC profile data');
+        $this->expectExceptionMessageIsOrContains('Invalid ICC profile data');
 
         new ColorProfile($data);
     }
@@ -173,7 +173,7 @@ final class ColorProfileTest extends TestCase
         $profile = new ColorProfile(substr_replace($this->profile([]), $value, $offset, strlen($value)));
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
 
         $profile->{$method}();
     }

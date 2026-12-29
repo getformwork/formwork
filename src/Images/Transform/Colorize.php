@@ -7,13 +7,16 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Tints an image with a color
+ */
 final class Colorize extends AbstractTransform
 {
     public function __construct(
-        private int $red,
-        private int $green,
-        private int $blue,
-        private int $alpha,
+        private readonly int $red,
+        private readonly int $green,
+        private readonly int $blue,
+        private readonly int $alpha,
     ) {
         if (!Constraint::isInIntegerRange($red, 0, 255)) {
             throw new InvalidArgumentException(sprintf('$red value must be in range 0-255, %d given', $red));

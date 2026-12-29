@@ -5,22 +5,26 @@ namespace Formwork\Images\Handler;
 use Formwork\Images\ColorProfile\ColorProfile;
 use Formwork\Images\ColorProfile\ColorSpace;
 use Formwork\Images\Decoder\DecoderInterface;
+use Formwork\Images\Exceptions\UnsupportedFeatureException;
 use Formwork\Images\Transform\TransformCollection;
 use Formwork\Utils\FileSystem;
 use GdImage;
 use RuntimeException;
 use UnexpectedValueException;
 
+/**
+ * Base class of all image handlers, which processes and saves images
+ */
 abstract class AbstractHandler implements HandlerInterface
 {
-    protected DecoderInterface $decoder;
+    protected readonly DecoderInterface $decoder;
 
     /**
      * Handler options
      *
      * @var array<string, mixed>
      */
-    protected array $options;
+    protected readonly array $options;
 
     public function __construct(
         protected string $data,
@@ -57,20 +61,6 @@ abstract class AbstractHandler implements HandlerInterface
     public function saveAs(string $path): void
     {
         FileSystem::write($path, $this->data);
-    }
-
-    public function defaults(): array
-    {
-        return [
-            'jpegQuality'          => -1,
-            'jpegProgressive'      => false,
-            'pngCompression'       => -1,
-            'webpQuality'          => -1,
-            'avifQuality'          => -1,
-            'gifColors'            => 256,
-            'preserveColorProfile' => true,
-            'preserveExifData'     => true,
-        ];
     }
 
     public function process(?TransformCollection $transformCollection = null, ?string $handler = null): AbstractHandler
@@ -130,17 +120,51 @@ abstract class AbstractHandler implements HandlerInterface
     }
 
     /**
-     * Get image decoder
+     * Get the handler default options
+     *
+     * @return array{
+     *     jpegQuality: int,
+     *     jpegProgressive: bool,
+     *     pngCompression: int,
+     *     webpQuality: int,
+     *     avifQuality: int,
+     *     gifColors: int,
+     *     preserveColorProfile: bool,
+     *     preserveExifData: bool
+     * }
+     */
+    protected function defaults(): array
+    {
+        return [
+            'jpegQuality'          => -1,
+            'jpegProgressive'      => false,
+            'pngCompression'       => -1,
+            'webpQuality'          => -1,
+            'avifQuality'          => -1,
+            'gifColors'            => 256,
+            'preserveColorProfile' => true,
+            'preserveExifData'     => true,
+        ];
+    }
+
+    /**
+     * Get the image decoder
      */
     abstract protected function getDecoder(): DecoderInterface;
 
     /**
-     * Set image data from a GD image
+     * Set the image data from a GD image
+     *
+     * @throws RuntimeException            If the image cannot be encoded
+     * @throws UnexpectedValueException    If the encoded image is empty
+     * @throws UnsupportedFeatureException If the image type cannot be obtained from GD images
      */
     abstract protected function setDataFromGdImage(GdImage $gdImage): void;
 
     /**
-     * Get image as a GD image
+     * Get the image as a GD image
+     *
+     * @throws UnexpectedValueException If the image data is not valid
      */
     protected function toGdImage(): GdImage
     {

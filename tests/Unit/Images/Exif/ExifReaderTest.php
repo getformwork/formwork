@@ -210,9 +210,9 @@ final class ExifReaderTest extends TestCase
     public function testDataWithoutTagsCannotBeRead(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('Cannot read EXIF data');
+        $this->expectExceptionMessageIsOrContains('Cannot read EXIF data');
         $data = 'Not EXIF data';
-        (new ExifReader())->read($data);
+        new ExifReader()->read($data);
     }
 
     /**
@@ -225,6 +225,6 @@ final class ExifReaderTest extends TestCase
     private function read(array $ifd0, array $exif = [], array $gps = [], bool $bigEndian = false): array
     {
         $data = TiffFixture::tiff($ifd0, $exif, $gps, $bigEndian);
-        return (new ExifReader())->read($data);
+        return new ExifReader()->read($data);
     }
 }

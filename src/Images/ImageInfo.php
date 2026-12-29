@@ -6,6 +6,9 @@ use Formwork\Data\Contracts\Arrayable;
 use Formwork\Images\ColorProfile\ColorSpace;
 use UnexpectedValueException;
 
+/**
+ * Holds the size, colors and other properties of an image
+ */
 class ImageInfo implements Arrayable
 {
     protected string $mimeType;
@@ -47,6 +50,8 @@ class ImageInfo implements Arrayable
      *     animationFrames?: ?int,
      *     animationRepeatCount?: ?int
      * } $info
+     *
+     * @throws UnexpectedValueException If a key is not a property of the image info
      */
     public function __construct(array $info)
     {
@@ -60,7 +65,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get image MIME type
+     * Get the image MIME type
      */
     public function mimeType(): string
     {
@@ -68,7 +73,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get image width
+     * Get the image width
      *
      * @return int<0, max>
      */
@@ -78,7 +83,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get image height
+     * Get the image height
      *
      * @return int<0, max>
      */
@@ -88,7 +93,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get image color space
+     * Get the image color space
      */
     public function colorSpace(): ?ColorSpace
     {
@@ -96,7 +101,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get image color depth
+     * Get the image color depth
      */
     public function colorDepth(): ?int
     {
@@ -104,7 +109,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get image number of colors
+     * Get the number of colors of the image
      */
     public function colorNumber(): ?int
     {
@@ -112,7 +117,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Return whether image has an alpha channel
+     * Check if the image has an alpha channel
      */
     public function hasAlphaChannel(): bool
     {
@@ -120,7 +125,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Return whether image is animated
+     * Check if the image is animated
      */
     public function isAnimation(): bool
     {
@@ -128,7 +133,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get number of animation frames
+     * Get the number of animation frames
      */
     public function animationFrames(): ?int
     {
@@ -136,7 +141,7 @@ class ImageInfo implements Arrayable
     }
 
     /**
-     * Get animation repeat count
+     * Get the animation repeat count
      */
     public function animationRepeatCount(): ?int
     {

@@ -7,10 +7,13 @@ use Formwork\Utils\Constraint;
 use GdImage;
 use InvalidArgumentException;
 
+/**
+ * Changes the contrast of an image
+ */
 final class Contrast extends AbstractTransform
 {
     public function __construct(
-        private int $amount,
+        private readonly int $amount,
     ) {
         if (!Constraint::isInIntegerRange($amount, -100, 100)) {
             throw new InvalidArgumentException(sprintf('$amount value must be in range -100-+100, %d given', $amount));

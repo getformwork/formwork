@@ -2,6 +2,9 @@
 
 namespace Formwork\Images\ColorProfile;
 
+/**
+ * Lists the color spaces of ICC profiles
+ */
 enum ColorSpace: string
 {
     case XYZ = 'XYZ';

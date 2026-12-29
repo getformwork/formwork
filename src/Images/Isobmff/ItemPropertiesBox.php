@@ -3,7 +3,7 @@
 namespace Formwork\Images\Isobmff;
 
 /**
- * Item properties box (iprp)
+ * Represents the item properties box (iprp)
  *
  * @since 2.4.0
  */
@@ -45,7 +45,7 @@ final class ItemPropertiesBox implements Encodable
     }
 
     /**
-     * Get all properties
+     * Get all the properties
      *
      * @return list<Box>
      */
