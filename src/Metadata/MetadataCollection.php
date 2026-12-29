@@ -2,19 +2,17 @@
 
 namespace Formwork\Metadata;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
 
 /**
+ * Groups metadata entries, such as meta tags, and sets their values
+ *
  * @extends AbstractCollection<Metadata>
  */
+#[Collection(dataType: Metadata::class, associative: true, mutable: true)]
 class MetadataCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Metadata::class;
-
-    protected bool $mutable = true;
-
     /**
      * @param array<Metadata> $data
      */

@@ -5,6 +5,9 @@ namespace Formwork\Metadata;
 use Formwork\Utils\Str;
 use Stringable;
 
+/**
+ * Represents a metadata of a page or of the site, such as a meta tag
+ */
 class Metadata implements Stringable
 {
     /**
@@ -17,7 +20,7 @@ class Metadata implements Stringable
     /**
      * Metadata name
      */
-    protected string $name;
+    protected readonly string $name;
 
     /**
      * Metadata prefix
@@ -26,7 +29,7 @@ class Metadata implements Stringable
 
     public function __construct(
         string $name,
-        protected string $content,
+        protected readonly string $content,
     ) {
         $this->name = strtolower($name);
         if (!str_contains($name, ':') || ($prefix = strtolower(Str::before($name, ':'))) === '') {
@@ -42,7 +45,7 @@ class Metadata implements Stringable
     }
 
     /**
-     * Return metadata name
+     * Get the metadata name
      */
     public function name(): string
     {
@@ -50,7 +53,7 @@ class Metadata implements Stringable
     }
 
     /**
-     * Return whether the metadata is a charset declaration
+     * Check if the metadata is a charset declaration
      */
     public function isCharset(): bool
     {
@@ -58,15 +61,15 @@ class Metadata implements Stringable
     }
 
     /**
-     * Return whether the metadata is an http-equiv directive
+     * Check if the metadata is an `http-equiv` directive
      */
-    public function isHTTPEquiv(): bool
+    public function isHttpEquiv(): bool
     {
         return in_array($this->name, self::HTTP_EQUIV_NAMES, true);
     }
 
     /**
-     * Return metadata content
+     * Get the metadata content
      */
     public function content(): string
     {
@@ -74,7 +77,7 @@ class Metadata implements Stringable
     }
 
     /**
-     * Return metadata prefix
+     * Get the metadata prefix
      */
     public function prefix(): ?string
     {
@@ -82,7 +85,7 @@ class Metadata implements Stringable
     }
 
     /**
-     * Return whether the metadata has a prefix (e.g. `twitter` for `twitter:card`, `og` for `og:image`)
+     * Check if the metadata has a prefix (e.g. `twitter` for `twitter:card`, `og` for `og:image`)
      */
     public function hasPrefix(): bool
     {
