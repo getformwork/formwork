@@ -115,6 +115,12 @@ final class MimeTypeTest extends TestCase
         $this->assertSame([], MimeType::getAssociatedExtensions('unknown/mime-type'));
     }
 
+    public function testNumericExtensionsAreListedAsStrings(): void
+    {
+        $this->assertSame(['123'], MimeType::getAssociatedExtensions('application/vnd.lotus-1-2-3'));
+        $this->assertContains('210', MimeType::getAssociatedExtensions('model/step'));
+    }
+
     public function testExtensionsAreCaseInsensitive(): void
     {
         $this->assertSame('image/jpeg', MimeType::fromExtension('JPG'));

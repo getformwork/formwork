@@ -273,8 +273,6 @@ final class App
      * Check if a service is defined in the container
      *
      * @since 2.3.6
-     *
-     * @param class-string<T>|string $name
      */
     public function hasService(string $name): bool
     {

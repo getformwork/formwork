@@ -1380,7 +1380,7 @@ final class MimeType
      */
     public static function getAssociatedExtensions(string $mimeType): array
     {
-        return array_keys(self::MIME_TYPES, $mimeType, true);
+        return array_map(strval(...), array_keys(self::MIME_TYPES, $mimeType, true));
     }
 
     /**
