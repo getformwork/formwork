@@ -2,16 +2,16 @@
 
 namespace Formwork\Tests\Unit\Fields;
 
-use Formwork\Exceptions\RecursionException;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
+use Formwork\Fields\Types\TextField;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\CountedFieldFixture;
+use Formwork\Tests\Unit\Fields\Fixtures\TitleFieldFixture;
 use Formwork\Tests\Unit\Schemes\BuildsSchemes;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 #[CoversClass(FieldFactory::class)]
 #[UsesTempDirectory]
@@ -39,8 +39,8 @@ final class FieldFactoryTest extends TestCase
     {
         $fieldCollection = new FieldCollection();
 
-        $this->assertSame($fieldCollection, $this->fieldFactory->make('title', ['type' => 'text'], $fieldCollection)->parent());
-        $this->assertNull($this->fieldFactory->make('title', ['type' => 'text'])->parent());
+        $this->assertSame($fieldCollection, $this->fieldFactory->make('title', ['type' => 'text'], $fieldCollection)->parentCollection());
+        $this->assertNull($this->fieldFactory->make('title', ['type' => 'text'])->parentCollection());
     }
 
     public function testFieldReceivesTheCurrentTranslation(): void
@@ -61,12 +61,12 @@ final class FieldFactoryTest extends TestCase
         $this->assertSame('Ciao', $field->label());
     }
 
-    public function testDefaultValueComesFromTheTypeConfig(): void
+    public function testDefaultValueComesFromTheType(): void
     {
         $this->assertSame('Untitled', $this->fieldFactory->make('title', ['type' => 'title'])->value());
     }
 
-    public function testExplicitDefaultWinsOverTheTypeConfig(): void
+    public function testExplicitDefaultWinsOverTheType(): void
     {
         $this->assertSame('Mine', $this->fieldFactory->make('title', ['type' => 'title', 'default' => 'Mine'])->value());
     }
@@ -78,63 +78,35 @@ final class FieldFactoryTest extends TestCase
         $this->assertNull($field->value());
     }
 
-    public function testMethodsComeFromTheTypeConfig(): void
+    public function testFieldsAreInstancesOfTheClassOfTheirType(): void
     {
-        $field = $this->fieldFactory->make('t', ['type' => 'text', 'value' => 'abc']);
-
-        $this->assertTrue($field->hasMethod('upper'));
-        $this->assertSame('ABC', $field->upper());
+        $this->assertInstanceOf(TextField::class, $this->fieldFactory->make('t', ['type' => 'text']));
+        $this->assertInstanceOf(TitleFieldFixture::class, $this->fieldFactory->make('t', ['type' => 'title']));
     }
 
-    public function testMethodsAreInheritedThroughTheExtensionChain(): void
+    public function testMissingTypesAreRejected(): void
     {
-        $field = $this->fieldFactory->make('t', ['type' => 'headline', 'value' => 'abc']);
-
-        $this->assertTrue($field->hasMethod('shout'), 'Inherited from title');
-        $this->assertSame('abc!', $field->shout());
-        $this->assertSame('HEADLINE', $field->upper(), 'headline overrides the method defined by text');
-    }
-
-    public function testDefaultsAreInheritedThroughTheExtensionChain(): void
-    {
-        $this->assertSame('Untitled', $this->fieldFactory->make('t', ['type' => 'headline'])->value());
-    }
-
-    public function testTranslatableKeysComeFromTheTypeConfigUnlessGiven(): void
-    {
-        FileSystem::write($this->fieldsPath . '/translated.php', "<?php\nreturn function () {\n    return ['translate' => ['label']];\n};\n");
-        $data = ['type' => 'translated', 'label' => '{{greeting}}', 'placeholder' => '{{greeting}}'];
-
-        $field = $this->fieldFactory->make('t', $data);
-        $given = $this->fieldFactory->make('t', [...$data, 'translate' => ['placeholder']]);
-
-        $this->assertSame(['Hello', '{{greeting}}'], [$field->label(), $field->placeholder()]);
-        $this->assertSame(['{{greeting}}', 'Hello'], [$given->label(), $given->placeholder()]);
-    }
-
-    public function testTypeWithoutConfigFileProducesAPlainField(): void
-    {
-        $field = $this->fieldFactory->make('t', ['type' => 'no-such-type', 'value' => 'x']);
-
-        $this->assertSame('x', $field->value());
-        $this->assertFalse($field->hasMethod('upper'));
-    }
-
-    public function testExtendingAMissingTypeIsRejected(): void
-    {
-        FileSystem::write($this->fieldsPath . '/orphan.php', "<?php\nreturn fn() => ['extend' => 'does-not-exist'];\n");
-
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Field type "does-not-exist" does not exist');
+        $this->expectExceptionMessageIsOrContains('Field type "no-such-type" does not exist');
 
-        $this->fieldFactory->make('t', ['type' => 'orphan']);
+        $this->fieldFactory->make('t', ['type' => 'no-such-type']);
     }
 
-    public function testConfigCallbacksReceiveContainerServices(): void
+    public function testFieldsWithoutATypeAreRejected(): void
     {
-        FileSystem::write($this->fieldsPath . '/injected.php', "<?php\nreturn fn(\\Formwork\\Translations\\Translations \$translations) => ['default' => \$translations->getCurrent()->code()];\n");
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageIsOrContains('Field "t" must have a type');
 
-        $this->assertSame('en', $this->fieldFactory->make('t', ['type' => 'injected'])->value());
+        $this->fieldFactory->make('t', ['label' => 'T']);
+    }
+
+    public function testConstructorsReceiveContainerServices(): void
+    {
+        $field = $this->fieldFactory->make('t', ['type' => 'counted']);
+
+        $this->assertInstanceOf(CountedFieldFixture::class, $field);
+        $this->assertSame($this->translations, $field->service);
+        $this->assertSame('Counted', $field->value());
     }
 
     public function testFieldsCreatedByTheSameFactoryAreIndependent(): void
@@ -145,15 +117,5 @@ final class FieldFactoryTest extends TestCase
         $field->set('value', 'changed');
 
         $this->assertSame('', $second->value());
-    }
-
-    #[RunInSeparateProcess]
-    public function testCircularTypeExtensionIsDetectedInsteadOfLoopingForever(): void
-    {
-        set_time_limit(3);
-
-        $this->expectException(RecursionException::class);
-
-        $this->fieldFactory->make('t', ['type' => 'loop-a']);
     }
 }

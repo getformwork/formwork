@@ -1,0 +1,52 @@
+<?php
+
+namespace Formwork\Fields\Dynamic;
+
+use Closure;
+use Formwork\Services\Container;
+
+/**
+ * Provides the variables available in the expressions of fields
+ */
+class DynamicFieldVars
+{
+    /**
+     * Variables returned by the loaders already called
+     *
+     * @var array<string, mixed>
+     */
+    protected array $vars = [];
+
+    /**
+     * @param array<int, Closure> $loaders
+     */
+    public function __construct(
+        protected readonly Container $container,
+        protected array $loaders = [],
+    ) {}
+
+    /**
+     * Add the variables returned by a closure
+     *
+     * The closure is called only once, when the variables are needed, with the services it requires as arguments
+     */
+    public function add(Closure $loader): void
+    {
+        $this->loaders[] = $loader;
+    }
+
+    /**
+     * Get all the variables
+     *
+     * @return array<string, mixed>
+     */
+    public function all(): array
+    {
+        foreach ($this->loaders as $i => $loader) {
+            $this->vars = [...$this->vars, ...$this->container->call($loader)];
+            unset($this->loaders[$i]);
+        }
+
+        return $this->vars;
+    }
+}

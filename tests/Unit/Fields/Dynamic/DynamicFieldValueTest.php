@@ -4,47 +4,33 @@ namespace Formwork\Tests\Unit\Fields\Dynamic;
 
 use ArrayObject;
 use Closure;
+use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
-use Formwork\Exceptions\RecursionException;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
-use Formwork\Fields\Field;
+use Formwork\Fields\Dynamic\DynamicFieldVars;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\FieldCollection;
 use Formwork\Interpolator\Exceptions\InterpolationException;
-use Formwork\Model\Model;
+use Formwork\Services\Container;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
+use Formwork\Tests\UsesApplication;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\RunInSeparateProcess;
-use ReflectionProperty;
 use Throwable;
-use UnexpectedValueException;
 
 #[CoversClass(DynamicFieldValue::class)]
+#[UsesApplication]
 final class DynamicFieldValueTest extends TestCase
 {
-    private ?Closure $originalLoader = null;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->originalLoader = (new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized() ? DynamicFieldValue::$varsLoader : null;
-    }
-
-    protected function tearDown(): void
-    {
-        if ($this->originalLoader !== null) {
-            DynamicFieldValue::$varsLoader = $this->originalLoader;
-        }
-        parent::tearDown();
-    }
-
     public function testValueIsComputedLazily(): void
     {
         $arrayObject = new ArrayObject();
-        DynamicFieldValue::$varsLoader = function () use ($arrayObject): array {
+        $this->useLoader(function () use ($arrayObject): array {
             $arrayObject[] = true;
             return ['answer' => 42];
-        };
-        $dynamicFieldValue = new DynamicFieldValue('value', 'answer', new Field('f', []));
+        });
+        $dynamicFieldValue = new DynamicFieldValue('value', 'answer', new FieldFixture('f', []));
 
         $this->assertFalse($dynamicFieldValue->isComputed());
         $this->assertCount(0, $arrayObject);
@@ -56,7 +42,7 @@ final class DynamicFieldValueTest extends TestCase
 
     public function testKeyAndFieldAreExposed(): void
     {
-        $field = new Field('f', []);
+        $field = new FieldFixture('f', []);
         $dynamicFieldValue = new DynamicFieldValue('label', 'x', $field);
 
         $this->assertSame('label', $dynamicFieldValue->key());
@@ -74,7 +60,7 @@ final class DynamicFieldValueTest extends TestCase
             }
         };
         $this->useVars(['counter' => $counter]);
-        $dynamicFieldValue = new DynamicFieldValue('value', 'counter.next()', new Field('f', []));
+        $dynamicFieldValue = new DynamicFieldValue('value', 'counter.next()', new FieldFixture('f', []));
 
         $this->assertSame(1, $dynamicFieldValue->value());
         $this->assertSame(1, $dynamicFieldValue->value());
@@ -86,12 +72,12 @@ final class DynamicFieldValueTest extends TestCase
     public function testVarsAreTakenFromTheCurrentLoader(): void
     {
         $this->useVars(['x' => 'first']);
-        $first = new DynamicFieldValue('value', 'x', new Field('a', []));
+        $first = new DynamicFieldValue('value', 'x', new FieldFixture('a', []));
 
         $this->assertSame('first', $first->value());
 
         $this->useVars(['x' => 'second']);
-        $second = new DynamicFieldValue('value', 'x', new Field('b', []));
+        $second = new DynamicFieldValue('value', 'x', new FieldFixture('b', []));
 
         $this->assertSame('second', $second->value());
         $this->assertSame('first', $first->value());
@@ -100,17 +86,17 @@ final class DynamicFieldValueTest extends TestCase
     public function testThisRefersToTheOwningField(): void
     {
         $this->useVars(['x' => 1]);
-        $field = new Field('title', ['label' => 'My label']);
+        $field = new FieldFixture('title', ['label' => 'My label']);
 
-        $this->assertSame('title', (new DynamicFieldValue('value', 'this.name', $field))->value());
+        $this->assertSame('title', new DynamicFieldValue('value', 'this.name', $field)->value());
     }
 
     public function testThisCannotBeReplacedByLoadedVars(): void
     {
         $this->useVars(['this' => 'hijacked']);
-        $field = new Field('title', []);
+        $field = new FieldFixture('title', []);
 
-        $this->assertSame('title', (new DynamicFieldValue('value', 'this.name', $field))->value());
+        $this->assertSame('title', new DynamicFieldValue('value', 'this.name', $field)->value());
     }
 
     public function testModelIsExposedUnderBothItsIdentifierAndModel(): void
@@ -127,26 +113,26 @@ final class DynamicFieldValueTest extends TestCase
         };
         $fieldCollection = new FieldCollection();
         $fieldCollection->setModel($model);
-        $field = new Field('f', [], $fieldCollection);
+        $field = new FieldFixture('f', [], $fieldCollection);
 
-        $this->assertSame('From model', (new DynamicFieldValue('value', 'widget.title', $field))->value());
-        $this->assertSame('From model', (new DynamicFieldValue('value', 'model.title', $field))->value());
+        $this->assertSame('From model', new DynamicFieldValue('value', 'widget.title', $field)->value());
+        $this->assertSame('From model', new DynamicFieldValue('value', 'model.title', $field)->value());
     }
 
     public function testModelVariablesAreUndefinedWithoutAModel(): void
     {
         $this->useVars(['x' => 1]);
-        $field = new Field('f', [], new FieldCollection());
+        $field = new FieldFixture('f', [], new FieldCollection());
 
         $this->expectException(InterpolationException::class);
 
-        (new DynamicFieldValue('value', 'model.title', $field))->value();
+        new DynamicFieldValue('value', 'model.title', $field)->value();
     }
 
     public function testRecursiveComputationIsDetected(): void
     {
         $this->useVars(['x' => 1]);
-        $field = new Field('f', []);
+        $field = new FieldFixture('f', []);
         $dynamicFieldValue = new DynamicFieldValue('label', 'this.label', $field);
         $field->set('label', $dynamicFieldValue);
 
@@ -158,7 +144,7 @@ final class DynamicFieldValueTest extends TestCase
     public function testFailedComputationCanBeReportedAgainInTheSameWay(): void
     {
         $this->useVars(['x' => 1]);
-        $dynamicFieldValue = new DynamicFieldValue('value', 'x.unknownMethod()', new Field('f', []));
+        $dynamicFieldValue = new DynamicFieldValue('value', 'x.unknownMethod()', new FieldFixture('f', []));
 
         $exceptions = [];
         for ($i = 0; $i < 2; ++$i) {
@@ -169,43 +155,16 @@ final class DynamicFieldValueTest extends TestCase
         $this->assertSame($exceptions[0], $exceptions[1]);
     }
 
-    public function testWithComputedProducesAnAlreadyComputedCopy(): void
-    {
-        $this->useVars(['x' => 'original']);
-        $field = new Field('f', []);
-        $dynamicFieldValue = new DynamicFieldValue('value', 'x', $field);
-
-        $copy = DynamicFieldValue::withComputed('forced', $dynamicFieldValue);
-
-        $this->assertNotSame($dynamicFieldValue, $copy);
-        $this->assertTrue($copy->isComputed());
-        $this->assertSame('forced', $copy->value());
-        $this->assertFalse($dynamicFieldValue->isComputed());
-        $this->assertSame('original', $dynamicFieldValue->value());
-        $this->assertSame($dynamicFieldValue->key(), $copy->key());
-        $this->assertSame($field, $copy->field());
-    }
-
-    #[RunInSeparateProcess]
-    public function testComputingWithoutALoaderIsRejected(): void
-    {
-        if ((new ReflectionProperty(DynamicFieldValue::class, 'varsLoader'))->isInitialized()) {
-            $this->markTestSkipped('The application already registered a vars loader.');
-        }
-
-        $dynamicFieldValue = new DynamicFieldValue('value', 'x', new Field('f', []));
-
-        $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessage('must be set to a valid Closure');
-
-        $dynamicFieldValue->value();
-    }
-
     /**
      * @param array<string, mixed> $vars
      */
     private function useVars(array $vars): void
     {
-        DynamicFieldValue::$varsLoader = static fn(): array => $vars;
+        $this->useLoader(static fn(): array => $vars);
+    }
+
+    private function useLoader(Closure $loader): void
+    {
+        TestApplication::replaceService(DynamicFieldVars::class, new DynamicFieldVars(new Container(), [$loader]));
     }
 }

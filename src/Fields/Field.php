@@ -2,24 +2,25 @@
 
 namespace Formwork\Fields;
 
-use Closure;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Contracts\Arrayable;
 use Formwork\Data\Traits\DataArrayable;
 use Formwork\Data\Traits\DataMultipleGetter;
 use Formwork\Data\Traits\DataMultipleSetter;
-use Formwork\Exceptions\RecursionException;
 use Formwork\Fields\Dynamic\DynamicFieldValue;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Exceptions\ValidationException;
-use Formwork\Fields\Translations\Translations;
-use Formwork\Traits\Methods;
+use Formwork\Translations\Translations;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
 use Formwork\Utils\Str;
 use Stringable;
 use UnexpectedValueException;
 
-class Field implements Arrayable, Stringable
+/**
+ * Represents a field defined in a scheme, with its value and options
+ */
+abstract class Field implements Arrayable, Stringable
 {
     use DataArrayable;
     use DataMultipleGetter {
@@ -29,18 +30,21 @@ class Field implements Arrayable, Stringable
         set as protected baseSet;
         remove as protected baseRemove;
     }
-    use Methods;
-    use Translations;
 
     /**
      * Keys that should not be translated
      *
      * @var list<string>
      */
-    protected const array UNTRANSLATABLE_KEYS = ['name', 'type', 'value', 'default', 'translate'];
+    protected const array UNTRANSLATABLE_KEYS = ['name', 'type', 'value', 'default', 'items'];
 
     /**
-     * Field validation status
+     * Translations whose current translation is used
+     */
+    protected Translations $translations;
+
+    /**
+     * Whether the field has been validated
      */
     protected bool $validated = false;
 
@@ -50,16 +54,16 @@ class Field implements Arrayable, Stringable
     protected bool $validating = false;
 
     /**
-     * @param string               $name                  Field name
+     * @param string               $name             Field name
      * @param array<string, mixed> $data
-     * @param ?FieldCollection     $parentFieldCollection Parent field collection
+     * @param ?FieldCollection     $parentCollection Parent field collection
      *
      * @throws UnexpectedValueException If fields are nested inside other fields
      */
     public function __construct(
-        protected string $name,
+        protected readonly string $name,
         array $data = [],
-        protected ?FieldCollection $parentFieldCollection = null,
+        protected readonly ?FieldCollection $parentCollection = null,
     ) {
         $this->setMultiple(Arr::override($this->defaults(), $data));
 
@@ -70,15 +74,11 @@ class Field implements Arrayable, Stringable
 
     public function __toString(): string
     {
-        if ($this->hasMethod('toString')) {
-            return (string) $this->callMethod('toString');
-        }
-
         return (string) $this->value();
     }
 
     /**
-     * Get field name
+     * Get the field name
      */
     #[Getter]
     public function name(): string
@@ -87,15 +87,25 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return the parent field collection
+     * Set the translations whose current translation is used, also when it changes after
+     *
+     * @since 2.5.0
      */
-    public function parent(): ?FieldCollection
+    public function setTranslations(Translations $translations): void
     {
-        return $this->parentFieldCollection;
+        $this->translations = $translations;
     }
 
     /**
-     * Return field name with correct syntax to be used in forms
+     * Get the parent field collection
+     */
+    public function parentCollection(): ?FieldCollection
+    {
+        return $this->parentCollection;
+    }
+
+    /**
+     * Get the field name with the correct syntax to be used in forms
      */
     public function formName(): string
     {
@@ -103,7 +113,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field type
+     * Get the field type
      */
     public function type(): string
     {
@@ -111,7 +121,17 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field label
+     * Get the name of the view used to display the field, or `null` for the default one
+     *
+     * @since 3.0.0
+     */
+    public function view(): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Get the field label
      */
     public function label(): string
     {
@@ -119,7 +139,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field placeholder label
+     * Get the field placeholder label
      */
     public function placeholder(): ?string
     {
@@ -127,7 +147,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field value
+     * Get the field value
      */
     public function value(): mixed
     {
@@ -135,7 +155,31 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get field default value
+     * Get the value returned when the field is read from its model
+     *
+     * Values which cannot be converted are treated as empty
+     *
+     * @since 3.0.0
+     */
+    public function toValue(): mixed
+    {
+        return $this->value();
+    }
+
+    /**
+     * Convert a value to the one used to compare and sort it in queries
+     *
+     * @internal
+     *
+     * @since 3.0.0
+     */
+    public function toComparable(mixed $value): mixed
+    {
+        return $value;
+    }
+
+    /**
+     * Get the field default value
      */
     public function defaultValue(): mixed
     {
@@ -143,7 +187,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether field is empty
+     * Check if the field is empty
      */
     public function isEmpty(): bool
     {
@@ -151,7 +195,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether field is required
+     * Check if the field is required
      */
     public function isRequired(): bool
     {
@@ -159,7 +203,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether field is disabled
+     * Check if the field is disabled
      */
     public function isDisabled(): bool
     {
@@ -167,7 +211,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is visible
+     * Check if the field is visible
      */
     public function isVisible(): bool
     {
@@ -175,7 +219,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is not visible
+     * Check if the field is not visible
      */
     public function isHidden(): bool
     {
@@ -183,7 +227,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is readonly
+     * Check if the field is read-only
      */
     public function isReadonly(): bool
     {
@@ -191,7 +235,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field should get the focus when its form or modal is shown
+     * Check if the field should get the focus when its form or modal is shown
      *
      * @since 2.5.0
      */
@@ -201,7 +245,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Validate field value
+     * Validate the field value
      *
      * @throws RecursionException  If there is recursion in field validation
      * @throws ValidationException If the field is required but empty
@@ -216,26 +260,12 @@ class Field implements Arrayable, Stringable
 
         $value = $this->value();
 
-        $dynamic = $value instanceof DynamicFieldValue ? $value : null;
-
-        if ($dynamic !== null) {
-            $value = $value->value();
-        }
-
         try {
             if ($this->isRequired() && Constraint::isEmpty($value)) {
-                throw new ValidationException(sprintf('Required field "%s" of type "%s" cannot be empty', $this->name(), $this->type()), 'requiredValue');
+                throw $this->missingValue();
             }
 
-            if ($this->hasMethod('validate')) {
-                $value = $this->callMethod('validate', [$value]);
-
-                if ($dynamic !== null) {
-                    $value = DynamicFieldValue::withComputed($value, $dynamic);
-                }
-
-                $this->set('value', $value);
-            }
+            $this->set('value', $this->validateValue($value));
         } finally {
             $this->validated = true;
 
@@ -246,7 +276,7 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Return whether the field is valid
+     * Check if the field is valid
      */
     public function isValid(): bool
     {
@@ -259,9 +289,11 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get validation error message
+     * Get the validation error message
      *
      * @since 2.3.0
+     *
+     * @return string|null Error message, or `null` if the field is valid
      */
     public function getValidationError(): ?string
     {
@@ -269,12 +301,14 @@ class Field implements Arrayable, Stringable
             $this->validate();
             return null;
         } catch (ValidationException $e) {
-            return $this->translation()?->translate('fields.error.' . ($e->getIdentifier() ?? 'invalidValue'), ...array_values($e->getContext() ?? []));
+            return isset($this->translations)
+                ? $this->translations->getCurrent()->translate('fields.error.' . ($e->getIdentifier() ?? 'invalidValue'), ...array_values($e->getContext() ?? []))
+                : null;
         }
     }
 
     /**
-     * Return whether the field has been validated
+     * Check if the field has been validated
      */
     public function isValidated(): bool
     {
@@ -282,7 +316,9 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Get a value by key and return whether it is equal to boolean `true`
+     * Check if the value of a key is equal to boolean `true`
+     *
+     * @param bool $default Value used if the key is not present
      */
     public function is(string $key, bool $default = false): bool
     {
@@ -301,11 +337,9 @@ class Field implements Arrayable, Stringable
             $value = $value->value();
         }
 
-        if ($this->isTranslatable($key)) {
-            return $this->translate($value);
-        }
-
-        return $value;
+        return isset($this->translations) && !in_array($key, self::UNTRANSLATABLE_KEYS, true)
+            ? $this->translate($value)
+            : $value;
     }
 
     public function set(string $key, mixed $value): void
@@ -316,8 +350,9 @@ class Field implements Arrayable, Stringable
         }
 
         if ($key === 'value') {
-            if ($this->hasMethod('setValue')) {
-                $value = $this->callMethod('setValue', [$value]);
+            // Dynamic values are not known until they are computed
+            if (!$value instanceof DynamicFieldValue) {
+                $value = $this->normalizeValue($value);
             }
             $this->validated = false;
         }
@@ -335,43 +370,61 @@ class Field implements Arrayable, Stringable
     }
 
     /**
-     * Load field methods
+     * Validate a value and return it as it should be saved
      *
-     * @param array<string, Closure> $methods
+     * @throws ValidationException If the value is not valid
+     *
+     * @since 3.0.0
      */
-    public function setMethods(array $methods): void
+    protected function validateValue(mixed $value): mixed
     {
-        $this->methods = $methods;
+        return $value;
     }
 
     /**
-     * Return whether a field key is translatable
+     * Get the field value as a string, which is empty if it cannot be converted
+     *
+     * @since 3.0.0
      */
-    protected function isTranslatable(string $key): bool
+    protected function stringValue(): string
     {
-        if (in_array($key, self::UNTRANSLATABLE_KEYS, true)) {
-            return false;
-        }
+        $value = $this->value();
 
-        $translatable = $this->baseGet('translate', true);
-
-        if (is_array($translatable)) {
-            return in_array($key, $translatable, true);
-        }
-
-        return $translatable;
+        return is_scalar($value) || $value instanceof Stringable ? (string) $value : '';
     }
 
     /**
-     * @param list<mixed> $arguments
+     * Convert a value when it is set, without validating it
+     *
+     * @since 3.0.0
      */
-    protected function callMethod(string $method, array $arguments = []): mixed
+    protected function normalizeValue(mixed $value): mixed
     {
-        return $this->methods[$method](...[$this, ...$arguments]);
+        return $value;
     }
 
     /**
-     * Return default field data
+     * Create the exception to throw when a value is not valid
+     *
+     * @since 3.0.0
+     */
+    protected function invalidValue(): ValidationException
+    {
+        return new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
+    }
+
+    /**
+     * Create the exception to throw when the field is required but empty
+     *
+     * @since 3.0.0
+     */
+    protected function missingValue(): ValidationException
+    {
+        return new ValidationException(sprintf('Required field "%s" of type "%s" cannot be empty', $this->name(), $this->type()), 'requiredValue');
+    }
+
+    /**
+     * Get the default field data
      *
      * @return array<string, mixed>
      */
@@ -384,5 +437,17 @@ class Field implements Arrayable, Stringable
             'visible'  => true,
             'readonly' => false,
         ];
+    }
+
+    /**
+     * Translate the strings of a value, also when they are nested
+     */
+    private function translate(mixed $value): mixed
+    {
+        return match (true) {
+            is_string($value) => $this->translations->getCurrent()->interpolate($value),
+            is_array($value)  => Arr::map($value, $this->translate(...)),
+            default           => $value,
+        };
     }
 }

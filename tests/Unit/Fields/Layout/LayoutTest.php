@@ -3,19 +3,15 @@
 namespace Formwork\Tests\Unit\Fields\Layout;
 
 use Formwork\Fields\Layout\Layout;
-use Formwork\Fields\Layout\Section;
-use Formwork\Fields\Layout\Tab;
+use Formwork\Fields\Layout\LayoutItem;
+use Formwork\Tests\BuildsTranslations;
 use Formwork\Tests\TestCase;
-use Formwork\Translations\Translation;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Layout::class)]
 final class LayoutTest extends TestCase
 {
-    public function testTypeIsSections(): void
-    {
-        $this->assertSame('sections', $this->layout([])->type());
-    }
+    use BuildsTranslations;
 
     public function testEmptyLayoutHasNoSectionsOrTabs(): void
     {
@@ -33,7 +29,7 @@ final class LayoutTest extends TestCase
         ]]);
 
         $this->assertSame(['main', 'sidebar'], $layout->sections()->keys());
-        $this->assertContainsOnlyInstancesOf(Section::class, $layout->sections());
+        $this->assertContainsOnlyInstancesOf(LayoutItem::class, $layout->sections());
         $this->assertSame('main', $layout->sections()->get('main')?->name());
         $this->assertSame(['b'], $layout->sections()->get('sidebar')?->get('fields'));
     }
@@ -48,6 +44,15 @@ final class LayoutTest extends TestCase
         ]]);
 
         $this->assertSame(['early', 'late', 'unordered', 'another'], $layout->sections()->keys());
+    }
+
+    public function testFieldsAreLookedForInAllTheSections(): void
+    {
+        $layout = $this->layout(['sections' => ['main' => ['fields' => ['a', 'b']], 'sidebar' => ['fields' => ['c']], 'empty' => []]]);
+
+        $this->assertTrue($layout->hasField('b'));
+        $this->assertTrue($layout->hasField('c'));
+        $this->assertFalse($layout->hasField('d'));
     }
 
     public function testSectionsAreTranslated(): void
@@ -72,7 +77,7 @@ final class LayoutTest extends TestCase
         ]]);
 
         $this->assertSame(['content', 'seo'], $layout->tabs()->keys());
-        $this->assertContainsOnlyInstancesOf(Tab::class, $layout->tabs());
+        $this->assertContainsOnlyInstancesOf(LayoutItem::class, $layout->tabs());
         $this->assertSame('SEO', $layout->tabs()->get('seo')?->label());
         $this->assertSame('content', $layout->tabs()->get('content')?->label());
     }
@@ -98,6 +103,6 @@ final class LayoutTest extends TestCase
      */
     private function layout(array $data): Layout
     {
-        return new Layout($data, new Translation('en', ['greeting' => 'Hello']));
+        return new Layout($data, $this->translationsWith(['greeting' => 'Hello']));
     }
 }

@@ -2,27 +2,25 @@
 
 namespace Formwork\Fields;
 
-use Formwork\Data\AbstractCollection;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Attributes\Collection;
+use Formwork\Content\Model;
 use Formwork\Fields\Layout\Layout;
-use Formwork\Http\Request;
-use Formwork\Model\Model;
 use Formwork\Utils\Arr;
+use ReflectionClass;
 
 /**
+ * Groups the fields of a model, scheme or form and sets their values
+ *
  * @extends AbstractCollection<Field>
  */
+#[Collection(dataType: Field::class, associative: true, mutable: true)]
 class FieldCollection extends AbstractCollection
 {
-    protected bool $associative = true;
-
-    protected ?string $dataType = Field::class;
-
-    protected bool $mutable = true;
-
     /**
      * Fields layout
      */
-    protected Layout $layout;
+    protected ?Layout $layout = null;
 
     /**
      * Fields model
@@ -30,7 +28,22 @@ class FieldCollection extends AbstractCollection
     protected ?Model $model = null;
 
     /**
-     * Set fields layout
+     * Create a collection of the fields of a model which are loaded only when they are accessed
+     *
+     * @since 3.0.0
+     */
+    public static function lazy(Model $model): self
+    {
+        $reflectionClass = new ReflectionClass(self::class);
+
+        $fieldCollection = $reflectionClass->newLazyProxy(static fn(): self => $model->fields());
+        $reflectionClass->getProperty('model')->setRawValueWithoutLazyInitialization($fieldCollection, $model);
+
+        return $fieldCollection;
+    }
+
+    /**
+     * Set the fields layout
      */
     public function setLayout(Layout $layout): void
     {
@@ -38,15 +51,15 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return fields layout
+     * Get the fields layout, or `null` if there is none
      */
-    public function layout(): Layout
+    public function layout(): ?Layout
     {
         return $this->layout;
     }
 
     /**
-     * Set fields model
+     * Set the fields model
      */
     public function setModel(?Model $model): void
     {
@@ -54,7 +67,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return fields model
+     * Get the fields model
      */
     public function model(): ?Model
     {
@@ -76,7 +89,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return whether every field in the collection is valid
+     * Check if every field in the collection is valid
      */
     public function isValid(): bool
     {
@@ -93,7 +106,7 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Return whether every field in the collection has been validated
+     * Check if every field in the collection has been validated
      */
     public function isValidated(): bool
     {
@@ -101,34 +114,20 @@ class FieldCollection extends AbstractCollection
     }
 
     /**
-     * Set field values from the given data
+     * Set the field values from the given data
      *
-     * If the `$default` argument is given, it will be used instead of missing data
+     * The fields missing from the data keep their value
      */
-    public function setValues(mixed $data, mixed $default = null): static
+    public function setValues(mixed $data): static
     {
         $data = Arr::from($data);
 
         foreach ($this as $field) {
             if (Arr::has($data, $field->name())) {
                 $field->set('value', Arr::get($data, $field->name()));
-            } elseif (func_num_args() === 2) {
-                $field->set('value', $default);
             }
         }
 
         return $this;
-    }
-
-    /**
-     * Set field values from a Request
-     */
-    public function setValuesFromRequest(Request $request, mixed $default = null): static
-    {
-        return $this->setValues(Arr::extend(
-            $request->query()->toArray(),
-            $request->input()->toArray(),
-            $request->files()->toArray(),
-        ), $default);
     }
 }

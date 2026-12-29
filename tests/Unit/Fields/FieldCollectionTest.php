@@ -2,16 +2,15 @@
 
 namespace Formwork\Tests\Unit\Fields;
 
+use Formwork\Content\Model;
 use Formwork\Fields\Exceptions\ValidationException;
-use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\Layout\Layout;
-use Formwork\Http\Request;
-use Formwork\Http\RequestMethod;
-use Formwork\Model\Model;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Fields\Fixtures\FieldFixture;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
+use ReflectionClass;
 
 #[CoversClass(FieldCollection::class)]
 final class FieldCollectionTest extends TestCase
@@ -41,6 +40,23 @@ final class FieldCollectionTest extends TestCase
         $fieldCollection = new FieldCollection();
 
         $this->assertNull($fieldCollection->model());
+    }
+
+    public function testLazyCollectionsLoadTheFieldsOfTheModelOnlyWhenTheyAreAccessed(): void
+    {
+        $field = $this->createField('name', ['type' => 'text', 'value' => 'Test User']);
+
+        $model = $this->createMock(Model::class);
+        $model->expects($this->once())->method('fields')->willReturn(new FieldCollection(['name' => $field]));
+
+        $fieldCollection = FieldCollection::lazy($model);
+        $reflectionClass = new ReflectionClass(FieldCollection::class);
+
+        $this->assertSame($model, $fieldCollection->model());
+        $this->assertTrue($reflectionClass->isUninitializedLazyObject($fieldCollection));
+
+        $this->assertSame($field, $fieldCollection->get('name'));
+        $this->assertFalse($reflectionClass->isUninitializedLazyObject($fieldCollection));
     }
 
     public function testExtractReturnsFieldValuesWithKeys(): void
@@ -135,30 +151,6 @@ final class FieldCollectionTest extends TestCase
         );
     }
 
-    public function testSetValuesUsesExplicitDefaultForMissingFields(): void
-    {
-        $fieldCollection = new FieldCollection([
-            'name' => $this->createField('name', [
-                'type'  => 'text',
-                'value' => 'Existing name',
-            ]),
-            'email' => $this->createField('email', [
-                'type'  => 'email',
-                'value' => 'existing@example.test',
-            ]),
-        ]);
-
-        $fieldCollection->setValues(['name' => 'Test User'], null);
-
-        $this->assertSame(
-            [
-                'name'  => 'Test User',
-                'email' => null,
-            ],
-            $this->values($fieldCollection),
-        );
-    }
-
     #[TestWith(['enabled', false], "'enabled' => false")]
     #[TestWith(['nullable', null], "'nullable' => null")]
     #[TestWith(['empty', ''], "'empty' => ''")]
@@ -174,58 +166,6 @@ final class FieldCollectionTest extends TestCase
         $fieldCollection->setValues([$name => $value]);
 
         $this->assertSame([$name => $value], $this->values($fieldCollection));
-    }
-
-    public function testSetValuesFromRequestSetsRequestValues(): void
-    {
-        $fieldCollection = new FieldCollection([
-            'name'  => $this->createField('name', ['type' => 'text']),
-            'email' => $this->createField('email', ['type' => 'email']),
-        ]);
-
-        $request = $this->createRequest(RequestMethod::POST, input: [
-            'name'  => 'Test User',
-            'email' => 'user@example.test',
-        ]);
-
-        $this->assertSame($fieldCollection, $fieldCollection->setValuesFromRequest($request));
-
-        $this->assertSame(
-            [
-                'name'  => 'Test User',
-                'email' => 'user@example.test',
-            ],
-            $this->values($fieldCollection),
-        );
-    }
-
-    public function testSetValuesFromRequestMergesQueryAndInputWithInputTakingPrecedence(): void
-    {
-        $fieldCollection = new FieldCollection([
-            'name'  => $this->createField('name', ['type' => 'text']),
-            'email' => $this->createField('email', ['type' => 'email']),
-        ]);
-
-        $request = $this->createRequest(
-            RequestMethod::POST,
-            input: [
-                'name' => 'input',
-            ],
-            query: [
-                'name'  => 'query',
-                'email' => 'query@example.test',
-            ],
-        );
-
-        $fieldCollection->setValuesFromRequest($request);
-
-        $this->assertSame(
-            [
-                'name'  => 'input',
-                'email' => 'query@example.test',
-            ],
-            $this->values($fieldCollection),
-        );
     }
 
     public function testValidateReturnsSameCollection(): void
@@ -251,25 +191,21 @@ final class FieldCollectionTest extends TestCase
             'value' => 'first',
         ]);
 
-        $first->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): mixed {
-                $validated[] = $field->name();
-                return $value;
-            },
-        ]);
+        $first->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): mixed {
+            $validated[] = $field->name();
+            return $value;
+        };
 
         $second = $this->createField('second', [
             'type'  => 'text',
             'value' => 'second',
         ]);
 
-        $second->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): mixed {
-                $validated[] = $field->name();
+        $second->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): mixed {
+            $validated[] = $field->name();
 
-                return $value;
-            },
-        ]);
+            return $value;
+        };
 
         $fieldCollection = new FieldCollection([
             'first'  => $first,
@@ -306,11 +242,9 @@ final class FieldCollectionTest extends TestCase
             'value' => '',
         ]);
 
-        $field->setMethods([
-            'validate' => static function (): never {
-                throw new ValidationException('Invalid value');
-            },
-        ]);
+        $field->validateValue = static function (): never {
+            throw new ValidationException('Invalid value');
+        };
 
         $valid = $this->createField('valid', [
             'type'  => 'text',
@@ -336,26 +270,22 @@ final class FieldCollectionTest extends TestCase
             'value' => '',
         ]);
 
-        $invalid->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): never {
-                $validated[] = $field->name();
+        $invalid->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): never {
+            $validated[] = $field->name();
 
-                throw new ValidationException('Invalid value');
-            },
-        ]);
+            throw new ValidationException('Invalid value');
+        };
 
         $valid = $this->createField('valid', [
             'type'  => 'text',
             'value' => 'valid',
         ]);
 
-        $valid->setMethods([
-            'validate' => function (Field $field, mixed $value) use (&$validated): mixed {
-                $validated[] = $field->name();
+        $valid->validateValue = function (FieldFixture $field, mixed $value) use (&$validated): mixed {
+            $validated[] = $field->name();
 
-                return $value;
-            },
-        ]);
+            return $value;
+        };
 
         $fieldCollection = new FieldCollection([
             'invalid' => $invalid,
@@ -393,19 +323,9 @@ final class FieldCollectionTest extends TestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function createField(string $name, array $data): Field
+    private function createField(string $name, array $data): FieldFixture
     {
-        return new Field($name, $data);
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $files
-     * @param array<string, string>               $input
-     * @param array<string, string>               $query
-     */
-    private function createRequest(RequestMethod $requestMethod, array $input = [], array $query = [], array $files = []): Request
-    {
-        return new Request($input, $query, files: $files, server: ['REQUEST_METHOD' => $requestMethod->value]);
+        return new FieldFixture($name, $data);
     }
 
     /**

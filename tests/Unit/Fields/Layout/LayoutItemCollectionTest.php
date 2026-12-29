@@ -2,26 +2,24 @@
 
 namespace Formwork\Tests\Unit\Fields\Layout;
 
-use Formwork\Fields\Layout\Section;
-use Formwork\Fields\Layout\SectionCollection;
-use Formwork\Fields\Layout\Tab;
-use Formwork\Fields\Layout\TabCollection;
+use Formwork\Fields\Layout\LayoutItem;
+use Formwork\Fields\Layout\LayoutItemCollection;
+use Formwork\Tests\BuildsTranslations;
+use Formwork\Tests\TestCase;
 use LogicException;
-use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * Tests shared by the collections of sections and tabs of a layout, which behave the same way
- *
- * @mixin TestCase
- */
-trait ProvidesLayoutCollectionTests
+#[CoversClass(LayoutItemCollection::class)]
+final class LayoutItemCollectionTest extends TestCase
 {
+    use BuildsTranslations;
+
     public function testItemsAreKeyedAndNamedByTheirKey(): void
     {
         $collection = $this->layoutCollection(['main' => ['fields' => ['a']], 'side' => []]);
 
         $this->assertSame(['main', 'side'], $collection->keys());
-        $this->assertInstanceOf($this->layoutItemClass(), $collection->get('main'));
+        $this->assertInstanceOf(LayoutItem::class, $collection->get('main'));
         $this->assertSame('side', $collection->get('side')?->name());
     }
 
@@ -30,7 +28,7 @@ trait ProvidesLayoutCollectionTests
         $collection = $this->layoutCollection([]);
 
         $this->assertTrue($collection->isAssociative());
-        $this->assertSame($this->layoutItemClass(), $collection->dataType());
+        $this->assertSame(LayoutItem::class, $collection->dataType());
     }
 
     public function testExplicitNameInTheDefinitionWinsOverTheKey(): void
@@ -43,7 +41,7 @@ trait ProvidesLayoutCollectionTests
     public function testListShapedDefinitionsAreRejected(): void
     {
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Associative collections cannot be created from non-associative data');
+        $this->expectExceptionMessageIsOrContains('Associative collections cannot be created from non-associative data');
 
         $this->layoutCollection($this->unchecked([['label' => 'Zero']]));
     }
@@ -59,10 +57,8 @@ trait ProvidesLayoutCollectionTests
     /**
      * @param array<string, array<string, mixed>> $data
      */
-    abstract protected function layoutCollection(array $data): SectionCollection|TabCollection;
-
-    /**
-     * @return class-string<Section|Tab>
-     */
-    abstract protected function layoutItemClass(): string;
+    private function layoutCollection(array $data): LayoutItemCollection
+    {
+        return new LayoutItemCollection($data, $this->translationsWith([]));
+    }
 }

@@ -2,23 +2,18 @@
 
 namespace Formwork\Fields\Dynamic;
 
-use Closure;
-use Formwork\Exceptions\RecursionException;
+use Formwork\App;
+use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Field;
 use Formwork\Interpolator\Interpolator;
-use UnexpectedValueException;
 
+/**
+ * Computes the value of a field property from an expression
+ */
 class DynamicFieldValue
 {
     /**
-     * Closure used to lazily load vars
-     *
-     * @var Closure(): array<string, mixed>
-     */
-    public static Closure $varsLoader;
-
-    /**
-     * Dynamic value computation status
+     * Whether the dynamic value has been computed
      */
     protected bool $computed = false;
 
@@ -38,34 +33,18 @@ class DynamicFieldValue
      * @param Field  $field           Field to which the value belongs
      */
     public function __construct(
-        protected string $key,
-        protected string $uncomputedValue,
-        protected Field $field,
+        protected readonly string $key,
+        protected readonly string $uncomputedValue,
+        protected readonly Field $field,
     ) {}
 
     /**
-     * Create an instance with an already computed value
-     * (used by field validation)
+     * Compute the dynamic field value
      *
-     * @internal
-     */
-    public static function withComputed(string $value, self $dynamic): self
-    {
-        $instance = clone $dynamic;
-        $instance->computed = true;
-        $instance->value = $value;
-        return $instance;
-    }
-
-    /**
-     * Compute dynamic field value
+     * @throws RecursionException If the value depends on itself
      */
     public function compute(): void
     {
-        if (!isset(static::$varsLoader)) {
-            throw new UnexpectedValueException(sprintf('%s() must be set to a valid Closure before computing dynamic field values', __METHOD__));
-        }
-
         if ($this->computed) {
             return;
         }
@@ -77,9 +56,9 @@ class DynamicFieldValue
         $this->computing = true;
 
         try {
-            $vars = [...(static::$varsLoader)(), 'this' => $this->field];
+            $vars = [...App::instance()->getService(DynamicFieldVars::class)->all(), 'this' => $this->field];
 
-            if (($model = $this->field->parent()?->model()) !== null) {
+            if (($model = $this->field->parentCollection()?->model()) !== null) {
                 $vars['model'] = $vars[$model->getModelIdentifier()] = $model;
             }
 
@@ -112,7 +91,7 @@ class DynamicFieldValue
     }
 
     /**
-     * Return whether the dynamic value has been computed
+     * Check if the dynamic value has been computed
      */
     public function isComputed(): bool
     {
@@ -120,7 +99,7 @@ class DynamicFieldValue
     }
 
     /**
-     * Return the field to which the dynamic value belongs
+     * Get the field to which the dynamic value belongs
      */
     public function field(): Field
     {
