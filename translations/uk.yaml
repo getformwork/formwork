@@ -64,9 +64,11 @@ page.routable.description: Маршрутизовані сторінки дос�
 page.slug: Слаг
 page.slug.suggestion: лише літери, цифри та дефіси
 page.status: Статус
-page.status.notPublished: Не опубліковано
+page.status.description: Чернетки не видно на сайті. Заплановані сторінки видно лише між датою публікації та датою зняття з публікації, які не впливають на інші сторінки
+page.status.draft: Чернетка
 page.status.published: Опубліковано
-page.status.published.description: Опубліковані сторінки видимі на сайті та доступні за їх адресою
+page.status.scheduled: Заплановано
+page.status.unknown: Невідомий статус
 page.summary: Опис
 page.tags: Теги
 page.template: Шаблон
@@ -84,10 +86,6 @@ plugin.status.enabled: Увімкнено
 plugin.title: Назва
 plugin.version: Версія
 site.advanced: Розширені опції
-site.advanced.aliases: Псевдоніми
-site.advanced.aliases.alias: Псевдонім
-site.advanced.aliases.description: Аліаси маршрутів сайту для зіставлення власних URI з певними сторінками
-site.advanced.aliases.route: Маршрут
 site.advanced.metadata: HTML метадані
 site.advanced.metadata.content: Вміст
 site.advanced.metadata.description: HTML-метадані для додавання як теги `<meta>` у `<head>` сторінок, наприклад властивості OpenGraph для попереднього перегляду в соцмережах
@@ -97,25 +95,18 @@ site.info.author: Автор
 site.info.description: Опис
 site.info.language: Мова
 site.info.title: Назва
+site.languages: Мови
+site.languages.availableLanguages: Доступні мови
+site.languages.availableLanguages.noLanguages: Мови не доступні
+site.languages.preferredLanguage: Використовувати мову браузера за замовчуванням
 site.maintenance: Обслуговування
-site.maintenance.enabled: Режим обслуговування
-site.maintenance.enabled.disabled: Вимкнено
-site.maintenance.enabled.enabled: Увімкнено
+site.maintenance.enabled: Увімкнути режим обслуговування
 site.maintenance.page: Сторінка обслуговування
 site.pages: Сторінки
 site.pages.defaultTemplate: Шаблон за замовчуванням
 site.pages.taxonomies: Таксономії
 site.pages.taxonomies.description: Таксономії для впорядкування сторінок, використовуються в контролерах шаблонів для фільтрації сторінок
 site.pages.taxonomies.noTaxonomies: Немає таксономій
-site.statistics: Статистика
-site.statistics.enabled: Відстежувати відвідування сторінки
-site.statistics.enabled.disabled: Вимкнено
-site.statistics.enabled.enabled: Увімкнено
-site.statistics.trackLocalhost: Відстежувати відвідування з localhost
-site.statistics.trackLocalhost.disabled: Вимкнено
-site.statistics.trackLocalhost.enabled: Увімкнено
-site.statistics.visitsDelay: Затримка між візитами
-site.statistics.visitsDelay.description: Затримка між відвідуваннями тієї самої сторінки тим самим користувачем, щоб вони вважалися різними
 upload.error: Неможливо завантажити файл. %s.
 upload.error.alreadyExists: Файл з такою назвою вже існує
 upload.error.cannotMoveToDestination: Не вдалося перемістити завантажений файл до призначеного місця
@@ -131,6 +122,8 @@ upload.error.noTemp: Відсутня тимчасова папка
 upload.error.partial: Завантажено лише частину файлу
 upload.error.phpExtension: Завантаження файлу зупинено розширенням
 upload.error.size: Завантажений файл перевищує максимальний розмір
+user.cannotChangeEmail.alreadyUsed: Неможливо змінити електронну адресу користувача, ця адреса вже використовується
+user.cannotCreate.alreadyExists: Неможливо створити користувача, користувач з таким ім'ям вже існує
 user.colorScheme: Колірна схема
 user.colorScheme.auto: Авто
 user.colorScheme.dark: Темна
@@ -147,12 +140,3 @@ user.role.editor: Редактор
 user.role.user: Користувач
 user.user: Користувач
 user.username: Ім'я користувача
-zip.error.alreadyExists: Архів вже існує
-zip.error.cannotOpen: Неможливо відкрити архів
-zip.error.cannotRead: Неможливо прочитати архів
-zip.error.inconsistentArchive: Невірний архів
-zip.error.invalidArgument: Невірний аргумент
-zip.error.memoryFailure: Збій пам'яті
-zip.error.notFound: Архів не знайдено
-zip.error.notZipArchive: Це не ZIP архів
-zip.error.unspecified: Не зазначена помилка

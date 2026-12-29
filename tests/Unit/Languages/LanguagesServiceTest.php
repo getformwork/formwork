@@ -1,22 +1,21 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Languages;
 
 use Formwork\Config\Config;
+use Formwork\CoreServiceProvider;
 use Formwork\Http\Request;
 use Formwork\Languages\Languages;
-use Formwork\Languages\LanguagesFactory;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\LanguagesServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(LanguagesServiceLoader::class)]
+#[CoversClass(CoreServiceProvider::class)]
 #[UsesTempDirectory]
-final class LanguagesServiceLoaderTest extends TestCase
+final class LanguagesServiceTest extends TestCase
 {
     private Translations $translations;
 
@@ -83,10 +82,12 @@ final class LanguagesServiceLoaderTest extends TestCase
         $request = new Request(server: ['REQUEST_URI' => $uri, 'SCRIPT_NAME' => '/index.php', 'REQUEST_METHOD' => 'GET']);
 
         $container = new Container();
+        new CoreServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Request::class, $request);
-        $languagesFactory = new LanguagesFactory($container, $request);
+        $container->define(Config::class, $config);
+        $container->define(Translations::class, $this->translations);
 
-        return (new LanguagesServiceLoader($config, $this->translations, $languagesFactory))->load($container);
+        return $container->get(Languages::class);
     }
 }

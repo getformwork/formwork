@@ -64,9 +64,11 @@ page.routable.description: Маршрутизируемые страницы д�
 page.slug: Slug
 page.slug.suggestion: буквы, цифры и дефис только
 page.status: Статус
-page.status.notPublished: Не Опубликовано
+page.status.description: Черновики не видны на сайте. Запланированные страницы видны только между датой публикации и датой снятия с публикации, которые не влияют на остальные страницы
+page.status.draft: Черновик
 page.status.published: Опубликованный
-page.status.published.description: Опубликованные страницы видны на сайте и доступны по их адресу
+page.status.scheduled: Запланировано
+page.status.unknown: Неизвестный статус
 page.summary: Сводка
 page.tags: Теги
 page.template: Шаблон
@@ -84,10 +86,6 @@ plugin.status.enabled: Включён
 plugin.title: Название
 plugin.version: Версия
 site.advanced: Расширенные настройки
-site.advanced.aliases: Псевдонимы
-site.advanced.aliases.alias: Псевдоним
-site.advanced.aliases.description: Псевдонимы маршрутов сайта для сопоставления пользовательских URI с определёнными страницами
-site.advanced.aliases.route: Маршрут
 site.advanced.metadata: Метаданные HTML
 site.advanced.metadata.content: Содержание
 site.advanced.metadata.description: HTML-метаданные для добавления в виде тегов `<meta>` в `<head>` страниц, например свойства OpenGraph для предпросмотра в соцсетях
@@ -97,25 +95,18 @@ site.info.author: Автор
 site.info.description: Описание
 site.info.language: Язык
 site.info.title: Заглавие
+site.languages: Языки
+site.languages.availableLanguages: Доступные Языки
+site.languages.availableLanguages.noLanguages: Нет Языков
+site.languages.preferredLanguage: Использовать предпочитаемый язык браузера
 site.maintenance: Обслуживание
-site.maintenance.enabled: Режим обслуживания
-site.maintenance.enabled.disabled: Отключено
-site.maintenance.enabled.enabled: Включено
+site.maintenance.enabled: Включить режим обслуживания
 site.maintenance.page: Страница обслуживания
 site.pages: Страницы
 site.pages.defaultTemplate: Шаблон по умолчанию
 site.pages.taxonomies: Таксономии
 site.pages.taxonomies.description: Таксономии для организации страниц, используются в контроллерах шаблонов для фильтрации страниц
 site.pages.taxonomies.noTaxonomies: Нет таксономий
-site.statistics: Статистика
-site.statistics.enabled: Отслеживать посещения страницы
-site.statistics.enabled.disabled: Отключено
-site.statistics.enabled.enabled: Включено
-site.statistics.trackLocalhost: Отслеживать посещения с localhost
-site.statistics.trackLocalhost.disabled: Отключено
-site.statistics.trackLocalhost.enabled: Включено
-site.statistics.visitsDelay: Задержка визитов
-site.statistics.visitsDelay.description: Задержка между посещениями одной и той же страницы одним и тем же пользователем, чтобы они считались разными
 upload.error: Невозможно загрузить файл. %s.
 upload.error.alreadyExists: Файл с таким именем уже существует
 upload.error.cannotMoveToDestination: Не удалось переместить загруженный файл в папку назначения
@@ -131,6 +122,8 @@ upload.error.noTemp: Отсутствующие временную папку
 upload.error.partial: Загруженный файл был загружен только частично
 upload.error.phpExtension: Загрузка файла останавливали расширения
 upload.error.size: Загруженный файл превышает максимальный размер файла
+user.cannotChangeEmail.alreadyUsed: Невозможно изменить адрес электронной почты, он уже связан с другим аккаунтом
+user.cannotCreate.alreadyExists: Невозможно создать пользователь, пользователь с таким именем уже существует
 user.colorScheme: Цветовая схема
 user.colorScheme.auto: Авто
 user.colorScheme.dark: Тёмная
@@ -147,12 +140,3 @@ user.role.editor: Редактор
 user.role.user: Пользователь
 user.user: Пользователь
 user.username: Имя пользователя
-zip.error.alreadyExists: Архив уже существует
-zip.error.cannotOpen: Не удается открыть архив
-zip.error.cannotRead: Не удается прочитать архив
-zip.error.inconsistentArchive: Противоречивый архив
-zip.error.invalidArgument: Недопустимый аргумент
-zip.error.memoryFailure: Сбой памяти
-zip.error.notFound: Архив не найден
-zip.error.notZipArchive: Не ZIP архив
-zip.error.unspecified: Неизвестная ошибка

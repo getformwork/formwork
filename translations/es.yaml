@@ -64,9 +64,11 @@ page.routable.description: Las páginas enrutables son accesibles desde su direc
 page.slug: Slug
 page.slug.suggestion: solo letras, números y guiones
 page.status: Estado
-page.status.notPublished: No publicado
+page.status.description: Los borradores no son visibles en el sitio. Las páginas programadas son visibles solo entre la fecha de publicación y la de despublicación, que no tienen efecto en las demás páginas
+page.status.draft: Borrador
 page.status.published: Publicado
-page.status.published.description: Las páginas publicadas son visibles en el sitio y accesibles desde su dirección
+page.status.scheduled: Programado
+page.status.unknown: Estado desconocido
 page.summary: Resumen
 page.tags: Etiquetas
 page.template: Plantilla
@@ -84,10 +86,6 @@ plugin.status.enabled: Habilitado
 plugin.title: Título
 plugin.version: Versión
 site.advanced: Opciones avanzadas
-site.advanced.aliases: Alias
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Alias de rutas del sitio para asignar URI personalizados a páginas específicas
-site.advanced.aliases.route: Ruta
 site.advanced.metadata: Metadatos HTML
 site.advanced.metadata.content: Contenido
 site.advanced.metadata.description: Metadatos HTML para añadir como etiquetas `<meta>` en el `<head>` de las páginas, como propiedades OpenGraph para vistas previas en redes sociales
@@ -97,25 +95,18 @@ site.info.author: Autor
 site.info.description: Descripción
 site.info.language: Idioma
 site.info.title: Título
+site.languages: Idiomas
+site.languages.availableLanguages: Idiomas disponibles
+site.languages.availableLanguages.noLanguages: Sin idiomas
+site.languages.preferredLanguage: Usar idioma preferido del navegador
 site.maintenance: Mantenimiento
-site.maintenance.enabled: Modo de mantenimiento
-site.maintenance.enabled.disabled: Desactivado
-site.maintenance.enabled.enabled: Activado
+site.maintenance.enabled: Activar el modo de mantenimiento
 site.maintenance.page: Página de mantenimiento
 site.pages: Páginas
 site.pages.defaultTemplate: Plantilla predeterminada
 site.pages.taxonomies: Taxonomías
 site.pages.taxonomies.description: Taxonomías para organizar páginas, a usar en los controladores de plantillas para filtrar páginas
 site.pages.taxonomies.noTaxonomies: Sin taxonomías
-site.statistics: Estadísticas
-site.statistics.enabled: Rastrear visitas a la página
-site.statistics.enabled.disabled: Desactivado
-site.statistics.enabled.enabled: Activado
-site.statistics.trackLocalhost: Rastrear visitas desde localhost
-site.statistics.trackLocalhost.disabled: Desactivado
-site.statistics.trackLocalhost.enabled: Activado
-site.statistics.visitsDelay: Retraso de visitas
-site.statistics.visitsDelay.description: Retraso entre visitas del mismo usuario a la misma página para que se cuenten como diferentes
 upload.error: No se puede cargar el archivo. %s.
 upload.error.alreadyExists: Ya existe un archivo con el mismo nombre
 upload.error.cannotMoveToDestination: Error al mover el archivo cargado al destino
@@ -131,6 +122,8 @@ upload.error.noTemp: Falta una carpeta temporal
 upload.error.partial: El archivo cargado se ha subido parcialmente
 upload.error.phpExtension: La carga de archivos se detuvo por extensión
 upload.error.size: El archivo cargado supera el tamaño máximo permitido
+user.cannotChangeEmail.alreadyUsed: No se puede cambiar el correo del usuario, la dirección ya está asociada a una cuenta
+user.cannotCreate.alreadyExists: No se puede crear el usuario, ya existe un usuario con el mismo nombre
 user.colorScheme: Esquema de color
 user.colorScheme.auto: Automático
 user.colorScheme.dark: Oscuro
@@ -147,12 +140,3 @@ user.role.editor: Editor
 user.role.user: Usuario
 user.user: Usuario
 user.username: Nombre de usuario
-zip.error.alreadyExists: El archivo ya existe
-zip.error.cannotOpen: No se puede abrir el archivo
-zip.error.cannotRead: No se puede leer el archivo
-zip.error.inconsistentArchive: Archivo inconsistente
-zip.error.invalidArgument: Argumento no válido
-zip.error.memoryFailure: Fallo de memoria
-zip.error.notFound: Archivo no encontrado
-zip.error.notZipArchive: No es un archivo ZIP
-zip.error.unspecified: Error no especificado

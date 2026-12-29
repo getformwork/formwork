@@ -14,7 +14,7 @@ final class TranslationTest extends TestCase
 {
     public function testCodeIsExposed(): void
     {
-        $this->assertSame('it', (new Translation('it', []))->code());
+        $this->assertSame('it', new Translation('it', [])->code());
     }
 
     public function testStringsCanBeTranslated(): void
@@ -33,8 +33,18 @@ final class TranslationTest extends TestCase
         $this->assertFalse($translation->has('missing'));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid language string "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid language string "missing"');
         $translation->translate('missing');
+    }
+
+    public function testKeysInStringsAreInterpolated(): void
+    {
+        $translation = new Translation('it', ['hello' => 'Ciao', 'days' => ['Lun', 'Mar']]);
+        $translation->setFallback(new Translation('en', ['hello' => 'Hello', 'world' => 'World']));
+
+        $this->assertSame('Ciao, World!', $translation->interpolate('{{hello}}, {{world}}!'));
+        $this->assertSame('{{hello}}', $translation->interpolate('\{{hello}}'));
+        $this->assertSame('{{missing}} {{days}}', $translation->interpolate('{{missing}} {{days}}'));
     }
 
     public function testArgumentsAreFormattedWithSprintf(): void
@@ -187,8 +197,8 @@ final class TranslationTest extends TestCase
     public function testGetStringsReportsMissingStrings(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid language string "missing"');
-        (new Translation('en', []))->getStrings('missing');
+        $this->expectExceptionMessageIsOrContains('Invalid language string "missing"');
+        new Translation('en', [])->getStrings('missing');
     }
 
     public function testAllStringsIncludeTheOnesOfTheFallback(): void
@@ -201,7 +211,7 @@ final class TranslationTest extends TestCase
 
     public function testAllStringsWithoutFallback(): void
     {
-        $this->assertSame(['a' => 'A'], (new Translation('en', ['a' => 'A']))->getAllStrings());
+        $this->assertSame(['a' => 'A'], new Translation('en', ['a' => 'A'])->getAllStrings());
     }
 
     public function testAllStringsDoNotMergeListsOfTheFallback(): void

@@ -59,7 +59,7 @@ final class LanguageCollectionTest extends TestCase
         $languageCollection = new LanguageCollection(['en' => 'en']);
 
         $this->expectException(LogicException::class);
-        $this->expectExceptionMessage('Values can be set only to associative and mutable collections');
+        $this->expectExceptionMessageIsOrContains('Values can be set only to associative and mutable collections');
         $languageCollection->set('it', new Language('it'));
     }
 }

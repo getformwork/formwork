@@ -3,6 +3,7 @@
 namespace Formwork\Tests\Unit\Translations;
 
 use Formwork\Config\Config;
+use Formwork\Parsers\Exceptions\ParseException;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translation;
@@ -11,7 +12,6 @@ use Formwork\Utils\Exceptions\FileNotFoundException;
 use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Symfony\Component\Yaml\Exception\ParseException;
 
 #[CoversClass(Translations::class)]
 #[UsesTempDirectory]
@@ -73,7 +73,7 @@ final class TranslationsTest extends TestCase
     public function testMissingFilesAreReported(): void
     {
         $this->expectException(FileNotFoundException::class);
-        (new Translations($this->config('en')))->load($this->path . '/missing.yaml');
+        new Translations($this->config('en'))->load($this->path . '/missing.yaml');
     }
 
     public function testUnknownTranslationsAreReported(): void
@@ -81,7 +81,7 @@ final class TranslationsTest extends TestCase
         $translations = $this->translations();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid translation code "fr"');
+        $this->expectExceptionMessageIsOrContains('Invalid translation code "fr"');
         $translations->get('fr');
     }
 
@@ -114,7 +114,7 @@ final class TranslationsTest extends TestCase
         $translations = $this->translations();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid language string "missing"');
+        $this->expectExceptionMessageIsOrContains('Invalid language string "missing"');
         $translations->get('en')->translate('missing');
     }
 
@@ -124,7 +124,7 @@ final class TranslationsTest extends TestCase
         $translations->loadFromPath($this->path);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid translation code "fr"');
+        $this->expectExceptionMessageIsOrContains('Invalid translation code "fr"');
         $translations->get('it');
     }
 
@@ -158,20 +158,21 @@ final class TranslationsTest extends TestCase
         $this->assertSame('From plugin', $translations->get('en')->translate('plugin.key'));
     }
 
-    public function testTranslationsLoadedBeforeNewStringsStillSeeThemThroughTheFallback(): void
+    public function testNewStringsAreFoundAlsoByTheTranslationsAlreadyCreated(): void
     {
         $extra = FileSystem::joinPaths(TESTS_TMP_PATH, 'extra');
         FileSystem::createDirectory($extra);
-        FileSystem::write($extra . '/en.yaml', "plugin.key: From plugin\n");
+        FileSystem::write($extra . '/en.yaml', "plugin.key: From plugin\nplugin.other: Other\n");
+        FileSystem::write($extra . '/it.yaml', "plugin.key: Dal plugin\n");
         $translations = $this->translations();
-        $translation = $translations->get('it');
+        $translations->setCurrent('it');
+        $this->assertSame('Ciao', $translations->getCurrent()->translate('hello'));
 
-        $translations->load($extra . '/en.yaml');
+        $translations->loadFromPath($extra);
 
-        $translation->setFallback($translations->get('en'));
-
-        $this->assertSame('From plugin', $translations->get('it')->translate('plugin.key'));
-        $this->assertSame('From plugin', $translation->translate('plugin.key'));
+        $this->assertSame('Dal plugin', $translations->getCurrent()->translate('plugin.key'));
+        $this->assertSame('Other', $translations->getCurrent()->translate('plugin.other'));
+        $this->assertSame('Ciao', $translations->getCurrent()->translate('hello'));
     }
 
     public function testMultipleTranslationsCanBeRetrieved(): void
@@ -198,7 +199,7 @@ final class TranslationsTest extends TestCase
         $translations = $this->translations();
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid translation code "xx"');
+        $this->expectExceptionMessageIsOrContains('Invalid translation code "xx"');
         $translations->getMultiple(['it', 'xx']);
     }
 

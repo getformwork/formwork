@@ -1,21 +1,24 @@
 <?php
 
-namespace Formwork\Exceptions;
+namespace Formwork\Translations\Exceptions;
 
 use Exception;
 use Throwable;
 
-class TranslatedException extends Exception
+/**
+ * Base class of the exceptions with a message in the language of the user
+ */
+abstract class TranslatedException extends Exception
 {
     /**
      * @param string     $message        Exception message
-     * @param string     $languageString Language string of the translated message
+     * @param string     $translationKey Key of the translated message
      * @param int        $code           Exception code
      * @param ?Throwable $previous       Previous throwable
      */
     public function __construct(
         string $message,
-        protected string $languageString,
+        protected readonly string $translationKey,
         int $code = 0,
         ?Throwable $previous = null,
     ) {
@@ -23,10 +26,10 @@ class TranslatedException extends Exception
     }
 
     /**
-     * Get language string
+     * Get the key of the translated message
      */
-    public function getLanguageString(): string
+    public function getTranslationKey(): string
     {
-        return $this->languageString;
+        return $this->translationKey;
     }
 }

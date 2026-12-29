@@ -68,6 +68,8 @@ final class LanguagesFactoryTest extends TestCase
         yield 'language in the middle' => ['/blog/it/', null];
         yield 'unavailable language' => ['/fr/page', null];
         yield 'uppercase language' => ['/IT/page', 'it'];
+        yield 'language home without final slash' => ['/it', 'it'];
+        yield 'language home with query' => ['/it?page=2', 'it'];
     }
 
     public function testRegionalCodesAreMatchedBeforeTheirPrefix(): void
@@ -75,6 +77,15 @@ final class LanguagesFactoryTest extends TestCase
         $languages = $this->make('/en-gb/page', null, ['available' => ['en', 'en-gb'], 'default' => 'en', 'httpPreferred' => false]);
 
         $this->assertSame('en-gb', $languages->requested()?->code());
+    }
+
+    public function testAvailableLanguagesCanBeWrittenInUppercase(): void
+    {
+        $languages = $this->make('/pt-BR/page', 'pt-BR', ['available' => ['en', 'pt-BR'], 'default' => 'pt-BR', 'httpPreferred' => true]);
+
+        $this->assertSame('pt-br', $languages->requested()?->code());
+        $this->assertSame('pt-br', $languages->preferred()?->code());
+        $this->assertSame('pt-br', $languages->default()?->code());
     }
 
     public function testPreferredLanguageIsTakenFromTheAcceptLanguageHeader(): void
@@ -184,6 +195,6 @@ final class LanguagesFactoryTest extends TestCase
 
         $request = new Request(server: $server);
 
-        return (new LanguagesFactory(new Container(), $request))->make($config);
+        return new LanguagesFactory(new Container(), $request)->make($config);
     }
 }

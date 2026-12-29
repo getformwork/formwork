@@ -64,9 +64,11 @@ page.routable.description: Οι προσβάσιμες σελίδες ανοίγ
 page.slug: Slug
 page.slug.suggestion: μόνο γράμματα, αριθμοί και παύλες
 page.status: Κατάσταση
-page.status.notPublished: Μη δημοσιευμένη
+page.status.description: Οι πρόχειρες σελίδες δεν φαίνονται στον ιστότοπο. Οι προγραμματισμένες σελίδες φαίνονται μόνο ανάμεσα στην ημερομηνία δημοσίευσης και στην ημερομηνία απόσυρσης, οι οποίες δεν επηρεάζουν τις υπόλοιπες
+page.status.draft: Πρόχειρη
 page.status.published: Δημοσιευμένη
-page.status.published.description: Οι δημοσιευμένες σελίδες φαίνονται στον ιστότοπο και είναι προσβάσιμες από τη διεύθυνσή τους
+page.status.scheduled: Προγραμματισμένη
+page.status.unknown: Άγνωστη κατάσταση
 page.summary: Περίληψη
 page.tags: Ετικέτες
 page.template: Πρότυπο
@@ -84,10 +86,6 @@ plugin.status.enabled: Ενεργοποιημένο
 plugin.title: Τίτλος
 plugin.version: Έκδοση
 site.advanced: Προηγμένες επιλογές
-site.advanced.aliases: Ψευδώνυμα
-site.advanced.aliases.alias: Ψευδώνυμο
-site.advanced.aliases.description: Ψευδώνυμα διαδρομών ιστότοπου για αντιστοίχιση προσαρμοσμένων URI σε συγκεκριμένες σελίδες
-site.advanced.aliases.route: Διαδρομή
 site.advanced.metadata: HTML μεταδεδομένα
 site.advanced.metadata.content: Περιεχόμενο
 site.advanced.metadata.description: HTML μεταδεδομένα που θα προστεθούν ως `<meta>` tags στο `<head>` των σελίδων, όπως ιδιότητες OpenGraph για προεπισκοπήσεις κοινωνικών δικτύων
@@ -97,25 +95,18 @@ site.info.author: Συντάκτης
 site.info.description: Περιγραφή
 site.info.language: Γλώσσα
 site.info.title: Τίτλος
+site.languages: Γλώσσες
+site.languages.availableLanguages: Διαθέσιμες γλώσσες
+site.languages.availableLanguages.noLanguages: Δεν υπάρχουν γλώσσες
+site.languages.preferredLanguage: Χρήση προτιμώμενης γλώσσας του προγράμματος περιήγησης
 site.maintenance: Συντήρηση
-site.maintenance.enabled: Λειτουργία συντήρησης
-site.maintenance.enabled.disabled: Απενεργοποιημένη
-site.maintenance.enabled.enabled: Ενεργή
+site.maintenance.enabled: Ενεργοποίηση λειτουργίας συντήρησης
 site.maintenance.page: Σελίδα συντήρησης
 site.pages: Σελίδες
 site.pages.defaultTemplate: Προεπιλεγμένο πρότυπο
 site.pages.taxonomies: Ταξινομίες
 site.pages.taxonomies.description: Ταξινομίες για οργάνωση σελίδων, χρήσιμες σε controllers για φιλτράρισμα
 site.pages.taxonomies.noTaxonomies: Δεν υπάρχουν ταξινομίες
-site.statistics: Στατιστικά
-site.statistics.enabled: Παρακολούθηση επισκέψεων
-site.statistics.enabled.disabled: Απενεργοποιημένη
-site.statistics.enabled.enabled: Ενεργή
-site.statistics.trackLocalhost: Παρακολούθηση επισκέψεων από localhost
-site.statistics.trackLocalhost.disabled: Απενεργοποιημένη
-site.statistics.trackLocalhost.enabled: Ενεργή
-site.statistics.visitsDelay: Χρονικό όριο επισκέψεων
-site.statistics.visitsDelay.description: Χρονική καθυστέρηση μεταξύ επισκέψεων του ίδιου χρήστη στην ίδια σελίδα για να υπολογιστούν ως διαφορετικές
 upload.error: Αδυναμία μεταφόρτωσης αρχείου. %s.
 upload.error.alreadyExists: Υπάρχει ήδη αρχείο με το ίδιο όνομα
 upload.error.cannotMoveToDestination: Αποτυχία μετακίνησης αρχείου στον προορισμό
@@ -131,6 +122,8 @@ upload.error.noTemp: Λείπει προσωρινός φάκελος
 upload.error.partial: Το αρχείο μεταφορτώθηκε μερικώς
 upload.error.phpExtension: Η μεταφόρτωση σταμάτησε από επέκταση PHP
 upload.error.size: Το αρχείο ξεπερνά το μέγιστο επιτρεπόμενο μέγεθος
+user.cannotChangeEmail.alreadyUsed: Δεν είναι δυνατή η αλλαγή email, η διεύθυνση χρησιμοποιείται ήδη
+user.cannotCreate.alreadyExists: Δεν είναι δυνατή η δημιουργία χρήστη, υπάρχει ήδη χρήστης με το ίδιο όνομα
 user.colorScheme: Χρωματικό θέμα
 user.colorScheme.auto: Αυτόματο
 user.colorScheme.dark: Σκούρο
@@ -147,12 +140,3 @@ user.role.editor: Συντάκτης
 user.role.user: Χρήστης
 user.user: Χρήστης
 user.username: Όνομα χρήστη
-zip.error.alreadyExists: Το αρχείο υπάρχει ήδη
-zip.error.cannotOpen: Δεν είναι δυνατή η ανοίξη του αρχείου
-zip.error.cannotRead: Δεν είναι δυνατή η ανάγνωση του αρχείου
-zip.error.inconsistentArchive: Μη συνεπές αρχείο
-zip.error.invalidArgument: Μη έγκυρη παράμετρος
-zip.error.memoryFailure: Σφάλμα μνήμης
-zip.error.notFound: Το αρχείο δεν βρέθηκε
-zip.error.notZipArchive: Δεν είναι αρχείο ZIP
-zip.error.unspecified: Απροσδιόριστο σφάλμα

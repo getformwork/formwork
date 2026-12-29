@@ -1,43 +1,44 @@
 <?php
 
-namespace Formwork\Tests\Unit\Exceptions;
+namespace Formwork\Tests\Unit\Translations\Exceptions;
 
-use Formwork\Exceptions\TranslatedException;
 use Formwork\Tests\TestCase;
+use Formwork\Tests\Unit\Translations\Exceptions\Fixtures\TranslatedExceptionFixture;
+use Formwork\Translations\Exceptions\TranslatedException;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(TranslatedException::class)]
 final class TranslatedExceptionTest extends TestCase
 {
-    public function testMessageAndLanguageStringAreExposed(): void
+    public function testMessageAndTranslationKeyAreExposed(): void
     {
-        $translatedException = new TranslatedException('Cannot save the page', 'panel.pages.error.cannotSave');
+        $translatedException = new TranslatedExceptionFixture('Cannot save the page', 'panel.pages.error.cannotSave');
 
         $this->assertSame('Cannot save the page', $translatedException->getMessage());
-        $this->assertSame('panel.pages.error.cannotSave', $translatedException->getLanguageString());
+        $this->assertSame('panel.pages.error.cannotSave', $translatedException->getTranslationKey());
     }
 
     public function testCodeAndPreviousExceptionArePreserved(): void
     {
         $invalidArgumentException = new InvalidArgumentException('cause');
 
-        $translatedException = new TranslatedException('message', 'language.string', 42, $invalidArgumentException);
+        $translatedException = new TranslatedExceptionFixture('message', 'language.string', 42, $invalidArgumentException);
 
         $this->assertSame(42, $translatedException->getCode());
         $this->assertSame($invalidArgumentException, $translatedException->getPrevious());
     }
 
-    public function testLanguageStringIsNotPartOfTheMessage(): void
+    public function testTranslationKeyIsNotPartOfTheMessage(): void
     {
-        $translatedException = new TranslatedException('English message', 'language.string');
+        $translatedException = new TranslatedExceptionFixture('English message', 'language.string');
 
         $this->assertStringNotContainsString('language.string', $translatedException->getMessage());
         $this->assertStringNotContainsString('language.string', $translatedException->getTraceAsString());
     }
 
-    public function testEmptyLanguageStringsAreAllowed(): void
+    public function testEmptyTranslationKeysAreAllowed(): void
     {
-        $this->assertSame('', (new TranslatedException('message', ''))->getLanguageString());
+        $this->assertSame('', new TranslatedExceptionFixture('message', '')->getTranslationKey());
     }
 }

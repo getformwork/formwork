@@ -3,9 +3,13 @@
 namespace Formwork\Translations;
 
 use Formwork\Utils\Arr;
+use Formwork\Utils\Str;
 use InvalidArgumentException;
 use Stringable;
 
+/**
+ * Holds the translated strings of a language and returns them by key
+ */
 class Translation
 {
     protected ?Translation $fallback = null;
@@ -14,8 +18,8 @@ class Translation
      * @param array<string, list<string>|string> $data
      */
     public function __construct(
-        protected string $code,
-        protected array $data,
+        protected readonly string $code,
+        protected readonly array $data,
     ) {}
 
     /**
@@ -35,7 +39,7 @@ class Translation
     }
 
     /**
-     * Return whether a language string is set
+     * Check if a language string is set
      */
     public function has(string $key): bool
     {
@@ -67,7 +71,25 @@ class Translation
     }
 
     /**
-     * Return the language strings for a given key with multiple values (e.g. plural forms, weekdays, etc.)
+     * Return a string with the keys between `{{` and `}}` replaced by their language strings
+     *
+     * Invalid keys are left as they are
+     *
+     * @since 3.0.0
+     */
+    public function interpolate(string $string): string
+    {
+        return Str::interpolate($string, function (string $key): string {
+            try {
+                return $this->translate($key);
+            } catch (InvalidArgumentException) {
+                return '{{' . $key . '}}';
+            }
+        });
+    }
+
+    /**
+     * Get the language strings of a key with multiple values (e.g. plural forms, weekdays, etc.)
      *
      * @throws InvalidArgumentException If the language string key is invalid and no fallback is available
      *
@@ -87,7 +109,7 @@ class Translation
     }
 
     /**
-     * Return all language strings
+     * Get all the language strings
      *
      * @return array<string, list<string>|string>
      *

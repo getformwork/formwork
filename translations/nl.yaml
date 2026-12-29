@@ -64,9 +64,11 @@ page.routable.description: Routbare pagina’s zijn bereikbaar via hun adres
 page.slug: Slug
 page.slug.suggestion: alleen letters, cijfers en streepjes
 page.status: Status
-page.status.notPublished: Niet gepubliceerd
+page.status.description: Concepten zijn niet zichtbaar op de site. Geplande pagina’s zijn alleen zichtbaar tussen de publicatiedatum en de einddatum, die geen invloed hebben op de andere pagina’s
+page.status.draft: Concept
 page.status.published: Gepubliceerd
-page.status.published.description: Gepubliceerde pagina’s zijn zichtbaar op de site en bereikbaar via hun adres
+page.status.scheduled: Gepland
+page.status.unknown: Onbekende status
 page.summary: Samenvatting
 page.tags: Tags
 page.template: Sjabloon
@@ -84,10 +86,6 @@ plugin.status.enabled: Ingeschakeld
 plugin.title: Titel
 plugin.version: Versie
 site.advanced: Geavanceerde opties
-site.advanced.aliases: Aliassen
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Sitepad-aliasen om aangepaste URI’s aan specifieke pagina’s te koppelen
-site.advanced.aliases.route: Route
 site.advanced.metadata: HTML-metadata
 site.advanced.metadata.content: Inhoud
 site.advanced.metadata.description: HTML-metadata om toe te voegen als `<meta>`-tags in de `<head>` van pagina’s, zoals OpenGraph-eigenschappen voor sociale media-voorbeelden
@@ -97,25 +95,18 @@ site.info.author: Auteur
 site.info.description: Beschrijving
 site.info.language: Taal
 site.info.title: Titel
+site.languages: Talen
+site.languages.availableLanguages: Beschikbare talen
+site.languages.availableLanguages.noLanguages: Geen talen
+site.languages.preferredLanguage: Gebruik door de browser geprefereerde taal
 site.maintenance: Onderhoud
-site.maintenance.enabled: Onderhoudsmodus
-site.maintenance.enabled.disabled: Uitgeschakeld
-site.maintenance.enabled.enabled: Ingeschakeld
+site.maintenance.enabled: Onderhoudsmodus inschakelen
 site.maintenance.page: Onderhoudspagina
 site.pages: Pagina’s
 site.pages.defaultTemplate: Standaardsjabloon
 site.pages.taxonomies: Taxonomieën
 site.pages.taxonomies.description: Taxonomieën voor het organiseren van pagina’s, te gebruiken in templatecontrollers om pagina’s te filteren
 site.pages.taxonomies.noTaxonomies: Geen taxonomieën
-site.statistics: Statistieken
-site.statistics.enabled: Paginaweergaven bijhouden
-site.statistics.enabled.disabled: Uitgeschakeld
-site.statistics.enabled.enabled: Ingeschakeld
-site.statistics.trackLocalhost: Bezoeken vanaf localhost bijhouden
-site.statistics.trackLocalhost.disabled: Uitgeschakeld
-site.statistics.trackLocalhost.enabled: Ingeschakeld
-site.statistics.visitsDelay: Bezoekvertraging
-site.statistics.visitsDelay.description: Vertraging tussen bezoeken van dezelfde gebruiker aan dezelfde pagina om als verschillend te tellen
 upload.error: Kan bestand niet uploaden. %s.
 upload.error.alreadyExists: Een bestand met dezelfde naam bestaat al
 upload.error.cannotMoveToDestination: Kon het geüploade bestand niet naar de bestemming verplaatsen
@@ -131,6 +122,8 @@ upload.error.noTemp: Tijdelijke map ontbreekt
 upload.error.partial: Het bestand is slechts gedeeltelijk geüpload
 upload.error.phpExtension: Uploaden gestopt door extensie
 upload.error.size: Het geüploade bestand overschrijdt de maximale bestandsgrootte
+user.cannotChangeEmail.alreadyUsed: Kan e-mail van gebruiker niet wijzigen, het adres is al gekoppeld aan een account
+user.cannotCreate.alreadyExists: Kan gebruiker niet aanmaken, een gebruiker met dezelfde naam bestaat al
 user.colorScheme: Kleurenschema
 user.colorScheme.auto: Automatisch
 user.colorScheme.dark: Donker
@@ -147,12 +140,3 @@ user.role.editor: Redacteur
 user.role.user: Gebruiker
 user.user: Gebruiker
 user.username: Gebruikersnaam
-zip.error.alreadyExists: Het archief bestaat al
-zip.error.cannotOpen: Kan het archief niet openen
-zip.error.cannotRead: Kan het archief niet lezen
-zip.error.inconsistentArchive: Inconsistent archief
-zip.error.invalidArgument: Ongeldig argument
-zip.error.memoryFailure: Geheugenfout
-zip.error.notFound: Archief niet gevonden
-zip.error.notZipArchive: Geen ZIP-archief
-zip.error.unspecified: Niet-gespecificeerde fout

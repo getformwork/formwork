@@ -64,9 +64,11 @@ page.routable.description: Paginile rutabile sunt accesibile de la adresa lor
 page.slug: Slug
 page.slug.suggestion: doar litere, cifre și cratime
 page.status: Stare
-page.status.notPublished: Nepublicată
+page.status.description: Ciornele nu sunt vizibile pe site. Paginile programate sunt vizibile doar între data publicării și data retragerii, care nu au efect asupra celorlalte pagini
+page.status.draft: Ciornă
 page.status.published: Publicată
-page.status.published.description: Paginile publicate sunt vizibile pe site și accesibile de la adresa lor
+page.status.scheduled: Programată
+page.status.unknown: Stare necunoscută
 page.summary: Rezumat
 page.tags: Etichete
 page.template: Șablon
@@ -84,10 +86,6 @@ plugin.status.enabled: Activat
 plugin.title: Titlu
 plugin.version: Versiune
 site.advanced: Opțiuni avansate
-site.advanced.aliases: Aliasuri
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Aliasuri de rute ale site-ului pentru a mapa URI personalizate către pagini specifice
-site.advanced.aliases.route: Rută
 site.advanced.metadata: Metadate HTML
 site.advanced.metadata.content: Conținut
 site.advanced.metadata.description: Metadate HTML de adăugat ca etichete `<meta>` în `<head>`-ul paginilor, precum proprietățile OpenGraph pentru previzualizări în rețelele sociale
@@ -97,25 +95,18 @@ site.info.author: Autor
 site.info.description: Descriere
 site.info.language: Limbă
 site.info.title: Titlu
+site.languages: Limbi
+site.languages.availableLanguages: Limbi disponibile
+site.languages.availableLanguages.noLanguages: Nici o limbă
+site.languages.preferredLanguage: Folosește limba preferată a browserului
 site.maintenance: Mentenanță
-site.maintenance.enabled: Mod de mentenanță
-site.maintenance.enabled.disabled: Dezactivat
-site.maintenance.enabled.enabled: Activat
+site.maintenance.enabled: Activează modul de mentenanță
 site.maintenance.page: Pagină de mentenanță
 site.pages: Pagini
 site.pages.defaultTemplate: Șablon implicit
 site.pages.taxonomies: Taxonomii
 site.pages.taxonomies.description: Taxonomii pentru organizarea paginilor, folosite în controllerele șabloanelor pentru a filtra pagini
 site.pages.taxonomies.noTaxonomies: Nicio taxonomie
-site.statistics: Statistici
-site.statistics.enabled: Urmărește vizitele paginilor
-site.statistics.enabled.disabled: Dezactivat
-site.statistics.enabled.enabled: Activat
-site.statistics.trackLocalhost: Urmărește vizitele de la localhost
-site.statistics.trackLocalhost.disabled: Dezactivat
-site.statistics.trackLocalhost.enabled: Activat
-site.statistics.visitsDelay: Întârziere vizite
-site.statistics.visitsDelay.description: Întârziere între vizitele aceluiași utilizator pe aceeași pagină pentru a fi considerate diferite
 upload.error: Nu se poate încărca fișierul. %s.
 upload.error.alreadyExists: Există deja un fișier cu același nume
 upload.error.cannotMoveToDestination: Nu s-a putut muta fișierul încărcat la destinație
@@ -131,6 +122,8 @@ upload.error.noTemp: Lipsește un dosar temporar
 upload.error.partial: Fișierul a fost încărcat doar parțial
 upload.error.phpExtension: Încărcarea fișierului a fost oprită de o extensie
 upload.error.size: Fișierul încărcat depășește dimensiunea maximă permisă
+user.cannotChangeEmail.alreadyUsed: Nu se poate schimba e-mailul utilizatorului, adresa este deja asociată unui cont
+user.cannotCreate.alreadyExists: Nu se poate crea utilizatorul, un utilizator cu același nume există deja
 user.colorScheme: Schemat de culori
 user.colorScheme.auto: Automat
 user.colorScheme.dark: Întunecat
@@ -147,12 +140,3 @@ user.role.editor: Editor
 user.role.user: Utilizator
 user.user: Utilizator
 user.username: Nume de utilizator
-zip.error.alreadyExists: Arhiva există deja
-zip.error.cannotOpen: Nu se poate deschide arhiva
-zip.error.cannotRead: Nu se poate citi arhiva
-zip.error.inconsistentArchive: Arhivă inconsistentă
-zip.error.invalidArgument: Argument nevalid
-zip.error.memoryFailure: Eroare de memorie
-zip.error.notFound: Arhivă negăsită
-zip.error.notZipArchive: Nu este o arhivă ZIP
-zip.error.unspecified: Eroare nespecificată

@@ -2,30 +2,35 @@
 
 namespace Formwork\Languages;
 
+use InvalidArgumentException;
+
+/**
+ * Manages the available, default and current languages of the site
+ */
 class Languages
 {
     /**
      * Array containing available languages
      */
-    protected LanguageCollection $available;
+    protected readonly LanguageCollection $available;
 
     /**
-     * Default language code
+     * Default language
      */
     protected ?Language $default = null;
 
     /**
-     * Current language code
+     * Current language
      */
     protected ?Language $current = null;
 
     /**
-     * Requested language code
+     * Requested language
      */
     protected ?Language $requested = null;
 
     /**
-     * Preferred language code
+     * Preferred language
      */
     protected ?Language $preferred = null;
 
@@ -46,7 +51,7 @@ class Languages
     }
 
     /**
-     * Get available languages
+     * Get the available languages
      */
     public function available(): LanguageCollection
     {
@@ -54,7 +59,7 @@ class Languages
     }
 
     /**
-     * Get default language code
+     * Get the default language
      */
     public function default(): ?Language
     {
@@ -62,7 +67,7 @@ class Languages
     }
 
     /**
-     * Get current language code
+     * Get the current language
      */
     public function current(): ?Language
     {
@@ -70,7 +75,19 @@ class Languages
     }
 
     /**
-     * Get requested language code
+     * Set the current language from the code of an available one
+     *
+     * @throws InvalidArgumentException If the language is not available
+     *
+     * @since 3.0.0
+     */
+    public function setCurrent(string $code): void
+    {
+        $this->current = $this->available->get($code) ?? throw new InvalidArgumentException(sprintf('Unavailable language "%s"', $code));
+    }
+
+    /**
+     * Get the requested language
      */
     public function requested(): ?Language
     {
@@ -78,7 +95,7 @@ class Languages
     }
 
     /**
-     * Get preferred language code
+     * Get the preferred language
      */
     public function preferred(): ?Language
     {
@@ -86,7 +103,7 @@ class Languages
     }
 
     /**
-     * Return whether current language is the default
+     * Check if the current language is the default one
      */
     public function isDefault(): bool
     {
@@ -94,7 +111,7 @@ class Languages
     }
 
     /**
-     * Return if there are multiple languages available
+     * Check if there are multiple languages available
      */
     public function hasMultiple(): bool
     {

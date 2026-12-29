@@ -64,9 +64,11 @@ page.routable.description: Routable pages are accessible from their address
 page.slug: Slug
 page.slug.suggestion: letters, numbers and dashes only
 page.status: Status
-page.status.notPublished: Not published
+page.status.description: Drafts are not visible in the site. Scheduled pages are visible only between the publish and the unpublish date, which have no effect on the other pages
+page.status.draft: Draft
 page.status.published: Published
-page.status.published.description: Published pages are visible in the site and accessible from their address
+page.status.scheduled: Scheduled
+page.status.unknown: Unknown status
 page.summary: Summary
 page.tags: Tags
 page.template: Template
@@ -84,10 +86,6 @@ plugin.status.enabled: Enabled
 plugin.title: Title
 plugin.version: Version
 site.advanced: Advanced options
-site.advanced.aliases: Aliases
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Site route aliases to map custom URIs to specific pages
-site.advanced.aliases.route: Route
 site.advanced.metadata: HTML metadata
 site.advanced.metadata.content: Content
 site.advanced.metadata.description: HTML metadata to add as `<meta>` tags in the pages `<head>`, such as OpenGraph properties for social media previews
@@ -97,25 +95,18 @@ site.info.author: Author
 site.info.description: Description
 site.info.language: Language
 site.info.title: Title
+site.languages: Languages
+site.languages.availableLanguages: Available languages
+site.languages.availableLanguages.noLanguages: No languages
+site.languages.preferredLanguage: Use browser preferred language
 site.maintenance: Maintenance
-site.maintenance.enabled: Maintenance mode
-site.maintenance.enabled.disabled: Disabled
-site.maintenance.enabled.enabled: Enabled
+site.maintenance.enabled: Enable maintenance mode
 site.maintenance.page: Maintenance page
 site.pages: Pages
 site.pages.defaultTemplate: Default template
 site.pages.taxonomies: Taxonomies
 site.pages.taxonomies.description: Taxonomies for organizing pages, to be used in template controllers to filter pages
 site.pages.taxonomies.noTaxonomies: No taxonomies
-site.statistics: Statistics
-site.statistics.enabled: Track page visits
-site.statistics.enabled.disabled: Disabled
-site.statistics.enabled.enabled: Enabled
-site.statistics.trackLocalhost: Track visits from localhost
-site.statistics.trackLocalhost.disabled: Disabled
-site.statistics.trackLocalhost.enabled: Enabled
-site.statistics.visitsDelay: Visits delay
-site.statistics.visitsDelay.description: Delay between visits from the same user to the same page to be counted as different
 upload.error: Cannot upload file. %s.
 upload.error.alreadyExists: A file with the same name already exists
 upload.error.cannotMoveToDestination: Failed to move uploaded file to destination
@@ -131,6 +122,8 @@ upload.error.noTemp: Missing a temporary folder
 upload.error.partial: The uploaded file was only partially uploaded
 upload.error.phpExtension: File upload stopped by extension
 upload.error.size: The uploaded file exceeds the maximum file size
+user.cannotChangeEmail.alreadyUsed: Cannot change the user email, the address is already associated with an account
+user.cannotCreate.alreadyExists: Cannot create user, a user with the same name already exists
 user.colorScheme: Color scheme
 user.colorScheme.auto: Auto
 user.colorScheme.dark: Dark
@@ -147,12 +140,3 @@ user.role.editor: Editor
 user.role.user: User
 user.user: User
 user.username: Username
-zip.error.alreadyExists: The archive already exists
-zip.error.cannotOpen: Cannot open the archive
-zip.error.cannotRead: Cannot read the archive
-zip.error.inconsistentArchive: Inconsistent archive
-zip.error.invalidArgument: Invalid argument
-zip.error.memoryFailure: Memory failure
-zip.error.notFound: Archive not found
-zip.error.notZipArchive: Not a ZIP archive
-zip.error.unspecified: Unspecified error

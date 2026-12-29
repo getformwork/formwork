@@ -64,9 +64,11 @@ page.routable.description: As páginas roteáveis são acessíveis a partir do s
 page.slug: Slug
 page.slug.suggestion: letras, números e hifens apenas
 page.status: Estado
-page.status.notPublished: Não publicado
+page.status.description: Os rascunhos não são visíveis no site. As páginas agendadas são visíveis apenas entre a data de publicação e a de cancelamento da publicação, que não têm efeito nas outras páginas
+page.status.draft: Rascunho
 page.status.published: Publicado
-page.status.published.description: As páginas publicadas são visíveis no site e acessíveis a partir do seu endereço
+page.status.scheduled: Agendado
+page.status.unknown: Estado desconhecido
 page.summary: Resumo
 page.tags: Tags
 page.template: Template
@@ -84,10 +86,6 @@ plugin.status.enabled: Ativado
 plugin.title: Título
 plugin.version: Versão
 site.advanced: Opções avançadas
-site.advanced.aliases: Aliases
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Aliases de rotas do site para mapear URIs personalizadas para páginas específicas
-site.advanced.aliases.route: Rota
 site.advanced.metadata: Metadados HTML
 site.advanced.metadata.content: Conteúdo
 site.advanced.metadata.description: Metadados HTML para adicionar como etiquetas `<meta>` no `<head>` das páginas, como propriedades OpenGraph para pré-visualizações nas redes sociais
@@ -97,25 +95,18 @@ site.info.author: Autor
 site.info.description: Descrição
 site.info.language: Idiomas
 site.info.title: Título
+site.languages: Idiomas
+site.languages.availableLanguages: Idiomas disponiveis
+site.languages.availableLanguages.noLanguages: Sem idiomas
+site.languages.preferredLanguage: Use o idioma preferido do browser
 site.maintenance: Manutenção
-site.maintenance.enabled: Modo de manutenção
-site.maintenance.enabled.disabled: Desativado
-site.maintenance.enabled.enabled: Ativado
+site.maintenance.enabled: Ativar o modo de manutenção
 site.maintenance.page: Página de manutenção
 site.pages: Páginas
 site.pages.defaultTemplate: Template padrão
 site.pages.taxonomies: Taxonomias
 site.pages.taxonomies.description: Taxonomias para organizar páginas, usadas nos controladores de templates para filtrar páginas
 site.pages.taxonomies.noTaxonomies: Sem taxonomias
-site.statistics: Estatísticas
-site.statistics.enabled: Rastrear visitas à página
-site.statistics.enabled.disabled: Desativado
-site.statistics.enabled.enabled: Ativado
-site.statistics.trackLocalhost: Rastrear visitas de localhost
-site.statistics.trackLocalhost.disabled: Desativado
-site.statistics.trackLocalhost.enabled: Ativado
-site.statistics.visitsDelay: Atraso das visitas
-site.statistics.visitsDelay.description: Atraso entre visitas do mesmo utilizador à mesma página para serem contadas como diferentes
 upload.error: Não é possível fazer upload do ficheiro. %s.
 upload.error.alreadyExists: Já existe um ficheiro com o mesmo nome
 upload.error.cannotMoveToDestination: Falha ao mover o ficheiro enviado para o destino
@@ -131,6 +122,8 @@ upload.error.noTemp: Pasta temporária inexistente
 upload.error.partial: O ficheiro foi enviado apenas parcialmente
 upload.error.phpExtension: Envio de ficheiro interrompido por extensão
 upload.error.size: O ficheiro enviado excede o tamanho máximo permitido
+user.cannotChangeEmail.alreadyUsed: Não é possível alterar o e-mail do utilizador, o endereço já está associado a uma conta
+user.cannotCreate.alreadyExists: Não é possível criar utilizador, já existe um utilizador com o mesmo nome
 user.colorScheme: Esquema de cores
 user.colorScheme.auto: Auto
 user.colorScheme.dark: Escuro
@@ -147,12 +140,3 @@ user.role.editor: Editor
 user.role.user: Utilizador
 user.user: Utilizador
 user.username: Nome do utilizador
-zip.error.alreadyExists: O ficheiro já existe
-zip.error.cannotOpen: Erro de abertura do ficheiro
-zip.error.cannotRead: Erro de leitura do ficheiro
-zip.error.inconsistentArchive: Ficheiro inconsistente
-zip.error.invalidArgument: Argumento inválido
-zip.error.memoryFailure: Falha de memória
-zip.error.notFound: Ficheiro não encontrado
-zip.error.notZipArchive: Não é um ficheiro ZIP
-zip.error.unspecified: Erro não especificado

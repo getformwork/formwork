@@ -1,19 +1,19 @@
 <?php
 
-namespace Formwork\Tests\Unit\Services\Loaders;
+namespace Formwork\Tests\Unit\Translations;
 
 use Formwork\Config\Config;
+use Formwork\CoreServiceProvider;
 use Formwork\Services\Container;
-use Formwork\Services\Loaders\TranslationsServiceLoader;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesTempDirectory;
 use Formwork\Translations\Translations;
 use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversClass(TranslationsServiceLoader::class)]
+#[CoversClass(CoreServiceProvider::class)]
 #[UsesTempDirectory]
-final class TranslationsServiceLoaderTest extends TestCase
+final class TranslationsServiceTest extends TestCase
 {
     private string $systemPath;
 
@@ -80,9 +80,9 @@ final class TranslationsServiceLoaderTest extends TestCase
         ]]], resolved: true);
 
         $container = new Container();
+        new CoreServiceProvider()->register($container);
         $container->define(Container::class, $container);
         $container->define(Config::class, $config);
-        $container->define(Translations::class)->loader(TranslationsServiceLoader::class);
 
         return $container;
     }

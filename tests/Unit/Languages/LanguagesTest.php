@@ -6,6 +6,7 @@ use Formwork\Languages\Language;
 use Formwork\Languages\LanguageCollection;
 use Formwork\Languages\Languages;
 use Formwork\Tests\TestCase;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(Languages::class)]
@@ -34,7 +35,7 @@ final class LanguagesTest extends TestCase
 
     public function testSingleLanguageIsNotMultiple(): void
     {
-        $this->assertFalse((new Languages(['available' => ['en']]))->hasMultiple());
+        $this->assertFalse(new Languages(['available' => ['en']])->hasMultiple());
     }
 
     public function testDefaultLanguageIsResolvedFromTheAvailableOnes(): void
@@ -60,6 +61,18 @@ final class LanguagesTest extends TestCase
         $this->assertSame('it', $languages->current()?->code());
         $this->assertSame('en', $languages->default()?->code());
         $this->assertFalse($languages->isDefault());
+    }
+
+    public function testCurrentLanguageCanBeChangedToAnAvailableOne(): void
+    {
+        $languages = new Languages(['available' => ['en', 'it'], 'default' => 'en']);
+        $languages->setCurrent('it');
+
+        $this->assertSame('it', $languages->current()?->code());
+        $this->assertSame('en', $languages->default()?->code());
+
+        $this->expectException(InvalidArgumentException::class);
+        $languages->setCurrent('fr');
     }
 
     public function testRequestedAndPreferredLanguagesAreResolved(): void

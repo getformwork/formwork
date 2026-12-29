@@ -4,6 +4,9 @@ namespace Formwork\Languages;
 
 use Stringable;
 
+/**
+ * Represents a language with its code, name and native name
+ */
 class Language implements Stringable
 {
     /**
@@ -17,7 +20,7 @@ class Language implements Stringable
     protected ?string $nativeName = null;
 
     public function __construct(
-        protected string $code,
+        protected readonly string $code,
     ) {
         if (LanguageCodes::hasCode($code)) {
             $this->name = LanguageCodes::codeToName($code);
@@ -31,7 +34,7 @@ class Language implements Stringable
     }
 
     /**
-     * Get language code
+     * Get the language code
      */
     public function code(): string
     {
@@ -39,7 +42,7 @@ class Language implements Stringable
     }
 
     /**
-     * Get language name
+     * Get the language name
      */
     public function name(): ?string
     {
@@ -47,7 +50,7 @@ class Language implements Stringable
     }
 
     /**
-     * Get language native name
+     * Get the language native name
      */
     public function nativeName(): ?string
     {

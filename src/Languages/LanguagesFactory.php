@@ -6,7 +6,10 @@ use Formwork\Http\Request;
 use Formwork\Services\Container;
 use Formwork\Utils\Str;
 
-final class LanguagesFactory
+/**
+ * Creates the languages of the site from the configuration and the current request
+ */
+final readonly class LanguagesFactory
 {
     public function __construct(
         private Container $container,
@@ -20,13 +23,14 @@ final class LanguagesFactory
      */
     public function make(array $config): Languages
     {
-        ['available' => $available, 'httpPreferred' => $httpPreferred] = $config;
+        // Language codes are case insensitive and always written in lowercase in the names of the content files
+        $available = array_map(strtolower(...), $config['available']);
 
-        if (preg_match('~^/(' . implode('|', array_map(preg_quote(...), $available)) . ')/~i', $this->request->uri(), $matches)) {
+        if (preg_match('~^/(' . implode('|', array_map(preg_quote(...), $available)) . ')(?:[/?]|$)~i', $this->request->uri(), $matches)) {
             $requested = $current = strtolower($matches[1]);
         }
 
-        if ($httpPreferred) {
+        if ($config['httpPreferred']) {
             $languages = $this->request->languages();
             foreach (array_keys($languages) as $code) {
                 // Try candidates: full code and base language
@@ -43,7 +47,7 @@ final class LanguagesFactory
 
         return $this->container->build(Languages::class, ['options' => [
             'available' => $available,
-            'default'   => $config['default'] ?? $available[0] ?? null,
+            'default'   => isset($config['default']) ? strtolower($config['default']) : $available[0] ?? null,
             'current'   => $current ?? null,
             'requested' => $requested ?? null,
             'preferred' => $preferred ?? null,

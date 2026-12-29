@@ -64,9 +64,11 @@ page.routable.description: Yönlendirilebilir sayfalar adreslerinden erişilebil
 page.slug: Slug
 page.slug.suggestion: yalnızca harfler, sayılar ve tireler
 page.status: Durum
-page.status.notPublished: Yayınlanmamış
+page.status.description: Taslaklar sitede görünmez. Zamanlanmış sayfalar yalnızca yayın tarihi ile yayından kaldırma tarihi arasında görünür; bu tarihler diğer sayfaları etkilemez
+page.status.draft: Taslak
 page.status.published: Yayınlanmış
-page.status.published.description: Yayınlanmış sayfalar sitede görünür ve adreslerinden erişilebilir
+page.status.scheduled: Zamanlanmış
+page.status.unknown: Bilinmeyen durum
 page.summary: Özet
 page.tags: Etiketler
 page.template: Şablon
@@ -84,10 +86,6 @@ plugin.status.enabled: Etkin
 plugin.title: Başlık
 plugin.version: Sürüm
 site.advanced: Gelişmiş ayarlar
-site.advanced.aliases: Takma adlar
-site.advanced.aliases.alias: Takma ad
-site.advanced.aliases.description: Belirli sayfalara özel URI'leri yönlendirmek için site yolu takma adları
-site.advanced.aliases.route: Yol
 site.advanced.metadata: HTML meta verileri
 site.advanced.metadata.content: İçerik
 site.advanced.metadata.description: Sayfaların `<head>` bölümüne eklenecek HTML meta verileri, sosyal medya önizlemeleri için OpenGraph gibi özellikler dahil
@@ -97,25 +95,18 @@ site.info.author: Yazar
 site.info.description: Açıklama
 site.info.language: Dil
 site.info.title: Başlık
+site.languages: Diller
+site.languages.availableLanguages: Mevcut diller
+site.languages.availableLanguages.noLanguages: Dil yok
+site.languages.preferredLanguage: Tarayıcı tercih edilen dili kullan
 site.maintenance: Bakım
-site.maintenance.enabled: Bakım modu
-site.maintenance.enabled.disabled: Devre dışı
-site.maintenance.enabled.enabled: Etkin
+site.maintenance.enabled: Bakım modunu etkinleştir
 site.maintenance.page: Bakım sayfası
 site.pages: Sayfalar
 site.pages.defaultTemplate: Varsayılan şablon
 site.pages.taxonomies: Sınıflandırmalar
 site.pages.taxonomies.description: Sayfaları düzenlemek için sınıflandırmalar, controller'larda filtreleme için kullanılabilir
 site.pages.taxonomies.noTaxonomies: Sınıflandırma yok
-site.statistics: İstatistikler
-site.statistics.enabled: Sayfa ziyaretlerini takip et
-site.statistics.enabled.disabled: Devre dışı
-site.statistics.enabled.enabled: Etkin
-site.statistics.trackLocalhost: Localhost ziyaretlerini takip et
-site.statistics.trackLocalhost.disabled: Devre dışı
-site.statistics.trackLocalhost.enabled: Etkin
-site.statistics.visitsDelay: Ziyaret gecikmesi
-site.statistics.visitsDelay.description: Aynı kullanıcının aynı sayfayı ziyaret etmesinin farklı ziyaret olarak sayılması için gereken zaman
 upload.error: Dosya yüklenemedi. %s.
 upload.error.alreadyExists: Aynı isimde bir dosya zaten mevcut
 upload.error.cannotMoveToDestination: Dosya hedef klasöre taşınamadı
@@ -131,6 +122,8 @@ upload.error.noTemp: Geçici klasör eksik
 upload.error.partial: Dosya yalnızca kısmen yüklendi
 upload.error.phpExtension: PHP uzantısı yüklemeyi durdurdu
 upload.error.size: Dosya izin verilen maksimum boyutu aşıyor
+user.cannotChangeEmail.alreadyUsed: Kullanıcının e-postası değiştirilemiyor, adres başka bir hesapta kullanılıyor
+user.cannotCreate.alreadyExists: Kullanıcı oluşturulamıyor, aynı isimde bir kullanıcı zaten mevcut
 user.colorScheme: Renk şeması
 user.colorScheme.auto: Otomatik
 user.colorScheme.dark: Koyu
@@ -147,12 +140,3 @@ user.role.editor: Editör
 user.role.user: Kullanıcı
 user.user: Kullanıcı
 user.username: Kullanıcı adı
-zip.error.alreadyExists: Arşiv zaten mevcut
-zip.error.cannotOpen: Arşiv açılamıyor
-zip.error.cannotRead: Arşiv okunamıyor
-zip.error.inconsistentArchive: Tutarsız arşiv
-zip.error.invalidArgument: Geçersiz argüman
-zip.error.memoryFailure: Bellek hatası
-zip.error.notFound: Arşiv bulunamadı
-zip.error.notZipArchive: ZIP arşivi değil
-zip.error.unspecified: Belirtilmemiş hata

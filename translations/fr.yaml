@@ -64,9 +64,11 @@ page.routable.description: Les pages routables sont accessibles depuis leur adre
 page.slug: Slug
 page.slug.suggestion: lettres, chiffres et tirets seulement
 page.status: Statut
-page.status.notPublished: Brouillon
+page.status.description: Les brouillons ne sont pas visibles sur le site. Les pages programmées ne sont visibles qu’entre la date de publication et la date de péremption, qui n’ont pas d’effet sur les autres pages
+page.status.draft: Brouillon
 page.status.published: Publié
-page.status.published.description: Les pages publiées sont visibles sur le site et accessibles depuis leur adresse
+page.status.scheduled: Programmé
+page.status.unknown: Statut inconnu
 page.summary: Résumé
 page.tags: Tags
 page.template: Modèle
@@ -84,10 +86,6 @@ plugin.status.enabled: Activé
 plugin.title: Titre
 plugin.version: Version
 site.advanced: Options avancées
-site.advanced.aliases: Alias
-site.advanced.aliases.alias: Alias
-site.advanced.aliases.description: Alias de routes du site pour associer des URI personnalisées à des pages spécifiques
-site.advanced.aliases.route: Route
 site.advanced.metadata: Métadonnées HTML
 site.advanced.metadata.content: Contenu
 site.advanced.metadata.description: Métadonnées HTML à ajouter comme balises `<meta>` dans le `<head>` des pages, par exemple les propriétés OpenGraph pour les aperçus sur les réseaux sociaux
@@ -97,25 +95,18 @@ site.info.author: Auteur
 site.info.description: Description
 site.info.language: Langue
 site.info.title: Titre
+site.languages: Langues
+site.languages.availableLanguages: Langues disponibles
+site.languages.availableLanguages.noLanguages: Aucune langue
+site.languages.preferredLanguage: Utiliser la langue préférée du navigateur
 site.maintenance: Maintenance
-site.maintenance.enabled: Mode de maintenance
-site.maintenance.enabled.disabled: Désactivé
-site.maintenance.enabled.enabled: Activé
+site.maintenance.enabled: Activer le mode de maintenance
 site.maintenance.page: Page de maintenance
 site.pages: Pages
 site.pages.defaultTemplate: Modèle (template) par défaut
 site.pages.taxonomies: Taxonomies
 site.pages.taxonomies.description: Taxonomies pour organiser les pages, à utiliser dans les contrôleurs de modèles pour filtrer les pages
 site.pages.taxonomies.noTaxonomies: Aucune taxonomie
-site.statistics: Statistiques
-site.statistics.enabled: Suivre les visites de la page
-site.statistics.enabled.disabled: Désactivé
-site.statistics.enabled.enabled: Activé
-site.statistics.trackLocalhost: Suivre les visites depuis localhost
-site.statistics.trackLocalhost.disabled: Désactivé
-site.statistics.trackLocalhost.enabled: Activé
-site.statistics.visitsDelay: Délai des visites
-site.statistics.visitsDelay.description: Délai entre les visites du même utilisateur sur la même page pour qu'elles soient comptées comme distinctes
 upload.error: Impossible de télécharger le fichier. %s.
 upload.error.alreadyExists: Un fichier du même nom existe déjà
 upload.error.cannotMoveToDestination: Impossible de déplacer le fichier téléchargé vers la destination
@@ -131,6 +122,8 @@ upload.error.noTemp: Absence du dossier temporaire
 upload.error.partial: Le fichier envoyé n’a été que partiellement téléversé
 upload.error.phpExtension: Téléversement du fichier arrêté par extension
 upload.error.size: Le fichier téléversé dépasse la taille de fichier maximale
+user.cannotChangeEmail.alreadyUsed: Impossible de modifier l’e-mail de l’utilisateur, l’adresse est déjà associée à un compte
+user.cannotCreate.alreadyExists: Impossible de créer l’utilisateur, un utilisateur portant le même nom existe déjà
 user.colorScheme: Schéma de couleur
 user.colorScheme.auto: Auto
 user.colorScheme.dark: Foncé
@@ -147,12 +140,3 @@ user.role.editor: Éditeur
 user.role.user: Utilisateur
 user.user: Utilisateur
 user.username: Nom d’utilisateur
-zip.error.alreadyExists: L’archive existe déjà
-zip.error.cannotOpen: Impossible d’ouvrir l’archive
-zip.error.cannotRead: Impossible de lire l’archive
-zip.error.inconsistentArchive: Archive incohérente
-zip.error.invalidArgument: Argument invalide
-zip.error.memoryFailure: Défaillance de la mémoire
-zip.error.notFound: Archive non trouvée
-zip.error.notZipArchive: N’est pas une archive ZIP
-zip.error.unspecified: Erreur non spécifiée

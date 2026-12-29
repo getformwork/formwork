@@ -7,27 +7,32 @@ use Formwork\Parsers\Yaml;
 use Formwork\Utils\FileSystem;
 use InvalidArgumentException;
 
+/**
+ * Loads the translations of all languages and retrieves them
+ */
 class Translations
 {
     /**
-     * Translation objects storage
+     * Translations already created by language code
      *
      * @var array<string, Translation>
      */
-    protected array $storage = [];
+    protected array $translations = [];
 
     /**
+     * Paths of the translation files by language code
+     *
      * @var array<string, list<string>>
      */
-    protected array $data = [];
+    protected array $paths = [];
 
     /**
-     * Current translation
+     * Language code of the current translation
      */
-    protected Translation $current;
+    protected ?string $current = null;
 
     public function __construct(
-        protected Config $config,
+        protected readonly Config $config,
     ) {}
 
     /**
@@ -37,13 +42,14 @@ class Translations
     {
         if (FileSystem::isReadable($path) && FileSystem::extension($path) === 'yaml') {
             $code = FileSystem::name($path);
-            $this->data[$code][] = $path;
-            unset($this->storage[$code]);
+            $this->paths[$code][] = $path;
+            // Any translation can use the strings of the loaded file through the fallback
+            $this->translations = [];
         }
     }
 
     /**
-     * Load translation files from a path
+     * Load the translation files from a path
      */
     public function loadFromPath(string $path): void
     {
@@ -53,15 +59,17 @@ class Translations
     }
 
     /**
-     * Return whether a translation matching the given code is available
+     * Check if a translation with the given code is available
      */
     public function has(string $code): bool
     {
-        return isset($this->data[$code]);
+        return isset($this->paths[$code]);
     }
 
     /**
-     * Get a translation from code
+     * Get a translation by code
+     *
+     * @param bool $fallbackIfInvalid Whether to get the fallback translation if the code is not available
      *
      * @throws InvalidArgumentException If the translation code is invalid and fallback is not requested
      */
@@ -74,13 +82,13 @@ class Translations
             throw new InvalidArgumentException(sprintf('Invalid translation code "%s"', $code));
         }
 
-        if (isset($this->storage[$code])) {
-            return $this->storage[$code];
+        if (isset($this->translations[$code])) {
+            return $this->translations[$code];
         }
 
         $data = [];
 
-        foreach ($this->data[$code] as $file) {
+        foreach ($this->paths[$code] as $file) {
             /**
              * @var array<string, list<string>|string>
              */
@@ -93,13 +101,14 @@ class Translations
             $translation->setFallback($this->getFallback());
         }
 
-        return $this->storage[$code] = $translation;
+        return $this->translations[$code] = $translation;
     }
 
     /**
-     * Get multiple translations from an array of codes
+     * Get multiple translations by code
      *
      * @param list<string> $codes
+     * @param bool         $fallbackIfInvalid Whether to get the fallback translation for the codes which are not available
      *
      * @throws InvalidArgumentException If any of the translation codes is invalid and fallback is not requested
      *
@@ -117,7 +126,7 @@ class Translations
     }
 
     /**
-     * Get all loaded translations
+     * Get all the loaded translations
      *
      * @return array<string, Translation>
      *
@@ -125,25 +134,25 @@ class Translations
      */
     public function getAll(): array
     {
-        return $this->getMultiple(array_keys($this->data));
+        return $this->getMultiple(array_keys($this->paths));
     }
 
     /**
-     * Set current translation from language code
+     * Set the current translation from a language code
      */
     public function setCurrent(string $code): void
     {
-        $this->current = $this->get($code, true);
+        $this->current = $code;
     }
 
     /**
-     * Get current translation
+     * Get the current translation
      *
      * @throws InvalidArgumentException If the fallback translation code is invalid
      */
     public function getCurrent(): Translation
     {
-        return $this->current ?? $this->getFallback();
+        return $this->current !== null ? $this->get($this->current, true) : $this->getFallback();
     }
 
     /**
