@@ -1,29 +1,27 @@
 <?php
 
-namespace Formwork\Tests\Unit\Pages\Traits;
+namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\Site;
 use Formwork\Pages\Page;
-use Formwork\Pages\Traits\PageTraversal;
+use Formwork\Pages\Pages;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Pages\BuildsPageSites;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-#[CoversTrait(PageTraversal::class)]
+#[CoversClass(Page::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class PageTraversalTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
-    private Site $site;
+    private Pages $pages;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->site = $this->siteFromFiles([
+        $this->pages = $this->pagesFromFiles([
             '1-first/page.md'                 => "---\ntitle: First\n---\n",
             '2-second/page.md'                => "---\ntitle: Second\n---\n",
             '2-second/1-child-a/page.md'      => "---\ntitle: Child A\n---\n",
@@ -33,10 +31,11 @@ final class PageTraversalTest extends TestCase
         ]);
     }
 
-    public function testParentOfTopLevelPagesIsTheSite(): void
+    public function testPagesOfTheFirstLevelHaveNoParent(): void
     {
-        $this->assertSame($this->site, $this->page('/first')->parent());
-        $this->assertTrue($this->page('/first')->hasParent());
+        $this->assertNull($this->page('/first')->parent());
+        $this->assertFalse($this->page('/first')->hasParent());
+        $this->assertFalse($this->page('/first')->hasAncestors());
     }
 
     public function testParentOfNestedPagesIsThePageContainingThem(): void
@@ -44,23 +43,19 @@ final class PageTraversalTest extends TestCase
         $this->assertSame($this->page('/second'), $this->page('/second/child-a')->parent());
     }
 
-    public function testSiteHasNoParent(): void
-    {
-        $this->assertNull($this->site->parent());
-        $this->assertFalse($this->site->hasParent());
-    }
-
-    public function testIsParentOfAndIsChildOf(): void
+    public function testOnlyTheDirectParentIsTheParentOfAPage(): void
     {
         $page = $this->page('/second');
-        $child = $this->page('/second/child-a');
+        $child = $this->page('/second/child-b');
+        $deep = $this->page('/second/child-b/deep');
 
+        $this->assertTrue($child->hasParent());
         $this->assertTrue($page->isParentOf($child));
         $this->assertTrue($child->isChildOf($page));
         $this->assertFalse($child->isParentOf($page));
         $this->assertFalse($page->isChildOf($child));
-        $this->assertTrue($this->site->isParentOf($page));
-        $this->assertFalse($this->site->isParentOf($child), 'Only direct parents count');
+        $this->assertFalse($page->isParentOf($deep));
+        $this->assertFalse($deep->isChildOf($page));
     }
 
     public function testChildrenAreDirectDescendantsInFilesystemOrder(): void
@@ -83,6 +78,7 @@ final class PageTraversalTest extends TestCase
 
         $this->assertEqualsCanonicalizing(['/second/child-a/', '/second/child-b/', '/second/child-b/deep/'], $descendants);
         $this->assertTrue($this->page('/second')->hasDescendants());
+        $this->assertTrue($this->page('/third')->descendants()->isEmpty());
         $this->assertFalse($this->page('/third')->hasDescendants());
     }
 
@@ -92,37 +88,36 @@ final class PageTraversalTest extends TestCase
 
         $this->assertTrue($page->isDescendantOf($this->page('/second/child-b')));
         $this->assertTrue($page->isDescendantOf($this->page('/second')));
-        $this->assertTrue($page->isDescendantOf($this->site));
         $this->assertFalse($page->isDescendantOf($this->page('/first')));
         $this->assertFalse($page->isDescendantOf($page));
         $this->assertFalse($this->page('/second')->isDescendantOf($page));
     }
 
-    public function testAncestorsAreOrderedFromTheClosestToTheSite(): void
-    {
-        $ancestors = $this->page('/second/child-b/deep')->ancestors();
-
-        $this->assertSame(
-            [$this->page('/second/child-b'), $this->page('/second'), $this->site],
-            $ancestors->values(),
-        );
-    }
-
-    public function testIsAncestorOf(): void
+    public function testIsAncestorOfFollowsTheWholeChain(): void
     {
         $page = $this->page('/second');
         $deep = $this->page('/second/child-b/deep');
 
+        $this->assertTrue($deep->hasAncestors());
         $this->assertTrue($page->isAncestorOf($deep));
-        $this->assertTrue($this->site->isAncestorOf($deep));
         $this->assertFalse($deep->isAncestorOf($page));
         $this->assertFalse($page->isAncestorOf($page));
         $this->assertFalse($this->page('/first')->isAncestorOf($deep));
     }
 
-    public function testLevelCountsTheAncestorsIncludingTheSite(): void
+    public function testAncestorsAreOrderedFromTheClosest(): void
     {
-        $this->assertSame(0, $this->site->level());
+        $ancestors = $this->page('/second/child-b/deep')->ancestors();
+
+        $this->assertSame(
+            [$this->page('/second/child-b'), $this->page('/second')],
+            $ancestors->values(),
+        );
+        $this->assertTrue($this->page('/second')->ancestors()->isEmpty());
+    }
+
+    public function testLevelStartsFromOne(): void
+    {
         $this->assertSame(1, $this->page('/first')->level());
         $this->assertSame(2, $this->page('/second/child-a')->level());
         $this->assertSame(3, $this->page('/second/child-b/deep')->level());
@@ -133,8 +128,15 @@ final class PageTraversalTest extends TestCase
         $siblings = $this->page('/second')->siblings();
 
         $this->assertSame(['/first/', '/third/'], array_values($siblings->everyItem()->route()->toArray()));
-        $this->assertTrue($this->page('/second')->hasSiblings());
         $this->assertFalse($this->page('/second')->siblings()->contains($this->page('/second')));
+    }
+
+    public function testSiblingsHaveTheSameParent(): void
+    {
+        $this->assertTrue($this->page('/second')->hasSiblings());
+        $this->assertTrue($this->page('/second/child-a')->isSiblingOf($this->page('/second/child-b')));
+        $this->assertFalse($this->page('/first')->isSiblingOf($this->page('/second/child-a')));
+        $this->assertFalse($this->page('/first')->isSiblingOf($this->page('/first')));
     }
 
     public function testInclusiveSiblingsContainThePageItself(): void
@@ -144,19 +146,13 @@ final class PageTraversalTest extends TestCase
 
     public function testOnlyChildrenHaveNoSiblings(): void
     {
-        $site = $this->siteFromFiles(['only/page.md' => "---\ntitle: Only\n---\n"]);
+        $pages = $this->pagesFromFiles(['only/page.md' => "---\ntitle: Only\n---\n"]);
 
-        $page = $this->pageAt($site, '/only');
+        $page = $this->pageAt($pages, '/only');
+        $this->assertTrue($page->siblings()->isEmpty());
         $this->assertFalse($page->hasSiblings());
         $this->assertNull($page->previousSibling());
         $this->assertNull($page->nextSibling());
-    }
-
-    public function testSiblingsAreRelatedOnlyWithinTheSameParent(): void
-    {
-        $this->assertFalse($this->page('/first')->isSiblingOf($this->page('/second/child-a')));
-        $this->assertTrue($this->page('/second/child-a')->isSiblingOf($this->page('/second/child-b')));
-        $this->assertFalse($this->page('/first')->isSiblingOf($this->page('/first')));
     }
 
     public function testIndexIsThePositionAmongSiblings(): void
@@ -191,15 +187,8 @@ final class PageTraversalTest extends TestCase
         $this->assertNull($this->page('/second/child-b')->nextSibling());
     }
 
-    public function testSiteIsTheRootOfTheTree(): void
-    {
-        $this->assertSame(['/first/', '/second/', '/third/'], array_values($this->site->children()->everyItem()->route()->toArray()));
-        $this->assertCount(6, $this->site->descendants());
-        $this->assertFalse($this->site->hasAncestors());
-    }
-
     private function page(string $route): Page
     {
-        return $this->pageAt($this->site, $route);
+        return $this->pageAt($this->pages, $route);
     }
 }

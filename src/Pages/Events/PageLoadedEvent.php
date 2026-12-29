@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
+ * Dispatched when a page has been loaded
+ *
  * @since 2.3.0
  */
 class PageLoadedEvent extends Event

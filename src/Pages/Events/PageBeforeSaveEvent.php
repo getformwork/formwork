@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
+ * Dispatched before a page is saved
+ *
  * @since 2.3.0
  */
 class PageBeforeSaveEvent extends Event

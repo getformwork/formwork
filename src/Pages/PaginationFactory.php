@@ -2,21 +2,31 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\App;
+use Formwork\Collections\AbstractCollection;
 use Formwork\Router\Router;
+use Formwork\Site;
 
-final class PaginationFactory
+/**
+ * Creates the pagination of page collections
+ */
+final readonly class PaginationFactory
 {
     public function __construct(
-        private App $app,
+        private Site $site,
         private Router $router,
     ) {}
 
     /**
      * Create a new Pagination instance
+     *
+     * @param AbstractCollection<mixed> $collection
+     * @param int                       $currentPage Current page number. If there is no such page the nearest one is used
      */
-    public function make(PageCollection $pageCollection, int $length): Pagination
+    public function make(AbstractCollection $collection, int $length, int $currentPage = 1): Pagination
     {
-        return new Pagination($pageCollection, $length, $this->app->site(), $this->router);
+        $pagination = new Pagination($collection, max(0, $length), $this->site, $this->router);
+        $pagination->setCurrentPage(max(1, min($currentPage, $pagination->pages())));
+
+        return $pagination;
     }
 }

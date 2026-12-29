@@ -1,15 +1,22 @@
 <?php
 
-namespace Formwork\Pages\Traits;
+namespace Formwork\Pages;
 
-use Formwork\Cms\Site;
+use Formwork\Collections\AbstractCollection;
+use Formwork\Collections\Pagination as BasePagination;
 use Formwork\Router\Route;
 use Formwork\Router\Router;
+use Formwork\Site;
 use Formwork\Utils\Str;
 use RuntimeException;
 use UnexpectedValueException;
 
-trait PaginationUri
+/**
+ * Splits a page collection into numbered pages and builds their URIs
+ *
+ * @extends BasePagination<mixed>
+ */
+class Pagination extends BasePagination
 {
     /**
      * Route param used to get the pagination page
@@ -22,16 +29,6 @@ trait PaginationUri
     protected static string $routeSuffix = '.pagination';
 
     /**
-     * Site instance
-     */
-    protected Site $site;
-
-    /**
-     * Router instance
-     */
-    protected Router $router;
-
-    /**
      * Base route (without the pagination)
      */
     protected Route $baseRoute;
@@ -42,7 +39,21 @@ trait PaginationUri
     protected Route $paginationRoute;
 
     /**
+     * @param AbstractCollection<mixed> $collection
+     */
+    public function __construct(
+        AbstractCollection $collection,
+        int $length,
+        protected Site $site,
+        protected Router $router,
+    ) {
+        parent::__construct($collection, $length);
+    }
+
+    /**
      * Get the route of the given pagination page
+     *
+     * @throws UnexpectedValueException If the pagination has no such page
      */
     public function route(int $pageNumber): string
     {
@@ -92,7 +103,7 @@ trait PaginationUri
     }
 
     /**
-     * Get the route of the last page
+     * Get the URI of the last page
      */
     public function lastPageUri(): string
     {
@@ -100,7 +111,7 @@ trait PaginationUri
     }
 
     /**
-     * Get the route of the next pagination page
+     * Get the route of the previous pagination page
      */
     public function previousPageRoute(): string
     {
@@ -108,7 +119,7 @@ trait PaginationUri
     }
 
     /**
-     * Get the URI of the next pagination page
+     * Get the URI of the previous pagination page
      */
     public function previousPageUri(): string
     {
@@ -133,6 +144,8 @@ trait PaginationUri
 
     /**
      * Get the base route (without pagination)
+     *
+     * @throws RuntimeException If there is no current route or the base route is not defined
      */
     protected function baseRoute(): Route
     {
@@ -146,6 +159,11 @@ trait PaginationUri
 
         $routeName = Str::removeEnd($this->router->current()->getName(), static::$routeSuffix);
 
+        // Pages may be displayed by a route which has no pagination, like their preview in the panel
+        if (!$this->router->routes()->has($routeName . static::$routeSuffix) && $this->router->params()->has('page')) {
+            $routeName = 'page';
+        }
+
         if (($baseRoute = $this->router->routes()->get($routeName)) === null) {
             throw new RuntimeException(sprintf('Cannot generate pagination routes, base route "%s" is not defined', $routeName));
         }
@@ -155,6 +173,8 @@ trait PaginationUri
 
     /**
      * Get the pagination route (with the pagination page)
+     *
+     * @throws RuntimeException If the pagination route is not defined
      */
     protected function paginationRoute(): Route
     {

@@ -2,60 +2,58 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
+use Formwork\Content\Model;
 use Formwork\Data\Attributes\Getter;
 use Formwork\Data\Attributes\Setter;
 use Formwork\Data\Exceptions\InvalidValueException;
-use Formwork\Files\File;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Files\FileCollection;
 use Formwork\Files\FileFactory;
+use Formwork\Http\Exceptions\ResponseException;
 use Formwork\Http\ResponseStatus;
 use Formwork\Languages\Language;
 use Formwork\Languages\Languages;
+use Formwork\Metadata\Metadata;
 use Formwork\Metadata\MetadataCollection;
-use Formwork\Model\Model;
-use Formwork\Pages\Events\PageAfterDeleteEvent;
-use Formwork\Pages\Events\PageAfterDuplicateEvent;
-use Formwork\Pages\Events\PageAfterSaveEvent;
-use Formwork\Pages\Events\PageBeforeDeleteEvent;
-use Formwork\Pages\Events\PageBeforeDuplicateEvent;
-use Formwork\Pages\Events\PageBeforeSaveEvent;
 use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Events\PageRenderEvent;
-use Formwork\Pages\Traits\PageStatus;
-use Formwork\Pages\Traits\PageTraversal;
-use Formwork\Pages\Traits\PageUid;
-use Formwork\Pages\Traits\PageUri;
-use Formwork\Parsers\Yaml;
+use Formwork\Pages\Exceptions\PageNotFoundException;
+use Formwork\Pages\Status\PageStatuses;
+use Formwork\Pages\Store\ContentFile;
+use Formwork\Site;
 use Formwork\Templates\Template;
 use Formwork\Utils\Arr;
-use Formwork\Utils\Date;
 use Formwork\Utils\FileSystem;
 use Formwork\Utils\Path;
 use Formwork\Utils\Str;
 use Formwork\Utils\Uri;
-use ReflectionClass;
+use Formwork\View\Exceptions\RenderingException;
+use LogicException;
 use RuntimeException;
 use Stringable;
-use UnexpectedValueException;
 
+/**
+ * Represents a page with its fields, content, files and children
+ *
+ * @phpstan-import-type PageContent from Pages
+ */
 class Page extends Model implements Stringable
 {
-    use PageStatus;
-    use PageTraversal;
-    use PageUid;
-    use PageUri;
+    /**
+     * Status of the pages which are never published
+     */
+    public const string PAGE_STATUS_DRAFT = 'draft';
 
     /**
-     * Page `published` status
+     * Status of the pages which are always published
      */
     public const string PAGE_STATUS_PUBLISHED = 'published';
 
     /**
-     * Page `not published` status
+     * Status of the pages which are published only between `publishDate` and `unpublishDate`
      */
-    public const string PAGE_STATUS_NOT_PUBLISHED = 'notPublished';
+    public const string PAGE_STATUS_SCHEDULED = 'scheduled';
 
     /**
      * Page num regex
@@ -72,21 +70,9 @@ class Page extends Model implements Stringable
     protected const array IGNORED_FIELD_NAMES = ['content', 'slug', 'template', 'parent'];
 
     /**
-     * Ignored field types on frontmatter generation
-     *
-     * @var list<string>
-     */
-    protected const array IGNORED_FIELD_TYPES = ['upload'];
-
-    /**
      * Slug regex
      */
     protected const string SLUG_REGEX = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/i';
-
-    /**
-     * Datetime format used for page numbering with `date` mode
-     */
-    protected const string DATE_NUM_FORMAT = 'Ymd';
 
     /**
      * Page path
@@ -114,12 +100,28 @@ class Page extends Model implements Stringable
     protected ?int $num = null;
 
     /**
+     * Page uid (unique identifier)
+     *
+     * @final
+     */
+    protected string $uid;
+
+    /**
      * Page content file
      */
     protected ?ContentFile $contentFile = null;
 
     /**
+     * Frontmatter of the content file, which always has a status
+     *
+     * @var array<string, mixed>
+     */
+    protected array $frontmatter = [];
+
+    /**
      * Page last modified time
+     *
+     * @final
      */
     protected int $lastModifiedTime;
 
@@ -147,6 +149,8 @@ class Page extends Model implements Stringable
 
     /**
      * Page files
+     *
+     * @final
      */
     protected FileCollection $files;
 
@@ -158,29 +162,71 @@ class Page extends Model implements Stringable
     protected ResponseStatus $responseStatus;
 
     /**
-     * Page loading state
+     * Parent page, `null` for the pages of the first level or `false` if not determined yet
+     */
+    protected Page|false|null $parent = false;
+
+    /**
+     * Collection of page children
+     *
+     * @final
+     */
+    protected PageCollection $children;
+
+    /**
+     * Collection of page descendants
+     *
+     * @final
+     */
+    protected PageCollection $descendants;
+
+    /**
+     * Collection of page ancestors
+     *
+     * @final
+     */
+    protected PageCollection $ancestors;
+
+    /**
+     * Collection of page siblings
+     *
+     * @final
+     */
+    protected PageCollection $siblings;
+
+    /**
+     * Collection of page siblings containing the page itself
+     *
+     * @final
+     */
+    protected PageCollection $inclusiveSiblings;
+
+    /**
+     * Whether the page has been loaded
      */
     protected bool $loaded = false;
 
     /**
-     * Reference to the site
+     * Whether the page is being rendered
      */
-    protected Site $site;
+    private bool $rendering = false;
 
     /**
      * @param array<string, mixed> $data
+     * @param Pages|null           $pages   Pages which the page belongs to, or `null` for the ones of the application
+     * @param PageContent|null     $content Content read by `Pages`, or `null` if the page is new
      */
     public function __construct(
         array $data,
         ?App $app = null,
+        protected ?Pages $pages = null,
+        ?array $content = null,
     ) {
         if ($app !== null) {
             $this->app = $app;
         }
 
-        $this->setMultiple($data);
-
-        $this->load();
+        $this->load($data, $content);
     }
 
     public function __toString(): string
@@ -188,236 +234,125 @@ class Page extends Model implements Stringable
         return (string) ($this->title() ?? $this->slug());
     }
 
-    public function __call(string $name, array $arguments): mixed
+    public static function defaults(): array
     {
-        if (method_exists($this, $name) && str_starts_with($name, 'set')) {
-            trigger_error(sprintf('Calling page setter methods directly is deprecated since Formwork 2.3.0. Use $page->set(\'%s\', $value) instead of $page->%s($value)', strtolower(Str::after($name, 'set')), $name), E_USER_DEPRECATED);
-            return $this->{$name}(...$arguments);
-        }
-        return parent::__call($name, $arguments);
-    }
-
-    /**
-     * Return site
-     */
-    #[Getter]
-    public function site(): Site
-    {
-        return $this->site ??= $this->app()->site();
-    }
-
-    /**
-     * Set site
-     */
-    #[Setter]
-    public function setSite(Site $site): void
-    {
-        if (isset($this->site)) {
-            throw new RuntimeException('Site already set for the page');
-        }
-        $this->site = $site;
-    }
-
-    /**
-     * Return page default data
-     *
-     * @return array<string, mixed>
-     */
-    public function defaults(): array
-    {
-        $defaults = [
-            'published'      => true,
+        return [
+            'status'         => self::PAGE_STATUS_PUBLISHED,
             'publishDate'    => null,
             'unpublishDate'  => null,
             'routable'       => true,
             'listed'         => true,
-            'searchable'     => true,
             'cacheable'      => true,
-            'orderable'      => true,
-            'allowChildren'  => true,
-            'canonicalRoute' => null,
+            'routes'         => [],
             'headers'        => [],
             'responseStatus' => 200,
             'metadata'       => [],
             'taxonomy'       => [],
             'content'        => '',
         ];
-
-        // Merge with scheme default field values
-        $defaults = Arr::override($defaults, Arr::undot($this->scheme()->defaults()));
-
-        // If the page doesn't have a route, by default it won't be routable nor cacheable
-        if ($this->route() === null) {
-            $defaults['routable'] = false;
-            $defaults['cacheable'] = false;
-        }
-
-        // If the page doesn't have a num, by default it won't be listed
-        if ($this->num() === null) {
-            $defaults['listed'] = false;
-        }
-
-        // If the page doesn't have a num or numbering is `date`, by default it won't be orderable
-        if ($this->num() === null || $this->scheme->options()->get('num') === 'date') {
-            $defaults['orderable'] = false;
-        }
-
-        // If the page scheme disables children, by default it won't allow children
-        if ($this->scheme()->options()->get('children') === false) {
-            $defaults['allowChildren'] = false;
-        }
-
-        return $defaults;
     }
 
     /**
-     * Save page contents and move files if needed
+     * Get the site
+     */
+    #[Getter]
+    public function site(): Site
+    {
+        return $this->app()->site();
+    }
+
+    /**
+     * Save the page, moving its files if needed
      *
-     * @param string|null $language Language code to save the page in
+     * @param string|null $language Code of the language to save the page in, or `null` for the one of the page
      *
-     * @throws UnexpectedValueException If parent or parent content path is missing
-     * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
+     * @throws InvalidValueException If the language is invalid or a page with the same route already exists
+     * @throws ValidationException   If a modified value, or any value if the page is new, is not valid
+     *
+     * @see Pages::save()
      */
     public function save(?string $language = null): void
     {
-        $this->app()->events()->dispatch(new PageBeforeSaveEvent($this));
-
-        $this->write($language, copy: false);
-
-        $this->app()->events()->dispatch(new PageAfterSaveEvent($this));
+        $this->pages()->save($this, $language);
     }
 
     /**
-     * Duplicate the page
+     * Duplicate the page with its files, only in the language it is saved in
      *
      * @param array<string, mixed> $with     Data to override in the duplicated page
-     * @param string|null          $language Language code to duplicate the page in
+     * @param string|null          $language Code of the language to save the page in, or `null` for the one of the page
      *
-     * @throws UnexpectedValueException If parent or parent content path is missing
-     * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
+     * @throws RuntimeException      If the page is not duplicable
+     * @throws InvalidValueException If the language is invalid or a page with the same route already exists
      *
-     * @since 2.2.0
+     * @see Pages::duplicate()
      */
-    public function duplicate(array $with = [], ?string $language = null): Page
+    public function duplicate(array $with = [], ?string $language = null): self
     {
-        if (!$this->isDuplicable()) {
-            throw new RuntimeException('Cannot duplicate a non-duplicable page');
-        }
-
-        $this->app()->events()->dispatch(new PageBeforeDuplicateEvent($this, $with));
-
-        $duplicatePage = clone $this;
-
-        // Generate a unique slug by checking for existing copies
-        $baseSlug = $this->slug();
-        $newSlug = "{$baseSlug}-copy";
-        $counter = 1;
-
-        if ($this->parent() !== null) {
-            // Retrieve a fresh collection of sibling pages to ensure the new slug is unique
-            // `$this->parent()->children()` is cached and may not include recently added pages
-            $slugs = $this->site()
-                ->retrievePages((string) $this->parent()->contentPath())
-                ->everyItem()
-                ->slug();
-
-            while ($slugs->contains($newSlug)) {
-                $counter++;
-                $newSlug = "{$baseSlug}-copy-{$counter}";
-            }
-        }
-
-        $duplicatePage->setMultiple([
-            'path'           => null,
-            'canonicalRoute' => null,
-            'slug'           => $newSlug,
-            ...$with,
-        ]);
-
-        $duplicatePage->write($language, copy: true);
-
-        $this->app()->events()->dispatch(new PageAfterDuplicateEvent($this, $duplicatePage));
-
-        return $duplicatePage;
+        return $this->pages()->duplicate($this, $with, $language);
     }
 
     /**
-     * Delete the page
+     * Delete the page with its files
      *
-     * @since 2.2.1
-     *
-     * @param bool $allLanguages Whether to delete all language versions of the page
+     * @param bool $allLanguages Whether to delete the page in all the languages, instead of only in its own if there are more
      *
      * @throws RuntimeException If the page is not deletable
+     *
+     * @see Pages::delete()
      */
     public function delete(bool $allLanguages = false): void
     {
-        if (!$this->isDeletable()) {
-            throw new RuntimeException('Cannot delete a non-deletable page');
-        }
-
-        $this->app()->events()->dispatch(new PageBeforeDeleteEvent($this));
-
-        if ($this->contentPath() !== null) {
-            // Delete just the content file only if there are more than one language
-            if ($this->contentFile() !== null && !$allLanguages && count($this->languages()->available()) > 1) {
-                FileSystem::delete($this->contentFile()->path());
-            } else {
-                FileSystem::delete($this->contentPath(), recursive: true);
-            }
-        }
-
-        $this->app()->events()->dispatch(new PageAfterDeleteEvent($this));
+        $this->pages()->delete($this, $allLanguages);
     }
 
     /**
-     * Render page to string
+     * Render the page to a string
+     *
+     * @throws RenderingException    If the template cannot be rendered
+     * @throws RenderingException    If the page is already being rendered
+     * @throws PageNotFoundException If the controller of the template does not find what it needs and the error page cannot be displayed
+     * @throws ResponseException     If the controller of the template returns a response
      */
     public function render(): string
     {
-        $vars = [];
-
-        $this->app()->events()->dispatch(new PageRenderEvent($this, $vars));
-
-        return $this->template()->render(['page' => $this, ...$vars]);
-    }
-
-    /**
-     * Reload the page from disk
-     *
-     * This method completely resets all page properties and reconstructs
-     * the page by re-reading from disk. This ensures the page state matches
-     * the file system after external changes (e.g., file uploads).
-     *
-     * After calling reload(), the page's internal fields ($this->fields) are
-     * recreated and populated with fresh data from disk.
-     *
-     * @param array<string, mixed> $data Additional data to merge during reconstruction
-     *
-     * @throws RuntimeException If the page has not been loaded yet
-     *
-     * @internal
-     */
-    public function reload(array $data = []): void
-    {
-        if (!$this->hasLoaded()) {
-            throw new RuntimeException('Unable to reload, the page has not been loaded yet');
+        if ($this->rendering) {
+            throw new RenderingException(sprintf('Recursion in the rendering of the page "%s"', $this->route()));
         }
 
-        $app = $this->app ?? null;
+        $vars = [];
+        $isCurrent = $this->isCurrent();
 
-        $path = $this->path;
-        $site = $this->site ?? null;
+        $this->rendering = true;
 
-        $data = [...compact('site', 'path'), ...$data];
+        try {
+            $this->app()->events()->dispatch(new PageRenderEvent($this, $vars));
 
-        $this->resetProperties();
+            $vars = ['page' => $this, ...$vars];
 
-        $this->__construct($data, $app);
+            try {
+                $controllerVars = $this->template()->loadController($vars);
+            } catch (PageNotFoundException $e) {
+                if (!$isCurrent || $this->isErrorPage()) {
+                    throw $e;
+                }
+
+                return $this->site()->setCurrentPage($this->pages()->error())->render();
+            }
+
+            $currentPage = $this->site()->currentPage();
+
+            // The controller, or a listener of the event, may have changed the current page
+            return $isCurrent && $currentPage !== null && $currentPage !== $this
+                ? $currentPage->render()
+                : $this->template()->render($vars, $controllerVars);
+        } finally {
+            $this->rendering = false;
+        }
     }
 
     /**
-     * Get page path
+     * Get the page path
      */
     #[Getter]
     public function path(): ?string
@@ -426,7 +361,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page relative path
+     * Get the page relative path
      */
     #[Getter]
     public function relativePath(): ?string
@@ -435,23 +370,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return page content path
-     */
-    public function contentPath(): ?string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Return page content relative path
-     */
-    public function contentRelativePath(): ?string
-    {
-        return $this->relativePath;
-    }
-
-    /**
-     * Get page route
+     * Get the page route
      */
     #[Getter]
     public function route(): ?string
@@ -460,18 +379,34 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get the canonical page URI, or `null` if not available
+     * Get the page canonical route, or `null` if it is not set
      */
     #[Getter]
     public function canonicalRoute(): ?string
     {
-        return empty($this->data['canonicalRoute'])
-            ? null
-            : Path::normalize($this->data['canonicalRoute']);
+        $route = $this->rawValue('routes.canonical');
+
+        return is_string($route) && $route !== '' ? Path::normalize(Str::wrap($route, '/')) : null;
     }
 
     /**
-     * Get page slug
+     * Return a URI relative to the page
+     */
+    public function uri(string $path = '', bool|string $includeLanguage = true): string
+    {
+        return $this->site()->uri(Path::join([$this->canonicalRoute() ?? (string) $this->route(), $path]), $includeLanguage);
+    }
+
+    /**
+     * Get the page absolute URI
+     */
+    public function absoluteUri(string $path = '', bool|string $includeLanguage = true): string
+    {
+        return Uri::resolveRelative($this->uri($path, $includeLanguage), $this->app()->request()->absoluteUri());
+    }
+
+    /**
+     * Get the page slug
      */
     #[Getter]
     public function slug(): ?string
@@ -480,7 +415,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page num
+     * Get the page number
      */
     #[Getter]
     public function num(): ?int
@@ -494,16 +429,31 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return page icon
+     * Get the page unique identifier
+     */
+    #[Getter]
+    public function uid(): string
+    {
+        if (isset($this->uid)) {
+            return $this->uid;
+        }
+
+        $id = $this->relativePath() ?: spl_object_hash($this);
+
+        return $this->uid = Str::chunk(substr(hash('sha256', $id), 0, 32), 8, '-');
+    }
+
+    /**
+     * Get the page icon
      */
     #[Getter]
     public function icon(): string
     {
-        return $this->data['icon'] ?? $this->scheme()->options()->get('icon', 'page');
+        return $this->rawValue('icon') ?? $this->scheme()->options()->get('icon', 'page');
     }
 
     /**
-     * Get page filename
+     * Get the page content file
      */
     #[Getter]
     public function contentFile(): ?ContentFile
@@ -512,7 +462,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page template
+     * Get the page template
      */
     #[Getter]
     public function template(): Template
@@ -521,7 +471,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page last modified time
+     * Get the page last modified time
      */
     #[Getter]
     public function lastModifiedTime(): ?int
@@ -538,7 +488,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page language
+     * Get the page language
      */
     #[Getter]
     public function language(): ?Language
@@ -547,7 +497,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page languages
+     * Get the page languages
      */
     #[Getter]
     public function languages(): Languages
@@ -556,7 +506,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page metadata
+     * Get the page metadata
      */
     #[Getter]
     public function metadata(): MetadataCollection
@@ -566,12 +516,16 @@ class Page extends Model implements Stringable
         }
 
         $metadata = $this->site()->metadata()->clone();
-        $metadata->setMultiple($this->data['metadata']);
+
+        $defaults = Arr::reject($this->scheme()->defaultValues(), static fn(mixed $value): bool => $value === null);
+        $metadata->setMultiple(Arr::undot($defaults)['metadata'] ?? []);
+        $metadata->setMultiple($this->rawValue('metadata') ?? []);
+
         return $this->metadata = $metadata;
     }
 
     /**
-     * Get page taxonomy
+     * Get the page taxonomy
      *
      * @return array<string, list<string>>
      *
@@ -580,11 +534,11 @@ class Page extends Model implements Stringable
     #[Getter]
     public function taxonomy(): array
     {
-        return $this->data['taxonomy'];
+        return $this->rawValue('taxonomy') ?? [];
     }
 
     /**
-     * Get page HTTP response status
+     * Get the page HTTP response status
      */
     #[Getter]
     public function responseStatus(): ResponseStatus
@@ -594,13 +548,10 @@ class Page extends Model implements Stringable
         }
 
         // Normalize response status
-        $this->responseStatus = ResponseStatus::fromCode((int) $this->data['responseStatus']);
+        $this->responseStatus = ResponseStatus::fromCode((int) ($this->rawValue('responseStatus') ?? ResponseStatus::OK->code()));
 
         // Get a default 404 Not Found status for the error page
-        if (
-            $this->isErrorPage() && $this->responseStatus() === ResponseStatus::OK
-            && $this->contentFile === null
-        ) {
+        if ($this->responseStatus === ResponseStatus::OK && $this->isErrorPage()) {
             $this->responseStatus = ResponseStatus::NotFound;
         }
 
@@ -608,16 +559,25 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Get page files
+     * Get the page files
      */
     #[Getter]
     public function files(): FileCollection
     {
-        return $this->files;
+        if (isset($this->files)) {
+            return $this->files;
+        }
+
+        if ($this->path === null) {
+            return $this->files = new FileCollection();
+        }
+
+        return $this->files = $this->app()->getService(FileFactory::class)
+            ->makeFromDirectory($this->path, $this->app()->config()->getString('system.pages.content.extension'));
     }
 
     /**
-     * Return all page images
+     * Get all the page images
      */
     #[Getter(export: false)]
     public function images(): FileCollection
@@ -626,7 +586,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page videos
+     * Get all the page videos
      */
     #[Getter(export: false)]
     public function videos(): FileCollection
@@ -635,7 +595,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page audios
+     * Get all the page audio files
      *
      * @since 2.3.6
      */
@@ -646,25 +606,244 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return all page media files (images, videos, and audios)
+     * Get all the page media files (images, videos and audio files)
      */
     #[Getter(export: false)]
     public function media(): FileCollection
     {
-        return $this->files()->filterBy('type', fn(string $type) => in_array($type, ['image', 'video', 'audio'], true));
+        return $this->files()->filterBy('type', 'in', ['image', 'video', 'audio']);
     }
 
     /**
-     * Return whether the page has loaded
+     * Get the parent page, or `null` for the pages of the first level
      */
-    #[Getter(key: 'loaded')]
-    public function hasLoaded(): bool
+    #[Getter]
+    public function parent(): ?Page
     {
-        return $this->loaded;
+        if ($this->parent !== false) {
+            return $this->parent;
+        }
+
+        if ($this->relativePath() === null) {
+            return null;
+        }
+
+        $parentRoute = Path::dirname((string) $this->route());
+
+        return $this->parent = $parentRoute !== '/' ? $this->pages()->find($parentRoute . '/') : null;
     }
 
     /**
-     * Return whether the page has a content file
+     * Check if the page has a parent page
+     */
+    public function hasParent(): bool
+    {
+        return $this->parent() !== null;
+    }
+
+    /**
+     * Check if the page is the parent of the given one
+     */
+    public function isParentOf(Page $page): bool
+    {
+        return $page->parent() === $this;
+    }
+
+    /**
+     * Get the children pages
+     */
+    #[Getter]
+    public function children(): PageCollection
+    {
+        if (isset($this->children)) {
+            return $this->children;
+        }
+
+        if ($this->relativePath() === null) {
+            return $this->children = $this->app()->getService(PageCollectionFactory::class)->make([]);
+        }
+
+        return $this->children = $this->pages()->childrenOf($this);
+    }
+
+    /**
+     * Check if the page has children
+     */
+    public function hasChildren(): bool
+    {
+        return !$this->children()->isEmpty();
+    }
+
+    /**
+     * Check if the page is a child of the given one
+     */
+    public function isChildOf(Page $page): bool
+    {
+        return $this->parent() === $page;
+    }
+
+    /**
+     * Get the descendant pages
+     */
+    #[Getter]
+    public function descendants(): PageCollection
+    {
+        if (isset($this->descendants)) {
+            return $this->descendants;
+        }
+
+        if ($this->relativePath() === null) {
+            return $this->descendants = $this->app()->getService(PageCollectionFactory::class)->make([]);
+        }
+
+        $descendants = [];
+
+        foreach ($this->children() as $route => $child) {
+            $descendants += [$route => $child, ...$child->descendants()->toArray()];
+        }
+
+        return $this->descendants = $this->app()->getService(PageCollectionFactory::class)->make($descendants);
+    }
+
+    /**
+     * Check if the page has descendants
+     */
+    public function hasDescendants(): bool
+    {
+        return !$this->descendants()->isEmpty();
+    }
+
+    /**
+     * Check if the page is a descendant of the given one
+     */
+    public function isDescendantOf(Page $page): bool
+    {
+        return $this->ancestors()->contains($page);
+    }
+
+    /**
+     * Get the ancestor pages
+     */
+    #[Getter]
+    public function ancestors(): PageCollection
+    {
+        if (isset($this->ancestors)) {
+            return $this->ancestors;
+        }
+
+        $ancestors = [];
+
+        $page = $this;
+
+        while (($parent = $page->parent()) !== null) {
+            $ancestors[$parent->route() ?? ''] = $parent;
+            $page = $parent;
+        }
+
+        return $this->ancestors = $this->app()->getService(PageCollectionFactory::class)->make($ancestors);
+    }
+
+    /**
+     * Check if the page has ancestors
+     */
+    public function hasAncestors(): bool
+    {
+        return !$this->ancestors()->isEmpty();
+    }
+
+    /**
+     * Check if the page is an ancestor of the given one
+     */
+    public function isAncestorOf(Page $page): bool
+    {
+        return $page->isDescendantOf($this);
+    }
+
+    /**
+     * Get the sibling pages
+     */
+    #[Getter]
+    public function siblings(): PageCollection
+    {
+        return $this->siblings ?? ($this->siblings = $this->inclusiveSiblings()->without($this));
+    }
+
+    /**
+     * Check if the page has siblings
+     */
+    public function hasSiblings(): bool
+    {
+        return !$this->siblings()->isEmpty();
+    }
+
+    /**
+     * Check if the page is a sibling of the given one
+     */
+    public function isSiblingOf(Page $page): bool
+    {
+        return $page->siblings()->contains($this);
+    }
+
+    /**
+     * Get the page and its siblings
+     */
+    #[Getter]
+    public function inclusiveSiblings(): PageCollection
+    {
+        if (isset($this->inclusiveSiblings)) {
+            return $this->inclusiveSiblings;
+        }
+
+        if ($this->relativePath() === null) {
+            return $this->inclusiveSiblings = $this->app()->getService(PageCollectionFactory::class)->make([$this->route() ?? '' => $this]);
+        }
+
+        return $this->inclusiveSiblings = $this->parent()?->children() ?? $this->pages()->childrenOf(null);
+    }
+
+    /**
+     * Get the previous sibling of the page
+     *
+     * @return Page|null Previous page, or `null` if the page is the first
+     */
+    public function previousSibling(): ?Page
+    {
+        /** @var ?Page */
+        return $this->inclusiveSiblings()->nth($this->index() - 1);
+    }
+
+    /**
+     * Get the next sibling of the page
+     *
+     * @return Page|null Next page, or `null` if the page is the last
+     */
+    public function nextSibling(): ?Page
+    {
+        /** @var ?Page */
+        return $this->inclusiveSiblings()->nth($this->index() + 1);
+    }
+
+    /**
+     * Get the index of the page among its siblings
+     *
+     * @throws RuntimeException If the page is not among its siblings
+     */
+    public function index(): int
+    {
+        return $this->inclusiveSiblings()->indexOf($this)
+            ?? throw new RuntimeException('Unexpected missing of self');
+    }
+
+    /**
+     * Get the page level in the hierarchy, which is `1` for the pages of the first level
+     */
+    public function level(): int
+    {
+        return $this->ancestors()->count() + 1;
+    }
+
+    /**
+     * Check if the page has a content file
      */
     public function hasContentFile(): bool
     {
@@ -672,7 +851,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page content data is empty
+     * Check if the page content data is empty
      */
     public function isEmpty(): bool
     {
@@ -680,52 +859,58 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is published
+     * Get the name of the page status, as written in the content file
      */
-    public function isPublished(): bool
+    public function status(): string
     {
-        return $this->status() === self::PAGE_STATUS_PUBLISHED;
+        $status = $this->rawValue('status');
+
+        return is_string($status) ? $status : '';
     }
 
     /**
-     * Return whether the page is site
+     * Check if the page is published at the moment
+     *
+     * Pages with an unknown status are not published, e.g. if the plugin which added it has been removed
      */
-    public function isSite(): bool
+    #[Getter(export: false)]
+    public function published(): bool
     {
-        return false;
+        $pageStatuses = $this->app()->getService(PageStatuses::class);
+
+        return $pageStatuses->isPublished($this->status(), $pageStatuses->schedule($this->rawValue('publishDate'), $this->rawValue('unpublishDate')));
     }
 
     /**
-     * Return whether the page is the index page
+     * Check if the page is the index page
      */
     public function isIndexPage(): bool
     {
-        return $this === $this->site()->indexPage();
+        return $this->route === Str::wrap($this->app()->config()->getString('system.pages.index'), '/');
     }
 
     /**
-     * Return whether the page is the error page
+     * Check if the page is the error page
      */
     public function isErrorPage(): bool
     {
-        return $this === $this->site()->errorPage();
+        return $this->route === Str::wrap($this->app()->config()->getString('system.pages.error'), '/');
     }
 
     /**
-     * Return whether the page is index or error page
+     * Check if the page is locked
      *
-     * @since 2.3.0
+     * Only the index and error pages are locked
+     *
+     * @since 3.0.0
      */
-    public function isIndexOrErrorPage(): bool
+    public function isLocked(): bool
     {
-        if ($this->isIndexPage()) {
-            return true;
-        }
-        return $this->isErrorPage();
+        return $this->isIndexPage() || $this->isErrorPage();
     }
 
     /**
-     * Return whether this is the currently active page
+     * Check if the page is the one being displayed
      */
     public function isCurrent(): bool
     {
@@ -733,15 +918,44 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the page is deletable
+     * Check if the page scheme allows children
+     *
+     * @since 3.0.0
      */
-    public function isDeletable(): bool
+    #[Getter(export: false)]
+    public function allowsChildren(): bool
     {
-        return !$this->hasChildren() && !$this->isIndexOrErrorPage();
+        return $this->scheme()->options()->get('children') !== false;
     }
 
     /**
-     * Return whether the page is duplicable
+     * Check if the page can be reordered among its siblings
+     *
+     * Only pages with a number can be reordered, if allowed by both their scheme and the parent one
+     *
+     * @since 3.0.0
+     */
+    public function isOrderable(): bool
+    {
+        $levelOptions = ($this->parent() ?? $this->pages())->scheme()->options();
+
+        return $this->num() !== null
+            && $this->scheme()->options()->get('orderable', true)
+            && $levelOptions->get('children.sort', []) === []
+            && $levelOptions->get('children.orderable', true);
+    }
+
+    /**
+     * Check if the page is deletable
+     */
+    public function isDeletable(): bool
+    {
+        // Subpages skipped because of an error are not among the children, but they would be deleted too
+        return !$this->hasChildren() && !$this->isLocked() && !$this->hasSkippedChildren();
+    }
+
+    /**
+     * Check if the page is duplicable
      *
      * @since 2.2.0
      */
@@ -751,156 +965,95 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Return whether the slug is editable
+     * Get the frontmatter to write when saving the page
      *
-     * @deprecated since 2.3.0 Use `!$this->isIndexOrErrorPage()` instead
+     * @internal
+     *
+     * @since 3.0.0
      */
-    public function isSlugEditable(): bool
+    public function toStoredData(): array
     {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.3.0. Use !$page->isIndexOrErrorPage() instead.', __METHOD__), E_USER_DEPRECATED);
-        return !$this->isIndexOrErrorPage();
+        $data = [...parent::toStoredData(), 'status' => $this->status()];
+
+        foreach (self::IGNORED_FIELD_NAMES as $name) {
+            unset($data[$name]);
+        }
+
+        return $data;
     }
 
     /**
-     * Return whether the slug is readonly
+     * Consider the current values as saved
      *
-     * @deprecated since 2.3.0 Use `$this->isIndexOrErrorPage()` instead
+     * @internal
+     *
+     * @since 3.0.0
+     *
+     * @param PageContent|null $content Content just written, or `null` if nothing has changed
      */
-    public function isSlugReadonly(): bool
+    public function markAsSaved(?array $content = null): void
     {
-        trigger_error(sprintf('%s() is deprecated since Formwork 2.3.0. Use $page->isIndexOrErrorPage() instead.', __METHOD__), E_USER_DEPRECATED);
-        return $this->isIndexOrErrorPage();
+        $this->modified = [];
+
+        if ($content === null) {
+            return;
+        }
+
+        $this->language = $content['language'] !== null ? new Language($content['language']) : null;
+        $this->data = [];
+
+        $this->applyContent($content);
+
+        // These values are determined again when needed
+        unset(
+            $this->files,
+            $this->metadata,
+            $this->responseStatus,
+            $this->lastModifiedTime,
+            $this->uid,
+            $this->children,
+            $this->descendants,
+            $this->ancestors,
+            $this->siblings,
+            $this->inclusiveSiblings,
+        );
     }
 
     /**
-     * Load page from disk and initialize fields
+     * Load the page from the content read by `Pages`, if it is not new
      *
      * Data loading order (later sources override earlier ones):
-     * 1. Page defaults (includes field defaults)
-     * 2. Data passed to constructor
-     * 3. Content file frontmatter
-     * 4. Transient runtime keys (content, slug, template, parent)
+     * 1. Data passed to constructor
+     * 2. Content file frontmatter
+     * 3. Transient runtime keys (content, slug, template, parent)
+     *
+     * Default values are not part of the data, they are used by `get()` in place of the missing ones
      *
      * No validation occurs during load to allow loading pages with invalid data.
-     * Validation happens when saving through `Page::write()` or setting fields
+     * Validation happens when saving through `Pages::save()`
+     *
+     * @param array<string, mixed> $data
+     * @param PageContent|null     $content
      */
-    protected function load(): void
+    protected function load(array $data, ?array $content): void
     {
-        /**
-         * @var array<string, array{path: string, filename: string, template: string}>
-         */
-        $contentFiles = [];
+        // The other values depend on the scheme, and so on the template
+        $this->template = $this->resolveTemplate($data['template'] ?? $content['template'] ?? 'default');
+        $this->scheme = $this->template->scheme();
 
-        /**
-         * @var list<File>
-         */
-        $files = [];
+        $this->setMultiple($data);
 
-        /**
-         * @var list<string>
-         */
-        $languages = [];
+        if ($content !== null) {
+            $this->modified = [];
 
-        $config = $this->app()->config();
-
-        $site = $this->site();
-
-        if ($this->path !== null && FileSystem::isDirectory($this->path, assertExists: false)) {
-            foreach (FileSystem::listFiles($this->path) as $file) {
-                $name = FileSystem::name($file);
-
-                $extension = '.' . FileSystem::extension($file);
-
-                if ($extension === $config->getString('system.pages.content.extension')) {
-                    $language = '';
-
-                    if (preg_match('/^(.+)\.([a-z]+(?:-[a-z]+)?)$/', $name, $matches)) {
-                        // Parse double extension
-                        [, $name, $language] = $matches;
-                    }
-
-                    $hasTemplate = $site->templates()->has($name);
-
-                    // Content files with a missing template are rendered with the default one,
-                    // unless there is another content file with an existing template for the same language
-                    if ($hasTemplate || !isset($contentFiles[$language])) {
-                        $contentFiles[$language] = [
-                            'path'     => FileSystem::joinPaths($this->path, $file),
-                            'filename' => $file,
-                            'template' => $hasTemplate ? $name : 'default',
-                        ];
-                        if ($language !== '' && !in_array($language, $languages, true)) {
-                            $languages[] = $language;
-                        }
-                    }
-                } else {
-                    if (str_ends_with($file, $config->getString('system.files.metadataExtension'))) {
-                        continue;
-                    }
-                    if (in_array($extension, $config->getArray('system.files.allowedExtensions', []), true)) {
-                        $files[] = $this->app()->getService(FileFactory::class)->make(FileSystem::joinPaths($this->path, $file));
-                    }
-                }
-            }
+            // The language may already be set, even if the page is not available in it yet
+            $this->language ??= $content['language'] !== null ? new Language($content['language']) : null;
         }
 
-        if (!empty($contentFiles)) {
-            // Get correct content file based on current language
-            ksort($contentFiles);
+        // The slug of new pages is obtained from the title
+        $this->slug ??= Str::slug((string) ($this->data['title'] ?? '')) ?: 'page';
 
-            // Language may already be set
-            $currentLanguage = $this->language ?? $site->languages()->current();
-
-            /**
-             * @var string
-             */
-            $key = isset($currentLanguage, $contentFiles[$currentLanguage->code()])
-                ? $currentLanguage->code()
-                : array_keys($contentFiles)[0];
-
-            // Set actual language
-            $this->language ??= $key !== '' ? new Language($key) : null;
-
-            try {
-                $this->contentFile ??= new ContentFile($contentFiles[$key]['path']);
-            } catch (UnexpectedValueException) {
-                $this->contentFile = null;
-            }
-
-            $this->template ??= $this->resolveTemplate($contentFiles[$key]['template']);
-
-            $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
-        } else {
-            $this->template ??= $this->resolveTemplate('default');
-
-            $this->scheme ??= $site->schemes()->get("pages.{$this->template}");
-        }
-
-        $defaultLanguage = in_array((string) $site->languages()->default(), $languages, true)
-            ? $site->languages()->default()
-            : null;
-
-        $this->languages ??= new Languages([
-            'available' => $languages,
-            'default'   => $defaultLanguage,
-            'current'   => $this->language,
-            'requested' => $site->languages()->requested(),
-            'preferred' => $site->languages()->preferred(),
-        ]);
-
-        $this->files ??= (new FileCollection($files))->sort();
-
-        $this->data = Arr::override(
-            $this->defaults(),
-            Arr::undot($this->data),
-            Arr::undot($this->contentFile()?->frontmatter() ?? []),
-            [
-                'content'  => $this->contentFile?->content() ?? '',
-                'slug'     => $this->slug ?? Str::slug($this->data['title'] ?? 'page'),
-                'template' => $this->template,
-                'parent'   => $this->parent() ?? $site,
-            ],
-        );
+        $this->applyContent($content);
 
         $this->loaded = true;
 
@@ -908,177 +1061,15 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Write page contents and move or copy files if needed
-     *
-     * @param string|null $language Language code to save the page in
-     * @param bool        $copy     Whether to copy the page instead of moving it
-     *
-     * @throws UnexpectedValueException If parent or parent content path is missing
-     * @throws InvalidValueException    If the language is invalid or a page with the same route already exists
-     *
-     * @since 2.2.0
+     * Get the pages which the page belongs to
      */
-    protected function write(?string $language = null, bool $copy = false): void
+    protected function pages(): Pages
     {
-        if ($this->parent() === null) {
-            throw new UnexpectedValueException('Unexpected missing parent');
-        }
-
-        if ($this->parent()->contentPath() === null) {
-            throw new UnexpectedValueException('Unexpected missing parent content path');
-        }
-
-        $config = $this->app()->config();
-
-        $language ??= $this->language();
-
-        if ($language !== null && !$this->site()->languages()->available()->has($language)) {
-            throw new InvalidValueException('Invalid page language', 'invalidLanguage');
-        }
-
-        $frontmatter = $this->getFrontmatterData();
-
-        $content = str_replace("\r\n", "\n", $this->data['content']);
-
-        $contentTemplate = $this->contentFile() !== null
-            ? Str::before(basename($this->contentFile()->path()), '.')
-            : $this->template()->name();
-
-        $this->setNum();
-
-        $contentDir = $this->num()
-            ? "{$this->num()}-{$this->slug()}"
-            : $this->slug();
-
-        $contentPath = FileSystem::joinPaths(
-            (string) $this->parent()?->contentPath(),
-            $contentDir . '/',
-        );
-
-        // The route is checked here since both the parent and the slug may have changed
-        $existingPage = $this->site()->findPage($this->parent()?->route() . $this->slug() . '/');
-
-        if ($existingPage !== null && $existingPage->contentPath() !== $this->contentPath()) {
-            throw new InvalidValueException('A page with the same route already exists', 'alreadyExists');
-        }
-
-        $differ = $contentPath !== $this->contentPath()
-            || $contentTemplate !== $this->template->name()
-            || $frontmatter !== $this->contentFile()?->frontmatter()
-            || $content !== $this->contentFile()->content()
-            || (string) $language !== (string) $this->language();
-
-        if ($differ) {
-            $filename = $this->template->name();
-
-            if ($language !== null) {
-                $filename .= ".{$language}";
-            }
-
-            $filename .= $config->getString('system.pages.content.extension');
-
-            $fileContent = Str::wrap(Yaml::encode($frontmatter), '---' . PHP_EOL) . $content;
-
-            if ($contentPath !== $this->contentPath()) {
-                if (!FileSystem::isDirectory($contentPath, assertExists: false)) {
-                    FileSystem::createDirectory($contentPath, recursive: true);
-                }
-                if ($this->contentPath() !== null) {
-                    if ($copy) {
-                        FileSystem::copyDirectory($this->contentPath(), $contentPath, overwrite: FileSystem::isEmptyDirectory($contentPath, assertExists: false));
-                    } else {
-                        FileSystem::moveDirectory($this->contentPath(), $contentPath, overwrite: FileSystem::isEmptyDirectory($contentPath, assertExists: false));
-                    }
-                }
-            } elseif ($contentTemplate !== $this->template->name() && $this->contentFile() !== null) {
-                FileSystem::delete($this->contentFile()->path());
-            }
-
-            FileSystem::write($contentPath . $filename, $fileContent);
-
-            $this->reload(['path' => $contentPath]);
-
-            if ($this->site()->contentPath() !== null) {
-                FileSystem::touch($this->site()->contentPath());
-            }
-        }
+        return $this->pages ??= $this->app()->getService(Pages::class);
     }
 
     /**
-     * Get frontmatter data for saving
-     *
-     * @return array<string, mixed>
-     */
-    protected function getFrontmatterData(): array
-    {
-        // Since `$this->data` already contains everything (including what was in the original frontmatter)
-        // we just use the previous frontmatter to retain the key order and minimize the diff when saving
-        $frontmatter = Arr::override(
-            Arr::undot(array_fill_keys(array_keys($this->contentFile()?->frontmatter() ?? []), null)),
-            Arr::undot($this->data),
-        );
-
-        // Remove ignored fields
-        foreach ($this->fields() as $field) {
-            if (in_array($field->name(), self::IGNORED_FIELD_NAMES, true)) {
-                Arr::remove($frontmatter, $field->name());
-            }
-
-            if (in_array($field->type(), self::IGNORED_FIELD_TYPES, true)) {
-                Arr::remove($frontmatter, $field->name());
-            }
-        }
-
-        // Remove default values
-        return Arr::exclude($frontmatter, $this->defaults());
-    }
-
-    /**
-     * Set page path
-     *
-     * @throws UnexpectedValueException If site path is missing
-     */
-    #[Setter]
-    protected function setPath(?string $path): void
-    {
-        if ($path === null) {
-            $this->path = null;
-            $this->relativePath = null;
-            $this->route = null;
-            $this->slug = null;
-            return;
-        }
-
-        $this->path = FileSystem::normalizePath($path . '/');
-
-        if ($this->site()->contentPath() === null) {
-            throw new UnexpectedValueException('Unexpected missing site path');
-        }
-
-        $this->relativePath = Str::prepend(Path::makeRelative($this->path, $this->site()->contentPath(), DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR);
-
-        $routePath = preg_replace('~[/\\\](\d+-)~', '/', $this->relativePath)
-            ?? throw new RuntimeException(sprintf('Replacement failed with error: %s', preg_last_error_msg()));
-
-        $this->route ??= Uri::normalize(Str::append($routePath, '/'));
-
-        $this->slug ??= basename($this->route);
-    }
-
-    /**
-     * Set the canonical page URI
-     */
-    #[Setter]
-    protected function setCanonicalRoute(?string $canonicalRoute): void
-    {
-        if ($canonicalRoute !== null) {
-            $canonicalRoute = Path::normalize($canonicalRoute);
-        }
-        $this->data['canonicalRoute'] = $canonicalRoute;
-    }
-
-    /**
-     * Set page slug
+     * Set the page slug
      *
      * @throws InvalidValueException If the slug is invalid or for index or error pages
      */
@@ -1091,67 +1082,49 @@ class Page extends Model implements Stringable
         if ($slug === $this->slug) {
             return;
         }
-        if ($this->isIndexPage() || $this->isErrorPage()) {
+        if ($this->isLocked()) {
             throw new InvalidValueException('Cannot change slug of index or error pages', 'indexOrErrorPageSlug');
         }
         $this->slug = $slug;
+        $this->data['slug'] = $slug;
     }
 
     /**
-     * Set page num
-     *
-     * If no arguments are passed, the num is set based on the current mode
+     * Set the page number
      */
     #[Setter]
-    protected function setNum(?int $num = null): void
+    protected function setNum(?int $num): void
     {
-        if (func_num_args() === 0) {
-            $num = $this->num();
-
-            $mode = $this->scheme()->options()->get('num');
-
-            if ($mode === 'date') {
-                // Integers are accepted as timestamps, since YAML parses unquoted dates as such
-                $timestamp = match (true) {
-                    is_int($this->data['publishDate'] ?? null) => $this->data['publishDate'],
-                    isset($this->data['publishDate'])          => Date::toTimestamp($this->data['publishDate'], [$this->app()->config()->getString('system.date.dateFormat'), $this->app()->config()->getString('system.date.datetimeFormat')]),
-                    default                                    => $this->contentFile()?->lastModifiedTime() ?? time(),
-                };
-                $num = (int) date(self::DATE_NUM_FORMAT, $timestamp);
-            } elseif ($this->parent() === null) {
-                $num = null;
-            } elseif ($this->contentPath() === null && $num === null) {
-                $num = 1 + (int) max([0, ...$this->parent()->children()->everyItem()->num()->values()]);
-            }
-        }
-
         $this->num = $num;
     }
 
     /**
-     * Set page parent
+     * Set the page parent
+     *
+     * Pages with an empty parent belong to the first level
      *
      * @throws InvalidValueException If the parent is invalid, is the page itself or one of its descendants
      */
     #[Setter]
-    protected function setParent(Page|Site|string $parent): void
+    protected function setParent(self|string|null $parent): void
     {
-        if ($parent === '.') {
-            $parent = $this->site();
+        if ($parent === null || $parent === '') {
+            $parent = null;
         } elseif (is_string($parent)) {
-            $parent = $this->site()->findPage($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
+            $parent = $this->pages()->find($parent) ?? throw new InvalidValueException('Invalid parent', 'invalidParent');
         }
-        if ($parent !== $this->parent() && $this->isIndexOrErrorPage()) {
+        if ($parent !== $this->parent() && $this->isLocked()) {
             throw new InvalidValueException('Cannot change parent of index or error pages', 'invalidParent');
         }
-        if ($parent === $this || ($parent instanceof Page && $parent->isDescendantOf($this))) {
+        if ($parent === $this || $parent?->isDescendantOf($this)) {
             throw new InvalidValueException('Cannot change parent to the page itself or one of its descendants', 'invalidParent');
         }
         $this->parent = $parent;
+        $this->data['parent'] = $parent;
     }
 
     /**
-     * Set page template
+     * Set the page template
      *
      * @throws InvalidValueException If the template is invalid
      */
@@ -1159,40 +1132,29 @@ class Page extends Model implements Stringable
     protected function setTemplate(Template|string $template): void
     {
         $this->template = $this->resolveTemplate($template);
-        $this->scheme = $this->site()->schemes()->get("pages.{$template}");
+        $this->scheme = $this->template->scheme();
+        $this->data['template'] = $this->template;
     }
 
     /**
-     * Set page language
+     * Set the page language
      *
-     * @throws InvalidValueException If the language is invalid
+     * The language determines the content file to load. To get the page in another language use `Pages::at()`
+     *
+     * @throws LogicException If the page is already loaded
      */
     #[Setter]
     protected function setLanguage(Language|string|null $language): void
     {
-        if ($language === null) {
-            $this->language = null;
+        if ($this->loaded) {
+            throw new LogicException('Cannot change the language of a page already loaded');
         }
 
-        if (is_string($language)) {
-            $language = new Language($language);
-        }
-
-        if (!$this->hasLoaded()) {
-            $this->language = $language;
-            return;
-        }
-
-        if ($this->languages()->current()?->code() !== ($code = $language?->code())) {
-            if ($code !== null && !$this->languages()->available()->has($code)) {
-                throw new InvalidValueException(sprintf('Invalid page language "%s"', $code), 'invalidLanguage');
-            }
-            $this->reload(['language' => $language]);
-        }
+        $this->language = is_string($language) ? new Language($language) : $language;
     }
 
     /**
-     * Set page metadata
+     * Set the page metadata, which are added to the ones of the site
      *
      * @since 2.2.0
      *
@@ -1201,34 +1163,34 @@ class Page extends Model implements Stringable
     #[Setter]
     protected function setMetadata(MetadataCollection|array $metadata): void
     {
-        if ($metadata instanceof MetadataCollection) {
-            $this->metadata = $metadata;
-            $this->data['metadata'] = $metadata->toArray();
-        } else {
-            unset($this->metadata);
-            $this->data['metadata'] = $metadata;
-        }
+        unset($this->metadata);
+
+        $this->data['metadata'] = $metadata instanceof MetadataCollection
+            ? Arr::map($metadata->toArray(), static fn(Metadata $metadata): string => $metadata->content())
+            : $metadata;
     }
 
     /**
-     * Set page taxonomy
+     * Set the page taxonomy
      *
-     * @param array<string, list<string>> $taxonomy
+     * @param array<mixed> $taxonomy
+     *
+     * @throws InvalidValueException If the taxonomy is not an array of lists of strings by name
      *
      * @since 2.2.0
      */
     #[Setter]
     protected function setTaxonomy(array $taxonomy): void
     {
-        if (!Arr::every($taxonomy, fn($terms, $taxonomyName) => is_string($taxonomyName)
-            && is_array($terms) && Arr::every($terms, fn($term) => is_string($term)))) {
+        if (!array_all($taxonomy, fn($terms, $taxonomyName) => is_string($taxonomyName)
+            && is_array($terms) && array_all($terms, fn($term) => is_string($term)))) {
             throw new InvalidValueException('Invalid taxonomy format');
         }
         $this->data['taxonomy'] = $taxonomy;
     }
 
     /**
-     * Set page HTTP response status
+     * Set the page HTTP response status
      *
      * @since 2.2.0
      */
@@ -1237,8 +1199,7 @@ class Page extends Model implements Stringable
     {
         if ($responseStatus === null) {
             // The default response status is restored, so that it is resolved again (e.g. as Not Found for the error page)
-            unset($this->responseStatus);
-            $this->data['responseStatus'] = $this->defaults()['responseStatus'];
+            unset($this->responseStatus, $this->data['responseStatus']);
             return;
         }
 
@@ -1251,23 +1212,7 @@ class Page extends Model implements Stringable
     }
 
     /**
-     * Reset page properties
-     */
-    protected function resetProperties(): void
-    {
-        $reflectionClass = new ReflectionClass($this);
-
-        foreach ($reflectionClass->getProperties() as $reflectionProperty) {
-            unset($this->{$reflectionProperty->getName()});
-
-            if ($reflectionProperty->hasDefaultValue()) {
-                $this->{$reflectionProperty->getName()} = $reflectionProperty->getDefaultValue();
-            }
-        }
-    }
-
-    /**
-     * Validate page slug helper
+     * Validate a page slug
      */
     protected function validateSlug(string $slug): bool
     {
@@ -1276,17 +1221,65 @@ class Page extends Model implements Stringable
 
     /**
      * Resolve a template from a string or Template instance
+     *
+     * @throws InvalidValueException If the template does not exist
      */
     protected function resolveTemplate(string|Template $template): Template
     {
         if (is_string($template)) {
-            $template = $this->site()->templates()->get($template);
-        }
-
-        if ($template === null) {
-            throw new InvalidValueException('Invalid page template', 'invalidTemplate');
+            return $this->app()->templates()->get($template)
+                ?? throw new InvalidValueException(sprintf('Invalid page template "%s"', $template), 'invalidTemplate');
         }
 
         return $template;
+    }
+
+    /**
+     * Set the position, the file, the languages and the data of the page from the given content
+     *
+     * @param PageContent|null $content Content read by `Pages`, or `null` if the page is new
+     */
+    private function applyContent(?array $content): void
+    {
+        if ($content !== null) {
+            $this->path = $content['path'];
+            $this->relativePath = $content['relativePath'];
+            $this->route = $content['route'];
+            $this->slug = $content['slug'];
+            $this->contentFile = $content['contentFile'];
+            $this->frontmatter = $content['frontmatter'];
+        }
+
+        $available = $content['languages'] ?? [];
+        $languages = $this->app()->languages();
+
+        $this->languages = new Languages([
+            'available' => $available,
+            'default'   => in_array((string) $languages->default(), $available, true) ? $languages->default() : null,
+            'current'   => $this->language,
+            'requested' => $languages->requested(),
+            'preferred' => $languages->preferred(),
+        ]);
+
+        $this->data = Arr::override(Arr::undot($this->data), [
+            ...$this->frontmatter,
+            'content'  => $this->contentFile?->content() ?? $this->data['content'] ?? '',
+            'slug'     => $this->slug,
+            'template' => $this->template,
+            'parent'   => $this->parent(),
+        ]);
+    }
+
+    /**
+     * Check if any of the subpages has been skipped because its content file is not valid
+     */
+    private function hasSkippedChildren(): bool
+    {
+        $path = $this->path;
+
+        return $path !== null && array_any(
+            array_keys($this->pages()->errors()),
+            static fn(string $file): bool => str_starts_with($file, $path),
+        );
     }
 }

@@ -2,11 +2,12 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Pages\Page;
 use Formwork\Pages\PageCollection;
 use Formwork\Pages\PageCollectionFactory;
+use Formwork\Pages\Pages;
+use Formwork\Site;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
@@ -14,23 +15,24 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(PageCollection::class)]
+#[CoversClass(Site::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class PageCollectionTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private const array TITLE_ONLY_WEIGHTS = ['title' => 100, 'summary' => 0, 'content' => 0, 'author' => 0, 'uri' => 0];
 
     private App $app;
 
-    private Site $fixtureSite;
+    private Pages $pages;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->app = App::instance();
-        $this->fixtureSite = $this->siteFromFixture();
+        $this->pages = $this->pagesFromFixture();
     }
 
     public function testFiltersExtractAndPaginationPreservePageCollectionType(): void
@@ -39,7 +41,7 @@ final class PageCollectionTest extends TestCase
         $blog = $this->page('/blog');
         $page->set('listed', true);
         $page->set('taxonomy', ['tags' => ['PHP', 'CMS']]);
-        $blog->set('published', false);
+        $blog->set('status', 'draft');
         $blog->set('routable', false);
         $blog->set('listed', false);
 
@@ -252,7 +254,7 @@ final class PageCollectionTest extends TestCase
 
     public function testExcludingTheParentOfAPageWithoutParentExcludesNothingElse(): void
     {
-        $page = new Page(['site' => $this->fixtureSite], $this->app);
+        $page = new Page([], $this->app, $this->pages);
         $about = $this->page('/about');
         $collection = $this->collection($about);
 
@@ -302,6 +304,21 @@ final class PageCollectionTest extends TestCase
         $this->assertSame($before, $collection->values());
     }
 
+    public function testCollectionsCanBeSortedAndFilteredInALoopOverThem(): void
+    {
+        $collection = $this->collection($this->page('/blog'), $this->page('/about'));
+
+        $results = [];
+        foreach ($collection as $route => $page) {
+            $results[$route] = [$collection->sortBy('title')->keys(), $collection->filterBy('title', $page->title())->keys()];
+        }
+
+        $this->assertSame([
+            '/blog/'  => [['/about/', '/blog/'], ['/blog/']],
+            '/about/' => [['/about/', '/blog/'], ['/about/']],
+        ], $results);
+    }
+
     public function testRelationshipFiltersPreservePageIdentityAndSourceCollection(): void
     {
         $page = $this->page('/blog');
@@ -320,7 +337,7 @@ final class PageCollectionTest extends TestCase
 
     private function page(string $route): Page
     {
-        return $this->fixtureSite->findPage($route) ?? $this->fail("Missing page {$route}");
+        return $this->pages->find($route) ?? $this->fail("Missing page {$route}");
     }
 
     private function routeOf(Page $page): string

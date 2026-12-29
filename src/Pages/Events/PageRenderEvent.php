@@ -6,6 +6,8 @@ use Formwork\Events\Event;
 use Formwork\Pages\Page;
 
 /**
+ * Dispatched before a page is rendered, with the variables passed to the template
+ *
  * @since 2.3.0
  */
 class PageRenderEvent extends Event
@@ -19,7 +21,7 @@ class PageRenderEvent extends Event
     }
 
     /**
-     * Get the rendered page
+     * Get the page being rendered
      */
     public function page(): Page
     {

@@ -2,8 +2,7 @@
 
 namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Pages\ContentFile;
+use Formwork\App;
 use Formwork\Pages\Events\PageAfterDeleteEvent;
 use Formwork\Pages\Events\PageAfterDuplicateEvent;
 use Formwork\Pages\Events\PageAfterSaveEvent;
@@ -14,10 +13,10 @@ use Formwork\Pages\Events\PageLoadedEvent;
 use Formwork\Pages\Events\PageOutputEvent;
 use Formwork\Pages\Events\PageRenderEvent;
 use Formwork\Pages\Page;
+use Formwork\Pages\Store\ContentFile;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use Formwork\Utils\FileSystem;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
@@ -35,7 +34,7 @@ use RuntimeException;
 #[UsesTempDirectory]
 final class PageEventsTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
     private App $app;
 
@@ -135,7 +134,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $page->save();
+        $this->pagesOf($page)->save($page);
 
         $this->assertSame(['before', 'after'], $events);
     }
@@ -156,10 +155,10 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->pagesOf($page)->save($page));
         $this->assertSame('blocked', $runtimeException->getMessage());
 
-        $page->reload();
+        $page = $this->readAgain($page);
         $this->assertSame('About', $page->title());
         $this->assertFalse($afterCalled);
     }
@@ -167,14 +166,14 @@ final class PageEventsTest extends TestCase
     public function testBeforeDeleteFailureLeavesThePageOnDisk(): void
     {
         $page = $this->page('/about');
-        $path = $page->contentPath();
+        $path = $page->path();
         $this->app->events()->on('pageBeforeDelete', function (PageBeforeDeleteEvent $pageBeforeDeleteEvent) use ($page): void {
             if ($pageBeforeDeleteEvent->page() === $page) {
                 throw new RuntimeException('blocked');
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->delete());
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->pagesOf($page)->delete($page));
         $this->assertSame('blocked', $runtimeException->getMessage());
 
         $this->assertDirectoryExists((string) $path);
@@ -190,7 +189,7 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $duplicate = $page->duplicate(['title' => 'Original override']);
+        $duplicate = $this->pagesOf($page)->duplicate($page, ['title' => 'Original override']);
 
         $this->assertSame('From listener', $duplicate->title());
     }
@@ -205,10 +204,10 @@ final class PageEventsTest extends TestCase
             }
         });
 
-        $runtimeException = $this->captureException(RuntimeException::class, static fn() => $page->save());
+        $runtimeException = $this->captureException(RuntimeException::class, fn() => $this->pagesOf($page)->save($page));
         $this->assertSame('after failure', $runtimeException->getMessage());
 
-        $page->reload();
+        $page = $this->readAgain($page);
         $this->assertSame('Persisted', $page->title());
     }
 
@@ -220,27 +219,24 @@ final class PageEventsTest extends TestCase
 
         $this->app->events()->on('pageBeforeSave', function (PageBeforeSaveEvent $pageBeforeSaveEvent) use (&$titles, $page, $file): void {
             if ($pageBeforeSaveEvent->page() === $page) {
-                $titles['before'] = (new ContentFile($file))->frontmatter()['title'];
+                $titles['before'] = new ContentFile($file)->frontmatter()['title'];
                 $page->set('title', 'Changed by listener');
             }
         });
 
         $this->app->events()->on('pageAfterSave', function (PageAfterSaveEvent $pageAfterSaveEvent) use (&$titles, $page, $file): void {
             if ($pageAfterSaveEvent->page() === $page) {
-                $titles['after'] = (new ContentFile($file))->frontmatter()['title'];
+                $titles['after'] = new ContentFile($file)->frontmatter()['title'];
             }
         });
 
-        $page->save();
+        $this->pagesOf($page)->save($page);
 
         $this->assertSame(['before' => 'About', 'after' => 'Changed by listener'], $titles);
     }
 
     private function page(string $route): Page
     {
-        $site = $this->siteFromFixture();
-        $path = FileSystem::joinPaths((string) $site->contentPath(), trim($route, '/')) . '/';
-
-        return new Page(['site' => $site, 'path' => $path], $this->app);
+        return $this->pageAt($this->pagesFromFixture(), '/' . trim($route, '/') . '/');
     }
 }

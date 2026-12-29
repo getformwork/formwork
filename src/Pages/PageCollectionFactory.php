@@ -2,9 +2,10 @@
 
 namespace Formwork\Pages;
 
-use Formwork\Cms\Site;
-
-final class PageCollectionFactory
+/**
+ * Creates page collections
+ */
+final readonly class PageCollectionFactory
 {
     public function __construct(
         private PaginationFactory $paginationFactory,
@@ -13,10 +14,10 @@ final class PageCollectionFactory
     /**
      * Create a new PageCollection instance
      *
-     * @param array<int|string, Page|Site> $data
+     * @param array<int|string, Page> $data
      */
-    public function make(array $data): PageCollection
+    public function make(array $data, ?Pagination $pagination = null): PageCollection
     {
-        return new PageCollection($data, $this->paginationFactory);
+        return new PageCollection($data, $this->paginationFactory, $pagination);
     }
 }

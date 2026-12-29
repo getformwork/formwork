@@ -1,32 +1,31 @@
 <?php
 
-namespace Formwork\Tests\Unit\Pages\Traits;
+namespace Formwork\Tests\Unit\Pages;
 
-use Formwork\Cms\App;
-use Formwork\Cms\Site;
+use Formwork\App;
 use Formwork\Languages\Languages;
-use Formwork\Pages\Traits\PageUri;
+use Formwork\Pages\Page;
+use Formwork\Pages\Pages;
+use Formwork\Tests\TestApplication;
 use Formwork\Tests\TestCase;
-use Formwork\Tests\Unit\Pages\BuildsPageSites;
 use Formwork\Tests\UsesApplication;
 use Formwork\Tests\UsesTempDirectory;
-use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use ReflectionProperty;
 
-#[CoversTrait(PageUri::class)]
+#[CoversClass(Page::class)]
 #[UsesApplication]
 #[UsesTempDirectory]
 final class PageUriTest extends TestCase
 {
-    use BuildsPageSites;
+    use BuildsPages;
 
-    private Site $site;
+    private Pages $pages;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->site = $this->siteFromFiles([
+        $this->pages = $this->pagesFromFiles([
             'blog/page.md'      => "---\ntitle: Blog\n---\n",
             'blog/post/page.md' => "---\ntitle: Post\n---\n",
             'aliased/page.md'   => "---\ntitle: Aliased\ncanonicalRoute: /canonical-route/\n---\n",
@@ -37,21 +36,21 @@ final class PageUriTest extends TestCase
     {
         $root = rtrim(App::instance()->request()->root(), '/');
 
-        $this->assertSame($root . '/blog/', $this->pageAt($this->site, '/blog')->uri('', false));
-        $this->assertSame($root . '/blog/post/', $this->pageAt($this->site, '/blog/post')->uri('', false));
+        $this->assertSame($root . '/blog/', $this->pageAt($this->pages, '/blog')->uri('', false));
+        $this->assertSame($root . '/blog/post/', $this->pageAt($this->pages, '/blog/post')->uri('', false));
     }
 
     public function testCanonicalRouteWinsOverTheRoute(): void
     {
         $root = rtrim(App::instance()->request()->root(), '/');
 
-        $this->assertSame($root . '/canonical-route/', $this->pageAt($this->site, '/aliased')->uri('', false));
+        $this->assertSame($root . '/canonical-route/', $this->pageAt($this->pages, '/aliased')->uri('', false));
     }
 
     public function testPathIsAppendedToTheRoute(): void
     {
         $root = rtrim(App::instance()->request()->root(), '/');
-        $page = $this->pageAt($this->site, '/blog');
+        $page = $this->pageAt($this->pages, '/blog');
 
         $this->assertSame($root . '/blog/image.png', $page->uri('image.png', false));
         $this->assertSame($root . '/blog/files/image.png', $page->uri('files/image.png', false));
@@ -74,7 +73,7 @@ final class PageUriTest extends TestCase
     {
         $root = rtrim(App::instance()->request()->root(), '/');
 
-        $uri = $this->pageAt($this->site, '/blog/post')->uri($path, false);
+        $uri = $this->pageAt($this->pages, '/blog/post')->uri($path, false);
 
         $this->assertStringStartsWith($root . '/', $uri);
         $this->assertStringNotContainsString('..', $uri);
@@ -87,9 +86,9 @@ final class PageUriTest extends TestCase
     public function testLanguagePrefixIsAddedOnlyWhenNeeded(array $languages, bool|string $includeLanguage, string $expected): void
     {
         $root = rtrim(App::instance()->request()->root(), '/');
-        (new ReflectionProperty(Site::class, 'languages'))->setValue($this->site, new Languages(['available' => ['en' => 'en', 'it' => 'it'], 'default' => 'en', ...$languages]));
+        TestApplication::replaceService(Languages::class, new Languages(['available' => ['en' => 'en', 'it' => 'it'], 'default' => 'en', ...$languages]));
 
-        $this->assertSame($root . $expected, $this->pageAt($this->site, '/blog')->uri(includeLanguage: $includeLanguage));
+        $this->assertSame($root . $expected, $this->pageAt($this->pages, '/blog')->uri(includeLanguage: $includeLanguage));
     }
 
     /**
@@ -111,6 +110,6 @@ final class PageUriTest extends TestCase
     {
         $root = App::instance()->request()->root();
 
-        $this->assertSame(rtrim($root, '/') . '/', rtrim($this->site->uri('', false), '/') . '/');
+        $this->assertSame(rtrim($root, '/') . '/', rtrim(App::instance()->site()->uri('', false), '/') . '/');
     }
 }
