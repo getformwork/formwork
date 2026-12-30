@@ -16,6 +16,7 @@ use Psr\Log\LoggerInterface;
 use Psr\SimpleCache\CacheInterface;
 use Throwable;
 use Traversable;
+use UnexpectedValueException;
 
 /**
  * Represents a type of content: a named set of items which can be found and queried
@@ -150,7 +151,7 @@ abstract class ContentType implements IteratorAggregate
     /**
      * Get the items matching the given conditions, as `Query::get()` does
      *
-     * @param array<string, SORT_ASC|SORT_DESC> $sort Directions by field
+     * @param array<string, 'asc'|'desc'> $sort Directions by field
      *
      * @return TCollection
      */
@@ -163,8 +164,8 @@ abstract class ContentType implements IteratorAggregate
     /**
      * Get only some fields of the items matching the given conditions, by ID, as `Query::select()` does
      *
-     * @param array<string, SORT_ASC|SORT_DESC> $sort   Directions by field
-     * @param list<string>                      $fields
+     * @param array<string, 'asc'|'desc'> $sort   Directions by field
+     * @param list<string>                $fields
      *
      * @return array<array<string, mixed>>
      */
@@ -209,7 +210,9 @@ abstract class ContentType implements IteratorAggregate
      * Sort items by the given fields
      *
      * @param array<string, array<string, mixed>> $items
-     * @param array<string, SORT_ASC|SORT_DESC>   $sort  Directions by field
+     * @param array<string, string>               $sort  Directions by field, `asc` or `desc`
+     *
+     * @throws UnexpectedValueException If a direction is not valid
      *
      * @return array<string, array<string, mixed>>
      */
@@ -220,12 +223,16 @@ abstract class ContentType implements IteratorAggregate
         }
 
         $values = Arr::map($items, fn(array $item): array => Arr::map(array_keys($sort), fn(string $field): mixed => $this->sortValue($item, $field)));
-        $directions = array_values($sort);
+        $signs = array_values(Arr::map($sort, static fn(string $direction, string $field): int => match ($direction) {
+            'asc'   => 1,
+            'desc'  => -1,
+            default => throw new UnexpectedValueException(sprintf('Invalid direction "%s" to sort by "%s", "asc" or "desc" expected', $direction, $field)),
+        }));
 
-        uksort($items, static function (int|string $a, int|string $b) use ($values, $directions): int {
-            foreach ($directions as $i => $direction) {
+        uksort($items, static function (int|string $a, int|string $b) use ($values, $signs): int {
+            foreach ($signs as $i => $sign) {
                 if (($result = self::compare($values[$a][$i], $values[$b][$i])) !== 0) {
-                    return $direction === SORT_ASC ? $result : -$result;
+                    return $sign * $result;
                 }
             }
             return 0;

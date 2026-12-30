@@ -26,16 +26,16 @@ use Traversable;
 class Query implements Countable, IteratorAggregate
 {
     /**
+     * Fields used to sort the items and their direction
+     *
+     * @var array<string, 'asc'|'desc'>
+     */
+    protected array $sort = [];
+
+    /**
      * Conditions the items have to match
      */
     private Criteria $criteria;
-
-    /**
-     * Fields used to sort the items and their direction
-     *
-     * @var array<string, SORT_ASC|SORT_DESC>
-     */
-    private array $sort = [];
 
     /**
      * Maximum number of items, or `null` to get them all
@@ -48,8 +48,8 @@ class Query implements Countable, IteratorAggregate
     private int $offset = 0;
 
     /**
-     * @param ContentType<TItem, TCollection>   $contentType
-     * @param array<string, SORT_ASC|SORT_DESC> $defaultSort Order of the items if none is given, with the direction by field
+     * @param ContentType<TItem, TCollection> $contentType
+     * @param array<string, 'asc'|'desc'>     $defaultSort Order of the items if none is given, with the direction by field
      */
     public function __construct(
         private readonly ContentType $contentType,
@@ -109,7 +109,7 @@ class Query implements Countable, IteratorAggregate
         }
 
         $query = clone $this;
-        $query->sort[$field] = $direction;
+        $query->sort[$field] = $direction === SORT_ASC ? 'asc' : 'desc';
         return $query;
     }
 

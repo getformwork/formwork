@@ -305,8 +305,8 @@ final class PagesTest extends TestCase
         $this->useOptions(['children' => ['sort' => ['title' => 'down']]]);
 
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid option "children.sort.title" in the scheme "content.pages"');
-        $this->pagesFromFixture()->query()->childrenOf(null);
+        $this->expectExceptionMessageIsOrContains('Invalid direction "down" to sort by "title"');
+        $this->pagesFromFixture()->query()->childrenOf(null)->get();
     }
 
     public function testQueriesArePaginatedCreatingOnlyTheirPages(): void

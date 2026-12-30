@@ -347,7 +347,7 @@ final class Pages extends ContentType
     public function childrenOf(?Page $page): PageCollection
     {
         $relativePaths = $this->store->list($page?->relativePath() ?? DIRECTORY_SEPARATOR, recursive: false);
-        $sort = ($page ?? $this)->scheme()->sortOption('children.sort');
+        $sort = ($page ?? $this)->scheme()->options()->get('children.sort', []);
 
         // Only these pages are read, while a query would read all of them
         return $this->collect($sort === [] ? $relativePaths : array_column($this->sort(iterator_to_array($this->read($relativePaths)), $sort), 'relativePath'));

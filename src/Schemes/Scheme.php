@@ -12,7 +12,6 @@ use Formwork\Fields\Layout\Layout;
 use Formwork\Translations\Translations;
 use Formwork\Utils\Arr;
 use InvalidArgumentException;
-use UnexpectedValueException;
 
 /**
  * Defines the options, layout and fields of a content type
@@ -160,24 +159,6 @@ class Scheme implements Arrayable
     public function hasField(string $name): bool
     {
         return isset($this->data['fields'][$name]);
-    }
-
-    /**
-     * Get the directions by field from an option like `children.sort`, which has `asc` or `desc` for each field
-     *
-     * @throws UnexpectedValueException If a direction is not valid
-     *
-     * @return array<string, SORT_ASC|SORT_DESC>
-     *
-     * @since 3.0.0
-     */
-    public function sortOption(string $option): array
-    {
-        return Arr::map($this->options()->get($option, []), fn(mixed $direction, string $field): int => match ($direction) {
-            'asc'   => SORT_ASC,
-            'desc'  => SORT_DESC,
-            default => throw new UnexpectedValueException(sprintf('Invalid option "%s.%s" in the scheme "%s", "asc" or "desc" expected', $option, $field, $this->id)),
-        });
     }
 
     /**

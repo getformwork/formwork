@@ -156,12 +156,10 @@ class Entries extends ContentType
 
     /**
      * Create a query on the entries, sorted as defined by the scheme if no order is given
-     *
-     * @throws UnexpectedValueException If a direction in the scheme is not valid
      */
     public function query(): Query
     {
-        return new Query($this, $this->scheme()->sortOption('sort'));
+        return new Query($this, $this->scheme()->options()->get('sort', []));
     }
 
     /**

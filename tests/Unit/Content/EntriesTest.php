@@ -158,7 +158,7 @@ final class EntriesTest extends TestCase
     public function testInvalidDirectionsAreReported(): void
     {
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid option "sort.date" in the scheme "content.events"');
+        $this->expectExceptionMessageIsOrContains('Invalid direction "down" to sort by "date"');
 
         $this->events("options: { sort: { date: down } }\nfields: {}")->all();
     }

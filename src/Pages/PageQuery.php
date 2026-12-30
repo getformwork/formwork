@@ -6,7 +6,6 @@ use Formwork\Collections\Criteria;
 use Formwork\Content\Query;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Str;
-use UnexpectedValueException;
 
 /**
  * Finds pages using conditions which depend on their schemes and taxonomies
@@ -30,16 +29,11 @@ final class PageQuery extends Query
      *
      * @see Page::children()
      * @see Pages::childrenOf()
-     *
-     * @throws UnexpectedValueException If the direction of sorting is invalid
      */
     public function childrenOf(?Page $page): static
     {
         $query = $this->where('parent', $page?->route() ?? '/');
-
-        foreach (($page ?? $this->pages)->scheme()->sortOption('children.sort') as $field => $direction) {
-            $query = $query->sortBy($field, $direction);
-        }
+        $query->sort = [...$query->sort, ...($page ?? $this->pages)->scheme()->options()->get('children.sort', [])];
 
         return $query;
     }

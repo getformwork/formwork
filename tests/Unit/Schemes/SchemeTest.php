@@ -11,7 +11,6 @@ use Formwork\Tests\Unit\Fields\Fixtures\CountedFieldFixture;
 use Formwork\Tests\UsesTempDirectory;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
-use UnexpectedValueException;
 
 #[CoversClass(Scheme::class)]
 #[UsesTempDirectory]
@@ -563,18 +562,6 @@ final class SchemeTest extends TestCase
     public function testExtendsSchemeIsFalseWithoutExtension(): void
     {
         $this->assertFalse($this->makeScheme('plain', [])->extendsScheme('anything'));
-    }
-
-    public function testDirectionsOfSortingAreReadFromAnOption(): void
-    {
-        $scheme = $this->makeScheme('sorted', ['options' => ['children' => ['sort' => ['date' => 'desc', 'title' => 'asc']], 'sort' => ['title' => 'up']]]);
-
-        $this->assertSame(['date' => SORT_DESC, 'title' => SORT_ASC], $scheme->sortOption('children.sort'));
-        $this->assertSame([], $scheme->sortOption('missing'));
-
-        $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('Invalid option "sort.title" in the scheme "sorted"');
-        $scheme->sortOption('sort');
     }
 
     public function testToArrayReturnsTheMergedDefinition(): void
