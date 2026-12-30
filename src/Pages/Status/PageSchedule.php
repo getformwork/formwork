@@ -68,14 +68,6 @@ final readonly class PageSchedule
     }
 
     /**
-     * Check if the dates still have an effect on the page after the given time
-     */
-    public function isNeeded(int $time): bool
-    {
-        return !$this->isPublished($time) || $this->unpublishTime !== null;
-    }
-
-    /**
      * Get the time of the next change of the published state, if any
      */
     public function nextChange(int $time): ?int

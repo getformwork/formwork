@@ -548,11 +548,13 @@ final class Pages extends ContentType
             default                          => Page::PAGE_STATUS_DRAFT,
         };
 
-        if (
-            $status === Page::PAGE_STATUS_PUBLISHED
-            && $this->pageStatuses->schedule($frontmatter['publishDate'] ?? null, $frontmatter['unpublishDate'] ?? null)->isNeeded(time())
-        ) {
-            $status = Page::PAGE_STATUS_SCHEDULED;
+        if ($status === Page::PAGE_STATUS_PUBLISHED) {
+            $now = time();
+            $pageSchedule = $this->pageStatuses->schedule($frontmatter['publishDate'] ?? null, $frontmatter['unpublishDate'] ?? null);
+
+            if (!$pageSchedule->isPublished($now) || $pageSchedule->nextChange($now) !== null) {
+                $status = Page::PAGE_STATUS_SCHEDULED;
+            }
         }
 
         return array_key_exists('published', $frontmatter)
