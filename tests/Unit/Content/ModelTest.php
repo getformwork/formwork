@@ -53,7 +53,7 @@ final class ModelTest extends TestCase
         $scheme = $this->createMock(Scheme::class);
         $scheme->method('hasField')->willReturnCallback(static fn(string $name): bool => $name === 'title');
         $scheme->expects($this->exactly(3))->method('field')->willReturnCallback(static fn(string $name): ?Field => $name === 'title' ? new FieldFixture('title', ['type' => 'text']) : null);
-        $scheme->expects($this->never())->method('fields');
+        $scheme->method('fields')->willReturn(FieldCollection::createLazy(fn(): array => $this->fail('The other fields should not be created.')));
 
         $modelFixture = new ModelFixture(['title' => 'Hello', 'extra' => 'x'], $scheme);
 

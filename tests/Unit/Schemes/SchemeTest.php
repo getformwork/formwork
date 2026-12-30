@@ -5,6 +5,7 @@ namespace Formwork\Tests\Unit\Schemes;
 use Formwork\Fields\Exceptions\RecursionException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
+use Formwork\Fields\Layout\Layout;
 use Formwork\Schemes\Scheme;
 use Formwork\Tests\TestCase;
 use Formwork\Tests\Unit\Fields\Fixtures\CountedFieldFixture;
@@ -248,7 +249,7 @@ final class SchemeTest extends TestCase
         $this->assertSame('Untitled', $scheme->defaultValue('title'));
 
         foreach ([
-            $scheme->fields(...),
+            static fn(): array => $scheme->fields()->keys(),
             $scheme->defaultValues(...),
             static fn(): ?Field => $scheme->field('gallery'),
             static fn(): mixed => $scheme->defaultValue('gallery'),
@@ -334,7 +335,11 @@ final class SchemeTest extends TestCase
         $this->assertSame(['title' => 'Counted'], $scheme->defaultValues());
         $this->assertSame(1, CountedFieldFixture::$instances);
 
-        $scheme->fields();
+        $fields = $scheme->fields();
+        $this->assertInstanceOf(Layout::class, $fields->layout());
+        $this->assertSame(1, CountedFieldFixture::$instances, 'Fields are created only when they are used.');
+
+        $this->assertCount(1, $fields);
         $this->assertSame(2, CountedFieldFixture::$instances, 'fields() is not cached.');
     }
 

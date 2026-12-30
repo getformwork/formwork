@@ -42,21 +42,21 @@ final class FieldCollectionTest extends TestCase
         $this->assertNull($fieldCollection->model());
     }
 
-    public function testLazyCollectionsLoadTheFieldsOfTheModelOnlyWhenTheyAreAccessed(): void
+    public function testValuesOfLazyCollectionsAreSetWhenTheFieldsAreLoaded(): void
     {
-        $field = $this->createField('name', ['type' => 'text', 'value' => 'Test User']);
+        $fieldCollection = FieldCollection::createLazy(fn(): array => [
+            'name'  => $this->createField('name', ['type' => 'text', 'value' => 'Test User']),
+            'email' => $this->createField('email', ['type' => 'email', 'value' => 'user@example.test']),
+        ]);
 
-        $model = $this->createMock(Model::class);
-        $model->expects($this->once())->method('fields')->willReturn(new FieldCollection(['name' => $field]));
+        $fieldCollection->setValues(['name' => 'First', 'email' => 'first@example.test'])->setValues(['name' => 'Second']);
+        $this->assertTrue(new ReflectionClass(FieldCollection::class)->isUninitializedLazyObject($fieldCollection));
 
-        $fieldCollection = FieldCollection::lazy($model);
-        $reflectionClass = new ReflectionClass(FieldCollection::class);
+        $this->assertSame('Second', $fieldCollection->get('name')?->value());
+        $this->assertSame('first@example.test', $fieldCollection->get('email')?->value());
 
-        $this->assertSame($model, $fieldCollection->model());
-        $this->assertTrue($reflectionClass->isUninitializedLazyObject($fieldCollection));
-
-        $this->assertSame($field, $fieldCollection->get('name'));
-        $this->assertFalse($reflectionClass->isUninitializedLazyObject($fieldCollection));
+        $fieldCollection->setValues(['name' => 'Third']);
+        $this->assertSame('Third', $fieldCollection->get('name')->value());
     }
 
     public function testExtractReturnsFieldValuesWithKeys(): void

@@ -105,8 +105,8 @@ abstract class Model implements Arrayable
     /**
      * Get the model fields with the current values
      *
-     * The fields are created again at every call, and changing them does not change the model: to change a value use `set()`.
-     * To read a value use `get()`, which creates only the field needed
+     * The fields are created when the collection is used. Every call gives new ones, and changing them does not change the
+     * model: to change a value use `set()`. To read a value use `get()`, which creates only the field needed
      */
     #[Getter]
     public function fields(): FieldCollection
@@ -302,7 +302,7 @@ abstract class Model implements Arrayable
      */
     protected function field(string $name): ?Field
     {
-        $field = $this->scheme()->field($name, FieldCollection::lazy($this));
+        $field = $this->scheme()->field($name, $this->fields());
 
         // Without a value the field uses its default one
         if (Arr::has($this->data, $name)) {

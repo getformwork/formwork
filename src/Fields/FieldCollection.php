@@ -4,10 +4,10 @@ namespace Formwork\Fields;
 
 use Formwork\Collections\AbstractCollection;
 use Formwork\Collections\Attributes\Collection;
+use Formwork\Collections\LazyItems;
 use Formwork\Content\Model;
 use Formwork\Fields\Layout\Layout;
 use Formwork\Utils\Arr;
-use ReflectionClass;
 
 /**
  * Groups the fields of a model, scheme or form and sets their values
@@ -17,6 +17,9 @@ use ReflectionClass;
 #[Collection(dataType: Field::class, associative: true, mutable: true)]
 class FieldCollection extends AbstractCollection
 {
+    /** @use LazyItems<Field> */
+    use LazyItems;
+
     /**
      * Fields layout
      */
@@ -28,18 +31,22 @@ class FieldCollection extends AbstractCollection
     protected ?Model $model = null;
 
     /**
-     * Create a collection of the fields of a model which are loaded only when they are accessed
+     * Data given before the fields are loaded, if the collection is lazy
      *
-     * @since 3.0.0
+     * @var list<array<array-key, mixed>>
      */
-    public static function lazy(Model $model): self
+    protected array $pendingData = [];
+
+    /**
+     * @param array<int|string, Field> $data
+     */
+    public function __construct(array $data = [])
     {
-        $reflectionClass = new ReflectionClass(self::class);
+        parent::__construct($data);
 
-        $fieldCollection = $reflectionClass->newLazyProxy(static fn(): self => $model->fields());
-        $reflectionClass->getProperty('model')->setRawValueWithoutLazyInitialization($fieldCollection, $model);
-
-        return $fieldCollection;
+        foreach ($this->pendingData as $values) {
+            $this->setValues($values);
+        }
     }
 
     /**
@@ -116,11 +123,16 @@ class FieldCollection extends AbstractCollection
     /**
      * Set the field values from the given data
      *
-     * The fields missing from the data keep their value
+     * The fields missing from the data keep their value. If the collection is lazy, the values are set when it is loaded
      */
     public function setValues(mixed $data): static
     {
         $data = Arr::from($data);
+
+        if (!$this->isLoaded()) {
+            $this->pendingData[] = $data;
+            return $this;
+        }
 
         foreach ($this as $field) {
             if (Arr::has($data, $field->name())) {

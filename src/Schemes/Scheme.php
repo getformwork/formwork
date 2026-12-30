@@ -108,17 +108,15 @@ class Scheme implements Arrayable
     /**
      * Create a field collection from the scheme definition
      *
-     * The returned collection is a new instance on each call
+     * The returned collection is a new instance on each call, and its fields are created when it is used
      *
-     * @throws InvalidArgumentException If the type of a field does not exist
+     * @throws InvalidArgumentException If the type of a field does not exist, when the collection is used
      */
     public function fields(): FieldCollection
     {
-        $fieldCollection = new FieldCollection();
-
-        $fieldCollection->setMultiple(Arr::map(
+        $fieldCollection = FieldCollection::createLazy(fn(FieldCollection $fieldCollection): array => Arr::map(
             $this->data['fields'] ?? [],
-            fn($data, $name) => $this->fieldFactory->make($name, $data, $fieldCollection),
+            fn(array $data, string $name): Field => $this->fieldFactory->make($name, $data, $fieldCollection),
         ));
 
         $layout = new Layout($this->data['layout'] ?? ['sections' => [
