@@ -108,7 +108,7 @@ class PageField extends Field
     protected function validateValue(mixed $value): ?string
     {
         if ($value !== null && !is_scalar($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         $value = $value !== null ? (string) $value : null;

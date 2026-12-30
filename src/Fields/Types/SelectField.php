@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Utils\Arr;
 use Formwork\Utils\Constraint;
@@ -52,7 +53,7 @@ class SelectField extends Field
         $key = $this->toComparable($value);
 
         if ($key === '' || !array_key_exists($key, $this->options())) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         return $key;

@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\Types\Traits\LengthLimits;
 use Formwork\Utils\Constraint;
@@ -63,7 +64,7 @@ class TextareaField extends Field
         }
 
         if (!is_string($value) && !is_numeric($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         $value = (string) $value;

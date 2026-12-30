@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Templates\Template;
@@ -44,7 +45,7 @@ class TemplateField extends Field
         }
 
         if (!is_string($value) || !$this->templates->has($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         return $value;

@@ -3,6 +3,7 @@
 namespace Formwork\Fields\Types;
 
 use Formwork\Data\Contracts\Arrayable;
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\FieldCollection;
 use Formwork\Fields\FieldFactory;
@@ -93,7 +94,7 @@ class ArrayField extends Field
         }
 
         if (!is_array($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         $value = $this->rejectEmptyItems($value);

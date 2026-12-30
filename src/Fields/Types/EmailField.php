@@ -19,7 +19,7 @@ class EmailField extends TextField
         }
 
         if (!is_string($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         if (!Constraint::isEmail($value)) {

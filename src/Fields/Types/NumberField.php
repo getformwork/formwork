@@ -66,7 +66,7 @@ class NumberField extends Field
         }
 
         if (!is_numeric($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         // This reliably casts numeric values to int or float

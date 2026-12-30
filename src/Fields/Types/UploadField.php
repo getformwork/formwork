@@ -156,7 +156,7 @@ class UploadField extends Field
     private function withoutFiles(): null
     {
         if ($this->isRequired()) {
-            throw $this->missingValue();
+            throw new ValidationException(sprintf('Required field "%s" of type "%s" cannot be empty', $this->name(), $this->type()), 'requiredValue');
         }
 
         return null;

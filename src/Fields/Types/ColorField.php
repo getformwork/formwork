@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
@@ -24,7 +25,7 @@ class ColorField extends Field
         }
 
         if (!is_string($value) || !Constraint::matchesRegex($value, '#[0-9A-Fa-f]{6}')) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         return strtolower($value);

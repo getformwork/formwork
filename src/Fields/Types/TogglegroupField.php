@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
@@ -55,7 +56,7 @@ class TogglegroupField extends Field
         $key = $this->toComparable($value);
 
         if ($key === null || !array_key_exists($key, $this->options())) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         return $this->castKey($key);

@@ -88,7 +88,7 @@ class DateField extends Field
         }
 
         if (!is_string($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         try {

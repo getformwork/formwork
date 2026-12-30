@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Utils\Constraint;
 
@@ -37,7 +38,7 @@ class CheckboxField extends Field
             return false;
         }
 
-        throw $this->invalidValue();
+        throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
     }
 
     protected function defaults(): array

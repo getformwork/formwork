@@ -2,6 +2,7 @@
 
 namespace Formwork\Fields\Types;
 
+use Formwork\Fields\Exceptions\ValidationException;
 use Formwork\Fields\Field;
 use Formwork\Fields\Types\Traits\ModelFiles;
 use Formwork\Files\File;
@@ -35,7 +36,7 @@ class FileField extends Field
         }
 
         if (!is_string($value)) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         return $value;

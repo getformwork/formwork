@@ -85,7 +85,7 @@ abstract class ListField extends Field
 
         // Items can only be strings or numbers, not nested arrays or other values
         if (!is_array($value) || !array_all($value, static fn($item): bool => is_string($item) || is_int($item) || is_float($item))) {
-            throw $this->invalidValue();
+            throw new ValidationException(sprintf('Invalid value for field "%s" of type "%s"', $this->name(), $this->type()));
         }
 
         $value = $this->toComparable($value);
