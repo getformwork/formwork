@@ -28,6 +28,11 @@ class PageField extends Field
         parent::__construct($name, $data, $parentCollection);
     }
 
+    public function __toString(): string
+    {
+        return (string) $this->toValue()?->title();
+    }
+
     /**
      * Check if the field allows selecting the site
      */

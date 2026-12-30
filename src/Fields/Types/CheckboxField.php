@@ -12,6 +12,11 @@ use Formwork\Utils\Constraint;
  */
 class CheckboxField extends Field
 {
+    public function __toString(): string
+    {
+        return $this->toValue() ? '✓' : '';
+    }
+
     public function toValue(): bool
     {
         return $this->toComparable($this->value());

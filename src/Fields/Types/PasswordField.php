@@ -11,6 +11,11 @@ use Formwork\Utils\Constraint;
  */
 class PasswordField extends TextField
 {
+    public function __toString(): string
+    {
+        return '';
+    }
+
     /**
      * Check if empty values are ignored when setting the field value
      *

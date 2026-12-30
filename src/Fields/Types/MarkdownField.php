@@ -23,11 +23,6 @@ class MarkdownField extends TextareaField
         parent::__construct($name, $data, $parentCollection);
     }
 
-    public function __toString(): string
-    {
-        return (string) $this->toValue();
-    }
-
     /**
      * Get the rows displayed by default in the textarea
      *

@@ -250,11 +250,6 @@ final class FieldTest extends TestCase
         $this->assertSame('Formwork', $field->value());
     }
 
-    public function testViewIsNamedAfterTheType(): void
-    {
-        $this->assertNull(new FieldFixture('name', ['type' => 'text'])->view());
-    }
-
     public function testValuesThatAreNotStringsAreNotTranslated(): void
     {
         $field = new FieldFixture('name', ['type' => 'text', 'limit' => 10]);

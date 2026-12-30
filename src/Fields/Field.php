@@ -72,9 +72,12 @@ abstract class Field implements Arrayable, Stringable
         }
     }
 
+    /**
+     * Return the text displaying the field value, for example in a list
+     */
     public function __toString(): string
     {
-        return (string) $this->value();
+        return $this->stringValue();
     }
 
     /**
@@ -118,16 +121,6 @@ abstract class Field implements Arrayable, Stringable
     public function type(): string
     {
         return $this->baseGet('type');
-    }
-
-    /**
-     * Get the name of the view used to display the field, or `null` for the default one
-     *
-     * @since 3.0.0
-     */
-    public function view(): ?string
-    {
-        return null;
     }
 
     /**

@@ -740,23 +740,39 @@ final class FieldTypesTest extends TestCase
         $this->assertSame(['image/jpeg', 'image/png'], $field->acceptMimeTypes());
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     #[DataProvider('stringValueProvider')]
-    public function testValuesCanBeConvertedToStrings(string $type, mixed $value, string $expected): void
+    public function testValuesCanBeConvertedToStrings(string $type, mixed $value, string $expected, array $data = []): void
     {
-        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => $type, 'value' => $value]);
+        $field = App::instance()->getService(FieldFactory::class)->make('field', ['type' => $type, 'value' => $value, ...$data]);
 
-        $this->assertSame($expected, trim((string) $field));
+        $this->assertSame($expected, (string) $field);
     }
 
     /**
-     * @return iterable<string, array{string, mixed, string}>
+     * @return iterable<string, array{0: string, 1: mixed, 2: string, 3?: array<string, mixed>}>
      */
     public static function stringValueProvider(): iterable
     {
         yield 'tags' => ['tags', ['news', 2024], 'news, 2024'];
-        yield 'date' => ['date', '2026-12-27 10:30:00', '2026-12-27'];
-        yield 'markdown' => ['markdown', '**Bold**', '<p><strong>Bold</strong></p>'];
+        yield 'date' => ['date', '2026-12-27 10:30:00', '2026-12-27 10:30 AM'];
+        yield 'markdown' => ['markdown', '**Bold**', '**Bold**'];
+        yield 'date without time' => ['date', '2026-12-27 10:30:00', '2026-12-27', ['time' => false]];
+        yield 'empty date' => ['date', null, ''];
         yield 'text' => ['text', 'Text', 'Text'];
+        yield 'text: an array' => ['text', ['a'], ''];
+        yield 'password' => ['password', 'secret', ''];
+        yield 'checkbox' => ['checkbox', true, '✓'];
+        yield 'checkbox: not checked' => ['checkbox', false, ''];
+        yield 'select' => ['select', 'live', 'Live music', ['options' => ['live' => 'Live music']]];
+        yield 'select: an option with an icon' => ['select', 'live', 'Live music', ['options' => ['live' => ['label' => 'Live music', 'icon' => 'bolt']]]];
+        yield 'select: a missing option' => ['select', 'talk', '', ['options' => ['live' => 'Live music']]];
+        yield 'togglegroup' => ['togglegroup', false, 'No', ['options' => [1 => 'Yes', 0 => 'No']]];
+        yield 'togglegroup: no value' => ['togglegroup', null, '', ['options' => [1 => 'Yes', 0 => 'No']]];
+        yield 'page' => ['page', '/about/', 'About'];
+        yield 'page: a missing one' => ['page', '/missing/', ''];
     }
 
     #[DataProvider('comparableValueProvider')]

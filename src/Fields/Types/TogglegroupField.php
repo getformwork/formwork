@@ -12,6 +12,13 @@ use Formwork\Utils\Constraint;
  */
 class TogglegroupField extends Field
 {
+    public function __toString(): string
+    {
+        $option = $this->options()[$this->toComparable($this->value()) ?? ''] ?? '';
+
+        return (string) (is_array($option) ? $option['label'] ?? '' : $option);
+    }
+
     /**
      * Get the field options
      *

@@ -30,7 +30,7 @@ class DateField extends Field
 
     public function __toString(): string
     {
-        return (string) $this->toValue();
+        return $this->toValue()->format($this->config->getString($this->hasTime() ? 'system.date.datetimeFormat' : 'system.date.dateFormat'), 'date');
     }
 
     /**
