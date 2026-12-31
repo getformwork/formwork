@@ -225,7 +225,7 @@ final class Date
     /**
      * Create a `DateTimeImmutable` object from a date string and a list of formats
      *
-     * @param array<string> $formats
+     * @param ?array<string> $formats
      *
      * @throws InvalidArgumentException If no formats are provided or if the date cannot be parsed
      */

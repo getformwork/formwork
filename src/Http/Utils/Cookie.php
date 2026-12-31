@@ -67,7 +67,7 @@ final class Cookie
         self::validateName($name);
 
         if ($forceSend || isset($_COOKIE[$name])) {
-            return self::send($name, '', [...self::defaults(), ...$options, 'expires' => time() - 3600]);
+            return self::send($name, '', [...$options, 'expires' => time() - 3600]);
         }
 
         return self::removeSetCookieHeaders($name) !== null;

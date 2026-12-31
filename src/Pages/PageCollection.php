@@ -140,11 +140,11 @@ class PageCollection extends AbstractCollection implements Paginable
      *
      * The search is case-insensitive and ignores HTML tags in the page fields.
      *
-     * @param string             $query             Query to search for
-     * @param int                $minimumLength     Minimum query length
-     * @param int                $maxKeywordMatches Maximum number of keyword matches to count per field for scoring purposes
-     * @param array<string, int> $weights           Weights for each field to consider in the scoring
-     * @param array<string, int> $scores            Array to store the computed scores for each page
+     * @param string              $query             Query to search for
+     * @param int                 $minimumLength     Minimum query length
+     * @param int                 $maxKeywordMatches Maximum number of keyword matches to count per field for scoring purposes
+     * @param array<string, int>  $weights           Weights for each field to consider in the scoring
+     * @param ?array<string, int> $scores            Array to store the computed scores for each page
      *
      * @throws RuntimeException If whitespace normalization fails
      */
